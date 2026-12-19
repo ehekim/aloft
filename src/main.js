@@ -6,6 +6,7 @@ import { ExplodeController, ExplodeState } from './explode.js';
 import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { HandInput } from './input/HandInput.js';
+import { HAND_CONFIG } from './input/handConfig.js';
 
 const STATE_LABELS_TR = {
   [ExplodeState.COLLAPSED]: 'Toplanmış',
@@ -21,8 +22,34 @@ async function init() {
   const btnExplode = document.getElementById('btn-explode');
   const btnCollapse = document.getElementById('btn-collapse');
   const btnBack = document.getElementById('btn-back');
+  const btnZoomIn = document.getElementById('btn-zoom-in');
+  const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnInputMode = document.getElementById('btn-input-mode');
   const toastEl = document.getElementById('toast');
+
+  // HUD + / - yakınlaştırma butonları (fare tekerleğini bozmaz)
+  const _zoomOffset = new THREE.Vector3();
+  const zoomCameraBy = (factor) => {
+    const controls = sceneCtx.controls;
+    const camera = controls.object;
+    _zoomOffset.copy(camera.position).sub(controls.target);
+    const currentDist = _zoomOffset.length();
+    if (currentDist < 1e-5) return;
+    const nextDist = THREE.MathUtils.clamp(
+      currentDist * factor,
+      controls.minDistance,
+      controls.maxDistance
+    );
+    controls.dispatchEvent({ type: 'start' });
+    _zoomOffset.normalize().multiplyScalar(nextDist);
+    camera.position.copy(controls.target).add(_zoomOffset);
+    camera.lookAt(controls.target);
+    controls.update();
+  };
+  const handleZoomIn = () => zoomCameraBy(0.8);
+  const handleZoomOut = () => zoomCameraBy(1.25);
+  btnZoomIn?.addEventListener('click', handleZoomIn);
+  btnZoomOut?.addEventListener('click', handleZoomOut);
 
   let toastTimer = null;
   const showToast = (message, durationMs = 3200) => {
@@ -196,6 +223,12 @@ async function init() {
     };
     adapter.onSelect = (pointer) => {
       const hitId = resolveRaycastPart(pointer, 'select');
+      if (inputMode === 'hand' && hitId === null) {
+        if (HAND_CONFIG.emptyPinchBack && explodeController.exitSubLevel()) {
+          frameCurrentLevel();
+        }
+        return;
+      }
       const action = explodeController.handleSelect(hitId);
       if (action !== 'none') {
         frameCurrentLevel();
@@ -327,9 +360,11 @@ async function init() {
 
     explodeController.update(dt);
 
-    // Hover tespiti ve etiket kartı güncellemesi (sürükleme sırasında güncelleme yapma)
+    // Hover tespiti ve etiket kartı güncellemesi (sürükleme veya HUD buton üzerindeyken güncelleme yapma)
     let hoveredId = lastHoveredId;
-    if (!activeInput.isDragging) {
+    if (activeInput.isOverUI) {
+      hoveredId = null;
+    } else if (!activeInput.isDragging) {
       hoveredId = activeInput.isPointerActive
         ? resolveRaycastPart(activeInput.pointer, 'hover')
         : null;
@@ -366,6 +401,8 @@ async function init() {
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('keydown', handleModeKeyDown);
     btnInputMode?.removeEventListener('click', toggleInputMode);
+    btnZoomIn?.removeEventListener('click', handleZoomIn);
+    btnZoomOut?.removeEventListener('click', handleZoomOut);
     resizeObserver.disconnect();
     activeInput.dispose();
     labels.dispose();

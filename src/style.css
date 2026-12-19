@@ -182,6 +182,35 @@ body,
   display: none;
 }
 
+.hud-btn.hud-btn-icon {
+  padding: 10px 14px;
+  min-width: 40px;
+  font-size: 16px;
+  line-height: 1;
+}
+
+.hud-btn.hud-btn-back {
+  padding: 11px 22px;
+  font-size: 14px;
+  font-weight: 600;
+  background: rgba(59, 126, 161, 0.14);
+  border-color: rgba(59, 126, 161, 0.45);
+  color: #1f5c7d;
+}
+
+.hud-btn.is-hand-hover,
+.breadcrumb-item.is-hand-hover {
+  background: rgba(59, 126, 161, 0.18);
+  border-color: rgba(59, 126, 161, 0.72);
+  box-shadow: 0 0 0 3px rgba(59, 126, 161, 0.2), 0 6px 22px rgba(0, 0, 0, 0.08);
+  transform: translateY(-1px) scale(1.03);
+}
+
+.hud-btn.hud-btn-mode.is-active.is-hand-hover {
+  background: rgba(45, 108, 142, 0.96);
+  color: #ffffff;
+}
+
 .hud-btn.hud-btn-mode {
   color: #1e1e1c;
   border-color: rgba(59, 126, 161, 0.25);
@@ -275,6 +304,12 @@ body,
   background: rgba(46, 204, 113, 0.26);
 }
 
+.hand-cursor.is-over-ui .hand-cursor-ring {
+  border-color: #3b7ea1;
+  background: rgba(59, 126, 161, 0.18);
+  transform: translate(-50%, -50%) scale(1.12);
+}
+
 .hand-cursor-progress {
   position: absolute;
   left: 0;
@@ -357,6 +392,16 @@ body,
   font-size: 10.5px;
   color: #6b6b64;
   font-variant-numeric: tabular-nums;
+}
+
+.hand-debug-metrics {
+  font-size: 10px;
+  color: #4a4a45;
+  font-variant-numeric: tabular-nums;
+  padding: 3px 8px;
+  border-radius: 6px;
+  background: rgba(30, 30, 28, 0.05);
+  text-align: center;
 }
 
 .hand-debug-canvas {
