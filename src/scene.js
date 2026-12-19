@@ -2,6 +2,13 @@ import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
+import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
+import { RenderPass } from 'three/examples/jsm/postprocessing/RenderPass.js';
+import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
+import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
+import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
+import { QUALITY_CONFIG, FpsQualityMonitor } from './quality.js';
 
 const DEFAULT_VIEW_DIR = new THREE.Vector3(0.58, 0.52, 0.63).normalize();
 const DEFAULT_CAMERA_POS = DEFAULT_VIEW_DIR.clone().multiplyScalar(8.5);
@@ -39,7 +46,7 @@ function prepareMeshesForHighlightAndShadow(root) {
   root.traverse((obj) => {
     if (!obj.isMesh) return;
 
-    obj.castShadow = true;
+    obj.castShadow = !obj.userData.noShadowCaster;
     obj.receiveShadow = true;
 
     const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
@@ -58,9 +65,202 @@ function prepareMeshesForHighlightAndShadow(root) {
   });
 }
 
+/* -------------------------------------------------------------------------- */
+/* Prosedürel Stüdyo Dokuları (serigrafi, bakır izler, fırçalı metal)         */
+/* -------------------------------------------------------------------------- */
+
+function createPCBSilkscreenTexture(maxAnisotropy = 8) {
+  const canvas = document.createElement('canvas');
+  canvas.width = 1024;
+  canvas.height = 2048;
+  const ctx = canvas.getContext('2d');
+
+  // Mat siyah soldermask zemin
+  ctx.fillStyle = '#15181c';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  // İnce koyu bakır izler (soldermask altında hafif kabartı hissi)
+  ctx.strokeStyle = 'rgba(42, 54, 62, 0.72)';
+  ctx.lineWidth = 4;
+  ctx.lineCap = 'round';
+  const tracePaths = [
+    [[512, 920], [512, 1340]],
+    [[470, 920], [470, 1120], [320, 1260], [320, 1400]],
+    [[554, 920], [554, 1120], [700, 1260], [700, 1400]],
+    [[260, 1080], [430, 1080], [460, 1110]],
+    [[760, 1080], [594, 1080], [564, 1110]],
+    [[200, 560], [120, 620], [120, 1450]],
+    [[824, 560], [904, 620], [904, 1450]]
+  ];
+  for (const path of tracePaths) {
+    ctx.beginPath();
+    ctx.moveTo(path[0][0], path[0][1]);
+    for (let i = 1; i < path.length; i++) {
+      ctx.lineTo(path[i][0], path[i][1]);
+    }
+    ctx.stroke();
+  }
+
+  // Serigrafi ince çerçeve
+  ctx.strokeStyle = 'rgba(235, 236, 232, 0.42)';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(24, 24, 976, 2000);
+
+  // Ana modül yerleşim çizgisi
+  ctx.strokeStyle = 'rgba(240, 240, 236, 0.78)';
+  ctx.lineWidth = 4;
+  ctx.strokeRect(184, 58, 656, 948);
+
+  // Bileşen serigrafi çerçeveleri
+  ctx.lineWidth = 2.5;
+  ctx.strokeStyle = 'rgba(236, 236, 232, 0.55)';
+  ctx.strokeRect(410, 1320, 204, 204); // CP2102
+  ctx.strokeRect(190, 1610, 190, 145); // AMS1117
+  ctx.strokeRect(365, 1845, 294, 175); // Micro-USB
+  ctx.strokeRect(205, 1850, 120, 95); // EN
+  ctx.strokeRect(699, 1850, 120, 95); // BOOT
+
+  // Küçük smd ped/via noktaları
+  ctx.fillStyle = 'rgba(182, 190, 198, 0.42)';
+  for (let i = 0; i < 18; i++) {
+    const vx = 210 + (i % 6) * 118;
+    const vy = 1110 + Math.floor(i / 6) * 95;
+    ctx.beginPath();
+    ctx.arc(vx, vy, 5, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Başlık ve etiket yazıları
+  ctx.fillStyle = '#f2f2ee';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.font = 'bold 42px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('ESP32', 512, 1130);
+  ctx.font = '600 22px "Segoe UI", system-ui, sans-serif';
+  ctx.fillStyle = 'rgba(242, 242, 238, 0.85)';
+  ctx.fillText('DEVKIT V1', 512, 1176);
+
+  ctx.font = 'bold 20px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('EN', 265, 1825);
+  ctx.fillText('BOOT', 759, 1825);
+  ctx.font = '600 16px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('PWR', 682, 1626);
+  ctx.fillText('D2', 760, 1626);
+  ctx.fillText('AMS1117', 285, 1588);
+  ctx.fillText('CP2102', 512, 1298);
+
+  // Sol ve sağ 15 pinli GPIO etiketleri
+  const leftLabels = [
+    'EN', 'VP', 'VN', 'D34', 'D35', 'D32', 'D33', 'D25',
+    'D26', 'D27', 'D14', 'D12', 'D13', 'GND', 'VIN'
+  ];
+  const rightLabels = [
+    'D23', 'D22', 'TX0', 'RX0', 'D21', 'D19', 'D18', 'D5',
+    'TX2', 'RX2', 'D4', 'D2', 'D15', 'GND', '3V3'
+  ];
+
+  // Z=0.25, 15 pin, aralık 0.254 => PCB boyu 5.5
+  const pcbDepth = 5.5;
+  const headerZCenter = 0.25;
+  const spacing = 0.254;
+  const startZ = -((leftLabels.length - 1) * spacing) / 2;
+
+  ctx.font = 'bold 20px ui-monospace, Menlo, Consolas, monospace';
+  for (let i = 0; i < leftLabels.length; i++) {
+    const worldZ = headerZCenter + startZ + i * spacing;
+    const py = ((worldZ + pcbDepth / 2) / pcbDepth) * canvas.height;
+
+    // Altın halka (pin delik göstergesi)
+    ctx.strokeStyle = '#d8b24c';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.arc(80, py, 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    ctx.beginPath();
+    ctx.arc(944, py, 16, 0, Math.PI * 2);
+    ctx.stroke();
+
+    // Beyaz pin yazıları
+    ctx.fillStyle = '#f2f2ee';
+    ctx.textAlign = 'left';
+    ctx.fillText(leftLabels[i], 108, py);
+    ctx.textAlign = 'right';
+    ctx.fillText(rightLabels[i], 916, py);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.anisotropy = Math.min(maxAnisotropy, 8);
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createBrushedMetalRoughnessTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.fillStyle = '#4c4c4c';
+  ctx.fillRect(0, 0, 512, 512);
+
+  // Yatay fırçalanmış alüminyum çizgileri
+  for (let y = 0; y < 512; y++) {
+    const shade = 62 + Math.floor(Math.sin(y * 0.7) * 14 + ((y * 37) % 19) - 9);
+    ctx.fillStyle = `rgb(${shade},${shade},${shade})`;
+    ctx.fillRect(0, y, 512, 1);
+  }
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.wrapS = THREE.RepeatWrapping;
+  tex.wrapT = THREE.RepeatWrapping;
+  tex.needsUpdate = true;
+  return tex;
+}
+
+function createShieldStampTexture() {
+  const canvas = document.createElement('canvas');
+  canvas.width = 512;
+  canvas.height = 512;
+  const ctx = canvas.getContext('2d');
+
+  ctx.clearRect(0, 0, 512, 512);
+
+  ctx.strokeStyle = 'rgba(72, 78, 86, 0.55)';
+  ctx.lineWidth = 4;
+  // Basit Wi-Fi sembolü
+  for (let i = 0; i < 3; i++) {
+    ctx.beginPath();
+    ctx.arc(256, 178, 22 + i * 20, Math.PI * 1.22, Math.PI * 1.78);
+    ctx.stroke();
+  }
+  ctx.fillStyle = 'rgba(72, 78, 86, 0.65)';
+  ctx.beginPath();
+  ctx.arc(256, 188, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = 'rgba(58, 64, 72, 0.72)';
+  ctx.font = 'bold 38px "Segoe UI", system-ui, sans-serif';
+  ctx.fillText('ESP-WROOM-32', 256, 260);
+  ctx.font = '500 20px ui-monospace, Menlo, Consolas, monospace';
+  ctx.fillStyle = 'rgba(72, 78, 86, 0.55)';
+  ctx.fillText('2.4 GHz Wi-Fi / BLE', 256, 304);
+  ctx.font = '500 15px ui-monospace, Menlo, Consolas, monospace';
+  ctx.fillText('FCC ID: 2AC7Z-ESPWROOM32', 256, 352);
+
+  const tex = new THREE.CanvasTexture(canvas);
+  tex.colorSpace = THREE.SRGBColorSpace;
+  tex.needsUpdate = true;
+  return tex;
+}
+
 /**
  * Stüdyo sahnesini, ışıklandırmayı, görünmez gölge yakalayıcıyı,
- * OrbitControls'ü, yumuşak kamera geçişlerini ve hover vurgusunu kurar.
+ * OrbitControls'ü, yumuşak kamera geçişlerini, hover vurgusunu ve
+ * otomatik FPS korumalı post-processing (GTAO + Bloom) hattını kurar.
  * @param {HTMLElement} container
  */
 export function createScene(container) {
@@ -79,41 +279,46 @@ export function createScene(container) {
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
-  renderer.toneMappingExposure = 1.05;
+  renderer.toneMappingExposure = 1.04;
   container.appendChild(renderer.domElement);
 
-  // Stüdyo çevre yansıması (metal yüzeyler için yumuşak yansıma)
+  // Stüdyo çevre yansıması (RoomEnvironment korunuyor)
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
   const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
   scene.environment = envTarget.texture;
-  scene.environmentIntensity = 0.45;
+  scene.environmentIntensity = 0.55;
   pmremGenerator.dispose();
 
-  // Stüdyo ışıklandırması
-  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe8e4dc, 0.85);
+  // Stüdyo ürün fotoğrafı 3 nokta ışık dengesi (Key / Fill / Rim + Hemisphere)
+  const hemiLight = new THREE.HemisphereLight(0xffffff, 0xe6e1d7, 0.65);
   scene.add(hemiLight);
 
-  const keyLight = new THREE.DirectionalLight(0xfffcf5, 1.35);
-  keyLight.position.set(4.5, 7.5, 5.0);
+  const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
+  keyLight.position.set(4.8, 7.6, 5.2);
   keyLight.castShadow = true;
   keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.camera.left = -4.2;
-  keyLight.shadow.camera.right = 4.2;
-  keyLight.shadow.camera.top = 4.2;
-  keyLight.shadow.camera.bottom = -4.2;
+  keyLight.shadow.camera.left = -4.4;
+  keyLight.shadow.camera.right = 4.4;
+  keyLight.shadow.camera.top = 4.4;
+  keyLight.shadow.camera.bottom = -4.4;
   keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 20;
-  keyLight.shadow.radius = 5;
-  keyLight.shadow.bias = -0.0004;
+  keyLight.shadow.camera.far = 22;
+  keyLight.shadow.radius = 6;
+  keyLight.shadow.bias = -0.0003;
+  keyLight.shadow.normalBias = 0.015;
   scene.add(keyLight);
 
-  const rimLight = new THREE.DirectionalLight(0xeef4ff, 0.5);
-  rimLight.position.set(-5, 4, -4.5);
+  const fillLight = new THREE.DirectionalLight(0xf0f4fa, 0.55);
+  fillLight.position.set(-5.2, 3.6, 4.0);
+  scene.add(fillLight);
+
+  const rimLight = new THREE.DirectionalLight(0xeef5ff, 0.85);
+  rimLight.position.set(-4.5, 4.8, -5.0);
   scene.add(rimLight);
 
-  // Görünür zemin yok; sadece yumuşak gölge yakalayan şeffaf düzlem
-  const shadowGeo = new THREE.PlaneGeometry(16, 16);
-  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.13, transparent: true });
+  // Görünür zemin yok; sadece yumuşak kontakt gölge yakalayan şeffaf düzlem
+  const shadowGeo = new THREE.PlaneGeometry(18, 18);
+  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.15, transparent: true });
   const shadowCatcher = new THREE.Mesh(shadowGeo, shadowMat);
   shadowCatcher.rotation.x = -Math.PI / 2;
   shadowCatcher.position.y = -1.05;
@@ -141,10 +346,46 @@ export function createScene(container) {
   controls.target.copy(DEFAULT_CAMERA_TARGET);
   controls.update();
 
+  // --- Post-Processing (src/quality.js bayrakları + FPS < 50 otomatik kapatma) ---
+  const qualityMonitor = new FpsQualityMonitor(QUALITY_CONFIG);
+  let composer = null;
+  let gtaoPass = null;
+  let bloomPass = null;
+
+  if (QUALITY_CONFIG.postProcessing) {
+    composer = new EffectComposer(renderer);
+    composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    composer.setSize(width, height);
+
+    const renderPass = new RenderPass(scene, camera);
+    composer.addPass(renderPass);
+
+    gtaoPass = new GTAOPass(scene, camera, width, height);
+    gtaoPass.output = GTAOPass.OUTPUT.Default;
+    gtaoPass.updateGtaoMaterial({
+      radius: 0.35,
+      distanceExponent: 1.0,
+      thickness: 0.6,
+      scale: 1.0,
+      samples: 8,
+      distanceFallOff: 1.0,
+      screenSpaceRadius: false
+    });
+    gtaoPass.blendIntensity = 0.36;
+    gtaoPass.enabled = qualityMonitor.state.gtao;
+    composer.addPass(gtaoPass);
+
+    bloomPass = new UnrealBloomPass(new THREE.Vector2(width, height), 0.15, 0.35, 0.92);
+    bloomPass.enabled = qualityMonitor.state.bloom;
+    composer.addPass(bloomPass);
+
+    const outputPass = new OutputPass();
+    composer.addPass(outputPass);
+  }
+
   // Kamera geçiş durumu
   let cameraTransition = null;
 
-  // Kullanıcı döndürmeye veya tekerleğe dokunduğunda otomatik geçişi hemen iptal et
   const cancelTransition = () => {
     cameraTransition = null;
     controls.enabled = true;
@@ -179,10 +420,6 @@ export function createScene(container) {
     return false;
   }
 
-  /**
-   * Hover edilen parçayı yumuşak emissive vurgusu için işaretler.
-   * @param {THREE.Object3D | null} partObject
-   */
   function setHoveredPart(partObject) {
     if (currentHoveredObject === partObject) return;
     currentHoveredObject = partObject;
@@ -191,15 +428,6 @@ export function createScene(container) {
     }
   }
 
-  /**
-   * Verilen dünya koordinatı bounding box'ını ekranda ~%fillRatio oranında sığdıracak
-   * şekilde kamerayı konumlandırır (anında veya yumuşak geçişle).
-   * @param {THREE.Box3} box
-   * @param {Object} [options]
-   * @param {number} [options.fillRatio=0.6]
-   * @param {boolean} [options.immediate=false]
-   * @param {boolean} [options.useDefaultAngle=false]
-   */
   function frameBoundingBox(box, { fillRatio = 0.6, immediate = false, useDefaultAngle = false } = {}) {
     if (!box || box.isEmpty()) return;
 
@@ -218,7 +446,6 @@ export function createScene(container) {
       dir.normalize();
     }
 
-    // Kamera eksen tabanı
     const worldUp = new THREE.Vector3(0, 1, 0);
     const right = new THREE.Vector3().crossVectors(worldUp, dir);
     if (right.lengthSq() < 0.0001) {
@@ -228,7 +455,6 @@ export function createScene(container) {
     }
     const camUp = new THREE.Vector3().crossVectors(dir, right).normalize();
 
-    // Box3'ün 8 köşesini kamera eksenlerine izdüşür
     let halfW = 0;
     let halfH = 0;
     let halfD = 0;
@@ -280,11 +506,6 @@ export function createScene(container) {
     };
   }
 
-  /**
-   * Hedef nesnenin bounding box'ına göre kamerayı yumuşakça odaklar.
-   * @param {THREE.Object3D} object3D
-   * @param {number} [fillRatio=0.6]
-   */
   function focusOnObject(object3D, fillRatio = 0.6) {
     if (!object3D) return;
     object3D.updateWorldMatrix(true, true);
@@ -292,9 +513,6 @@ export function createScene(container) {
     frameBoundingBox(box, { fillRatio });
   }
 
-  /**
-   * Kamerayı varsayılan stüdyo açısına yumuşakça döndürür.
-   */
   function resetCamera() {
     cameraTransition = {
       elapsed: 0,
@@ -311,9 +529,17 @@ export function createScene(container) {
     camera.aspect = newWidth / newHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(newWidth, newHeight);
+    if (composer) {
+      composer.setSize(newWidth, newHeight);
+    }
+    if (gtaoPass) {
+      gtaoPass.setSize(newWidth, newHeight);
+    }
+    if (bloomPass) {
+      bloomPass.setSize(newWidth, newHeight);
+    }
   }
 
-  // Hover emissive geçişlerini güncelle
   const _targetColor = new THREE.Color();
   const _highlightedMeshes = new Set();
 
@@ -366,7 +592,6 @@ export function createScene(container) {
         mat.emissive.lerp(_targetColor, lerpFactor);
         mat.emissiveIntensity += (targetIntensity - mat.emissiveIntensity) * lerpFactor;
 
-        // Vurgu tamamen söndüğünde takip kümesinden çıkar (gereksiz hesaplama önlenir)
         const dr = mat.emissive.r - origColor.r;
         const dg = mat.emissive.g - origColor.g;
         const db = mat.emissive.b - origColor.b;
@@ -384,11 +609,20 @@ export function createScene(container) {
       }
     }
 
+    // 3. Otomatik FPS kalite koruması (FPS < 50 -> GTAO, sonra post-processing kapanır)
+    const qState = qualityMonitor.tick(dt);
+    if (gtaoPass) gtaoPass.enabled = qState.gtao;
+    if (bloomPass) bloomPass.enabled = qState.bloom;
+
     controls.update();
   }
 
   function render() {
-    renderer.render(scene, camera);
+    if (composer && qualityMonitor.state.postProcessing) {
+      composer.render();
+    } else {
+      renderer.render(scene, camera);
+    }
   }
 
   function dispose() {
@@ -396,6 +630,9 @@ export function createScene(container) {
     renderer.domElement.removeEventListener('pointerdown', cancelTransition);
     renderer.domElement.removeEventListener('wheel', cancelTransition);
     controls.dispose();
+    gtaoPass?.dispose?.();
+    bloomPass?.dispose?.();
+    composer?.dispose?.();
     shadowGeo.dispose();
     shadowMat.dispose();
     envTarget.dispose();
@@ -423,19 +660,26 @@ export function createScene(container) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* Placeholder ESP32 DevKit V1 Model Üretici (1 birim = 10 mm)                */
+/* Placeholder ESP32 DevKit V1 Model Üretici (Pahlı Geometri + PBR + Serigrafi)*/
 /* -------------------------------------------------------------------------- */
 
-function makeMesh(geometry, materialParams, name = '') {
-  const mat = new THREE.MeshStandardMaterial(materialParams);
+function makeMesh(geometry, materialParams, name = '', physical = false) {
+  const mat = physical
+    ? new THREE.MeshPhysicalMaterial(materialParams)
+    : new THREE.MeshStandardMaterial(materialParams);
   const mesh = new THREE.Mesh(geometry, mat);
   if (name) mesh.name = name;
   return mesh;
 }
 
+function rbox(w, h, d, radius = 0.015, segments = 3) {
+  const r = Math.min(radius, Math.min(w, h, d) * 0.42);
+  return new RoundedBoxGeometry(w, h, d, segments, r);
+}
+
 /**
- * İleride gerçek `.glb` dosyası olmadığında kullanılan sade, orantılı
- * placeholder ESP32 DevKit geometrilerini oluşturur.
+ * İleride gerçek `.glb` dosyası olmadığında kullanılan pahlı, PBR malzemeli
+ * ve prosedürel serigrafili ESP32 DevKit V1 modelini oluşturur.
  * @param {object} partsData
  * @returns {{ rootGroup: THREE.Group, partNodes: Map<string, THREE.Object3D> }}
  */
@@ -452,26 +696,72 @@ function buildPlaceholderESP32(partsData) {
     return group;
   };
 
-  // Kök grup: esp32_devkit
   const rootGroup = new THREE.Group();
   rootGroup.name = partsData.id || 'esp32_devkit';
   partNodes.set(rootGroup.name, rootGroup);
 
-  // Ortak renk/yüzey paleti (her mesh kendi clone'unu alır)
-  const pcbMat = { color: 0x1e2228, roughness: 0.72, metalness: 0.08 };
-  const goldMat = { color: 0xd2b055, roughness: 0.28, metalness: 0.85 };
-  const icMat = { color: 0x191c21, roughness: 0.62, metalness: 0.1 };
-  const steelMat = { color: 0xc2c8cf, roughness: 0.28, metalness: 0.82 };
-  const silverLeadMat = { color: 0xd0d4d9, roughness: 0.3, metalness: 0.85 };
+  // Prosedürel dokular
+  const pcbSilkscreen = createPCBSilkscreenTexture(8);
+  const brushedRoughness = createBrushedMetalRoughnessTexture();
+  const shieldStamp = createShieldStampTexture();
 
-  // 1. Taşıyıcı PCB (28 mm x 1.6 mm x 55 mm -> 2.8 x 0.16 x 5.5)
+  // Gerçekçi ESP32 DevKit PBR malzeme paleti
+  const pcbMat = {
+    color: 0x16191d,
+    roughness: 0.7,
+    metalness: 0.06,
+    clearcoat: 0.06,
+    clearcoatRoughness: 0.65
+  };
+  const goldMat = { color: 0xe2ba52, roughness: 0.17, metalness: 0.94 };
+  const steelMat = { color: 0xcfd4da, roughness: 0.2, metalness: 0.92 };
+  const silverLeadMat = { color: 0xd8dce1, roughness: 0.22, metalness: 0.9 };
+  const brushedCanMat = {
+    color: 0xc8cdd4,
+    roughness: 0.34,
+    metalness: 0.88,
+    roughnessMap: brushedRoughness
+  };
+  const icEpoxyMat = {
+    color: 0x17191d,
+    roughness: 0.42,
+    metalness: 0.08,
+    clearcoat: 0.24,
+    clearcoatRoughness: 0.32
+  };
+  const glossyPlasticMat = {
+    color: 0x181b1f,
+    roughness: 0.36,
+    metalness: 0.04,
+    clearcoat: 0.3,
+    clearcoatRoughness: 0.28
+  };
+
+  // 1. Taşıyıcı PCB (28 mm x 1.6 mm x 55 mm -> pahlı + serigrafi üst yüzey)
   const pcbGroup = registerGroup('pcb_board', rootGroup, [0, 0, 0]);
-  const pcbMesh = makeMesh(new THREE.BoxGeometry(2.8, 0.16, 5.5), pcbMat, 'pcb_substrate');
+  const pcbMesh = makeMesh(rbox(2.8, 0.16, 5.5, 0.035, 3), pcbMat, 'pcb_substrate', true);
   pcbGroup.add(pcbMesh);
 
-  // Köşe montaj delik halkaları (altın ped)
-  const padGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.166, 18);
-  const holeGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.172, 16);
+  // Üst serigrafi katmanı (GPIO etiketleri, "ESP32", "DEVKIT V1", izler)
+  const silkPlane = makeMesh(
+    new THREE.PlaneGeometry(2.74, 5.44),
+    {
+      map: pcbSilkscreen,
+      roughness: 0.72,
+      metalness: 0.05,
+      polygonOffset: true,
+      polygonOffsetFactor: -1,
+      polygonOffsetUnits: -1
+    },
+    'pcb_silkscreen'
+  );
+  silkPlane.rotation.x = -Math.PI / 2;
+  silkPlane.position.y = 0.0808;
+  pcbGroup.add(silkPlane);
+
+  // Köşe montaj delik halkaları (yüksek segmentli silindir)
+  const padGeo = new THREE.CylinderGeometry(0.14, 0.14, 0.164, 32);
+  const holeGeo = new THREE.CylinderGeometry(0.075, 0.075, 0.172, 32);
   const corners = [
     [-1.18, 0, -2.53],
     [1.18, 0, -2.53],
@@ -489,23 +779,22 @@ function buildPlaceholderESP32(partsData) {
   // 2. ESP-WROOM-32 Ana Modül (ve alt parçaları)
   const mainModule = registerGroup('main_module', rootGroup, [0, 0.08, -1.35]);
   const modBase = makeMesh(
-    new THREE.BoxGeometry(1.8, 0.08, 2.55),
-    { color: 0x252b33, roughness: 0.68, metalness: 0.1 },
+    rbox(1.8, 0.08, 2.55, 0.015, 2),
+    { color: 0x1e242a, roughness: 0.68, metalness: 0.08 },
     'module_substrate'
   );
   modBase.position.set(0, 0.04, 0);
   mainModule.add(modBase);
 
-  // 2a. PCB Anten (modül üst kenarında meander izler)
+  // 2a. PCB Anten
   const antennaGroup = registerGroup('pcb_antenna', mainModule, [0, 0.085, -0.96]);
-  const antSub = makeMesh(new THREE.BoxGeometry(1.8, 0.03, 0.62), {
-    color: 0x21272e,
+  const antSub = makeMesh(rbox(1.8, 0.03, 0.62, 0.008, 2), {
+    color: 0x1b2026,
     roughness: 0.72,
-    metalness: 0.08
+    metalness: 0.06
   });
   antennaGroup.add(antSub);
 
-  // Meander mikroşerit bakır/altın çizgileri
   const tracePositions = [
     [-0.64, 0.02, 0.02, 0.055, 0.012, 0.44],
     [-0.48, 0.02, -0.18, 0.36, 0.012, 0.055],
@@ -518,99 +807,84 @@ function buildPlaceholderESP32(partsData) {
     [0.64, 0.02, 0.02, 0.055, 0.012, 0.44]
   ];
   for (const [tx, ty, tz, tw, th, td] of tracePositions) {
-    const bar = makeMesh(new THREE.BoxGeometry(tw, th, td), {
-      color: 0xc9a24d,
-      roughness: 0.28,
-      metalness: 0.85
-    });
+    const bar = makeMesh(rbox(tw, th, td, 0.003, 1), goldMat);
     bar.position.set(tx, ty, tz);
     antennaGroup.add(bar);
   }
 
   // 2b. ESP32-D0WDQ6 SoC
   const socGroup = registerGroup('esp32_soc', mainModule, [0.0, 0.12, 0.28]);
-  const socBody = makeMesh(new THREE.BoxGeometry(0.56, 0.08, 0.56), {
-    color: 0x181a1e,
-    roughness: 0.56,
-    metalness: 0.12
-  });
+  const socBody = makeMesh(rbox(0.56, 0.08, 0.56, 0.012, 2), icEpoxyMat, '', true);
   const socMark = makeMesh(new THREE.BoxGeometry(0.32, 0.008, 0.32), {
-    color: 0x2f333a,
-    roughness: 0.78,
-    metalness: 0.05
+    color: 0x383d46,
+    roughness: 0.72,
+    metalness: 0.08
   });
   socMark.position.set(0, 0.044, 0);
   socGroup.add(socBody, socMark);
 
   // 2c. SPI Flash Bellek (4 MB)
   const flashGroup = registerGroup('flash_chip', mainModule, [-0.46, 0.12, -0.22]);
-  const flashBody = makeMesh(new THREE.BoxGeometry(0.4, 0.09, 0.34), {
-    color: 0x1d2026,
-    roughness: 0.58,
-    metalness: 0.1
-  });
+  const flashBody = makeMesh(rbox(0.4, 0.09, 0.34, 0.012, 2), icEpoxyMat, '', true);
   flashGroup.add(flashBody);
   for (const side of [-1, 1]) {
-    const leadStrip = makeMesh(new THREE.BoxGeometry(0.36, 0.025, 0.05), silverLeadMat);
+    const leadStrip = makeMesh(rbox(0.36, 0.025, 0.05, 0.006, 1), silverLeadMat);
     leadStrip.position.set(0, -0.028, side * 0.185);
     flashGroup.add(leadStrip);
   }
 
   // 2d. 40 MHz Kristal Osilatör
   const crystalGroup = registerGroup('crystal_40mhz', mainModule, [0.48, 0.12, -0.2]);
-  const crystalBody = makeMesh(new THREE.BoxGeometry(0.28, 0.08, 0.22), {
-    color: 0xc8cdd3,
-    roughness: 0.24,
-    metalness: 0.85
-  });
+  const crystalBody = makeMesh(rbox(0.28, 0.08, 0.22, 0.014, 2), steelMat, '', true);
   crystalGroup.add(crystalBody);
 
-  // 2e. İçi boş 5 duvarlı EMI Koruma Kapağı (Shield Can)
+  // 2e. İçi boş 5 duvarlı fırçalı metal EMI Koruma Kapağı (Shield Can)
   const shieldGroup = registerGroup('shield_can', mainModule, [0, 0.08, 0.28]);
-  const canMat = { color: 0xbfc5cc, roughness: 0.3, metalness: 0.78 };
   const canW = 1.64;
   const canD = 1.78;
   const canH = 0.3;
-  const wallT = 0.04;
+  const wallT = 0.042;
 
-  const canTop = makeMesh(new THREE.BoxGeometry(canW, wallT, canD), canMat);
+  const canTop = makeMesh(rbox(canW, wallT, canD, 0.014, 2), brushedCanMat, '', true);
   canTop.position.set(0, canH, 0);
-  const canFront = makeMesh(new THREE.BoxGeometry(canW, canH, wallT), canMat);
+  const canFront = makeMesh(rbox(canW, canH, wallT, 0.008, 2), brushedCanMat, '', true);
   canFront.position.set(0, canH / 2, canD / 2 - wallT / 2);
-  const canBack = makeMesh(new THREE.BoxGeometry(canW, canH, wallT), canMat);
+  const canBack = makeMesh(rbox(canW, canH, wallT, 0.008, 2), brushedCanMat, '', true);
   canBack.position.set(0, canH / 2, -canD / 2 + wallT / 2);
-  const canLeft = makeMesh(new THREE.BoxGeometry(wallT, canH, canD - wallT * 2), canMat);
+  const canLeft = makeMesh(rbox(wallT, canH, canD - wallT * 2, 0.008, 2), brushedCanMat, '', true);
   canLeft.position.set(-canW / 2 + wallT / 2, canH / 2, 0);
-  const canRight = makeMesh(new THREE.BoxGeometry(wallT, canH, canD - wallT * 2), canMat);
+  const canRight = makeMesh(rbox(wallT, canH, canD - wallT * 2, 0.008, 2), brushedCanMat, '', true);
   canRight.position.set(canW / 2 - wallT / 2, canH / 2, 0);
-  // Üst yüzde zarif baskı efekti (ince koyu çizgi)
-  const canStamp = makeMesh(new THREE.BoxGeometry(0.76, 0.008, 0.22), {
-    color: 0x9aa2ab,
-    roughness: 0.45,
-    metalness: 0.4
+
+  // Üst lazer baskı (ESP-WROOM-32 + Wi-Fi ikonu)
+  const stampPlane = makeMesh(new THREE.PlaneGeometry(1.42, 1.42), {
+    map: shieldStamp,
+    transparent: true,
+    roughness: 0.55,
+    metalness: 0.25,
+    polygonOffset: true,
+    polygonOffsetFactor: -1
   });
-  canStamp.position.set(0, canH + wallT / 2 + 0.004, 0);
-  shieldGroup.add(canTop, canFront, canBack, canLeft, canRight, canStamp);
+  stampPlane.rotation.x = -Math.PI / 2;
+  stampPlane.position.set(0, canH + wallT / 2 + 0.002, 0);
+  stampPlane.userData.noShadowCaster = true;
+  shieldGroup.add(canTop, canFront, canBack, canLeft, canRight, stampPlane);
 
   // 3. USB-UART Köprü Çipi (CP2102)
   const uartGroup = registerGroup('usb_uart', rootGroup, [0, 0.125, 1.08]);
-  const uartRim = makeMesh(new THREE.BoxGeometry(0.56, 0.025, 0.56), silverLeadMat);
+  const uartRim = makeMesh(rbox(0.56, 0.025, 0.56, 0.006, 1), silverLeadMat);
   uartRim.position.set(0, -0.032, 0);
-  const uartBody = makeMesh(new THREE.BoxGeometry(0.5, 0.09, 0.5), icMat);
+  const uartBody = makeMesh(rbox(0.5, 0.09, 0.5, 0.012, 2), icEpoxyMat, '', true);
   uartGroup.add(uartRim, uartBody);
 
   // 4. 3.3V Voltaj Regülatörü (AMS1117 — SOT-223)
   const regGroup = registerGroup('voltage_regulator', rootGroup, [-0.68, 0.145, 1.82]);
-  const regBody = makeMesh(new THREE.BoxGeometry(0.52, 0.13, 0.36), icMat);
-  const regTab = makeMesh(new THREE.BoxGeometry(0.28, 0.04, 0.18), {
-    color: 0xc7ccd1,
-    roughness: 0.26,
-    metalness: 0.85
-  });
+  const regBody = makeMesh(rbox(0.52, 0.13, 0.36, 0.016, 2), icEpoxyMat, '', true);
+  const regTab = makeMesh(rbox(0.28, 0.04, 0.18, 0.008, 2), steelMat);
   regTab.position.set(0, -0.045, -0.22);
   regGroup.add(regBody, regTab);
   for (const lx of [-0.17, 0, 0.17]) {
-    const leg = makeMesh(new THREE.BoxGeometry(0.06, 0.035, 0.14), silverLeadMat);
+    const leg = makeMesh(rbox(0.06, 0.035, 0.14, 0.006, 1), silverLeadMat);
     leg.position.set(lx, -0.045, 0.21);
     regGroup.add(leg);
   }
@@ -618,114 +892,103 @@ function buildPlaceholderESP32(partsData) {
   // 5. Micro-USB Portu (kılıf + kontak dili alt parçaları)
   const usbPort = registerGroup('usb_port', rootGroup, [0, 0.22, 2.52]);
 
-  // 5a. Dış metal kılıf (4 duvarlı içi boş yapı)
   const usbShell = registerGroup('usb_shell', usbPort, [0, 0, 0]);
   const shW = 0.76;
   const shH = 0.28;
   const shD = 0.56;
   const shT = 0.038;
 
-  const shTop = makeMesh(new THREE.BoxGeometry(shW, shT, shD), steelMat);
+  const shTop = makeMesh(rbox(shW, shT, shD, 0.01, 2), steelMat, '', true);
   shTop.position.set(0, shH / 2 - shT / 2, 0);
-  const shBottom = makeMesh(new THREE.BoxGeometry(shW, shT, shD), steelMat);
+  const shBottom = makeMesh(rbox(shW, shT, shD, 0.01, 2), steelMat, '', true);
   shBottom.position.set(0, -shH / 2 + shT / 2, 0);
-  const shLeft = makeMesh(new THREE.BoxGeometry(shT, shH - shT * 2, shD), steelMat);
+  const shLeft = makeMesh(rbox(shT, shH - shT * 2, shD, 0.008, 2), steelMat, '', true);
   shLeft.position.set(-shW / 2 + shT / 2, 0, 0);
-  const shRight = makeMesh(new THREE.BoxGeometry(shT, shH - shT * 2, shD), steelMat);
+  const shRight = makeMesh(rbox(shT, shH - shT * 2, shD, 0.008, 2), steelMat, '', true);
   shRight.position.set(shW / 2 - shT / 2, 0, 0);
-  const shBack = makeMesh(new THREE.BoxGeometry(shW - shT * 2, shH - shT * 2, shT), steelMat);
+  const shBack = makeMesh(rbox(shW - shT * 2, shH - shT * 2, shT, 0.008, 2), steelMat, '', true);
   shBack.position.set(0, 0, -shD / 2 + shT / 2);
   usbShell.add(shTop, shBottom, shLeft, shRight, shBack);
 
-  // 5b. İç kontak dili ve 5 altın pin
   const usbTongue = registerGroup('usb_tongue', usbPort, [0, 0, 0]);
-  const tongueBody = makeMesh(new THREE.BoxGeometry(0.46, 0.055, 0.42), {
-    color: 0x22252a,
-    roughness: 0.65,
-    metalness: 0.08
-  });
+  const tongueBody = makeMesh(rbox(0.46, 0.055, 0.42, 0.01, 2), glossyPlasticMat, '', true);
   tongueBody.position.set(0, 0, 0.01);
   usbTongue.add(tongueBody);
   for (let i = -2; i <= 2; i++) {
-    const contact = makeMesh(new THREE.BoxGeometry(0.042, 0.014, 0.34), {
-      color: 0xd4af37,
-      roughness: 0.25,
-      metalness: 0.9
-    });
+    const contact = makeMesh(rbox(0.042, 0.014, 0.34, 0.003, 1), goldMat);
     contact.position.set(i * 0.08, 0.032, 0.03);
     usbTongue.add(contact);
   }
 
-  // 6. BOOT Butonu (sağ ön)
-  const bootGroup = registerGroup('boot_button', rootGroup, [0.68, 0.135, 2.36]);
-  const bootBase = makeMesh(new THREE.BoxGeometry(0.32, 0.09, 0.24), {
-    color: 0xdcdcd6,
-    roughness: 0.55,
-    metalness: 0.08
-  });
-  const bootCap = makeMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 16), {
-    color: 0x2a2d32,
-    roughness: 0.48,
-    metalness: 0.1
-  });
-  bootCap.position.set(0, 0.065, 0);
-  bootGroup.add(bootBase, bootCap);
+  // 6 & 7. BOOT ve EN Butonları (hafif parlak plastik başlık, 28 segment)
+  const buildButton = (id, xPos) => {
+    const btnGroup = registerGroup(id, rootGroup, [xPos, 0.135, 2.36]);
+    const base = makeMesh(
+      rbox(0.32, 0.09, 0.24, 0.014, 2),
+      { color: 0xe6e5df, roughness: 0.4, metalness: 0.04, clearcoat: 0.18 },
+      '',
+      true
+    );
+    const cap = makeMesh(
+      new THREE.CylinderGeometry(0.075, 0.078, 0.08, 28),
+      glossyPlasticMat,
+      '',
+      true
+    );
+    cap.position.set(0, 0.065, 0);
+    btnGroup.add(base, cap);
+  };
+  buildButton('boot_button', 0.68);
+  buildButton('en_button', -0.68);
 
-  // 7. EN (Reset) Butonu (sol ön)
-  const enGroup = registerGroup('en_button', rootGroup, [-0.68, 0.135, 2.36]);
-  const enBase = makeMesh(new THREE.BoxGeometry(0.32, 0.09, 0.24), {
-    color: 0xdcdcd6,
-    roughness: 0.55,
-    metalness: 0.08
-  });
-  const enCap = makeMesh(new THREE.CylinderGeometry(0.075, 0.075, 0.08, 16), {
-    color: 0x2a2d32,
-    roughness: 0.48,
-    metalness: 0.1
-  });
-  enCap.position.set(0, 0.065, 0);
-  enGroup.add(enBase, enCap);
-
-  // 8. Durum LED'leri (PWR kırmızı + GPIO2 mavi)
+  // 8. Durum LED'leri (ince bloom alacak şekilde dengeli emissive)
   const ledGroup = registerGroup('status_led', rootGroup, [0.58, 0.115, 1.52]);
-  const ledBaseGeo = new THREE.BoxGeometry(0.16, 0.05, 0.1);
-  const ledLensGeo = new THREE.BoxGeometry(0.1, 0.04, 0.085);
+  const ledBaseGeo = rbox(0.16, 0.05, 0.1, 0.008, 2);
+  const ledLensGeo = rbox(0.1, 0.04, 0.085, 0.008, 2);
 
-  const pwrBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.5, metalness: 0.05 });
+  const pwrBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.45, metalness: 0.04 });
   pwrBase.position.set(-0.11, 0, 0);
-  const pwrLens = makeMesh(ledLensGeo, {
-    color: 0xe63946,
-    emissive: 0xe63946,
-    emissiveIntensity: 0.45,
-    roughness: 0.25,
-    metalness: 0.05
-  });
+  const pwrLens = makeMesh(
+    ledLensGeo,
+    {
+      color: 0xff3b47,
+      emissive: 0xff2a38,
+      emissiveIntensity: 1.35,
+      roughness: 0.18,
+      metalness: 0.02,
+      clearcoat: 0.65
+    },
+    '',
+    true
+  );
   pwrLens.position.set(-0.11, 0.035, 0);
 
-  const gpioBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.5, metalness: 0.05 });
+  const gpioBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.45, metalness: 0.04 });
   gpioBase.position.set(0.11, 0, 0);
-  const gpioLens = makeMesh(ledLensGeo, {
-    color: 0x2563eb,
-    emissive: 0x2563eb,
-    emissiveIntensity: 0.35,
-    roughness: 0.25,
-    metalness: 0.05
-  });
+  const gpioLens = makeMesh(
+    ledLensGeo,
+    {
+      color: 0x3b82f6,
+      emissive: 0x2563eb,
+      emissiveIntensity: 1.2,
+      roughness: 0.18,
+      metalness: 0.02,
+      clearcoat: 0.65
+    },
+    '',
+    true
+  );
   gpioLens.position.set(0.11, 0.035, 0);
   ledGroup.add(pwrBase, pwrLens, gpioBase, gpioLens);
 
-  // 9 & 10. Sol ve Sağ 15 Pinli Header Satırları
+  // 9 & 10. Sol ve Sağ 15 Pinli Header Satırları (pahlı plastik + 16 segment altın pinler)
   const buildPinHeader = (id, xPos) => {
     const headerGroup = registerGroup(id, rootGroup, [xPos, -0.02, 0.25]);
-    const plasticRail = makeMesh(new THREE.BoxGeometry(0.24, 0.24, 3.82), {
-      color: 0x1b1d20,
-      roughness: 0.68,
-      metalness: 0.08
-    });
+    const plasticRail = makeMesh(rbox(0.24, 0.24, 3.82, 0.02, 2), glossyPlasticMat, '', true);
     plasticRail.position.set(0, -0.18, 0);
     headerGroup.add(plasticRail);
 
-    const pinGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.66, 8);
+    const pinGeo = new THREE.CylinderGeometry(0.024, 0.024, 0.66, 16);
     const pinCount = 15;
     const spacing = 0.254;
     const startZ = -((pinCount - 1) * spacing) / 2;
