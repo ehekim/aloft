@@ -1,0 +1,111 @@
+{
+  "id": "esp32_devkit",
+  "ad": "ESP32 DevKit V1",
+  "aciklama": "Wi-Fi ve Bluetooth destekli, çift çekirdekli ESP32 geliştirme kartı.",
+  "cocuklar": [
+    {
+      "id": "pcb_board",
+      "ad": "Taşıyıcı PCB",
+      "aciklama": "Tüm bileşenleri, güç hatlarını ve GPIO yollarını birleştiren çift katmanlı devre kartı.",
+      "cocuklar": []
+    },
+    {
+      "id": "main_module",
+      "ad": "ESP-WROOM-32 Ana Modül",
+      "aciklama": "Çift çekirdekli Xtensa LX6 işlemci, Wi-Fi ve Bluetooth kablosuz birimini barındıran ana RF modülü.",
+      "cocuklar": [
+        {
+          "id": "shield_can",
+          "ad": "EMI Koruma Kapağı (Shield Can)",
+          "aciklama": "RF devresini elektromanyetik parazitlerden yalıtan metal koruma kafesi.",
+          "cocuklar": []
+        },
+        {
+          "id": "esp32_soc",
+          "ad": "ESP32-D0WDQ6 SoC",
+          "aciklama": "240 MHz hızında çift çekirdekli işlemci ve dahili 2.4 GHz Wi-Fi/BLE radyosu.",
+          "cocuklar": []
+        },
+        {
+          "id": "flash_chip",
+          "ad": "SPI Flash Bellek (4 MB)",
+          "aciklama": "Kullanıcı yazılımını, dosya sistemini ve yapılandırma verilerini saklayan kalıcı bellek.",
+          "cocuklar": []
+        },
+        {
+          "id": "crystal_40mhz",
+          "ad": "40 MHz Kristal Osilatör",
+          "aciklama": "İşlemci saat sinyali ve RF taşıyıcı frekansı için hassas referans osilatör.",
+          "cocuklar": []
+        },
+        {
+          "id": "pcb_antenna",
+          "ad": "2.4 GHz PCB Anten",
+          "aciklama": "Wi-Fi ve Bluetooth sinyallerini iletip alan karta gömülü meander mikroşerit anten.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "usb_uart",
+      "ad": "USB-UART Köprü Çipi (CP2102)",
+      "aciklama": "USB verisini ESP32'nin seri (UART) arayüzüne dönüştüren programlama ve hata ayıklama çipi.",
+      "cocuklar": []
+    },
+    {
+      "id": "voltage_regulator",
+      "ad": "3.3V Voltaj Regülatörü (AMS1117)",
+      "aciklama": "5V giriş gerilimini ESP32 için kararlı 3.3V çalışma voltajına düşüren doğrusal regülatör.",
+      "cocuklar": []
+    },
+    {
+      "id": "usb_port",
+      "ad": "Micro-USB Portu",
+      "aciklama": "Karta 5V besleme sağlayan ve bilgisayar ile seri haberleşme kuran bağlantı soketi.",
+      "cocuklar": [
+        {
+          "id": "usb_shell",
+          "ad": "Metal Koruma Kılıfı",
+          "aciklama": "Soketi mekanik zorlanmalara ve elektrostatik boşalmaya karşı koruyan dış şasi.",
+          "cocuklar": []
+        },
+        {
+          "id": "usb_tongue",
+          "ad": "Kontak Dili ve Pinler",
+          "aciklama": "VBUS, D-, D+, ID ve GND hatlarını taşıyan 5 pinli iç bağlantı birimi.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "boot_button",
+      "ad": "BOOT Butonu",
+      "aciklama": "GPIO0 pinini toprağa çekerek ESP32'yi yazılım yükleme (bootloader) moduna alır.",
+      "cocuklar": []
+    },
+    {
+      "id": "en_button",
+      "ad": "EN (Reset) Butonu",
+      "aciklama": "CHIP_PU hattını sıfırlayarak mikrodenetleyiciyi yeniden başlatan donanım butonu.",
+      "cocuklar": []
+    },
+    {
+      "id": "status_led",
+      "ad": "Durum LED'leri (PWR / GPIO2)",
+      "aciklama": "Güç durumunu ve GPIO2 üzerinden kullanıcı tanımlı sinyal çıkışını gösteren SMD LED göstergeleri.",
+      "cocuklar": []
+    },
+    {
+      "id": "pin_header_left",
+      "ad": "Sol Pin Header Satırı",
+      "aciklama": "Güç, analog giriş ve genel amaçlı G/Ç (GPIO) bağlantıları sunan 15 pinli başlık.",
+      "cocuklar": []
+    },
+    {
+      "id": "pin_header_right",
+      "ad": "Sağ Pin Header Satırı",
+      "aciklama": "SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli başlık.",
+      "cocuklar": []
+    }
+  ]
+}

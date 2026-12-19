@@ -1,0 +1,322 @@
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body,
+#app {
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: #f2f0eb;
+  color: #1e1e1c;
+  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+#app {
+  position: relative;
+}
+
+#app canvas {
+  display: block;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+/* --- HUD (Ekran Üstü Minimal Kontroller) --- */
+.hud {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 20;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 24px 28px 20px;
+}
+
+.hud-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: flex-start;
+}
+
+.hud-title {
+  font-size: 20px;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: #1e1e1c;
+}
+
+.hud-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.breadcrumb {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 30, 28, 0.09);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  font-size: 12px;
+  font-weight: 400;
+  color: #4a4a45;
+  pointer-events: auto;
+}
+
+.breadcrumb-item {
+  background: none;
+  border: none;
+  padding: 0;
+  font: inherit;
+  color: #4a4a45;
+  cursor: pointer;
+  transition: color 0.18s ease;
+}
+
+.breadcrumb-item:hover {
+  color: #1e1e1c;
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.breadcrumb-item.is-current {
+  color: #1e1e1c;
+  font-weight: 500;
+  cursor: default;
+  text-decoration: none;
+}
+
+.breadcrumb-sep {
+  color: rgba(30, 30, 28, 0.32);
+  user-select: none;
+}
+
+.state-badge {
+  padding: 5px 11px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.72);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 30, 28, 0.09);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  color: #3b7ea1;
+}
+
+.hud-controls {
+  align-self: center;
+  margin-top: auto;
+  margin-bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  pointer-events: auto;
+}
+
+.hud-btn {
+  appearance: none;
+  padding: 10px 20px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.78);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 30, 28, 0.1);
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.05);
+  font-family: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e1e1c;
+  cursor: pointer;
+  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
+}
+
+.hud-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.94);
+  border-color: rgba(30, 30, 28, 0.22);
+  transform: translateY(-1px);
+}
+
+.hud-btn:active:not(:disabled) {
+  transform: translateY(0);
+}
+
+.hud-btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.hud-btn.is-active {
+  background: rgba(30, 30, 28, 0.88);
+  color: #f8f7f3;
+  border-color: rgba(30, 30, 28, 0.9);
+}
+
+.hud-btn-secondary {
+  color: #3b7ea1;
+  border-color: rgba(59, 126, 161, 0.28);
+}
+
+.hud-btn-secondary:hover:not(:disabled) {
+  border-color: rgba(59, 126, 161, 0.55);
+}
+
+.hud-btn[hidden] {
+  display: none;
+}
+
+.hud-hint {
+  align-self: center;
+  font-size: 11px;
+  font-weight: 300;
+  letter-spacing: 0.01em;
+  color: rgba(30, 30, 28, 0.52);
+  text-align: center;
+}
+
+/* --- CSS2DRenderer Hover Bilgi Kartı --- */
+.part-label,
+.part-label * {
+  pointer-events: none;
+}
+
+.part-label {
+  position: relative;
+  width: 0;
+  height: 0;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.part-label[data-visible='true'] {
+  opacity: 1;
+}
+
+.part-label-dot {
+  position: absolute;
+  left: -3px;
+  top: -3px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #2c3e50;
+  box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.9);
+}
+
+.part-label-leader {
+  position: absolute;
+  left: 0;
+  bottom: 0;
+  width: 84px;
+  height: 56px;
+  overflow: visible;
+}
+
+.part-label-leader polyline {
+  stroke: rgba(30, 30, 28, 0.45);
+  stroke-width: 1.25;
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.part-label-card {
+  position: absolute;
+  left: 82px;
+  bottom: 26px;
+  width: 240px;
+  padding: 10px 13px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(30, 30, 28, 0.1);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.08);
+  animation: cardFloat 3.2s ease-in-out infinite;
+}
+
+.part-label-title {
+  font-size: 13px;
+  font-weight: 500;
+  color: #1e1e1c;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  margin-bottom: 4px;
+}
+
+.part-label-desc {
+  font-size: 11.5px;
+  font-weight: 300;
+  color: #4a4a45;
+  line-height: 1.45;
+}
+
+.part-label-badge {
+  display: inline-block;
+  margin-top: 7px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(59, 126, 161, 0.12);
+  color: #2c6482;
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+}
+
+.part-label-badge[hidden] {
+  display: none;
+}
+
+/* Sağ kenara yakın etiketlerde kartı sola çevir */
+.part-label.flip-left .part-label-leader {
+  left: auto;
+  right: 0;
+  transform: scaleX(-1);
+}
+
+.part-label.flip-left .part-label-card {
+  left: auto;
+  right: 82px;
+}
+
+@keyframes cardFloat {
+  0%,
+  100% {
+    transform: translateY(0px);
+  }
+  50% {
+    transform: translateY(-4px);
+  }
+}
+
+@media (max-width: 640px) {
+  .hud {
+    padding: 16px;
+  }
+
+  .part-label-card {
+    width: 195px;
+  }
+
+  .hud-hint {
+    font-size: 10px;
+  }
+}
