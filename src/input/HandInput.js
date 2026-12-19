@@ -12,18 +12,18 @@ const HAND_CONNECTIONS = [
   [5, 9], [9, 13], [13, 17] // Avuç içi kemeri
 ];
 
+const FINGERTIP_INDICES = new Set([4, 8, 12, 16, 20]);
 const GESTURE_LIST = ['POINT', 'PINCH', 'OPEN_PALM', 'FIST'];
+const HAND_SLOTS = ['right', 'left'];
 
 const GESTURE_LABELS_TR = {
   NONE: 'Beklemede',
   POINT: 'İşaret (Hover)',
-  PINCH: 'Pinch (Seç / Döndür)',
+  PINCH: 'Pinch (Seç / Çevir)',
   OPEN_PALM: 'Açık Avuç (Patlat)',
   FIST: 'Yumruk (Topla)',
   ZOOM: 'İki El Zoom'
 };
-
-const HAND_SLOTS = ['right', 'left'];
 
 function clamp(value, min, max) {
   return Math.min(max, Math.max(min, value));
@@ -62,8 +62,26 @@ function scoreOpen(value, closed, open) {
   return clamp01((value - closed) / (open - closed));
 }
 
+function percentile(values, p) {
+  if (!values || values.length === 0) return 0;
+  const sorted = [...values].sort((a, b) => a - b);
+  const idx = Math.min(sorted.length - 1, Math.max(0, Math.ceil((p / 100) * sorted.length) - 1));
+  return sorted[idx];
+}
+
+function rmsDelta(points) {
+  if (points.length < 2) return 0;
+  let sumSq = 0;
+  for (let i = 1; i < points.length; i++) {
+    const dx = points[i].x - points[i - 1].x;
+    const dy = points[i].y - points[i - 1].y;
+    sumSq += dx * dx + dy * dy;
+  }
+  return Math.sqrt(sumSq / (points.length - 1));
+}
+
 /* -------------------------------------------------------------------------- */
-/* One Euro Filter (2D yumuşatma — imleç ve iskelet çizimi için)              */
+/* Saf Yardımcılar (birim testlerde doğrudan kullanılır)                      */
 /* -------------------------------------------------------------------------- */
 
 function smoothingFactor(teSec, cutoffHz) {
@@ -76,7 +94,7 @@ function exponentialSmoothing(alpha, current, previous) {
 }
 
 export class OneEuroFilter {
-  constructor(minCutoff = 1.8, beta = 0.06, dCutoff = 1.0) {
+  constructor(minCutoff = 1.8, beta = 0.6, dCutoff = 1.0) {
     this.minCutoff = minCutoff;
     this.beta = beta;
     this.dCutoff = dCutoff;
@@ -108,6 +126,10 @@ export class OneEuroFilter {
     return xHat;
   }
 
+  getVelocity() {
+    return this._dxPrev;
+  }
+
   reset() {
     this._xPrev = null;
     this._dxPrev = 0;
@@ -127,11 +149,18 @@ class LandmarkFilter2D {
     );
   }
 
-  filter(landmarks, timestampMs) {
+  filter(landmarks, videoTimeMs) {
     return landmarks.map((lm, i) => ({
-      x: this.filtersX[i].filter(lm.x, timestampMs),
-      y: this.filtersY[i].filter(lm.y, timestampMs)
+      x: this.filtersX[i].filter(lm.x, videoTimeMs),
+      y: this.filtersY[i].filter(lm.y, videoTimeMs)
     }));
+  }
+
+  getVelocity(index) {
+    return {
+      x: this.filtersX[index].getVelocity(),
+      y: this.filtersY[index].getVelocity()
+    };
   }
 
   reset() {
@@ -141,11 +170,6 @@ class LandmarkFilter2D {
     }
   }
 }
-
-/* -------------------------------------------------------------------------- */
-/* Saf 3B Metrik Jest Sınıflandırıcı (result.worldLandmarks)                  */
-/* Avuç içi, el sırtı ve eğik açılarda rotasyondan bağımsız çalışır.          */
-/* -------------------------------------------------------------------------- */
 
 function fingerOpenScore3D(lm, mcpIdx, pipIdx, tipIdx, cfg) {
   const wrist = lm[0];
@@ -161,12 +185,8 @@ function fingerOpenScore3D(lm, mcpIdx, pipIdx, tipIdx, cfg) {
 }
 
 /**
- * 21 adet metrik 3B world landmark noktasından parmak açıklıklarını ve
- * tüm jestlerin anlık güven değerlerini ([0..1]) hesaplar.
- *
- * @param {Array<{x: number, y: number, z?: number}>} lm
- * @param {boolean} [wasPinching=false]
- * @param {typeof HAND_CONFIG} [cfg=HAND_CONFIG]
+ * 21 adet metrik 3B world landmark noktasından jest sınıflandırması yapar.
+ * Avuç içi, el sırtı ve eğik açılarda aynı şekilde çalışır.
  */
 export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
   const wrist = lm[0];
@@ -192,7 +212,6 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
   const r = ring.open;
   const p = pinky.open;
 
-  // 3B metrik pinch oranı (yumruk korumalı + histerezisli)
   const pinchRatio = dist3D(lm[4], lm[8]) / handSize3D;
   const isFistShape = i < 0.28 && m < 0.28 && r < 0.28 && p < 0.28;
 
@@ -203,7 +222,6 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
     isPinching = pinchRatio < cfg.pinchCloseThreshold && !isFistShape;
   }
 
-  // Anlık güven değerleri ([0..1])
   const pinchRange = Math.max(cfg.pinchOpenThreshold - cfg.pinchCloseThreshold, 0.05);
   const pinchRaw = clamp01(1 - (pinchRatio - cfg.pinchCloseThreshold) / (pinchRange * 1.6));
   const pinchConf = isFistShape && !wasPinching ? pinchRaw * 0.2 : pinchRaw;
@@ -223,7 +241,6 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
     FIST: fistConf
   };
 
-  // Baskın jest seçimi (öncelik sırası)
   let gesture = 'NONE';
   if (isPinching) {
     gesture = 'PINCH';
@@ -250,6 +267,225 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
   };
 }
 
+/**
+ * İki el yakınlaştırma/uzaklaştırma + hafif pan durum makinesi.
+ * - Her iki el PINCH veya FIST (tutma) durumundayken 150ms sonra aktif olur.
+ * - Tek el bıraktığında 200ms toleransla aktif kalır.
+ * - Mesafe oranı kamerayı [minDistance, maxDistance] içinde ölçekler.
+ */
+export class TwoHandZoomStateMachine {
+  constructor(cfg = HAND_CONFIG) {
+    this.cfg = cfg;
+    this.active = false;
+    this.armStartMs = null;
+    this.graceStartMs = null;
+    this.armProgress = 0;
+
+    this.startDist = 0;
+    this.startCamDist = 0;
+    this.currentCamDist = 0;
+    this.prevMid = null;
+  }
+
+  /**
+   * @param {Object} params
+   * @param {boolean} params.rightGrabbing
+   * @param {boolean} params.leftGrabbing
+   * @param {{x: number, y: number} | null} params.rightPos
+   * @param {{x: number, y: number} | null} params.leftPos
+   * @param {number} params.camDist
+   * @param {number} params.minDistance
+   * @param {number} params.maxDistance
+   * @param {number} params.nowMs
+   */
+  update({
+    rightGrabbing,
+    leftGrabbing,
+    rightPos,
+    leftPos,
+    camDist,
+    minDistance,
+    maxDistance,
+    nowMs
+  }) {
+    const bothVisible = Boolean(rightPos && leftPos);
+    const bothGrabbing = bothVisible && rightGrabbing && leftGrabbing;
+    const eitherGrabbing = bothVisible && (rightGrabbing || leftGrabbing);
+
+    if (!this.active) {
+      if (bothGrabbing) {
+        if (this.armStartMs === null) {
+          this.armStartMs = nowMs;
+        }
+        const elapsed = nowMs - this.armStartMs;
+        this.armProgress = clamp01(elapsed / this.cfg.twoHandZoomHoldMs);
+        if (elapsed >= this.cfg.twoHandZoomHoldMs) {
+          const dist = Math.max(Math.hypot(rightPos.x - leftPos.x, rightPos.y - leftPos.y), 0.05);
+          this.active = true;
+          this.graceStartMs = null;
+          this.armProgress = 1;
+          this.startDist = dist;
+          this.startCamDist = camDist;
+          this.currentCamDist = camDist;
+          this.prevMid = {
+            x: (rightPos.x + leftPos.x) * 0.5,
+            y: (rightPos.y + leftPos.y) * 0.5
+          };
+          return {
+            entered: true,
+            exited: false,
+            active: true,
+            armProgress: 1,
+            targetCamDist: camDist,
+            panDelta: { x: 0, y: 0 }
+          };
+        }
+        return {
+          entered: false,
+          exited: false,
+          active: false,
+          armProgress: this.armProgress,
+          targetCamDist: camDist,
+          panDelta: { x: 0, y: 0 }
+        };
+      }
+
+      this.armStartMs = null;
+      this.armProgress = 0;
+      return {
+        entered: false,
+        exited: false,
+        active: false,
+        armProgress: 0,
+        targetCamDist: camDist,
+        panDelta: { x: 0, y: 0 }
+      };
+    }
+
+    // Aktif zoom durumu: tek el bırakınca 200ms tolerans
+    if (!bothGrabbing) {
+      if (eitherGrabbing) {
+        if (this.graceStartMs === null) {
+          this.graceStartMs = nowMs;
+        }
+        if (nowMs - this.graceStartMs <= this.cfg.twoHandZoomGraceMs) {
+          return {
+            entered: false,
+            exited: false,
+            active: true,
+            armProgress: 1,
+            targetCamDist: this.currentCamDist,
+            panDelta: { x: 0, y: 0 }
+          };
+        }
+      }
+
+      // Tolerans doldu veya iki el de bıraktı
+      this.reset();
+      return {
+        entered: false,
+        exited: true,
+        active: false,
+        armProgress: 0,
+        targetCamDist: camDist,
+        panDelta: { x: 0, y: 0 }
+      };
+    }
+
+    // İki el aktif tutuyor: dolly oranı + orta nokta pan deltası
+    this.graceStartMs = null;
+    const handDist = Math.max(Math.hypot(rightPos.x - leftPos.x, rightPos.y - leftPos.y), 0.05);
+    const ratio = this.startDist / handDist;
+    const rawTarget = this.startCamDist * Math.pow(ratio, this.cfg.zoomSensitivity);
+    const clampedTarget = clamp(rawTarget, minDistance, maxDistance);
+
+    this.currentCamDist += (clampedTarget - this.currentCamDist) * this.cfg.zoomSmoothing;
+
+    const mid = {
+      x: (rightPos.x + leftPos.x) * 0.5,
+      y: (rightPos.y + leftPos.y) * 0.5
+    };
+    const panDelta = this.prevMid
+      ? { x: mid.x - this.prevMid.x, y: mid.y - this.prevMid.y }
+      : { x: 0, y: 0 };
+    this.prevMid = mid;
+
+    return {
+      entered: false,
+      exited: false,
+      active: true,
+      armProgress: 1,
+      targetCamDist: this.currentCamDist,
+      panDelta
+    };
+  }
+
+  reset() {
+    this.active = false;
+    this.armStartMs = null;
+    this.graceStartMs = null;
+    this.armProgress = 0;
+    this.prevMid = null;
+  }
+}
+
+/**
+ * 5 saniyelik R tuşu kaydından istatistiksel özet çıkarır.
+ */
+export function computeRecordingStats(samples, rafTimestamps = []) {
+  const intervals = [];
+  const detectTimes = [];
+  const rawPts = [];
+  const filtPts = [];
+
+  for (let i = 0; i < samples.length; i++) {
+    const s = samples[i];
+    detectTimes.push(s.detectMs);
+    if (s.rawX != null && s.rawY != null) {
+      rawPts.push({ x: s.rawX, y: s.rawY });
+    }
+    if (s.filteredX != null && s.filteredY != null) {
+      filtPts.push({ x: s.filteredX, y: s.filteredY });
+    }
+    if (i > 0) {
+      intervals.push(s.arrivalMs - samples[i - 1].arrivalMs);
+    }
+  }
+
+  let cameraFps = 0;
+  if (samples.length >= 2) {
+    const spanSec = (samples[samples.length - 1].videoTimeMs - samples[0].videoTimeMs) / 1000;
+    if (spanSec > 0.05) {
+      cameraFps = (samples.length - 1) / spanSec;
+    }
+  }
+
+  let rafFps = 0;
+  if (rafTimestamps.length >= 2) {
+    const spanSec = (rafTimestamps[rafTimestamps.length - 1] - rafTimestamps[0]) / 1000;
+    if (spanSec > 0.05) {
+      rafFps = (rafTimestamps.length - 1) / spanSec;
+    }
+  }
+
+  const detectAvgMs =
+    detectTimes.length > 0
+      ? detectTimes.reduce((a, b) => a + b, 0) / detectTimes.length
+      : 0;
+
+  return {
+    sampleCount: samples.length,
+    intervalMedianMs: Number(percentile(intervals, 50).toFixed(1)),
+    intervalP95Ms: Number(percentile(intervals, 95).toFixed(1)),
+    detectAvgMs: Number(detectAvgMs.toFixed(1)),
+    detectP95Ms: Number(percentile(detectTimes, 95).toFixed(1)),
+    cameraFps: Number(cameraFps.toFixed(1)),
+    rafFps: Number(rafFps.toFixed(1)),
+    rawJitterRms: Number(rmsDelta(rawPts).toFixed(4)),
+    filteredJitterRms: Number(rmsDelta(filtPts).toFixed(4))
+  };
+}
+
 function createHandSlot(side, cfg) {
   return {
     side,
@@ -260,9 +496,12 @@ function createHandSlot(side, cfg) {
     lastWrist2D: null,
     filtered2D: null,
     rawCursorNdc: { x: 0, y: 0 },
+    filteredCursorNdc: { x: 0, y: 0 },
+    cursorVelNdc: { x: 0, y: 0 },
     pinchMidNdc: { x: 0, y: 0 },
     classification: null,
     isPinching: false,
+    isGrabbing: false,
     lastActivePointPinchMs: -Infinity,
     holdGesture: null,
     holdStartMs: 0,
@@ -272,20 +511,10 @@ function createHandSlot(side, cfg) {
 }
 
 /* -------------------------------------------------------------------------- */
-/* HandInput v2 Adaptörü (MouseInput ile birebir aynı arayüz)                 */
+/* HandInput v3 Adaptörü (MouseInput ile birebir aynı arayüz)                 */
 /* -------------------------------------------------------------------------- */
 
 export class HandInput {
-  /**
-   * @param {HTMLElement} domElement - Etkileşimin hedef canvas elementi
-   * @param {Object} [options]
-   * @param {import('three/examples/jsm/controls/OrbitControls.js').OrbitControls | null} [options.controls]
-   * @param {(() => string) | null} [options.getExplodeState]
-   * @param {HTMLElement | null} [options.explodeButton]
-   * @param {HTMLElement | null} [options.collapseButton]
-   * @param {HTMLElement | null} [options.backButton]
-   * @param {typeof HAND_CONFIG} [options.config]
-   */
   constructor(
     domElement,
     {
@@ -315,13 +544,21 @@ export class HandInput {
     this.onCollapse = null;
     this.onBack = null;
 
-    // Durum bilgisi
+    // Çalışma modu ve yaşam döngüsü
     this.delegate = 'GPU';
-    this.executionMode = 'Main'; // Ölçüm sonrası Worker gerekirse 'Worker' olur
+    this.executionMode = 'Main';
     this.isRunning = false;
     this._disposed = false;
 
-    // MediaPipe & video
+    // OrbitControls damping çakışmasını önle (dispose'da geri yükle)
+    this._savedEnableDamping = this.controls ? this.controls.enableDamping : true;
+    if (this.controls) {
+      this.controls.enableDamping = false;
+    }
+
+    // Worker / Main thread detector
+    this._worker = null;
+    this._workerBusy = false;
     this.handLandmarker = null;
     this.video = null;
     this.stream = null;
@@ -329,81 +566,106 @@ export class HandInput {
     this._detectRafHandle = null;
     this._cursorRafHandle = null;
     this._lastVideoTime = -1;
-    this._lastTimestampMs = 0;
+    this._lastVideoTimeMs = 0;
+    this._lastArrivalVideoMs = -Infinity;
 
-    // Her el için ayrı filtre, jest durumu ve cooldown
+    // İki el slotu (ayrı filtre, ayrı jest, ayrı cooldown)
     this._hands = {
       right: createHandSlot('right', config),
       left: createHandSlot('left', config)
     };
     this._pointerHandSide = config.dominantHand;
 
-    // 60fps kritik sönümlemeli yay + ileri tahmin imleç durumu
-    this._cursorTarget = { x: 0, y: 0 };
-    this._cursorTargetVel = { x: 0, y: 0 };
-    this._prevRawTarget = null;
-    this._prevRawTargetMs = 0;
-    this._cursorVel = { x: 0, y: 0 };
-    this._cursorLastRafMs = 0;
+    // Tek kademeli yumuşatma: OneEuro hedefi + sınırlı doğrusal ekstrapolasyon
+    this._filteredTarget = { x: 0, y: 0 };
+    this._filteredVel = { x: 0, y: 0 };
+    this._lastSampleArrivalMs = 0;
     this._pointerHistory = [];
     this._hasCursorPosition = false;
     this._cursorVisible = false;
+    this._cursorLastRafMs = 0;
 
-    // Tek el pinch (dondurma + orta nokta sürükleme vs tıklama)
+    // Doğrudan 1:1 trackball döndürme + atalet
     this._singlePinching = false;
     this._pinchStartMs = 0;
     this._pinchStartMidNdc = { x: 0, y: 0 };
     this._pinchLastMidNdc = { x: 0, y: 0 };
+    this._pinchLastVideoMs = 0;
     this._pinchMaxMove = 0;
     this._frozenPointer = { x: 0, y: 0 };
+    this._angVelTheta = 0;
+    this._angVelPhi = 0;
 
-    // İki el pinch zoom
-    this._isTwoHandZooming = false;
-    this._zoomStartDist = 0;
-    this._zoomStartCamDist = 0;
-    this._zoomCurrentCamDist = 0;
+    // + / - butonunda basılı tutarak sürekli yakınlaş/uzaklaş
+    this._holdingZoomBtn = null;
+    this._holdingZoomRepeated = false;
+
+    // İki el zoom durum makinesi
+    this._zoomSM = new TwoHandZoomStateMachine(config);
     this._zoomReleaseUntilMs = 0;
 
-    // OrbitControls döndürme için yeniden kullanılabilir Three.js vektörleri
+    // Yeniden kullanılabilir Three.js vektörleri
     this._orbitOffset = new THREE.Vector3();
     this._orbitSpherical = new THREE.Spherical();
+    this._panRight = new THREE.Vector3();
+    this._panUp = new THREE.Vector3();
 
     // HTML buton hover
     this._hoveredButton = null;
 
-    // Tetiklenme flaşı
+    // Görsel durum
     this._triggerFlashUntilMs = 0;
     this._lastTriggeredLabel = '';
+    this._debugVisible = config.debugDefaultVisible;
+    this._skeletonVisible = config.skeletonOverlayDefaultVisible;
+    this._skeletonHasContent = false;
 
     // Performans ve gecikme telemetrisi
     this._camFpsSamples = [];
+    this._intervalSamples = [];
+    this._lastResultArrivalMs = null;
     this._camFps = 0;
     this._detectMsEma = 0;
     this._frameToCursorMsEma = 0;
+    this._intervalP95Ms = 0;
     this._pendingFrameCaptureMs = null;
-    this._detectSamples = [];
 
-    // Görsel öğeler (ekran imleci + sağ alt debug paneli)
-    this._debugVisible = config.debugDefaultVisible;
+    // R tuşu 5 saniyelik kayıt
+    this._recording = false;
+    this._recordEndMs = 0;
+    this._recordSamples = [];
+    this._recordRafTimes = [];
+    this._recordSummaryText = 'R: 5s Kayıt';
+
+    // DOM katmanları
+    this._createSkeletonOverlay();
+    this._createGrabBadge();
     this._createCursorUI();
     this._createDebugUI();
 
     // Olay dinleyicileri
     this._handleKeyDown = this._handleKeyDown.bind(this);
     this._handleVisibilityChange = this._handleVisibilityChange.bind(this);
+    this._handleResize = this._resizeSkeletonOverlay.bind(this);
+    this._cancelInertia = () => {
+      this._angVelTheta = 0;
+      this._angVelPhi = 0;
+    };
     this._handleExplodeClick = () => this.onExplode?.();
     this._handleCollapseClick = () => this.onCollapse?.();
     this._handleBackClick = () => this.onBack?.();
 
     window.addEventListener('keydown', this._handleKeyDown);
+    window.addEventListener('resize', this._handleResize);
     document.addEventListener('visibilitychange', this._handleVisibilityChange);
+    this.domElement.addEventListener('pointerdown', this._cancelInertia, { passive: true });
     this.explodeButton?.addEventListener('click', this._handleExplodeClick);
     this.collapseButton?.addEventListener('click', this._handleCollapseClick);
     this.backButton?.addEventListener('click', this._handleBackClick);
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Başlatma (Yerel WASM + Model, GPU -> CPU fallback, 640x480 30/60fps)     */
+  /* Başlatma: Kamera + Web Worker (başarısızsa ana thread fallback)          */
   /* ------------------------------------------------------------------------ */
 
   async start() {
@@ -411,7 +673,6 @@ export class HandInput {
       throw new Error('Tarayıcınız kamera erişimini (getUserMedia) desteklemiyor.');
     }
 
-    // 1. Kamera akışı (640x480, ideal 60fps / min 30fps — daha yüksek çözünürlük isteme)
     try {
       this.stream = await navigator.mediaDevices.getUserMedia({
         video: {
@@ -437,14 +698,123 @@ export class HandInput {
       return;
     }
 
-    // 2. Gizli video elementi
     this.video = document.createElement('video');
     this.video.srcObject = this.stream;
     this.video.playsInline = true;
     this.video.muted = true;
     await this.video.play();
 
-    // 3. Yerel WASM + HandLandmarker (önce GPU, hata verirse otomatik CPU)
+    // Önce Module Web Worker dene; hata/zaman aşımında ana thread'e düş
+    let workerStarted = false;
+    if (
+      this.config.useWorker &&
+      typeof Worker !== 'undefined' &&
+      typeof createImageBitmap === 'function'
+    ) {
+      try {
+        await this._startWorker();
+        workerStarted = true;
+        this.executionMode = 'Worker';
+      } catch (workerErr) {
+        console.warn('[HandInput] Web Worker başlatılamadı, ana thread kullanılıyor:', workerErr);
+        this._terminateWorker();
+      }
+    }
+
+    if (!workerStarted) {
+      await this._startMainThreadDetector();
+      this.executionMode = 'Main';
+    }
+
+    if (this._disposed) {
+      this.dispose();
+      return;
+    }
+
+    this._delegateEl.textContent = `${this.delegate}/${this.executionMode}`;
+    this.isRunning = true;
+    this._cursorLastRafMs = performance.now();
+    this._scheduleNextFrame();
+    this._scheduleCursorLoop();
+  }
+
+  _startWorker() {
+    return new Promise((resolve, reject) => {
+      const worker = new Worker(new URL('./handWorker.js', import.meta.url), {
+        type: 'module'
+      });
+      this._worker = worker;
+
+      const timer = setTimeout(() => {
+        reject(new Error('Worker init zaman aşımı'));
+      }, this.config.workerInitTimeoutMs);
+
+      const handleInitMsg = (event) => {
+        const msg = event.data;
+        if (!msg) return;
+        if (msg.type === 'ready') {
+          clearTimeout(timer);
+          worker.removeEventListener('message', handleInitMsg);
+          worker.addEventListener('message', (e) => this._handleWorkerMessage(e));
+          this.delegate = msg.delegate || 'CPU';
+          resolve();
+        } else if (msg.type === 'error') {
+          clearTimeout(timer);
+          worker.removeEventListener('message', handleInitMsg);
+          reject(new Error(msg.message || 'Worker hatası'));
+        }
+      };
+
+      worker.addEventListener('message', handleInitMsg);
+      worker.addEventListener('error', (err) => {
+        clearTimeout(timer);
+        reject(new Error(err?.message || 'Worker yükleme hatası'));
+      });
+
+      worker.postMessage({
+        type: 'init',
+        config: {
+          wasmPath: this.config.wasmPath,
+          modelPath: this.config.modelPath,
+          numHands: this.config.numHands,
+          minHandDetectionConfidence: this.config.minHandDetectionConfidence,
+          minHandPresenceConfidence: this.config.minHandPresenceConfidence,
+          minTrackingConfidence: this.config.minTrackingConfidence
+        }
+      });
+    });
+  }
+
+  _handleWorkerMessage(event) {
+    const msg = event.data;
+    if (!msg || this._disposed) return;
+
+    if (msg.type === 'frame-error') {
+      this._workerBusy = false;
+      console.warn('[HandInput] Worker kare hatası:', msg.message);
+      return;
+    }
+
+    if (msg.type === 'result') {
+      this._workerBusy = false;
+      this._onDetectionResult(msg, msg.detectMs, msg.videoTimeMs, msg.frameCaptureMs);
+    }
+  }
+
+  _terminateWorker() {
+    if (this._worker) {
+      try {
+        this._worker.postMessage({ type: 'dispose' });
+      } catch {
+        // Sessizce geç
+      }
+      this._worker.terminate();
+      this._worker = null;
+    }
+    this._workerBusy = false;
+  }
+
+  async _startMainThreadDetector() {
     const vision = await FilesetResolver.forVisionTasks(this.config.wasmPath);
     const createOptions = (delegate) => ({
       baseOptions: {
@@ -466,22 +836,39 @@ export class HandInput {
       this.handLandmarker = await HandLandmarker.createFromOptions(vision, createOptions('CPU'));
       this.delegate = 'CPU';
     }
-
-    if (this._disposed) {
-      this.dispose();
-      return;
-    }
-
-    this._delegateEl.textContent = `${this.delegate}/${this.executionMode}`;
-    this.isRunning = true;
-    this._cursorLastRafMs = performance.now();
-    this._scheduleNextFrame();
-    this._scheduleCursorLoop();
   }
 
   /* ------------------------------------------------------------------------ */
-  /* Görsel İmleç ve Debug Paneli DOM Yapıları                                */
+  /* UI Katmanları: Tam Ekran İskelet, Tutuluyor Rozeti, İmleç, Debug Panel   */
   /* ------------------------------------------------------------------------ */
+
+  _createSkeletonOverlay() {
+    this._skeletonCanvas = document.createElement('canvas');
+    this._skeletonCanvas.className = 'hand-skeleton-overlay';
+    this._skeletonCtx = this._skeletonCanvas.getContext('2d');
+    document.body.appendChild(this._skeletonCanvas);
+    this._resizeSkeletonOverlay();
+  }
+
+  _resizeSkeletonOverlay() {
+    if (!this._skeletonCanvas) return;
+    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    this._skeletonCanvas.width = Math.round(w * dpr);
+    this._skeletonCanvas.height = Math.round(h * dpr);
+    this._skeletonCanvas.style.width = `${w}px`;
+    this._skeletonCanvas.style.height = `${h}px`;
+    this._skeletonCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  _createGrabBadge() {
+    this._grabBadgeEl = document.createElement('div');
+    this._grabBadgeEl.className = 'hand-grab-badge';
+    this._grabBadgeEl.textContent = 'Tutuluyor · Döndürülüyor';
+    this._grabBadgeEl.hidden = true;
+    document.body.appendChild(this._grabBadgeEl);
+  }
 
   _createCursorUI() {
     const size = this.config.cursorSizePx;
@@ -538,19 +925,16 @@ export class HandInput {
 
     header.append(this._gestureBadgeEl, meta);
 
-    // Ölçüm satırı: tespit süresi (ms) ve kare->imleç gecikmesi (ms)
     this._metricsEl = document.createElement('div');
     this._metricsEl.className = 'hand-debug-metrics';
-    this._metricsEl.textContent = 'Tespit: — ms · Gecikme: — ms';
+    this._metricsEl.textContent = 'p95: — ms · Tespit: — ms · Gecikme: — ms';
 
-    // Aynalı kamera önizleme + iki el iskeleti canvas'ı
     this._debugCanvas = document.createElement('canvas');
     this._debugCanvas.className = 'hand-debug-canvas';
     this._debugCanvas.width = 240;
     this._debugCanvas.height = 180;
     this._debugCtx = this._debugCanvas.getContext('2d');
 
-    // Aktif elin anlık jest güven çubukları (PEACE kaldırıldı)
     this._confidenceBars = {};
     const barsWrap = document.createElement('div');
     barsWrap.className = 'hand-debug-bars';
@@ -579,15 +963,20 @@ export class HandInput {
       this._confidenceBars[gesture] = { row, fill, valEl };
     }
 
+    this._debugRecordEl = document.createElement('div');
+    this._debugRecordEl.className = 'hand-debug-record';
+    this._debugRecordEl.textContent = this._recordSummaryText;
+
     this._debugStatusEl = document.createElement('div');
     this._debugStatusEl.className = 'hand-debug-status';
-    this._debugStatusEl.textContent = 'El: — · Pinch: — · D: Gizle';
+    this._debugStatusEl.textContent = 'El: — · K: İskelet · D: Gizle';
 
     this._debugEl.append(
       header,
       this._metricsEl,
       this._debugCanvas,
       barsWrap,
+      this._debugRecordEl,
       this._debugStatusEl
     );
     document.body.appendChild(this._debugEl);
@@ -598,17 +987,53 @@ export class HandInput {
     this._debugEl.hidden = !this._debugVisible;
   }
 
+  toggleSkeleton(force) {
+    this._skeletonVisible = typeof force === 'boolean' ? force : !this._skeletonVisible;
+    if (!this._skeletonVisible) {
+      this._clearSkeletonOverlay();
+    }
+  }
+
+  startRecording() {
+    if (this._recording) return;
+    this._recording = true;
+    this._recordEndMs = performance.now() + this.config.recordDurationMs;
+    this._recordSamples = [];
+    this._recordRafTimes = [];
+    this._recordSummaryText = 'Kayıt alınıyor (5s)...';
+    if (this._debugRecordEl) {
+      this._debugRecordEl.textContent = this._recordSummaryText;
+    }
+    console.log('[HandRecorder] 5 saniyelik kayıt başladı...');
+  }
+
+  _finishRecording() {
+    this._recording = false;
+    const stats = computeRecordingStats(this._recordSamples, this._recordRafTimes);
+    this._recordSummaryText =
+      `5s: med ${stats.intervalMedianMs} / p95 ${stats.intervalP95Ms}ms · ` +
+      `tespit ${stats.detectAvgMs}/${stats.detectP95Ms}ms · kam ${stats.cameraFps} / rAF ${stats.rafFps}`;
+    if (this._debugRecordEl) {
+      this._debugRecordEl.textContent = this._recordSummaryText;
+    }
+    console.log('[HandRecorder 5s Özeti]', stats);
+  }
+
   /* ------------------------------------------------------------------------ */
-  /* Tespit Döngüsü (yalnızca yeni video karesi geldiğinde)                   */
+  /* Video Kare Zaman Damgası Tabanlı Tespit Döngüsü                          */
   /* ------------------------------------------------------------------------ */
 
   _scheduleNextFrame() {
     if (this._disposed || !this.isRunning || !this.video || document.hidden) return;
 
     if (typeof this.video.requestVideoFrameCallback === 'function') {
-      this._rvfcHandle = this.video.requestVideoFrameCallback(() => {
+      this._rvfcHandle = this.video.requestVideoFrameCallback((_now, metadata) => {
         this._rvfcHandle = null;
-        this._processVideoFrame();
+        const mediaMs =
+          metadata && typeof metadata.mediaTime === 'number'
+            ? metadata.mediaTime * 1000
+            : this.video.currentTime * 1000;
+        this._submitVideoFrame(mediaMs);
         this._scheduleNextFrame();
       });
     } else {
@@ -616,7 +1041,7 @@ export class HandInput {
         this._detectRafHandle = null;
         if (this.video && this.video.currentTime !== this._lastVideoTime) {
           this._lastVideoTime = this.video.currentTime;
-          this._processVideoFrame();
+          this._submitVideoFrame(this.video.currentTime * 1000);
         }
         this._scheduleNextFrame();
       });
@@ -638,50 +1063,272 @@ export class HandInput {
     }
   }
 
-  _processVideoFrame() {
-    if (this._disposed || !this.isRunning || !this.handLandmarker || !this.video) return;
+  _submitVideoFrame(rawVideoTimeMs) {
+    if (this._disposed || !this.isRunning || !this.video) return;
     if (this.video.readyState < 2 || document.hidden) return;
 
-    const frameStartMs = performance.now();
-    const timestampMs = Math.max(frameStartMs, this._lastTimestampMs + 1);
-    this._lastTimestampMs = timestampMs;
+    const frameCaptureMs = performance.now();
+    const videoTimeMs = Math.max(rawVideoTimeMs, this._lastVideoTimeMs + 1);
+    this._lastVideoTimeMs = videoTimeMs;
 
-    // Gerçek kamera FPS
-    this._camFpsSamples.push(timestampMs);
-    while (this._camFpsSamples.length > 0 && timestampMs - this._camFpsSamples[0] > 1000) {
+    if (this._worker) {
+      if (this._workerBusy) return;
+      this._workerBusy = true;
+      createImageBitmap(this.video)
+        .then((bitmap) => {
+          if (this._disposed || !this._worker) {
+            bitmap.close();
+            this._workerBusy = false;
+            return;
+          }
+          this._worker.postMessage(
+            {
+              type: 'frame',
+              bitmap,
+              timestampMs: Math.max(frameCaptureMs, this._lastArrivalVideoMs + 1),
+              videoTimeMs,
+              frameCaptureMs
+            },
+            [bitmap]
+          );
+          this._lastArrivalVideoMs = frameCaptureMs;
+        })
+        .catch(() => {
+          this._workerBusy = false;
+        });
+      return;
+    }
+
+    if (!this.handLandmarker) return;
+
+    const t0 = performance.now();
+    const result = this.handLandmarker.detectForVideo(this.video, frameCaptureMs);
+    const detectMs = performance.now() - t0;
+
+    this._onDetectionResult(
+      {
+        landmarks: result?.landmarks || [],
+        worldLandmarks: result?.worldLandmarks || [],
+        handednesses: result?.handednesses || []
+      },
+      detectMs,
+      videoTimeMs,
+      frameCaptureMs
+    );
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Tespit Sonuçlarını İşle (İki El + Zoom + Doğrudan Manipülasyon)          */
+  /* ------------------------------------------------------------------------ */
+
+  _onDetectionResult(result, detectMs, videoTimeMs, frameCaptureMs) {
+    const arrivalMs = performance.now();
+
+    // Kamera gerçek FPS ve sonuç aralığı p95
+    this._camFpsSamples.push(arrivalMs);
+    while (this._camFpsSamples.length > 0 && arrivalMs - this._camFpsSamples[0] > 1000) {
       this._camFpsSamples.shift();
     }
     this._camFps = this._camFpsSamples.length;
 
-    // Tespit süresini ölç
-    const t0 = performance.now();
-    const result = this.handLandmarker.detectForVideo(this.video, timestampMs);
-    const detectMs = performance.now() - t0;
+    if (this._lastResultArrivalMs !== null) {
+      this._intervalSamples.push(arrivalMs - this._lastResultArrivalMs);
+      if (this._intervalSamples.length > 60) this._intervalSamples.shift();
+      this._intervalP95Ms = percentile(this._intervalSamples, 95);
+    }
+    this._lastResultArrivalMs = arrivalMs;
 
     this._detectMsEma = this._detectMsEma === 0 ? detectMs : this._detectMsEma * 0.8 + detectMs * 0.2;
-    this._detectSamples.push(detectMs);
-    if (this._detectSamples.length > 60) this._detectSamples.shift();
-    this._pendingFrameCaptureMs = frameStartMs;
+    this._pendingFrameCaptureMs = frameCaptureMs;
 
-    // Test/ölçüm erişimi
+    const assigned = this._assignDetectionsToSlots(result);
+
+    for (const side of HAND_SLOTS) {
+      const slot = this._hands[side];
+      const det = assigned[side];
+
+      if (!det) {
+        if (slot.visible && arrivalMs - slot.lastSeenMs > this.config.handLostTimeoutMs) {
+          this._resetHandSlot(slot);
+        }
+        continue;
+      }
+
+      slot.visible = true;
+      slot.lastSeenMs = arrivalMs;
+      slot.handednessScore = det.score;
+      slot.lastWrist2D = { x: det.wrist2D.x, y: det.wrist2D.y };
+
+      // dt olarak video karesinin zaman damgası kullanılır (düzensiz işlem süresinden bağımsız!)
+      const filtered2D = slot.filter2D.filter(det.lm2D, videoTimeMs);
+      slot.filtered2D = filtered2D;
+
+      slot.rawCursorNdc = this._mapLandmarkToNDC(det.lm2D[8]);
+      slot.filteredCursorNdc = this._mapLandmarkToNDC(filtered2D[8]);
+
+      // OneEuro hızını NDC/sn'ye çevir (tek kademeli ekstrapolasyon için)
+      const lmVel = slot.filter2D.getVelocity(8);
+      const signX = this.config.mirrorX ? -1 : 1;
+      const scale = 2 / this.config.roiSize;
+      slot.cursorVelNdc = {
+        x: lmVel.x * signX * scale,
+        y: -lmVel.y * scale
+      };
+
+      slot.pinchMidNdc = this._mapLandmarkToNDC({
+        x: (filtered2D[4].x + filtered2D[8].x) * 0.5,
+        y: (filtered2D[4].y + filtered2D[8].y) * 0.5
+      });
+
+      const classification = classifyHand3D(det.lm3D, slot.isPinching, this.config);
+      slot.classification = classification;
+      slot.isPinching = classification.isPinching;
+      slot.isGrabbing = slot.isPinching || classification.gesture === 'FIST';
+
+      if (classification.gesture === 'POINT' || classification.gesture === 'PINCH') {
+        slot.lastActivePointPinchMs = arrivalMs;
+      }
+    }
+
+    const activeSides = HAND_SLOTS.filter((side) => this._hands[side].visible);
+    if (activeSides.length === 0) {
+      this._onAllHandsLost();
+      if (this._recording) {
+        this._recordSamples.push({
+          videoTimeMs,
+          arrivalMs,
+          detectMs,
+          rawX: null,
+          rawY: null,
+          filteredX: null,
+          filteredY: null
+        });
+      }
+      if (this._debugVisible) this._renderDebug(arrivalMs);
+      this._updateTelemetryGlobal();
+      return;
+    }
+
+    // İki el yakınlaştırma (PINCH veya FIST) + hafif pan
+    const rightSlot = this._hands.right;
+    const leftSlot = this._hands.left;
+    const camDist = this.controls
+      ? this.controls.object.position.distanceTo(this.controls.target)
+      : 5;
+
+    const zoomRes = this._zoomSM.update({
+      rightGrabbing: rightSlot.visible && rightSlot.isGrabbing,
+      leftGrabbing: leftSlot.visible && leftSlot.isGrabbing,
+      rightPos: rightSlot.visible ? rightSlot.pinchMidNdc : null,
+      leftPos: leftSlot.visible ? leftSlot.pinchMidNdc : null,
+      camDist,
+      minDistance: this.controls ? this.controls.minDistance : 1.0,
+      maxDistance: this.controls ? this.controls.maxDistance : 35,
+      nowMs: arrivalMs
+    });
+
+    if (zoomRes.entered) {
+      this._cancelInertia();
+      this._singlePinching = false;
+      this._holdingZoomBtn = null;
+      this.isDragging = false;
+      this.isPointerActive = false;
+      this._cursorVisible = false;
+      this._clearButtonHover();
+      this.controls?.dispatchEvent({ type: 'start' });
+    }
+
+    if (zoomRes.active) {
+      this._applyTwoHandZoomAndPan(zoomRes.targetCamDist, zoomRes.panDelta);
+      this._renderSkeletonOverlay();
+      if (this._debugVisible) this._renderDebug(arrivalMs);
+      this._updateTelemetryGlobal();
+      return;
+    }
+
+    if (zoomRes.exited) {
+      this._zoomReleaseUntilMs = arrivalMs + this.config.zoomReleaseCooldownMs;
+      this._singlePinching = false;
+      this.isDragging = false;
+    }
+
+    // İmleç elini seç
+    let chosenSide;
+    if (activeSides.length === 1) {
+      chosenSide = activeSides[0];
+    } else {
+      const bothConfident =
+        rightSlot.handednessScore >= 0.6 && leftSlot.handednessScore >= 0.6;
+      if (bothConfident) {
+        chosenSide = this.config.dominantHand;
+      } else {
+        chosenSide =
+          rightSlot.lastActivePointPinchMs >= leftSlot.lastActivePointPinchMs ? 'right' : 'left';
+      }
+    }
+
+    if (chosenSide !== this._pointerHandSide) {
+      this._pointerHandSide = chosenSide;
+      this._singlePinching = false;
+      this._holdingZoomBtn = null;
+      this.isDragging = false;
+    }
+
+    const pointerSlot = this._hands[this._pointerHandSide];
+
+    // Tek kademeli yumuşatma: OneEuro çıktısını doğrudan hedef yap
+    this._filteredTarget.x = pointerSlot.filteredCursorNdc.x;
+    this._filteredTarget.y = pointerSlot.filteredCursorNdc.y;
+    this._filteredVel.x = pointerSlot.cursorVelNdc.x;
+    this._filteredVel.y = pointerSlot.cursorVelNdc.y;
+    this._lastSampleArrivalMs = arrivalMs;
+
+    if (!this._hasCursorPosition) {
+      this.pointer.x = this._filteredTarget.x;
+      this.pointer.y = this._filteredTarget.y;
+      this._hasCursorPosition = true;
+    }
+
+    // Kayıt aktifse örneği sakla
+    if (this._recording) {
+      this._recordSamples.push({
+        videoTimeMs,
+        arrivalMs,
+        detectMs,
+        rawX: pointerSlot.rawCursorNdc.x,
+        rawY: pointerSlot.rawCursorNdc.y,
+        filteredX: pointerSlot.filteredCursorNdc.x,
+        filteredY: pointerSlot.filteredCursorNdc.y
+      });
+    }
+
+    // Tek el pinch: kısa tık / + - sürekli zoom / 1:1 trackball döndürme
+    this._updateSinglePinch(pointerSlot, arrivalMs, videoTimeMs);
+    this.isPointerActive = true;
+    this._cursorVisible = true;
+
+    // Hold jestleri (iki el zoom aktif değilken her el kendi durumunda)
+    for (const side of activeSides) {
+      this._updateHoldGestureForSlot(this._hands[side], arrivalMs);
+    }
+
+    this._renderSkeletonOverlay();
+    if (this._debugVisible) {
+      this._renderDebug(arrivalMs);
+    }
+    this._updateTelemetryGlobal();
+  }
+
+  _updateTelemetryGlobal() {
     window.__handTelemetry = {
       delegate: this.delegate,
       executionMode: this.executionMode,
       camFps: this._camFps,
-      detectMs: Number(this._detectMsEma.toFixed(2)),
-      frameToCursorMs: Number(this._frameToCursorMsEma.toFixed(2)),
-      avgDetectMs: Number(
-        (this._detectSamples.reduce((a, b) => a + b, 0) / this._detectSamples.length).toFixed(2)
-      ),
-      maxDetectMs: Number(Math.max(...this._detectSamples).toFixed(2))
+      intervalP95Ms: Number(this._intervalP95Ms.toFixed(1)),
+      detectMs: Number(this._detectMsEma.toFixed(1)),
+      frameToCursorMs: Number(this._frameToCursorMsEma.toFixed(1))
     };
-
-    this._handleDetectionResult(result, timestampMs);
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* İki El Eşleştirme, Roller, Zoom ve Jest İşleme                           */
-  /* ------------------------------------------------------------------------ */
 
   _assignDetectionsToSlots(result) {
     const lms = result?.landmarks || [];
@@ -711,7 +1358,6 @@ export class HandInput {
       }
     }
 
-    // Belirsiz etiketli elleri en yakın önceki bilek konumuna göre eşleştir
     for (const det of unassigned) {
       const openSides = HAND_SLOTS.filter((side) => !assigned[side]);
       if (openSides.length === 0) break;
@@ -740,200 +1386,63 @@ export class HandInput {
     return assigned;
   }
 
-  _handleDetectionResult(result, now) {
-    const assigned = this._assignDetectionsToSlots(result);
-
-    for (const side of HAND_SLOTS) {
-      const slot = this._hands[side];
-      const det = assigned[side];
-
-      if (!det) {
-        if (slot.visible && now - slot.lastSeenMs > this.config.handLostTimeoutMs) {
-          this._resetHandSlot(slot);
-        }
-        continue;
-      }
-
-      slot.visible = true;
-      slot.lastSeenMs = now;
-      slot.handednessScore = det.score;
-      slot.lastWrist2D = { x: det.wrist2D.x, y: det.wrist2D.y };
-
-      // 2D landmark'lara el bazlı One Euro Filter uygula (imleç ve iskelet çizimi)
-      const filtered2D = slot.filter2D.filter(det.lm2D, now);
-      slot.filtered2D = filtered2D;
-      slot.rawCursorNdc = this._mapLandmarkToNDC(filtered2D[8]);
-      slot.pinchMidNdc = this._mapLandmarkToNDC({
-        x: (filtered2D[4].x + filtered2D[8].x) * 0.5,
-        y: (filtered2D[4].y + filtered2D[8].y) * 0.5
-      });
-
-      // Jest sınıflandırmasını 3B worldLandmarks ile yap
-      const classification = classifyHand3D(det.lm3D, slot.isPinching, this.config);
-      slot.classification = classification;
-      slot.isPinching = classification.isPinching;
-
-      if (classification.gesture === 'POINT' || classification.gesture === 'PINCH') {
-        slot.lastActivePointPinchMs = now;
-      }
-    }
-
-    const activeSides = HAND_SLOTS.filter((side) => this._hands[side].visible);
-    if (activeSides.length === 0) {
-      this._onAllHandsLost();
-      if (this._debugVisible) this._renderDebug(now);
-      return;
-    }
-
-    // İki el aynı anda PINCH -> yakınlaştırma (dolly)
-    const rightSlot = this._hands.right;
-    const leftSlot = this._hands.left;
-    const bothPinching =
-      rightSlot.visible && leftSlot.visible && rightSlot.isPinching && leftSlot.isPinching;
-
-    if (bothPinching) {
-      this._updateTwoHandZoom(rightSlot.pinchMidNdc, leftSlot.pinchMidNdc, now);
-      if (this._debugVisible) this._renderDebug(now);
-      return;
-    }
-
-    if (this._isTwoHandZooming) {
-      this._isTwoHandZooming = false;
-      this._zoomReleaseUntilMs = now + this.config.zoomReleaseCooldownMs;
-      this._singlePinching = false;
-      this.isDragging = false;
-    }
-
-    // Aktif imleç elini seç (sıçrama yok: 60fps yay yumuşakça geçer)
-    let chosenSide;
-    if (activeSides.length === 1) {
-      chosenSide = activeSides[0];
-    } else {
-      const bothConfident =
-        rightSlot.handednessScore >= 0.6 && leftSlot.handednessScore >= 0.6;
-      if (bothConfident) {
-        chosenSide = this.config.dominantHand;
-      } else {
-        chosenSide =
-          rightSlot.lastActivePointPinchMs >= leftSlot.lastActivePointPinchMs ? 'right' : 'left';
-      }
-    }
-
-    if (chosenSide !== this._pointerHandSide) {
-      this._pointerHandSide = chosenSide;
-      this._singlePinching = false;
-      this.isDragging = false;
-      this._prevRawTarget = null;
-    }
-
-    const pointerSlot = this._hands[this._pointerHandSide];
-
-    // Hedef imleç hızını güncelle (60fps ileri tahmin için)
-    const target = pointerSlot.rawCursorNdc;
-    if (this._prevRawTarget) {
-      const dtSec = Math.max((now - this._prevRawTargetMs) / 1000, 1 / 120);
-      this._cursorTargetVel.x = (target.x - this._prevRawTarget.x) / dtSec;
-      this._cursorTargetVel.y = (target.y - this._prevRawTarget.y) / dtSec;
-    } else {
-      this._cursorTargetVel.x = 0;
-      this._cursorTargetVel.y = 0;
-    }
-    this._prevRawTarget = { x: target.x, y: target.y };
-    this._prevRawTargetMs = now;
-    this._cursorTarget.x = target.x;
-    this._cursorTarget.y = target.y;
-
-    if (!this._hasCursorPosition) {
-      this.pointer.x = target.x;
-      this.pointer.y = target.y;
-      this._hasCursorPosition = true;
-    }
-
-    // Tek el pinch (dondurma + orta nokta sürükleme vs kısa tıklama)
-    this._updateSinglePinch(pointerSlot, now);
-    this.isPointerActive = true;
-    this._cursorVisible = true;
-
-    // Hold jestleri (her elin kendi hold ve cooldown durumu)
-    for (const side of activeSides) {
-      const slot = this._hands[side];
-      this._updateHoldGestureForSlot(slot, now);
-    }
-
-    // Debug paneli yalnızca açıkken çizilir
-    if (this._debugVisible) {
-      this._renderDebug(now);
-    }
-  }
-
-  _updateTwoHandZoom(rightMid, leftMid, now) {
+  _applyTwoHandZoomAndPan(targetCamDist, panDelta) {
     const controls = this.controls;
     if (!controls || !controls.object) return;
-
-    const handDist = Math.max(Math.hypot(rightMid.x - leftMid.x, rightMid.y - leftMid.y), 0.05);
     const camera = controls.object;
 
-    if (!this._isTwoHandZooming) {
-      this._isTwoHandZooming = true;
-      this._singlePinching = false;
-      this.isDragging = false;
-      this.isPointerActive = false;
-      this._cursorVisible = false;
-      this._clearButtonHover();
-      this._hands.right.holdGesture = null;
-      this._hands.right.holdProgress = 0;
-      this._hands.left.holdGesture = null;
-      this._hands.left.holdProgress = 0;
-
-      this._zoomStartDist = handDist;
-      this._zoomStartCamDist = camera.position.distanceTo(controls.target);
-      this._zoomCurrentCamDist = this._zoomStartCamDist;
-      controls.dispatchEvent({ type: 'start' });
-      return;
+    // Hafif ekran-uzayı pan
+    if (Math.abs(panDelta.x) > 0.0005 || Math.abs(panDelta.y) > 0.0005) {
+      const panScale = targetCamDist * this.config.twoHandPanSensitivity;
+      this._panRight.setFromMatrixColumn(camera.matrix, 0).multiplyScalar(-panDelta.x * panScale);
+      this._panUp.setFromMatrixColumn(camera.matrix, 1).multiplyScalar(-panDelta.y * panScale);
+      controls.target.add(this._panRight).add(this._panUp);
+      camera.position.add(this._panRight).add(this._panUp);
     }
 
-    const ratio = this._zoomStartDist / handDist;
-    const rawTargetDist = this._zoomStartCamDist * Math.pow(ratio, this.config.zoomSensitivity);
-    const targetDist = clamp(rawTargetDist, controls.minDistance, controls.maxDistance);
-
-    this._zoomCurrentCamDist += (targetDist - this._zoomCurrentCamDist) * this.config.zoomSmoothing;
-
+    // Dolly ölçekleme
     this._orbitOffset.copy(camera.position).sub(controls.target);
-    if (this._orbitOffset.lengthSq() < 1e-6) {
-      this._orbitOffset.set(0, 0, 1);
-    }
-    this._orbitOffset.normalize().multiplyScalar(this._zoomCurrentCamDist);
+    if (this._orbitOffset.lengthSq() < 1e-6) this._orbitOffset.set(0, 0, 1);
+    this._orbitOffset.normalize().multiplyScalar(targetCamDist);
     camera.position.copy(controls.target).add(this._orbitOffset);
     camera.lookAt(controls.target);
     controls.update();
-
-    this._triggerFlashUntilMs = Math.max(this._triggerFlashUntilMs, now + 80);
   }
 
-  _updateSinglePinch(slot, now) {
-    const isPinching = slot.isPinching && now >= this._zoomReleaseUntilMs;
+  _updateSinglePinch(slot, nowMs, videoTimeMs) {
+    const isPinching = slot.isPinching && nowMs >= this._zoomReleaseUntilMs;
     const wasPinching = this._singlePinching;
     const midNdc = slot.pinchMidNdc;
     this._singlePinching = isPinching;
 
-    // Pinch başlangıcı: ekrandaki 60fps imleç geçmişinden ~85ms önceki konumda dondur
+    // Pinch başlangıcı
     if (!wasPinching && isPinching) {
-      this._frozenPointer = this._getPointerFromHistory(now - this.config.pinchFreezeLookbackMs);
+      this._cancelInertia();
+      this._frozenPointer = this._getPointerFromHistory(nowMs - this.config.pinchFreezeLookbackMs);
       this.pointer.x = this._frozenPointer.x;
       this.pointer.y = this._frozenPointer.y;
-      this._cursorVel.x = 0;
-      this._cursorVel.y = 0;
 
-      this._pinchStartMs = now;
+      this._pinchStartMs = nowMs;
       this._pinchStartMidNdc = { x: midNdc.x, y: midNdc.y };
       this._pinchLastMidNdc = { x: midNdc.x, y: midNdc.y };
+      this._pinchLastVideoMs = videoTimeMs;
       this._pinchMaxMove = 0;
       this.isDragging = false;
+
+      // + / - butonu üstünde başladıysa sürekli basılı tutma adayı olarak işaretle
+      const screen = this._ndcToScreen(this._frozenPointer);
+      const btn = this._findInteractiveButtonAt(screen.x, screen.y);
+      this._holdingZoomBtn = btn && btn.dataset.zoomDir ? btn : null;
+      this._holdingZoomRepeated = false;
       return;
     }
 
-    // Pinch devam ediyor: sürükleme yalnızca orta nokta eşiği + minimum süre aşılınca başlar
+    // Pinch devam ediyor
     if (wasPinching && isPinching) {
+      if (this._holdingZoomBtn) {
+        return; // Sürekli zoom 60fps _stepCursor içinde uygulanır
+      }
+
       const moveFromStart = Math.hypot(
         midNdc.x - this._pinchStartMidNdc.x,
         midNdc.y - this._pinchStartMidNdc.y
@@ -942,7 +1451,7 @@ export class HandInput {
         this._pinchMaxMove = moveFromStart;
       }
 
-      const elapsedMs = now - this._pinchStartMs;
+      const elapsedMs = nowMs - this._pinchStartMs;
       if (
         !this.isDragging &&
         elapsedMs >= this.config.pinchDragDelayMs &&
@@ -955,32 +1464,64 @@ export class HandInput {
       if (this.isDragging) {
         const dx = midNdc.x - this._pinchLastMidNdc.x;
         const dy = midNdc.y - this._pinchLastMidNdc.y;
-        this._rotateOrbitControls(dx, dy);
+        const dtVideoSec = clamp((videoTimeMs - this._pinchLastVideoMs) / 1000, 1 / 120, 0.1);
+        const radPerNdc = ((this.config.orbitFullScreenDeg * Math.PI) / 180) / 2;
+        const dTheta = -dx * radPerNdc;
+        const dPhi = dy * radPerNdc;
+
+        this._applyOrbitDelta(dTheta, dPhi);
+
+        // Atalet için açısal hız (EMA yumuşatmalı)
+        const instVelT = clamp(
+          dTheta / dtVideoSec,
+          -this.config.orbitMaxAngularVel,
+          this.config.orbitMaxAngularVel
+        );
+        const instVelP = clamp(
+          dPhi / dtVideoSec,
+          -this.config.orbitMaxAngularVel,
+          this.config.orbitMaxAngularVel
+        );
+        this._angVelTheta = this._angVelTheta * 0.45 + instVelT * 0.55;
+        this._angVelPhi = this._angVelPhi * 0.45 + instVelP * 0.55;
       } else {
         this.pointer.x = this._frozenPointer.x;
         this.pointer.y = this._frozenPointer.y;
       }
 
       this._pinchLastMidNdc = { x: midNdc.x, y: midNdc.y };
+      this._pinchLastVideoMs = videoTimeMs;
       return;
     }
 
-    // Pinch bitti: kısa ve az hareketliyse önce HTML butonu kontrol et, yoksa 3D onSelect
+    // Pinch bitti
     if (wasPinching && !isPinching) {
-      const durationMs = now - this._pinchStartMs;
+      if (this._holdingZoomBtn) {
+        if (!this._holdingZoomRepeated) {
+          this._triggerFlash('ZOOM', nowMs);
+          this._holdingZoomBtn.click();
+        }
+        this._holdingZoomBtn = null;
+        this._holdingZoomRepeated = false;
+        this.isDragging = false;
+        return;
+      }
+
+      const durationMs = nowMs - this._pinchStartMs;
       const wasClick =
         !this.isDragging &&
         durationMs < this.config.pinchClickMaxMs &&
         this._pinchMaxMove < this.config.pinchClickMaxMoveNdc;
 
       if (wasClick) {
+        this._cancelInertia();
         const screen = this._ndcToScreen(this._frozenPointer);
         const btn = this._findInteractiveButtonAt(screen.x, screen.y);
         if (btn) {
-          this._triggerFlash('TIKLANDI', now);
+          this._triggerFlash('TIKLANDI', nowMs);
           btn.click();
         } else {
-          this._triggerFlash('SEÇİM', now);
+          this._triggerFlash('SEÇİM', nowMs);
           this.onSelect?.({ x: this._frozenPointer.x, y: this._frozenPointer.y });
         }
       }
@@ -990,21 +1531,18 @@ export class HandInput {
     }
   }
 
-  _rotateOrbitControls(deltaNdcX, deltaNdcY) {
+  _applyOrbitDelta(dTheta, dPhi) {
     const controls = this.controls;
     if (!controls || !controls.object) return;
-
-    // Fare sürüklemesi devam ediyorsa el döndürmesiyle çakışma
     if (controls._pointers && controls._pointers.length > 0) return;
 
     const camera = controls.object;
     this._orbitOffset.copy(camera.position).sub(controls.target);
     this._orbitSpherical.setFromVector3(this._orbitOffset);
 
-    this._orbitSpherical.theta -= deltaNdcX * this.config.orbitSensitivityX;
-    this._orbitSpherical.phi += deltaNdcY * this.config.orbitSensitivityY;
+    this._orbitSpherical.theta += dTheta;
     this._orbitSpherical.phi = clamp(
-      this._orbitSpherical.phi,
+      this._orbitSpherical.phi + dPhi,
       controls.minPolarAngle + 0.01,
       controls.maxPolarAngle - 0.01
     );
@@ -1016,10 +1554,10 @@ export class HandInput {
     controls.update();
   }
 
-  _updateHoldGestureForSlot(slot, now) {
+  _updateHoldGestureForSlot(slot, nowMs) {
     const gesture = slot.classification?.gesture || 'NONE';
 
-    if (slot.isPinching || this._isTwoHandZooming || now < slot.cooldownUntilMs) {
+    if (slot.isPinching || this._zoomSM.active || nowMs < slot.cooldownUntilMs) {
       slot.holdGesture = null;
       slot.holdProgress = 0;
       return;
@@ -1038,18 +1576,18 @@ export class HandInput {
 
     if (slot.holdGesture !== gesture) {
       slot.holdGesture = gesture;
-      slot.holdStartMs = now;
+      slot.holdStartMs = nowMs;
       slot.holdProgress = 0;
       return;
     }
 
-    slot.holdProgress = clamp01((now - slot.holdStartMs) / this.config.holdDurationMs);
+    slot.holdProgress = clamp01((nowMs - slot.holdStartMs) / this.config.holdDurationMs);
 
     if (slot.holdProgress >= 1) {
-      slot.cooldownUntilMs = now + this.config.gestureCooldownMs;
+      slot.cooldownUntilMs = nowMs + this.config.gestureCooldownMs;
       slot.holdGesture = null;
       slot.holdProgress = 0;
-      this._triggerFlash(gesture === 'OPEN_PALM' ? 'PATLAT' : 'TOPLA', now);
+      this._triggerFlash(gesture === 'OPEN_PALM' ? 'PATLAT' : 'TOPLA', nowMs);
 
       if (gesture === 'OPEN_PALM') {
         this.onExplode?.();
@@ -1060,7 +1598,7 @@ export class HandInput {
   }
 
   /* ------------------------------------------------------------------------ */
-  /* 60fps İmleç Döngüsü (kamera hızından bağımsız yay + ileri tahmin)        */
+  /* 60fps Ana Döngü: Tek Kademeli Ekstrapolasyon + Atalet + Sürekli +/− Zoom */
   /* ------------------------------------------------------------------------ */
 
   _scheduleCursorLoop() {
@@ -1076,48 +1614,69 @@ export class HandInput {
     const dtSec = clamp((now - this._cursorLastRafMs) / 1000, 1 / 240, 0.05);
     this._cursorLastRafMs = now;
 
-    if (!this._cursorVisible || this._isTwoHandZooming) {
+    // 5 saniyelik kayıt rAF zaman damgaları
+    if (this._recording) {
+      this._recordRafTimes.push(now);
+      if (now >= this._recordEndMs) {
+        this._finishRecording();
+      }
+    }
+
+    // Bırakıldıktan sonra trackball açısal ataleti
+    if (!this.isDragging && !this._zoomSM.active) {
+      if (
+        Math.abs(this._angVelTheta) > this.config.orbitInertiaStopEps ||
+        Math.abs(this._angVelPhi) > this.config.orbitInertiaStopEps
+      ) {
+        this._applyOrbitDelta(this._angVelTheta * dtSec, this._angVelPhi * dtSec);
+        const decay = Math.exp(-this.config.orbitInertiaDamping * dtSec);
+        this._angVelTheta *= decay;
+        this._angVelPhi *= decay;
+      } else {
+        this._angVelTheta = 0;
+        this._angVelPhi = 0;
+      }
+    }
+
+    // + / - butonunda basılı tutulduysa sürekli zoom
+    if (
+      this._holdingZoomBtn &&
+      this._singlePinching &&
+      now - this._pinchStartMs >= this.config.buttonHoldRepeatDelayMs
+    ) {
+      this._holdingZoomRepeated = true;
+      const dir = this._holdingZoomBtn.dataset.zoomDir === 'in' ? -1 : 1;
+      const factor = Math.exp(dir * this.config.buttonZoomRatePerSec * dtSec);
+      this._scaleCameraDistanceBy(factor);
+    }
+
+    // Tutuluyor rozeti
+    this._grabBadgeEl.hidden = !this.isDragging;
+
+    if (!this._cursorVisible || this._zoomSM.active) {
       this._cursorEl.hidden = true;
       this._clearButtonHover();
       return;
     }
 
-    // Pinch sırasında imleç dondurulmuş kalır
-    if (!this._singlePinching) {
-      const predSec = this.config.cursorPredictionMs / 1000;
-      const predX = clamp(
-        this._cursorTargetVel.x * predSec,
-        -this.config.cursorMaxPredOffsetNdc,
-        this.config.cursorMaxPredOffsetNdc
+    // Tek kademeli yumuşatma: OneEuro hedefi + sınırlı doğrusal ekstrapolasyon
+    if (!this._singlePinching && this._hasCursorPosition) {
+      const dtExtrap = clamp(
+        (now - this._lastSampleArrivalMs) / 1000,
+        0,
+        this.config.cursorMaxExtrapMs / 1000
       );
-      const predY = clamp(
-        this._cursorTargetVel.y * predSec,
-        -this.config.cursorMaxPredOffsetNdc,
-        this.config.cursorMaxPredOffsetNdc
-      );
+      const gain = this.config.cursorExtrapGain;
+      const maxOff = this.config.cursorMaxExtrapOffsetNdc;
+      const offX = clamp(this._filteredVel.x * dtExtrap * gain, -maxOff, maxOff);
+      const offY = clamp(this._filteredVel.y * dtExtrap * gain, -maxOff, maxOff);
 
-      const goalX = clamp(this._cursorTarget.x + predX, -1, 1);
-      const goalY = clamp(this._cursorTarget.y + predY, -1, 1);
-
-      // Kritik sönümlemeli yay integrasyonu
-      const omega = this.config.cursorSpringOmega;
-      const expTerm = Math.exp(-omega * dtSec);
-
-      const stepAxis = (pos, vel, goal) => {
-        const offset = pos - goal;
-        const temp = (vel + omega * offset) * dtSec;
-        const newVel = (vel - omega * temp) * expTerm;
-        const newPos = goal + (offset + temp) * expTerm;
-        return [newPos, newVel];
-      };
-
-      [this.pointer.x, this._cursorVel.x] = stepAxis(this.pointer.x, this._cursorVel.x, goalX);
-      [this.pointer.y, this._cursorVel.y] = stepAxis(this.pointer.y, this._cursorVel.y, goalY);
+      this.pointer.x = clamp(this._filteredTarget.x + offX, -1, 1);
+      this.pointer.y = clamp(this._filteredTarget.y + offY, -1, 1);
     }
 
     this._recordPointerHistory(this.pointer, now);
 
-    // Kare -> imleç gecikmesi ölçümü
     if (this._pendingFrameCaptureMs !== null) {
       const latency = now - this._pendingFrameCaptureMs;
       this._frameToCursorMsEma =
@@ -1127,21 +1686,19 @@ export class HandInput {
       this._pendingFrameCaptureMs = null;
     }
 
-    // Ekran konumunu çiz + HTML buton hover vurgusunu güncelle
     const screen = this._ndcToScreen(this.pointer);
     this._updateButtonHover(screen.x, screen.y);
 
     const activeSlot = this._hands[this._pointerHandSide];
     const activeGesture = activeSlot.classification?.gesture || 'NONE';
 
-    this._cursorEl.hidden = false;
+    this._cursorEl.hidden = this.isDragging;
     this._cursorEl.style.transform = `translate3d(${screen.x}px, ${screen.y}px, 0)`;
     this._cursorEl.classList.toggle('is-pinching', this._singlePinching);
     this._cursorEl.classList.toggle('is-dragging', this.isDragging);
     this._cursorEl.classList.toggle('is-triggered', now < this._triggerFlashUntilMs);
     this._cursorEl.classList.toggle('is-over-ui', this.isOverUI);
 
-    // Hold halkası: görünür herhangi bir elin en yüksek progress değeri
     const holdSlot =
       this._hands.right.holdProgress >= this._hands.left.holdProgress
         ? this._hands.right
@@ -1152,15 +1709,257 @@ export class HandInput {
     if (now < this._triggerFlashUntilMs && this._lastTriggeredLabel) {
       this._cursorLabelEl.textContent = `✓ ${this._lastTriggeredLabel}`;
     } else if (holdSlot.holdGesture) {
-      this._cursorLabelEl.textContent = GESTURE_LABELS_TR[holdSlot.holdGesture] || holdSlot.holdGesture;
-    } else if (this.isDragging) {
-      this._cursorLabelEl.textContent = 'Döndürülüyor';
+      this._cursorLabelEl.textContent =
+        GESTURE_LABELS_TR[holdSlot.holdGesture] || holdSlot.holdGesture;
     } else if (activeGesture === 'POINT' || activeGesture === 'NONE') {
       this._cursorLabelEl.textContent = '';
     } else {
       this._cursorLabelEl.textContent = GESTURE_LABELS_TR[activeGesture] || '';
     }
   }
+
+  _scaleCameraDistanceBy(factor) {
+    const controls = this.controls;
+    if (!controls || !controls.object) return;
+    const camera = controls.object;
+    this._orbitOffset.copy(camera.position).sub(controls.target);
+    const curDist = this._orbitOffset.length();
+    if (curDist < 1e-5) return;
+    const nextDist = clamp(curDist * factor, controls.minDistance, controls.maxDistance);
+    controls.dispatchEvent({ type: 'start' });
+    this._orbitOffset.normalize().multiplyScalar(nextDist);
+    camera.position.copy(controls.target).add(this._orbitOffset);
+    camera.lookAt(controls.target);
+    controls.update();
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Tam Ekran Yarı Saydam İskelet Çizimi (K tuşuyla aç/kapa)                 */
+  /* ------------------------------------------------------------------------ */
+
+  _clearSkeletonOverlay() {
+    if (!this._skeletonHasContent || !this._skeletonCtx) return;
+    this._skeletonCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    this._skeletonHasContent = false;
+  }
+
+  _renderSkeletonOverlay() {
+    if (!this._skeletonVisible || !this._skeletonCtx) {
+      this._clearSkeletonOverlay();
+      return;
+    }
+
+    const activeSides = HAND_SLOTS.filter(
+      (side) => this._hands[side].visible && this._hands[side].filtered2D
+    );
+    if (activeSides.length === 0) {
+      this._clearSkeletonOverlay();
+      return;
+    }
+
+    const ctx = this._skeletonCtx;
+    const w = window.innerWidth;
+    const h = window.innerHeight;
+    ctx.clearRect(0, 0, w, h);
+    this._skeletonHasContent = true;
+
+    const toScreen = (lm) => {
+      const mx = this.config.mirrorX ? 1 - lm.x : lm.x;
+      const margin = (1 - this.config.roiSize) / 2;
+      const u = clamp01((mx - margin) / this.config.roiSize);
+      const v = clamp01((lm.y - margin) / this.config.roiSize);
+      return { x: u * w, y: v * h };
+    };
+
+    for (const side of activeSides) {
+      const slot = this._hands[side];
+      const lms = slot.filtered2D;
+      const isPointer = side === this._pointerHandSide;
+
+      const color = slot.isGrabbing
+        ? slot.isPinching
+          ? 'rgba(230, 57, 70, 0.72)'
+          : 'rgba(245, 158, 11, 0.72)'
+        : isPointer
+          ? 'rgba(59, 126, 161, 0.42)'
+          : 'rgba(95, 115, 130, 0.36)';
+
+      ctx.strokeStyle = color;
+      ctx.lineWidth = isPointer ? 1.8 : 1.4;
+      ctx.lineCap = 'round';
+
+      ctx.beginPath();
+      for (const [a, b] of HAND_CONNECTIONS) {
+        const pa = toScreen(lms[a]);
+        const pb = toScreen(lms[b]);
+        ctx.moveTo(pa.x, pa.y);
+        ctx.lineTo(pb.x, pb.y);
+      }
+      ctx.stroke();
+
+      for (let i = 0; i < lms.length; i++) {
+        const pt = toScreen(lms[i]);
+        const isTip = FINGERTIP_INDICES.has(i);
+        const isPinchPoint = slot.isPinching && (i === 4 || i === 8);
+
+        if (isPinchPoint) {
+          ctx.beginPath();
+          ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(230, 57, 70, 0.28)';
+          ctx.fill();
+        }
+
+        ctx.beginPath();
+        ctx.arc(pt.x, pt.y, isPinchPoint ? 5 : isTip ? 3.8 : 2, 0, Math.PI * 2);
+        ctx.fillStyle = isPinchPoint
+          ? 'rgba(230, 57, 70, 0.95)'
+          : isTip
+            ? color.replace(/0\.\d+\)$/, '0.82)')
+            : 'rgba(255, 255, 255, 0.65)';
+        ctx.fill();
+      }
+    }
+
+    // İki el görünüyorsa aralarında ince çizgi ve ZOOM göstergesi çiz
+    if (activeSides.length === 2) {
+      const rMid = toScreen({
+        x: (this._hands.right.filtered2D[4].x + this._hands.right.filtered2D[8].x) * 0.5,
+        y: (this._hands.right.filtered2D[4].y + this._hands.right.filtered2D[8].y) * 0.5
+      });
+      const lMid = toScreen({
+        x: (this._hands.left.filtered2D[4].x + this._hands.left.filtered2D[8].x) * 0.5,
+        y: (this._hands.left.filtered2D[4].y + this._hands.left.filtered2D[8].y) * 0.5
+      });
+
+      ctx.save();
+      ctx.strokeStyle = this._zoomSM.active
+        ? 'rgba(46, 204, 113, 0.85)'
+        : 'rgba(59, 126, 161, 0.48)';
+      ctx.lineWidth = this._zoomSM.active ? 2.4 : 1.5;
+      ctx.setLineDash(this._zoomSM.active ? [] : [6, 5]);
+      ctx.beginPath();
+      ctx.moveTo(rMid.x, rMid.y);
+      ctx.lineTo(lMid.x, lMid.y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      const mx = (rMid.x + lMid.x) * 0.5;
+      const my = (rMid.y + lMid.y) * 0.5;
+      const label = this._zoomSM.active
+        ? 'ZOOM'
+        : this._zoomSM.armProgress > 0
+          ? `ZOOM ${Math.round(this._zoomSM.armProgress * 100)}%`
+          : '2 EL';
+
+      ctx.font = '600 11px Inter, Segoe UI, system-ui, sans-serif';
+      const tw = ctx.measureText(label).width;
+      ctx.fillStyle = this._zoomSM.active ? 'rgba(30, 30, 28, 0.88)' : 'rgba(255, 255, 255, 0.82)';
+      ctx.beginPath();
+      ctx.roundRect(mx - tw / 2 - 9, my - 11, tw + 18, 22, 11);
+      ctx.fill();
+
+      ctx.fillStyle = this._zoomSM.active ? '#2ecc71' : '#2c3e50';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, mx, my);
+      ctx.restore();
+    }
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Debug Paneli Çizimi (sol alt, yalnızca açıkken çalışır)                  */
+  /* ------------------------------------------------------------------------ */
+
+  _renderDebug(now) {
+    if (!this._debugVisible || !this._debugCtx || !this.video) return;
+
+    const ctx = this._debugCtx;
+    const w = this._debugCanvas.width;
+    const h = this._debugCanvas.height;
+
+    ctx.clearRect(0, 0, w, h);
+
+    ctx.save();
+    if (this.config.mirrorX) {
+      ctx.translate(w, 0);
+      ctx.scale(-1, 1);
+    }
+    ctx.drawImage(this.video, 0, 0, w, h);
+    ctx.restore();
+
+    const margin = (1 - this.config.roiSize) / 2;
+    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.strokeRect(margin * w, margin * h, this.config.roiSize * w, this.config.roiSize * h);
+    ctx.setLineDash([]);
+
+    const toX = (lm) => (this.config.mirrorX ? 1 - lm.x : lm.x) * w;
+    const toY = (lm) => lm.y * h;
+
+    for (const side of HAND_SLOTS) {
+      const slot = this._hands[side];
+      if (!slot.visible || !slot.filtered2D) continue;
+      const isPointer = side === this._pointerHandSide;
+
+      ctx.strokeStyle = slot.isPinching ? '#e63946' : slot.isGrabbing ? '#f59e0b' : isPointer ? '#3b7ea1' : '#94a3b8';
+      ctx.lineWidth = isPointer ? 2 : 1.5;
+      for (const [a, b] of HAND_CONNECTIONS) {
+        ctx.beginPath();
+        ctx.moveTo(toX(slot.filtered2D[a]), toY(slot.filtered2D[a]));
+        ctx.lineTo(toX(slot.filtered2D[b]), toY(slot.filtered2D[b]));
+        ctx.stroke();
+      }
+    }
+
+    this._delegateEl.textContent = `${this.delegate}/${this.executionMode}`;
+    this._fpsEl.textContent = `${this._camFps} fps`;
+    this._metricsEl.textContent =
+      `p95: ${this._intervalP95Ms.toFixed(0)}ms · Tespit: ${this._detectMsEma.toFixed(1)}ms · Gecikme: ${this._frameToCursorMsEma.toFixed(0)}ms`;
+
+    const activeSlot = this._hands[this._pointerHandSide];
+    const classification = activeSlot.visible ? activeSlot.classification : null;
+    const activeGesture = this._zoomSM.active
+      ? 'ZOOM'
+      : classification
+        ? classification.gesture
+        : 'NONE';
+
+    this._gestureBadgeEl.textContent = GESTURE_LABELS_TR[activeGesture] || activeGesture;
+    this._gestureBadgeEl.classList.toggle('is-active', activeGesture !== 'NONE');
+
+    for (const gesture of GESTURE_LIST) {
+      const conf = classification ? classification.confidences[gesture] : 0;
+      const pct = Math.round(conf * 100);
+      const { row, fill, valEl } = this._confidenceBars[gesture];
+      fill.style.width = `${pct}%`;
+      valEl.textContent = `${pct}%`;
+      row.classList.toggle('is-active', gesture === activeGesture);
+    }
+
+    const visibleCount = HAND_SLOTS.filter((s) => this._hands[s].visible).length;
+    const handLabel =
+      visibleCount === 0
+        ? '—'
+        : visibleCount === 2
+          ? `2 el (${this._pointerHandSide === 'right' ? 'Sağ' : 'Sol'})`
+          : this._pointerHandSide === 'right'
+            ? 'Sağ'
+            : 'Sol';
+    let tail = 'K: İskelet · D: Gizle';
+    if (this._zoomSM.active) {
+      tail = '2-El Zoom';
+    } else if (now < activeSlot.cooldownUntilMs) {
+      tail = `Cooldown ${Math.ceil(activeSlot.cooldownUntilMs - now)}ms`;
+    } else if (activeSlot.holdGesture) {
+      tail = `Tut ${Math.round(activeSlot.holdProgress * 100)}%`;
+    }
+    this._debugStatusEl.textContent = `El: ${handLabel} · ${tail}`;
+  }
+
+  /* ------------------------------------------------------------------------ */
+  /* Yardımcılar, Klavye ve Temizleme                                         */
+  /* ------------------------------------------------------------------------ */
 
   _ndcToScreen(ndc) {
     const rect = this.domElement.getBoundingClientRect();
@@ -1174,14 +1973,9 @@ export class HandInput {
     const mx = this.config.mirrorX ? 1 - lm.x : lm.x;
     const my = lm.y;
     const margin = (1 - this.config.roiSize) / 2;
-
     const u = clamp01((mx - margin) / this.config.roiSize);
     const v = clamp01((my - margin) / this.config.roiSize);
-
-    return {
-      x: u * 2 - 1,
-      y: -(v * 2 - 1)
-    };
+    return { x: u * 2 - 1, y: -(v * 2 - 1) };
   }
 
   _recordPointerHistory(ndc, now) {
@@ -1197,11 +1991,8 @@ export class HandInput {
     }
     let best = this._pointerHistory[0];
     for (const sample of this._pointerHistory) {
-      if (sample.t <= targetMs) {
-        best = sample;
-      } else {
-        break;
-      }
+      if (sample.t <= targetMs) best = sample;
+      else break;
     }
     return { x: best.x, y: best.y };
   }
@@ -1215,9 +2006,8 @@ export class HandInput {
   }
 
   _updateButtonHover(px, py) {
-    const btn = this._isTwoHandZooming ? null : this._findInteractiveButtonAt(px, py);
+    const btn = this._zoomSM.active ? null : this._findInteractiveButtonAt(px, py);
     if (btn === this._hoveredButton) return;
-
     this._hoveredButton?.classList.remove('is-hand-hover');
     this._hoveredButton = btn;
     this._hoveredButton?.classList.add('is-hand-hover');
@@ -1246,6 +2036,7 @@ export class HandInput {
     slot.filtered2D = null;
     slot.classification = null;
     slot.isPinching = false;
+    slot.isGrabbing = false;
     slot.holdGesture = null;
     slot.holdProgress = 0;
     slot.filter2D.reset();
@@ -1255,128 +2046,17 @@ export class HandInput {
     this.isPointerActive = false;
     this._cursorVisible = false;
     this._singlePinching = false;
-    this._isTwoHandZooming = false;
+    this._holdingZoomBtn = null;
+    this._holdingZoomRepeated = false;
+    this._zoomSM.reset();
     this.isDragging = false;
     this._hasCursorPosition = false;
-    this._prevRawTarget = null;
     this._pointerHistory = [];
     this._cursorEl.hidden = true;
+    this._grabBadgeEl.hidden = true;
     this._clearButtonHover();
+    this._clearSkeletonOverlay();
   }
-
-  /* ------------------------------------------------------------------------ */
-  /* Debug Paneli Çizimi (yalnızca panel açıkken çalışır)                     */
-  /* ------------------------------------------------------------------------ */
-
-  _renderDebug(now) {
-    if (!this._debugVisible || !this._debugCtx || !this.video) return;
-
-    const ctx = this._debugCtx;
-    const w = this._debugCanvas.width;
-    const h = this._debugCanvas.height;
-
-    ctx.clearRect(0, 0, w, h);
-
-    // Aynalı video karesi
-    ctx.save();
-    if (this.config.mirrorX) {
-      ctx.translate(w, 0);
-      ctx.scale(-1, 1);
-    }
-    ctx.drawImage(this.video, 0, 0, w, h);
-    ctx.restore();
-
-    // Ortadaki %70 aktif ROI çerçevesi
-    const margin = (1 - this.config.roiSize) / 2;
-    ctx.strokeStyle = 'rgba(255, 255, 255, 0.72)';
-    ctx.lineWidth = 1;
-    ctx.setLineDash([4, 3]);
-    ctx.strokeRect(margin * w, margin * h, this.config.roiSize * w, this.config.roiSize * h);
-    ctx.setLineDash([]);
-
-    // Görünür tüm ellerin iskeletlerini çiz
-    const toX = (lm) => (this.config.mirrorX ? 1 - lm.x : lm.x) * w;
-    const toY = (lm) => lm.y * h;
-
-    for (const side of HAND_SLOTS) {
-      const slot = this._hands[side];
-      if (!slot.visible || !slot.filtered2D) continue;
-
-      const isPointerHand = side === this._pointerHandSide;
-      ctx.strokeStyle = slot.isPinching ? '#e63946' : isPointerHand ? '#3b7ea1' : '#f59e0b';
-      ctx.lineWidth = isPointerHand ? 2 : 1.5;
-
-      for (const [a, b] of HAND_CONNECTIONS) {
-        ctx.beginPath();
-        ctx.moveTo(toX(slot.filtered2D[a]), toY(slot.filtered2D[a]));
-        ctx.lineTo(toX(slot.filtered2D[b]), toY(slot.filtered2D[b]));
-        ctx.stroke();
-      }
-
-      for (let i = 0; i < slot.filtered2D.length; i++) {
-        ctx.beginPath();
-        ctx.arc(
-          toX(slot.filtered2D[i]),
-          toY(slot.filtered2D[i]),
-          i === 8 || i === 4 ? 3.8 : 2.2,
-          0,
-          Math.PI * 2
-        );
-        ctx.fillStyle = i === 8 ? '#2ecc71' : i === 4 ? '#f59e0b' : '#ffffff';
-        ctx.fill();
-      }
-    }
-
-    // Üst bilgi + kamera gerçek FPS + ölçüm ms değerleri
-    this._delegateEl.textContent = `${this.delegate}/${this.executionMode}`;
-    this._fpsEl.textContent = `${this._camFps} fps`;
-    this._metricsEl.textContent = `Tespit: ${this._detectMsEma.toFixed(1)} ms · Gecikme: ${this._frameToCursorMsEma.toFixed(1)} ms`;
-
-    const activeSlot = this._hands[this._pointerHandSide];
-    const classification = activeSlot.visible ? activeSlot.classification : null;
-    const activeGesture = this._isTwoHandZooming
-      ? 'ZOOM'
-      : classification
-        ? classification.gesture
-        : 'NONE';
-
-    this._gestureBadgeEl.textContent = GESTURE_LABELS_TR[activeGesture] || activeGesture;
-    this._gestureBadgeEl.classList.toggle('is-active', activeGesture !== 'NONE');
-
-    // Aktif elin jest güven çubukları (PEACE yok)
-    for (const gesture of GESTURE_LIST) {
-      const conf = classification ? classification.confidences[gesture] : 0;
-      const pct = Math.round(conf * 100);
-      const { row, fill, valEl } = this._confidenceBars[gesture];
-      fill.style.width = `${pct}%`;
-      valEl.textContent = `${pct}%`;
-      row.classList.toggle('is-active', gesture === activeGesture);
-    }
-
-    const visibleCount = HAND_SLOTS.filter((s) => this._hands[s].visible).length;
-    const handLabel =
-      visibleCount === 0
-        ? '—'
-        : visibleCount === 2
-          ? `2 el (${this._pointerHandSide === 'right' ? 'Sağ' : 'Sol'} imleç)`
-          : this._pointerHandSide === 'right'
-            ? 'Sağ'
-            : 'Sol';
-    const pinchText = classification ? classification.pinchRatio.toFixed(2) : '—';
-    let tail = 'D: Gizle';
-    if (this._isTwoHandZooming) {
-      tail = '2-El Zoom';
-    } else if (now < activeSlot.cooldownUntilMs) {
-      tail = `Cooldown ${Math.ceil(activeSlot.cooldownUntilMs - now)}ms`;
-    } else if (activeSlot.holdGesture) {
-      tail = `Tut ${Math.round(activeSlot.holdProgress * 100)}%`;
-    }
-    this._debugStatusEl.textContent = `El: ${handLabel} · Pinch: ${pinchText} · ${tail}`;
-  }
-
-  /* ------------------------------------------------------------------------ */
-  /* Klavye, Sekme Görünürlüğü ve Temizleme                                   */
-  /* ------------------------------------------------------------------------ */
 
   _handleKeyDown(event) {
     const tag = event.target?.tagName?.toLowerCase();
@@ -1384,6 +2064,10 @@ export class HandInput {
 
     if (event.key === 'd' || event.key === 'D') {
       this.toggleDebug();
+    } else if (event.key === 'k' || event.key === 'K') {
+      this.toggleSkeleton();
+    } else if (event.key === 'r' || event.key === 'R') {
+      this.startRecording();
     } else if (event.key === 'e' || event.key === 'E') {
       this.onExplode?.();
     } else if (event.key === 'c' || event.key === 'C') {
@@ -1396,7 +2080,6 @@ export class HandInput {
 
   _handleVisibilityChange() {
     if (this._disposed || !this.isRunning) return;
-
     if (document.hidden) {
       this._cancelScheduledFrame();
       this._onAllHandsLost();
@@ -1408,9 +2091,7 @@ export class HandInput {
 
   _stopStream() {
     if (this.stream) {
-      for (const track of this.stream.getTracks()) {
-        track.stop();
-      }
+      for (const track of this.stream.getTracks()) track.stop();
       this.stream = null;
     }
     if (this.video) {
@@ -1427,7 +2108,14 @@ export class HandInput {
       cancelAnimationFrame(this._cursorRafHandle);
       this._cursorRafHandle = null;
     }
+
+    // OrbitControls damping ayarını geri yükle
+    if (this.controls) {
+      this.controls.enableDamping = this._savedEnableDamping;
+    }
+
     this._clearButtonHover();
+    this._terminateWorker();
     this._stopStream();
 
     if (this.handLandmarker) {
@@ -1440,11 +2128,15 @@ export class HandInput {
     }
 
     window.removeEventListener('keydown', this._handleKeyDown);
+    window.removeEventListener('resize', this._handleResize);
     document.removeEventListener('visibilitychange', this._handleVisibilityChange);
+    this.domElement.removeEventListener('pointerdown', this._cancelInertia);
     this.explodeButton?.removeEventListener('click', this._handleExplodeClick);
     this.collapseButton?.removeEventListener('click', this._handleCollapseClick);
     this.backButton?.removeEventListener('click', this._handleBackClick);
 
+    this._skeletonCanvas?.remove();
+    this._grabBadgeEl?.remove();
     this._cursorEl?.remove();
     this._debugEl?.remove();
 

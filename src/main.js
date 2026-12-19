@@ -140,6 +140,12 @@ async function init() {
     const isExpanded = explodeController.isLevelExpanded(currentId);
     const box = explodeController.getTargetBoundingBox(currentId, isExpanded);
     sceneCtx.frameBoundingBox(box, { fillRatio: 0.6, immediate, useDefaultAngle });
+
+    // Parçaların içine girmeyi önleyen modele göre zoom alt sınırı
+    if (!box.isEmpty()) {
+      const sphere = box.getBoundingSphere(new THREE.Sphere());
+      sceneCtx.controls.minDistance = Math.max(sphere.radius * 0.85, 0.95);
+    }
   };
 
   let lastHoveredId = null;
@@ -360,11 +366,11 @@ async function init() {
 
     explodeController.update(dt);
 
-    // Hover tespiti ve etiket kartı güncellemesi (sürükleme veya HUD buton üzerindeyken güncelleme yapma)
+    // Hover tespiti ve etiket kartı güncellemesi (sürükleme veya HUD buton üzerindeyken kapalı)
     let hoveredId = lastHoveredId;
-    if (activeInput.isOverUI) {
+    if (activeInput.isOverUI || activeInput.isDragging) {
       hoveredId = null;
-    } else if (!activeInput.isDragging) {
+    } else {
       hoveredId = activeInput.isPointerActive
         ? resolveRaycastPart(activeInput.pointer, 'hover')
         : null;
