@@ -5,6 +5,7 @@ import { createScene, loadESP32Model } from './scene.js';
 import { ExplodeController, ExplodeState } from './explode.js';
 import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
+import { HandInput } from './input/HandInput.js';
 
 const STATE_LABELS_TR = {
   [ExplodeState.COLLAPSED]: 'Toplanmış',
@@ -20,6 +21,25 @@ async function init() {
   const btnExplode = document.getElementById('btn-explode');
   const btnCollapse = document.getElementById('btn-collapse');
   const btnBack = document.getElementById('btn-back');
+  const btnInputMode = document.getElementById('btn-input-mode');
+  const toastEl = document.getElementById('toast');
+
+  let toastTimer = null;
+  const showToast = (message, durationMs = 3200) => {
+    if (!toastEl) return;
+    toastEl.textContent = message;
+    toastEl.hidden = false;
+    requestAnimationFrame(() => toastEl.classList.add('is-visible'));
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toastEl.classList.remove('is-visible');
+      setTimeout(() => {
+        if (!toastEl.classList.contains('is-visible')) {
+          toastEl.hidden = true;
+        }
+      }, 240);
+    }, durationMs);
+  };
 
   // 1. Stüdyo sahnesini oluştur
   const sceneCtx = createScene(container);
@@ -159,33 +179,133 @@ async function init() {
     return null;
   }
 
-  // 6. Ayrıştırılmış girdi katmanı (ileride HandInput / XRInput aynı arayüzü uygular)
-  const input = new MouseInput(sceneCtx.renderer.domElement, {
-    explodeButton: btnExplode,
-    collapseButton: btnCollapse,
-    backButton: btnBack
-  });
+  // 6. Ayrıştırılmış girdi katmanı (MouseInput ve HandInput aynı arayüzü uygular)
+  const bindInputCallbacks = (adapter) => {
+    adapter.onExplode = () => {
+      explodeController.explode();
+      frameCurrentLevel();
+    };
+    adapter.onCollapse = () => {
+      explodeController.collapse();
+      frameCurrentLevel();
+    };
+    adapter.onBack = () => {
+      if (explodeController.exitSubLevel()) {
+        frameCurrentLevel();
+      }
+    };
+    adapter.onSelect = (pointer) => {
+      const hitId = resolveRaycastPart(pointer, 'select');
+      const action = explodeController.handleSelect(hitId);
+      if (action !== 'none') {
+        frameCurrentLevel();
+      }
+    };
+  };
 
-  input.onExplode = () => {
-    explodeController.explode();
-    frameCurrentLevel();
+  let inputMode = 'mouse';
+  let isSwitchingInput = false;
+
+  const createMouseAdapter = () => {
+    const adapter = new MouseInput(sceneCtx.renderer.domElement, {
+      explodeButton: btnExplode,
+      collapseButton: btnCollapse,
+      backButton: btnBack
+    });
+    bindInputCallbacks(adapter);
+    return adapter;
   };
-  input.onCollapse = () => {
-    explodeController.collapse();
-    frameCurrentLevel();
+
+  let activeInput = createMouseAdapter();
+
+  const updateInputModeButton = () => {
+    if (!btnInputMode) return;
+    if (inputMode === 'hand') {
+      btnInputMode.textContent = 'Fare Modu (H)';
+      btnInputMode.classList.add('is-active');
+    } else {
+      btnInputMode.textContent = 'El Takibi (H)';
+      btnInputMode.classList.remove('is-active');
+    }
+    btnInputMode.disabled = false;
   };
-  input.onBack = () => {
-    if (explodeController.exitSubLevel()) {
-      frameCurrentLevel();
+
+  const clearHoverState = () => {
+    lastHoveredId = null;
+    sceneCtx.setHoveredPart(null);
+    labels.hide();
+    sceneCtx.renderer.domElement.style.cursor = 'grab';
+  };
+
+  const switchToMouseMode = (toastMessage = null) => {
+    if (inputMode === 'mouse') {
+      updateInputModeButton();
+      if (toastMessage) showToast(toastMessage);
+      return;
+    }
+    activeInput.dispose();
+    inputMode = 'mouse';
+    activeInput = createMouseAdapter();
+    clearHoverState();
+    updateInputModeButton();
+    if (toastMessage) showToast(toastMessage);
+  };
+
+  const switchToHandMode = async () => {
+    if (isSwitchingInput || inputMode === 'hand') return;
+    isSwitchingInput = true;
+    if (btnInputMode) {
+      btnInputMode.disabled = true;
+      btnInputMode.textContent = 'Başlatılıyor...';
+    }
+
+    const handInput = new HandInput(sceneCtx.renderer.domElement, {
+      controls: sceneCtx.controls,
+      getExplodeState: () => explodeController.getCurrentState(),
+      explodeButton: btnExplode,
+      collapseButton: btnCollapse,
+      backButton: btnBack
+    });
+
+    try {
+      await handInput.start();
+      activeInput.dispose();
+      inputMode = 'hand';
+      activeInput = handInput;
+      bindInputCallbacks(activeInput);
+      clearHoverState();
+      updateInputModeButton();
+      showToast(`El takibi aktif (${handInput.delegate})`);
+    } catch (error) {
+      handInput.dispose();
+      console.warn('[HandInput] Başlatılamadı:', error);
+      inputMode = 'mouse';
+      updateInputModeButton();
+      showToast(error?.message || 'Kamera açılamadı — fare moduna dönüldü.');
+    } finally {
+      isSwitchingInput = false;
     }
   };
-  input.onSelect = (pointer) => {
-    const hitId = resolveRaycastPart(pointer, 'select');
-    const action = explodeController.handleSelect(hitId);
-    if (action !== 'none') {
-      frameCurrentLevel();
+
+  const toggleInputMode = () => {
+    if (isSwitchingInput) return;
+    if (inputMode === 'mouse') {
+      switchToHandMode();
+    } else {
+      switchToMouseMode('Fare moduna geçildi.');
     }
   };
+
+  const handleModeKeyDown = (event) => {
+    const tag = event.target?.tagName?.toLowerCase();
+    if (tag === 'input' || tag === 'textarea' || event.target?.isContentEditable) return;
+    if (event.key === 'h' || event.key === 'H') {
+      toggleInputMode();
+    }
+  };
+
+  btnInputMode?.addEventListener('click', toggleInputMode);
+  window.addEventListener('keydown', handleModeKeyDown);
 
   // 7. Pencere ve kapsayıcı boyutu güncellemesi
   const handleResize = () => {
@@ -209,8 +329,10 @@ async function init() {
 
     // Hover tespiti ve etiket kartı güncellemesi (sürükleme sırasında güncelleme yapma)
     let hoveredId = lastHoveredId;
-    if (!input.isDragging) {
-      hoveredId = input.isPointerActive ? resolveRaycastPart(input.pointer, 'hover') : null;
+    if (!activeInput.isDragging) {
+      hoveredId = activeInput.isPointerActive
+        ? resolveRaycastPart(activeInput.pointer, 'hover')
+        : null;
     }
 
     if (hoveredId !== lastHoveredId) {
@@ -242,8 +364,10 @@ async function init() {
   // Sayfadan çıkarken kaynakları temizle
   window.addEventListener('beforeunload', () => {
     window.removeEventListener('resize', handleResize);
+    window.removeEventListener('keydown', handleModeKeyDown);
+    btnInputMode?.removeEventListener('click', toggleInputMode);
     resizeObserver.disconnect();
-    input.dispose();
+    activeInput.dispose();
     labels.dispose();
     sceneCtx.dispose();
   });

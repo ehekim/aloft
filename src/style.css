@@ -182,6 +182,247 @@ body,
   display: none;
 }
 
+.hud-btn.hud-btn-mode {
+  color: #1e1e1c;
+  border-color: rgba(59, 126, 161, 0.25);
+}
+
+.hud-btn.hud-btn-mode.is-active,
+.hud-btn.hud-btn-mode.is-active:hover:not(:disabled) {
+  background: rgba(59, 126, 161, 0.92);
+  border-color: rgba(59, 126, 161, 0.95);
+  color: #ffffff;
+}
+
+.hud-toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  padding: 9px 18px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.88);
+  color: #f8f7f3;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.14);
+  font-size: 12.5px;
+  font-weight: 400;
+  letter-spacing: 0.01em;
+  z-index: 40;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.22s ease;
+}
+
+.hud-toast.is-visible {
+  opacity: 1;
+}
+
+.hud-toast[hidden] {
+  display: none;
+}
+
+/* --- El Takibi Halka İmleci ve Hold Dolum Halkası --- */
+.hand-cursor,
+.hand-cursor * {
+  pointer-events: none;
+}
+
+.hand-cursor {
+  position: fixed;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  z-index: 30;
+  will-change: transform;
+}
+
+.hand-cursor[hidden] {
+  display: none;
+}
+
+.hand-cursor-ring {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: var(--cursor-size, 28px);
+  height: var(--cursor-size, 28px);
+  transform: translate(-50%, -50%) scale(1);
+  border-radius: 50%;
+  border: 2px solid #2c3e50;
+  background: rgba(255, 255, 255, 0.28);
+  box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
+  transition: transform 0.12s ease, border-color 0.12s ease, background 0.12s ease;
+}
+
+.hand-cursor.is-pinching .hand-cursor-ring {
+  transform: translate(-50%, -50%) scale(0.6);
+  border-color: #e63946;
+  background: rgba(230, 57, 70, 0.22);
+}
+
+.hand-cursor.is-dragging .hand-cursor-ring {
+  transform: translate(-50%, -50%) scale(0.75);
+  border-color: #3b7ea1;
+  background: rgba(59, 126, 161, 0.25);
+}
+
+.hand-cursor.is-triggered .hand-cursor-ring {
+  transform: translate(-50%, -50%) scale(1.4);
+  border-color: #2ecc71;
+  background: rgba(46, 204, 113, 0.26);
+}
+
+.hand-cursor-progress {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 44px;
+  height: 44px;
+  transform: translate(-50%, -50%) rotate(-90deg);
+}
+
+.hand-cursor-progress circle {
+  fill: none;
+  stroke: #3b7ea1;
+  stroke-width: 3;
+  stroke-linecap: round;
+  transition: stroke-dashoffset 0.06s linear;
+}
+
+.hand-cursor-label {
+  position: absolute;
+  left: 24px;
+  top: -10px;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.82);
+  color: #f8f7f3;
+  font-size: 10.5px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.hand-cursor-label:empty {
+  display: none;
+}
+
+/* --- Sağ Alt El Takibi Debug Paneli --- */
+.hand-debug {
+  position: fixed;
+  right: 20px;
+  bottom: 20px;
+  width: 264px;
+  padding: 12px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.82);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border: 1px solid rgba(30, 30, 28, 0.1);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+  z-index: 25;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.hand-debug[hidden] {
+  display: none;
+}
+
+.hand-debug-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.hand-debug-gesture {
+  padding: 2px 9px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.08);
+  color: #4a4a45;
+  font-size: 10.5px;
+  font-weight: 500;
+}
+
+.hand-debug-gesture.is-active {
+  background: rgba(59, 126, 161, 0.16);
+  color: #215977;
+}
+
+.hand-debug-meta {
+  font-size: 10.5px;
+  color: #6b6b64;
+  font-variant-numeric: tabular-nums;
+}
+
+.hand-debug-canvas {
+  width: 100%;
+  height: auto;
+  border-radius: 8px;
+  background: #1a1d20;
+  display: block;
+}
+
+.hand-debug-bars {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.hand-debug-bar-row {
+  display: grid;
+  grid-template-columns: 68px 1fr 30px;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  color: #5b5b54;
+}
+
+.hand-debug-bar-row.is-active {
+  color: #1e1e1c;
+  font-weight: 600;
+}
+
+.hand-debug-bar-name {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+}
+
+.hand-debug-bar-track {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.1);
+  overflow: hidden;
+}
+
+.hand-debug-bar-fill {
+  height: 100%;
+  width: 0%;
+  border-radius: 999px;
+  background: #3b7ea1;
+  transition: width 0.06s linear;
+}
+
+.hand-debug-bar-row.is-active .hand-debug-bar-fill {
+  background: #2ecc71;
+}
+
+.hand-debug-bar-val {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
+.hand-debug-status {
+  font-size: 10px;
+  color: #6b6b64;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
 .hud-hint {
   align-self: center;
   font-size: 11px;
