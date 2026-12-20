@@ -97,7 +97,7 @@ export class LabelManager {
 
     this.badgeEl = document.createElement('span');
     this.badgeEl.className = 'part-label-badge';
-    this.badgeEl.textContent = 'Alt seviye · Tıkla';
+    this.badgeEl.textContent = 'Alt seviyeyi aç · Tıkla';
     this.badgeEl.hidden = true;
 
     cardEl.append(this.titleEl, this.descEl, this.badgeEl);
@@ -459,8 +459,8 @@ export class LabelManager {
         const margin = Number(HOVER_CONFIG.labelViewportMarginPx ?? 14);
         const sx = (this._ndc.x * 0.5 + 0.5) * vw;
         const sy = (-this._ndc.y * 0.5 + 0.5) * vh;
-        const cardW = this.cardEl?.offsetWidth || 240;
-        const cardH = this.cardEl?.offsetHeight || 88;
+        const cardW = this.cardEl?.offsetWidth || 272;
+        const cardH = this.cardEl?.offsetHeight || 104;
         const offsetX = 82;
         const offsetY = 26;
 
