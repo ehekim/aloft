@@ -6,7 +6,6 @@
  * 2) PATH içinden node dizinlerini tamamen çıkarıp Start-Aloft.bat --no-browser çalıştırır.
  * 3) Doğrular:
  *    - GET / -> 200
- *    - GET /mediapipe/wasm/vision_wasm_internal.wasm -> 200, application/wasm
  *    - GET /vendor/webxr-input-profiles/generic-trigger/left.glb -> 200, model/gltf-binary
  *    - GET /audio/ambient.ogg (Range: bytes=0-1023) -> 206 Partial Content (dosya varsa)
  *    - GET /../tools/serve.mjs -> 403/404 (yol dışına çıkma engeli)
@@ -135,10 +134,6 @@ async function main() {
     const rootResp = await rawGet(`${appUrl}/`);
     assert.equal(rootResp.status, 200, 'GET / 200 dönmeli');
 
-    const wasmResp = await rawGet(`${appUrl}/mediapipe/wasm/vision_wasm_internal.wasm`);
-    assert.equal(wasmResp.status, 200, 'WASM 200 dönmeli');
-    assert.equal(wasmResp.headers['content-type'], 'application/wasm', 'WASM MIME application/wasm olmalı');
-
     const glbResp = await rawGet(`${appUrl}/vendor/webxr-input-profiles/generic-trigger/left.glb`);
     assert.equal(glbResp.status, 200, 'GLB 200 dönmeli');
     assert.equal(glbResp.headers['content-type'], 'model/gltf-binary', 'GLB MIME model/gltf-binary olmalı');
@@ -173,7 +168,6 @@ async function main() {
       appUrl,
       nodeInPath: false,
       rootStatus: rootResp.status,
-      wasmMime: wasmResp.headers['content-type'],
       glbMime: glbResp.headers['content-type'],
       traversalStatus: travResp.status,
       oggRangeStatus,

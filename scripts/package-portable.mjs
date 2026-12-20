@@ -247,7 +247,7 @@ function buildStopBat() {
 function buildOkuBeni(version) {
   const lines = [
     `Aloft — Taşınabilir Sürüm (v${version})`,
-    '1. Başlatmak için Start-Aloft.bat dosyasına çift tıklayın; tarayıcı açılınca kamera izni verin.',
+    '1. Başlatmak için Start-Aloft.bat dosyasına çift tıklayın.',
     '2. Kapatmak için Stop-Aloft.bat dosyasına çift tıklayın.',
     "3. Meta Quest 3 için bu USB paketi DEĞİL, HTTPS yayın linki gerekir (Quest bu PC'deki localhost'a ulaşamaz).",
     '4. Antivirüs/SmartScreen engellerse: zip\'e sağ tık > Özellikler > "Engellemeyi kaldır" seçip yeniden çıkarın.',
@@ -265,7 +265,6 @@ function buildLicensesTxt() {
     '- Aloft kaynak kodu: PolyForm Noncommercial License 1.0.0 (ticari kullanım yasak; Required Notice: Copyright (c) 2026 ehekim — https://github.com/ehekim/aloft, tam metin: LICENSE)',
     '- Node.js (node/node.exe): MIT (tam metin: node/LICENSE)',
     '- Three.js: MIT',
-    '- @mediapipe/tasks-vision (WASM ve hand_landmarker.task): Apache-2.0',
     '- qrcode-generator: MIT',
     '- Arka plan müziği (app/audio/ambient.ogg): CC BY 4.0 (bkz. CREDITS.md)',
     '  1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)',

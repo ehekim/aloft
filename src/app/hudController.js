@@ -21,7 +21,6 @@ export function createHudController({ debugEnabled = false } = {}) {
   const btnBack = document.getElementById('btn-back');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
-  const btnInputMode = document.getElementById('btn-input-mode');
   const btnLessons = document.getElementById('btn-lessons');
   const partLessonLinkEl = document.getElementById('part-lesson-link');
   const toastEl = document.getElementById('toast');
@@ -31,7 +30,7 @@ export function createHudController({ debugEnabled = false } = {}) {
 
   if (hudHintEl && debugEnabled) {
     hudHintEl.textContent =
-      'Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · H: El/Fare · M: Sessiz · B: Bench · D/K/R/T/P: Debug';
+      'Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · M: Sessiz · B: Bench · T/P: Debug';
   }
 
   let toastTimer = null;
@@ -128,24 +127,6 @@ export function createHudController({ debugEnabled = false } = {}) {
     });
   };
 
-  const updateInputModeButton = (inputMode) => {
-    if (!btnInputMode) return;
-    if (inputMode === 'hand') {
-      btnInputMode.textContent = 'Fare Modu (H)';
-      btnInputMode.classList.add('is-active');
-    } else {
-      btnInputMode.textContent = 'El Takibi (H)';
-      btnInputMode.classList.remove('is-active');
-    }
-    btnInputMode.disabled = false;
-  };
-
-  const setInputModeBusy = () => {
-    if (!btnInputMode) return;
-    btnInputMode.disabled = true;
-    btnInputMode.textContent = 'Başlatılıyor...';
-  };
-
   const setHudHidden = (hidden) => {
     if (hudRootEl) hudRootEl.hidden = Boolean(hidden);
   };
@@ -176,7 +157,6 @@ export function createHudController({ debugEnabled = false } = {}) {
       btnBack,
       btnZoomIn,
       btnZoomOut,
-      btnInputMode,
       btnLessons,
       partLessonLinkEl
     },
@@ -185,8 +165,6 @@ export function createHudController({ debugEnabled = false } = {}) {
     hideSplash,
     showFatalError,
     updateExplodeHUD,
-    updateInputModeButton,
-    setInputModeBusy,
     setHudHidden,
     updatePartLessonLink,
     dispose

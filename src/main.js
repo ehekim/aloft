@@ -2,7 +2,6 @@
  * Aloft — Ana Giriş ve Sahne Orkestrasyonu
  *
  * Ağır modüller ihtiyaç anında dinamik import edilir:
- *  - MediaPipe / HandInput: yalnızca el modu açıldığında
  *  - XRHandInput / VRButton: yalnızca WebXR destekleniyorsa
  *  - AutoBenchmark / VRBenchUI: yalnızca ?bench=1, B tuşu veya XR oturumunda
  *  - PerfBenchmark / SoundPanel: yalnızca ?debug=1 ile
@@ -88,7 +87,6 @@ async function init() {
     btnBack,
     btnZoomIn,
     btnZoomOut,
-    btnInputMode,
     btnLessons,
     partLessonLinkEl
   } = hud.elements;
@@ -217,10 +215,7 @@ async function init() {
   }
 
   let inputMode = 'mouse';
-  let isSwitchingInput = false;
-  let handSwitchSeq = 0;
   let xrSessionSeq = 0;
-  let emptyPinchBackEnabled = true;
 
   const handleExplodeBtnSound = () => emitSound('ui:click', { id: 'explode' });
   const handleCollapseBtnSound = () => emitSound('ui:click', { id: 'collapse' });
@@ -247,8 +242,8 @@ async function init() {
         lastHoveredId && activePartIdSet.has(lastHoveredId)
           ? lastHoveredId
           : resolveRaycastHit(pointer, 'select').id;
-      if ((inputMode === 'hand' || inputMode === 'xr') && hitId === null) {
-        if ((inputMode === 'xr' || emptyPinchBackEnabled) && explodeController.exitSubLevel()) {
+      if (inputMode === 'xr' && hitId === null) {
+        if (explodeController.exitSubLevel()) {
           emitSound('back');
           frameCurrentLevel();
         }
@@ -285,21 +280,6 @@ async function init() {
     sceneCtx.setHoveredPart(null);
     labels.hide({ immediate: true });
     sceneCtx.renderer.domElement.style.cursor = 'grab';
-  };
-
-  const switchToMouseMode = (toastMessage = null) => {
-    sceneCtx.setHandModeQuality(false);
-    if (inputMode === 'mouse') {
-      hud.updateInputModeButton('mouse');
-      if (toastMessage) hud.showToast(toastMessage);
-      return;
-    }
-    activeInput?.dispose?.();
-    inputMode = 'mouse';
-    activeInput = createMouseAdapter();
-    clearHoverState();
-    hud.updateInputModeButton('mouse');
-    if (toastMessage) hud.showToast(toastMessage);
   };
 
   // Lazy-loaded modüller
@@ -373,10 +353,6 @@ async function init() {
     if (perfBenchmark) return perfBenchmark;
     const { PerfBenchmark } = await import('./perfBenchmark.js');
     perfBenchmark = new PerfBenchmark({
-      getInputMode: () => inputMode,
-      ensureHandMode: () => switchToHandMode({ rethrow: true }),
-      switchToMouseMode: () => switchToMouseMode(),
-      getActiveHandInput: () => (inputMode === 'hand' ? activeInput : null),
       setBenchmarkQuality: (override) => sceneCtx.setBenchmarkQuality(override),
       getGpuInfo: () => sceneCtx.getGpuInfo()
     });
@@ -397,8 +373,6 @@ async function init() {
         vrBenchUI,
         getInputMode: () => inputMode,
         getActiveInput: () => activeInput,
-        ensureHandMode: () => switchToHandMode({ rethrow: true }),
-        switchToMouseMode: () => switchToMouseMode(),
         getXRSession: () => sceneCtx.renderer.xr.getSession(),
         getActiveLabelEntries: () =>
           explodeController.getActivePartIds().map((id) => ({
@@ -413,91 +387,12 @@ async function init() {
     return autoBenchmark;
   };
 
-  const switchToHandMode = async ({ rethrow = false } = {}) => {
-    if (inputMode === 'hand') return true;
-    if (inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) return false;
-    if (isSwitchingInput) return false;
-    isSwitchingInput = true;
-    const mySeq = ++handSwitchSeq;
-    hud.setInputModeBusy();
-
-    let handInput = null;
-    try {
-      const [{ HandInput }, { HAND_CONFIG }] = await Promise.all([
-        import('./input/HandInput.js'),
-        import('./input/handConfig.js')
-      ]);
-      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
-        return false;
-      }
-      emptyPinchBackEnabled = Boolean(HAND_CONFIG.emptyPinchBack);
-
-      handInput = new HandInput(sceneCtx.renderer.domElement, {
-        controls: sceneCtx.controls,
-        getExplodeState: () => explodeController.getCurrentState(),
-        explodeButton: btnExplode,
-        collapseButton: btnCollapse,
-        backButton: btnBack,
-        debugEnabled,
-        onPerfSample: (sample) => perfBenchmark?.recordHandSample(sample)
-      });
-
-      await handInput.start();
-      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
-        handInput.dispose();
-        handInput = null;
-        return false;
-      }
-      activeInput?.dispose?.();
-      inputMode = 'hand';
-      activeInput = handInput;
-      bindInputCallbacks(activeInput);
-      sceneCtx.setHandModeQuality(true);
-      clearHoverState();
-      hud.updateInputModeButton('hand');
-      hud.showToast(
-        debugEnabled
-          ? `El takibi aktif (${handInput.delegate}/${handInput.executionMode})`
-          : 'El takibi aktif'
-      );
-      return true;
-    } catch (error) {
-      handInput?.dispose();
-      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
-        return false;
-      }
-      inputMode = 'mouse';
-      sceneCtx.setHandModeQuality(false);
-      hud.updateInputModeButton('mouse');
-      hud.showToast(error?.message || 'MediaPipe veya kamera yüklenemedi — fare moduna dönüldü.');
-      if (rethrow) throw error;
-      return false;
-    } finally {
-      if (mySeq === handSwitchSeq) {
-        isSwitchingInput = false;
-      }
-    }
-  };
-
-  const toggleInputMode = () => {
-    if (isSwitchingInput) return;
-    if (inputMode === 'mouse') switchToHandMode();
-    else switchToMouseMode('Fare moduna geçildi.');
-  };
-
-  const handleModeBtnClick = () => {
-    audio.unlock().then(() => emitSound('ui:click', { id: 'input-mode' }));
-    toggleInputMode();
-  };
-
   const handleModeKeyDown = async (event) => {
     const tag = event.target?.tagName?.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || event.target?.isContentEditable) return;
     audio.handleFirstGesture();
 
-    if (event.key === 'h' || event.key === 'H') {
-      toggleInputMode();
-    } else if (event.key === 'm' || event.key === 'M') {
+    if (event.key === 'm' || event.key === 'M') {
       audio.toggleMute();
     } else if (debugEnabled && (event.key === 't' || event.key === 'T')) {
       audio.toggleSoundPanel();
@@ -515,19 +410,15 @@ async function init() {
     }
   };
 
-  btnInputMode?.addEventListener('click', handleModeBtnClick);
   window.addEventListener('keydown', handleModeKeyDown);
 
   // WebXR desteği varsa VRButton ve XR modüllerini dinamik yükle
   let savedDesktopTransform = null;
-  let preXRInputMode = 'mouse';
   let xrModuleRef = null;
   let lastShownXRReportTs = null;
 
   const handleXRSessionStart = async () => {
     const mySeq = ++xrSessionSeq;
-    handSwitchSeq += 1;
-    isSwitchingInput = false;
 
     // Geri sayım aşamasında running henüz false olabileceğinden koşulsuz iptal et
     lessonController?.close();
@@ -536,8 +427,6 @@ async function init() {
     audio.closePopovers();
     hud.setHudHidden(true);
 
-    preXRInputMode = inputMode;
-    sceneCtx.setHandModeQuality(false);
     activeInput?.dispose?.();
     activeInput = null;
     inputMode = 'xr';
@@ -603,8 +492,6 @@ async function init() {
 
   const handleXRSessionEnd = () => {
     xrSessionSeq += 1;
-    handSwitchSeq += 1;
-    isSwitchingInput = false;
 
     const xrReportTs = autoBenchmark?.lastReport?.timestamp || null;
     const hadXRReport = Boolean(
@@ -625,7 +512,6 @@ async function init() {
       savedDesktopTransform = null;
     }
 
-    sceneCtx.setHandModeQuality(false);
     sceneCtx.setXRMode(false);
     labels.setXRMode(false);
     hud.setHudHidden(false);
@@ -633,14 +519,11 @@ async function init() {
     inputMode = 'mouse';
     activeInput = createMouseAdapter();
     clearHoverState();
-    hud.updateInputModeButton('mouse');
     frameCurrentLevel({ immediate: true });
 
     if (hadXRReport) {
       lastShownXRReportTs = xrReportTs;
       autoBenchmark.showDesktopResults();
-    } else if (preXRInputMode === 'hand') {
-      hud.showToast('VR oturumu kapandı — fare moduna dönüldü.');
     }
   };
 
@@ -759,7 +642,7 @@ async function init() {
       }
       hoverDebugOverlay?.clear();
     } else {
-      const mode = inputMode === 'hand' ? 'hand' : 'mouse';
+      const mode = 'mouse';
       const ptrActive = Boolean(activeInput.isPointerActive);
       const hit = ptrActive
         ? resolveRaycastHit(activeInput.pointer, 'hover')
@@ -895,7 +778,6 @@ async function init() {
     btnZoomOut?.removeEventListener('click', handleZoomOut);
     btnExplode?.removeEventListener('click', handleExplodeBtnSound);
     btnCollapse?.removeEventListener('click', handleCollapseBtnSound);
-    btnInputMode?.removeEventListener('click', handleModeBtnClick);
     btnLessons?.removeEventListener('click', handleLessonsBtnClick);
     partLessonLinkEl?.removeEventListener('click', handlePartLessonLinkClick);
     resizeObserver.disconnect();

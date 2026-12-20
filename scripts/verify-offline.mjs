@@ -10,7 +10,7 @@
  *      * localhost/127.0.0.1/data:/blob: dışı ağ isteği = 0
  *      * Başarısız ağ isteği = 0
  *      * Runtime exception / console.error = 0
- *      * Sahte kamera ile El Takibi başlatılıp ilk tespit sonucuna (window.__handTelemetry) ulaşılır.
+ *      * Dersler Aloft Gerçekliği (canlı 3B döngü, soyut -> örnekleme -> soyut -> tam kart) doğrulanır.
  */
 
 import fs from 'node:fs';
@@ -23,9 +23,7 @@ const ALLOWED_STATIC_URL_PATTERNS = [
   /http:\/\/www\.w3\.org\/2000\/svg/, // SVG XML namespace
   /http:\/\/www\.w3\.org\/1999\/xhtml/, // XHTML XML namespace (Three.js)
   /https:\/\/immersiveweb\.dev\//, // VRButton "WEBXR NOT AVAILABLE" düz metin linki
-  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/, // Three.js XR*ModelFactory çağrılmayan varsayılan dize
-  /https:\/\/www\.gstatic\.com\/mediapipe\/tasks-\{task\}\/1\.5\.0/, // MediaPipe varsayılan şablon (yerel wasmPath ile geçersiz kılınır)
-  /https:\/\/odml\.pa\.googleapis\.com\/v1\/log/ // MediaPipe dahili telemetry sabiti (canlı Chrome testi 0 ağ isteği doğrular)
+  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/ // Three.js XR*ModelFactory çağrılmayan varsayılan dize
 ];
 
 function findChrome() {
@@ -231,8 +229,6 @@ async function main() {
         '--headless=new',
         '--remote-debugging-port=0',
         '--host-resolver-rules=MAP * ~NOTFOUND , EXCLUDE localhost',
-        '--use-fake-device-for-media-stream',
-        '--use-fake-ui-for-media-stream',
         '--autoplay-policy=no-user-gesture-required',
         '--no-first-run',
         '--no-default-browser-check',
@@ -302,7 +298,7 @@ async function main() {
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 250));
       const res = await cdp.send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-input-mode'))`,
+        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-explode'))`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
@@ -432,34 +428,6 @@ async function main() {
       throw new Error(`Dersler kapanınca tam kart geri yüklenmedi: ${JSON.stringify(closedState)}`);
     }
 
-    // Sahte kamera ile El Takibi modunu başlat (MediaPipe WASM + model + ilk tespit)
-    await cdp.send('Runtime.evaluate', {
-      expression: `document.getElementById('btn-input-mode').click()`,
-      returnByValue: true
-    });
-
-    let telemetry = null;
-    let handStarted = false;
-    let lastState = null;
-    for (let i = 0; i < 120; i++) {
-      await new Promise((r) => setTimeout(r, 250));
-      const res = await cdp.send('Runtime.evaluate', {
-        expression: `({
-          btnText: document.getElementById('btn-input-mode')?.textContent || '',
-          telemetry: window.__handTelemetry || null,
-          toast: document.getElementById('toast')?.textContent || ''
-        })`,
-        returnByValue: true
-      });
-      const val = res?.result?.value;
-      lastState = val;
-      if (val?.btnText?.includes('Fare')) handStarted = true;
-      if (val?.telemetry && (val.telemetry.camFps > 0 || val.telemetry.detectMs >= 0)) {
-        telemetry = val.telemetry;
-        break;
-      }
-    }
-
     if (externalRequests.length > 0) {
       throw new Error(`Dış ağ isteği tespit edildi: ${externalRequests.join(', ')}`);
     }
@@ -471,11 +439,6 @@ async function main() {
     }
     if (consoleErrors.length > 0) {
       throw new Error(`Konsol hatası tespit edildi: ${consoleErrors.join(' | ')}`);
-    }
-    if (!handStarted || !telemetry) {
-      throw new Error(
-        `El takibi sahte kamerayla ilk sonuca ulaşamadı (handStarted=${handStarted}, lastState=${JSON.stringify(lastState)})`
-      );
     }
 
     console.log('OFFLINE_CHROME_VERIFIED', {
@@ -493,8 +456,7 @@ async function main() {
         sampledPartIds: sampleState.sampledPartIds,
         backToAbstract: backAbstractState.stage3DActive,
         restoredOnClose: closedState.esp32Visible
-      },
-      handTracking: telemetry
+      }
     });
   } finally {
     cdp?.close?.();

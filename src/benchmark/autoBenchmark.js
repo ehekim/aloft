@@ -41,8 +41,6 @@ export class AutoBenchmark {
     vrBenchUI = null,
     getInputMode,
     getActiveInput,
-    ensureHandMode,
-    switchToMouseMode,
     getXRSession,
     getActiveLabelEntries,
     timings = null,
@@ -55,8 +53,6 @@ export class AutoBenchmark {
     this.vrBenchUI = vrBenchUI;
     this.getInputMode = getInputMode;
     this.getActiveInput = getActiveInput;
-    this.ensureHandMode = ensureHandMode;
-    this.switchToMouseMode = switchToMouseMode;
     this.getXRSession = getXRSession;
     this.getActiveLabelEntries = getActiveLabelEntries;
     this.timings = { ...getDefaultTimings(), ...(timings || {}) };
@@ -630,7 +626,6 @@ export class AutoBenchmark {
         };
 
         await runDTPhase('dt_idle', '1. Sahne sakin', 'Sakin', () => {
-          this.switchToMouseMode?.();
           this.sceneCtx?.setBenchmarkQuality?.({
             postProcessing: true,
             gtao: true,
@@ -645,36 +640,7 @@ export class AutoBenchmark {
           this.explodeController.explode();
         });
 
-        let camOk = false;
-        await runDTPhase('dt_hand', '3. El takibi açık (PP açık)', 'El+PP', async () => {
-          try {
-            camOk = Boolean(await this.ensureHandMode?.());
-            this.sceneCtx?.setBenchmarkQuality?.({
-              postProcessing: true,
-              gtao: true,
-              bloom: true,
-              pixelRatioCap: 2,
-              shadowMapSize: 2048
-            });
-            return camOk;
-          } catch {
-            return false;
-          }
-        });
-
-        await runDTPhase('dt_hand_nopp', '4. El takibi + PP kapalı', 'El PP Yok', () => {
-          if (!camOk) return false;
-          this.sceneCtx?.setBenchmarkQuality?.({
-            postProcessing: false,
-            gtao: false,
-            bloom: false,
-            pixelRatioCap: 2,
-            shadowMapSize: 2048
-          });
-          return true;
-        });
-
-        await runDTPhase('dt_dpr_1', '5. pixelRatio 1.0', 'DPR 1.0', () => {
+        await runDTPhase('dt_dpr_1', '3. pixelRatio 1.0', 'DPR 1.0', () => {
           this.sceneCtx?.setBenchmarkQuality?.({
             postProcessing: false,
             gtao: false,
@@ -684,7 +650,7 @@ export class AutoBenchmark {
           });
         });
 
-        await runDTPhase('dt_dpr_075', '6. pixelRatio 0.75', 'DPR 0.75', () => {
+        await runDTPhase('dt_dpr_075', '4. pixelRatio 0.75', 'DPR 0.75', () => {
           this.sceneCtx?.setBenchmarkQuality?.({
             postProcessing: false,
             gtao: false,
@@ -694,10 +660,9 @@ export class AutoBenchmark {
           });
         });
 
-        // 7. Ortam derinliği karşılaştırma (sabit kaliteyle a/b/c kare süresi maliyeti)
+        // 5. Ortam derinliği karşılaştırma (sabit kaliteyle a/b/c kare süresi maliyeti)
         for (const variant of ['a', 'b', 'c']) {
           if (this._cancelled) break;
-          this.switchToMouseMode?.();
           this.explodeController.explode();
           this.sceneCtx?.setBenchmarkQuality?.({
             postProcessing: true,
@@ -712,12 +677,12 @@ export class AutoBenchmark {
           this._phaseStartMs = performance.now();
           await this._waitWithProgress(
             this.timings.fovDurationMs,
-            `7. Ortam varyantı (${variant})`
+            `5. Ortam varyantı (${variant})`
           );
           if (!this._cancelled) {
             phases.push({
               id: `dt_env_${variant}`,
-              label: `7. Ortam varyantı (${variant})`,
+              label: `5. Ortam varyantı (${variant})`,
               shortLabel: `Env ${variant.toUpperCase()}`,
               ...computePhaseMetrics(this._samples, 60)
             });

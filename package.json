@@ -18,15 +18,13 @@
     "test:core": "node scripts/test-core.mjs",
     "test:hover": "node scripts/test-hover.mjs",
     "test:lessons": "node scripts/test-lessons.mjs",
-    "test:hand": "node scripts/test-hand.mjs",
     "test:xr": "node scripts/test-xr-iwer.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
     "package": "node scripts/package-portable.mjs",
     "test:portable": "node scripts/test-portable.mjs",
-    "check": "npm run lint && npm run build && npm run test:core && npm run test:hover && npm run test:lessons && npm run test:hand && npm run test:xr"
+    "check": "npm run lint && npm run build && npm run test:core && npm run test:hover && npm run test:lessons && npm run test:xr"
   },
   "dependencies": {
-    "@mediapipe/tasks-vision": "^1.5.0",
     "qrcode-generator": "^2.0.4",
     "three": "^0.172.0"
   },

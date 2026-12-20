@@ -1,14 +1,12 @@
 /**
- * Aloft — Yerleşik 20 Saniyelik Performans Testi (P tuşu)
+ * Aloft — Yerleşik Masaüstü Performans Testi (P tuşu)
  *
- * Sırayla 7 konfigürasyonu (~2.85 sn/adım, ilk 350 ms ısınma hariç) dener:
- *  (a)  El kapalı · tüm efektler açık
- *  (b)  El açık   · tüm efektler açık
- *  (c)  El açık   · post-processing kapalı
- *  (d)  El açık   · PP + iskelet + debug kapalı
- *  (e1) El açık   · pixelRatio 1.0
- *  (e2) El açık   · pixelRatio 0.75
- *  (f)  El açık   · gölge çözünürlüğü yarıya (1024)
+ * Sırayla 5 konfigürasyonu (~2.85 sn/adım, ilk 350 ms ısınma hariç) dener:
+ *  (a) Tüm efektler açık
+ *  (b) Post-processing kapalı
+ *  (c) pixelRatio 1.0
+ *  (d) pixelRatio 0.75
+ *  (e) Gölge çözünürlüğü yarıya (1024)
  */
 
 const PHASE_DURATION_MS = 2850;
@@ -17,10 +15,7 @@ const PHASE_WARMUP_MS = 350;
 export const BENCHMARK_PHASES = [
   {
     id: 'a',
-    label: '(a) El kapalı · Tüm efektler',
-    hand: false,
-    skeleton: false,
-    debug: false,
+    label: '(a) Tüm efektler',
     quality: {
       postProcessing: true,
       gtao: true,
@@ -31,52 +26,18 @@ export const BENCHMARK_PHASES = [
   },
   {
     id: 'b',
-    label: '(b) El açık · Tüm efektler',
-    hand: true,
-    skeleton: true,
-    debug: true,
+    label: '(b) PP kapalı',
     quality: {
-      postProcessing: true,
-      gtao: true,
-      bloom: true,
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
       pixelRatioCap: 2,
       shadowMapSize: 2048
     }
   },
   {
     id: 'c',
-    label: '(c) El açık · PP kapalı',
-    hand: true,
-    skeleton: true,
-    debug: true,
-    quality: {
-      postProcessing: false,
-      gtao: false,
-      bloom: false,
-      pixelRatioCap: 2,
-      shadowMapSize: 2048
-    }
-  },
-  {
-    id: 'd',
-    label: '(d) El açık · PP+İskelet+Debug kapalı',
-    hand: true,
-    skeleton: false,
-    debug: false,
-    quality: {
-      postProcessing: false,
-      gtao: false,
-      bloom: false,
-      pixelRatioCap: 2,
-      shadowMapSize: 2048
-    }
-  },
-  {
-    id: 'e1',
-    label: '(e1) El açık · pixelRatio 1.0',
-    hand: true,
-    skeleton: false,
-    debug: false,
+    label: '(c) pixelRatio 1.0',
     quality: {
       postProcessing: false,
       gtao: false,
@@ -86,11 +47,8 @@ export const BENCHMARK_PHASES = [
     }
   },
   {
-    id: 'e2',
-    label: '(e2) El açık · pixelRatio 0.75',
-    hand: true,
-    skeleton: false,
-    debug: false,
+    id: 'd',
+    label: '(d) pixelRatio 0.75',
     quality: {
       postProcessing: false,
       gtao: false,
@@ -100,11 +58,8 @@ export const BENCHMARK_PHASES = [
     }
   },
   {
-    id: 'f',
-    label: '(f) El açık · Gölge 1024',
-    hand: true,
-    skeleton: false,
-    debug: false,
+    id: 'e',
+    label: '(e) Gölge 1024',
     quality: {
       postProcessing: false,
       gtao: false,
@@ -176,25 +131,10 @@ export function summarizePhaseSamples(phase, samples) {
 export class PerfBenchmark {
   /**
    * @param {object} opts
-   * @param {() => 'mouse' | 'hand'} opts.getInputMode
-   * @param {() => Promise<boolean>} opts.ensureHandMode
-   * @param {() => void} opts.switchToMouseMode
-   * @param {() => object | null} opts.getActiveHandInput
    * @param {(override: object | null) => void} opts.setBenchmarkQuality
    * @param {() => { renderer: string, vendor: string }} opts.getGpuInfo
    */
-  constructor({
-    getInputMode,
-    ensureHandMode,
-    switchToMouseMode,
-    getActiveHandInput,
-    setBenchmarkQuality,
-    getGpuInfo
-  }) {
-    this.getInputMode = getInputMode;
-    this.ensureHandMode = ensureHandMode;
-    this.switchToMouseMode = switchToMouseMode;
-    this.getActiveHandInput = getActiveHandInput;
+  constructor({ setBenchmarkQuality, getGpuInfo }) {
     this.setBenchmarkQuality = setBenchmarkQuality;
     this.getGpuInfo = getGpuInfo;
 
@@ -205,14 +145,7 @@ export class PerfBenchmark {
     this._currentSamples = null;
     this._results = [];
     this._lastReport = null;
-    this._cameraError = null;
     this._longTaskObserver = null;
-    this._handMeta = {
-      delegate: '—',
-      executionMode: '—',
-      videoResolution: '—',
-      workerInputResolution: '—'
-    };
 
     this._buildUI();
   }
@@ -377,20 +310,12 @@ export class PerfBenchmark {
     this.running = true;
     this._cancelled = false;
     this._results = [];
-    this._cameraError = null;
     this._modalEl.hidden = true;
     this._bannerEl.hidden = false;
-
-    const prevInputMode = this.getInputMode();
-    const prevHand = this.getActiveHandInput();
-    const prevDebug = prevHand ? prevHand._debugVisible : null;
-    const prevSkeleton = prevHand ? prevHand._skeletonVisible : null;
 
     this._startLongTaskObserver();
 
     try {
-      let handAvailable = null;
-
       for (let i = 0; i < BENCHMARK_PHASES.length; i++) {
         if (this._cancelled) break;
         const phase = BENCHMARK_PHASES[i];
@@ -400,57 +325,12 @@ export class PerfBenchmark {
 
         this.setBenchmarkQuality(phase.quality);
 
-        if (phase.hand) {
-          if (handAvailable === null) {
-            try {
-              handAvailable = await this.ensureHandMode();
-              const hi = this.getActiveHandInput();
-              if (hi) {
-                const snap = hi.getPerfSnapshot();
-                this._handMeta = {
-                  delegate: snap.delegate,
-                  executionMode: snap.executionMode,
-                  videoResolution: snap.videoResolution,
-                  workerInputResolution: snap.workerInputResolution
-                };
-              }
-            } catch (err) {
-              handAvailable = false;
-              this._cameraError = err?.message || String(err);
-            }
-          }
-          if (!handAvailable) {
-            const skipped = this._newEmptySamples();
-            skipped.skippedReason = this._cameraError || 'Kamera yok / izin verilmedi';
-            this._results.push(summarizePhaseSamples(phase, skipped));
-            continue;
-          }
-          const hi = this.getActiveHandInput();
-          if (hi) {
-            hi.toggleSkeleton(phase.skeleton);
-            hi.toggleDebug(phase.debug);
-          }
-        } else {
-          this.switchToMouseMode();
-        }
-
         this._currentSamples = this._newEmptySamples();
         this._phaseStartMs = performance.now();
 
         await this._wait(PHASE_DURATION_MS);
 
         if (!this._cancelled) {
-          // Kamera FPS / worker input çözünürlüğü son değerini güncelle
-          const hi = this.getActiveHandInput();
-          if (phase.hand && hi) {
-            const snap = hi.getPerfSnapshot();
-            this._handMeta = {
-              delegate: snap.delegate,
-              executionMode: snap.executionMode,
-              videoResolution: snap.videoResolution,
-              workerInputResolution: snap.workerInputResolution
-            };
-          }
           this._results.push(summarizePhaseSamples(phase, this._currentSamples));
         }
       }
@@ -463,17 +343,12 @@ export class PerfBenchmark {
           system: {
             gpuRenderer: gpu.renderer,
             gpuVendor: gpu.vendor,
-            delegate: this._handMeta.delegate,
-            executionMode: this._handMeta.executionMode,
-            videoResolution: this._handMeta.videoResolution,
-            workerInputResolution: this._handMeta.workerInputResolution,
             devicePixelRatio: window.devicePixelRatio || 1,
             screen: `${window.screen.width}x${window.screen.height}`,
             viewport: `${window.innerWidth}x${window.innerHeight}`,
             hardwareConcurrency: navigator.hardwareConcurrency || null,
             userAgent: navigator.userAgent
           },
-          cameraError: this._cameraError,
           phases: this._results
         };
         this._renderResults(this._lastReport);
@@ -485,18 +360,6 @@ export class PerfBenchmark {
       this.running = false;
       this._bannerEl.hidden = true;
       this.setBenchmarkQuality(null);
-
-      // Önceki modu ve panel görünürlüğünü geri yükle
-      if (prevInputMode === 'hand') {
-        await this.ensureHandMode().catch(() => {});
-        const hi = this.getActiveHandInput();
-        if (hi) {
-          if (typeof prevDebug === 'boolean') hi.toggleDebug(prevDebug);
-          if (typeof prevSkeleton === 'boolean') hi.toggleSkeleton(prevSkeleton);
-        }
-      } else {
-        this.switchToMouseMode();
-      }
     }
   }
 
@@ -510,11 +373,7 @@ export class PerfBenchmark {
     const sys = report.system;
     this._metaEl.innerHTML =
       `<div><b>GPU:</b> ${sys.gpuRenderer}</div>` +
-      `<div><b>El Takibi:</b> ${sys.delegate} / ${sys.executionMode} · <b>Kamera:</b> ${sys.videoResolution} → ${sys.workerInputResolution}</div>` +
-      `<div><b>DPR:</b> ${sys.devicePixelRatio} · <b>Ekran:</b> ${sys.screen} (viewport ${sys.viewport}) · <b>CPU Çekirdek:</b> ${sys.hardwareConcurrency ?? '—'}</div>` +
-      (report.cameraError
-        ? `<div class="perf-warn">⚠ Kamera hatası: ${report.cameraError}</div>`
-        : '');
+      `<div><b>DPR:</b> ${sys.devicePixelRatio} · <b>Ekran:</b> ${sys.screen} (viewport ${sys.viewport}) · <b>CPU Çekirdek:</b> ${sys.hardwareConcurrency ?? '—'}</div>`;
 
     const rows = report.phases
       .map((r) => {
