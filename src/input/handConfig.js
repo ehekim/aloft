@@ -105,9 +105,9 @@ export const HAND_CONFIG = {
   emptyPinchBack: true, // Boş alana kısa pinch = onBack
 
   // --- Ekran iskeleti, debug paneli ve 5s kayıt ---
-  skeletonOverlayDefaultVisible: false, // Varsayılan KAPALI (K tuşuyla aç/kapa)
+  skeletonOverlayDefaultVisible: false, // Varsayılan KAPALI (?debug=1 + K tuşuyla aç/kapa)
   skeletonMaxCanvasWidth: 640, // Ayrı küçük canvas genişlik üst sınırı (DPR=1)
-  debugDefaultVisible: true, // D tuşuyla aç/kapa (sol alt)
+  debugDefaultVisible: false, // Varsayılan KAPALI (?debug=1 + D tuşuyla aç/kapa)
   recordDurationMs: 5000, // R tuşuyla 5 saniyelik zamanlama kaydı
   cursorSizePx: 28
 };

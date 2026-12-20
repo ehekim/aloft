@@ -4,10 +4,10 @@
 Masaüstündeki **Aloft** kısayolu silinirse veya proje başka bir klasöre taşınırsa PowerShell'de şu komutu çalıştırın:
 
 ```powershell
-powershell.exe -NoProfile -ExecutionPolicy Bypass -File "C:\Users\<kullanici>\Documents\Anatome\launcher\install-shortcut.ps1"
+powershell.exe -NoProfile -ExecutionPolicy Bypass -File "<proje-klasörü>\launcher\install-shortcut.ps1"
 ```
 
-*(Not: Mevcut disk klasörü henüz `C:\Users\<kullanici>\Documents\Anatome` adını koruyorsa yukarıdaki yol kullanılır; klasörü yeniden adlandırırsanız scripti yeni klasörden tekrar çalıştırmanız yeterlidir.)*
+*(Not: Klasörü başka bir konuma taşırsanız veya yeniden adlandırırsanız yukarıdaki scripti yeni klasörden tekrar çalıştırmanız yeterlidir.)*
 
 ## Güncelleme Nasıl Geliyor?
 Her açılışta (`Aloft` kısayoluna çift tıkladığınızda) [aloft-launch.ps1](aloft-launch.ps1) arka planda otomatik olarak `npm.cmd run build` çalıştırır. Böylece kodda yapılan tüm değişiklikler **bir sonraki açılışta otomatik olarak** uygulamaya yansır.
@@ -16,9 +16,9 @@ Her açılışta (`Aloft` kısayoluna çift tıkladığınızda) [aloft-launch.p
 - `dist/` klasörü hiç yoksa hata penceresi gösterilir ve başlatma durur.
 
 ## İkonu Değiştirme
-- Vektör kaynak dosya: `launcher/aloft.svg`
-- Kısayolda kullanılan çoklu boyutlu ikon (`16 / 32 / 48 / 256`): `launcher/aloft.ico`
-- İkonu değiştirmek için yeni `.ico` dosyanızı `launcher/aloft.ico` olarak kaydedip `install-shortcut.ps1` script'ini tekrar çalıştırın (gerekirse Explorer ikon önbelleğini yenilemek için masaüstünde `F5` yapın).
+- Kaynak görsel: `assets/branding/aloft_icon_source.jpeg`
+- Kısayolda kullanılan çoklu boyutlu ikon (`16 / 24 / 32 / 48 / 64 / 128 / 256`): `launcher/aloft.ico`
+- İkonu değiştirmek için `assets/branding/aloft_icon_source.jpeg` dosyasını güncelleyip `node scripts/generate-icons.mjs` çalıştırın, ardından `install-shortcut.ps1` script'ini tekrar çalıştırın (gerekirse Explorer ikon önbelleğini yenilemek için `ie4uinit.exe -show` çalıştırın).
 
 ## Sorun Giderme
 - **Günlük dosyası**: Tüm açılış, derleme, sunucu ve kapatma adımları `launcher/launcher.log` dosyasına tarih/saatle yazılır. (Bu dosya `.gitignore`'dadır.)

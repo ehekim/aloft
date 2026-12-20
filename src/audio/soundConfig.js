@@ -8,7 +8,8 @@
 export const STORAGE_KEY = 'aloft.soundConfig.v1';
 export const LEGACY_STORAGE_KEY = 'anatome.soundConfig.v1';
 
-export const ATTRIBUTION_TEXT = '[PARÇA ADI] — [SANATÇI] — [LİNK] — [LİSANS ADI]';
+export const ATTRIBUTION_TEXT =
+  '1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0';
 
 /**
  * parts.json'a dokunmadan parça id -> malzeme profili eşlemesi.

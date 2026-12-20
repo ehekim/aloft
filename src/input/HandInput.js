@@ -664,6 +664,7 @@ export class HandInput {
       collapseButton = null,
       backButton = null,
       onPerfSample = null,
+      debugEnabled = false,
       config = HAND_CONFIG
     } = {}
   ) {
@@ -674,6 +675,7 @@ export class HandInput {
     this.collapseButton = collapseButton;
     this.backButton = backButton;
     this.onPerfSample = onPerfSample;
+    this.debugEnabled = Boolean(debugEnabled);
     this.config = { ...config };
 
     // Kayıtlı pinch kalibrasyonunu yükle (localStorage, try/catch)
@@ -775,7 +777,7 @@ export class HandInput {
     // Görsel durum
     this._triggerFlashUntilMs = 0;
     this._lastTriggeredLabel = '';
-    this._debugVisible = config.debugDefaultVisible;
+    this._debugVisible = this.debugEnabled ? Boolean(config.debugDefaultVisible) : false;
     this._skeletonVisible = config.skeletonOverlayDefaultVisible;
     this._skeletonHasContent = false;
 
@@ -1386,7 +1388,6 @@ export class HandInput {
     if (this._debugRecordEl) {
       this._debugRecordEl.textContent = this._recordSummaryText;
     }
-    console.log('[HandRecorder] 5 saniyelik kayıt başladı...');
   }
 
   _finishRecording() {
@@ -1398,7 +1399,9 @@ export class HandInput {
     if (this._debugRecordEl) {
       this._debugRecordEl.textContent = this._recordSummaryText;
     }
-    console.log('[HandRecorder 5s Özeti]', stats);
+    if (this.debugEnabled) {
+      console.info('[HandRecorder 5s Özeti]', stats);
+    }
   }
 
   /* ------------------------------------------------------------------------ */
@@ -2515,11 +2518,11 @@ export class HandInput {
     const tag = event.target?.tagName?.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || event.target?.isContentEditable) return;
 
-    if (event.key === 'd' || event.key === 'D') {
+    if (this.debugEnabled && (event.key === 'd' || event.key === 'D')) {
       this.toggleDebug();
-    } else if (event.key === 'k' || event.key === 'K') {
+    } else if (this.debugEnabled && (event.key === 'k' || event.key === 'K')) {
       this.toggleSkeleton();
-    } else if (event.key === 'r' || event.key === 'R') {
+    } else if (this.debugEnabled && (event.key === 'r' || event.key === 'R')) {
       this.startRecording();
     } else if (event.key === 'e' || event.key === 'E') {
       this.onExplode?.();

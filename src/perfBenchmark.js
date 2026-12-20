@@ -433,7 +433,6 @@ export class PerfBenchmark {
           cameraError: this._cameraError,
           phases: this._results
         };
-        console.log('[PerfBenchmark] Sonuç raporu:', this._lastReport);
         this._renderResults(this._lastReport);
         this._modalEl.hidden = false;
       }

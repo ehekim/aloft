@@ -764,7 +764,6 @@ async function init() {
 
     if (hoveredId !== lastHoveredId) {
       lastHoveredId = hoveredId;
-      console.log('[Hover]', hoveredId);
       emitSound('hover:part', { id: hoveredId });
 
       if (hoveredId) {

@@ -4,7 +4,7 @@ Bu projedeki arka plan ambient müzik dosyası lisans ve repo boyutu nedeniyle G
 
 ## Atıf (Attribution)
 
-[PARÇA ADI] — [SANATÇI] — [LİNK] — [LİSANS ADI]
+1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0
 
 ## Kurulum Notu
 
