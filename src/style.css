@@ -1023,6 +1023,97 @@ body,
   box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
 }
 
+/* --- Minimal Açılış Yükleme Ekranı (Layout Shift = 0) --- */
+.splash-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 120;
+  background: #f2f0eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  opacity: 1;
+  transition: opacity 0.36s ease;
+  pointer-events: auto;
+}
+
+.splash-screen.is-done {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.splash-screen[hidden] {
+  display: none;
+}
+
+.splash-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+}
+
+.splash-icon {
+  border-radius: 9px;
+  opacity: 0.92;
+}
+
+.splash-title {
+  font-size: 22px;
+  font-weight: 300;
+  letter-spacing: 0.14em;
+  color: #1e1e1c;
+}
+
+.splash-track {
+  width: 140px;
+  height: 2px;
+  border-radius: 999px;
+  background: rgba(30, 30, 28, 0.12);
+  overflow: hidden;
+}
+
+.splash-bar {
+  width: 8%;
+  height: 100%;
+  background: #1e1e1c;
+  transition: width 0.24s ease;
+}
+
+/* --- WebGL / Kritik Hata Yedek Ekranı --- */
+.fatal-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 130;
+  background: #f2f0eb;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+}
+
+.fatal-card {
+  max-width: 380px;
+  padding: 24px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.9);
+  border: 1px solid rgba(30, 30, 28, 0.1);
+  text-align: center;
+  color: #1e1e1c;
+}
+
+.fatal-card h2 {
+  font-weight: 300;
+  letter-spacing: 0.12em;
+  margin-bottom: 10px;
+}
+
+.fatal-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  color: #4a4a45;
+}
+
 .vr-entry-btn:hover {
   opacity: 1 !important;
 }

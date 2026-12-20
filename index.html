@@ -6,6 +6,17 @@
     <title>Aloft — ESP32 exploded view</title>
   </head>
   <body>
+    <!-- Kırık beyaz minimal açılış yükleme ekranı (layout shift = 0) -->
+    <div id="splash-screen" class="splash-screen" aria-live="polite">
+      <div class="splash-inner">
+        <img src="/icons/favicon-48.png" alt="Aloft" class="splash-icon" width="36" height="36" />
+        <div class="splash-title">Aloft</div>
+        <div class="splash-track">
+          <div id="splash-bar" class="splash-bar"></div>
+        </div>
+      </div>
+    </div>
+
     <div id="app"></div>
 
     <!-- Minimal stüdyo arayüzü -->
