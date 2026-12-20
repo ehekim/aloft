@@ -3,7 +3,8 @@
 $ScriptDir = $PSScriptRoot
 $ProjectRoot = Split-Path -Parent $ScriptDir
 $LaunchScript = Join-Path $ScriptDir 'aloft-launch.ps1'
-$IconPath = Join-Path $ScriptDir 'aloft.ico'
+$BrandingIcon = Join-Path (Join-Path (Join-Path $ProjectRoot 'assets') 'branding') 'aloft.ico'
+$IconPath = if (Test-Path -LiteralPath $BrandingIcon) { $BrandingIcon } else { Join-Path $ScriptDir 'aloft.ico' }
 $DesktopPath = [Environment]::GetFolderPath('Desktop')
 $ShortcutPath = Join-Path $DesktopPath 'Aloft.lnk'
 $PowerShellExe = Join-Path $env:SystemRoot 'System32\WindowsPowerShell\v1.0\powershell.exe'
