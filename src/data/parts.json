@@ -1,47 +1,47 @@
 {
   "id": "esp32_devkit",
   "ad": "ESP32 DevKit V1",
-  "aciklama": "Wi-Fi ve Bluetooth destekli, çift çekirdekli ESP32 geliştirme kartı.",
+  "aciklama": "Wi-Fi ve Bluetooth destekli geliştirme kartı (development board); sensörleri okuyup kablosuz veri göndermek için tüm temel parçaları tek kartta toplar.",
   "cocuklar": [
     {
       "id": "pcb_board",
       "ad": "Taşıyıcı PCB",
-      "aciklama": "Tüm bileşenleri, güç hatlarını ve GPIO yollarını birleştiren çift katmanlı devre kartı.",
+      "aciklama": "Çift katmanlı baskılı devre kartı (PCB); tüm parçaları fiziksel olarak taşır ve aralarındaki güç ile sinyal yollarını birleştirir.",
       "cocuklar": []
     },
     {
       "id": "main_module",
       "ad": "ESP-WROOM-32 Ana Modül",
-      "aciklama": "Çift çekirdekli Xtensa LX6 işlemci, Wi-Fi ve Bluetooth kablosuz birimini barındıran ana RF modülü.",
+      "aciklama": "Kablosuz mikrodenetleyici modülü (RF module); işlemciyi, belleği, kristali ve anteni tek korumalı pakette birleştirerek kartın beynini oluşturur.",
       "cocuklar": [
         {
           "id": "shield_can",
           "ad": "EMI Koruma Kapağı (Shield Can)",
-          "aciklama": "RF devresini elektromanyetik parazitlerden yalıtan metal koruma kafesi.",
+          "aciklama": "Metal koruma kapağı (EMI shield); içindeki radyo devresini dış parazitlerden yalıtır ve çevreye yayılan gürültüyü azaltır.",
           "cocuklar": []
         },
         {
           "id": "esp32_soc",
           "ad": "ESP32-D0WDQ6 SoC",
-          "aciklama": "240 MHz hızında çift çekirdekli işlemci ve dahili 2.4 GHz Wi-Fi/BLE radyosu.",
+          "aciklama": "Çift çekirdekli ana işlemci çipi (System-on-Chip, 240 MHz'e kadar); programı çalıştırır ve dahili 2.4 GHz Wi-Fi/BLE radyosunu yönetir.",
           "cocuklar": []
         },
         {
           "id": "flash_chip",
           "ad": "SPI Flash Bellek (4 MB)",
-          "aciklama": "Kullanıcı yazılımını, dosya sistemini ve yapılandırma verilerini saklayan kalıcı bellek.",
+          "aciklama": "Kalıcı bellek çipi (SPI Flash, standart modülde genelde 4 MB); elektrik kesilse bile karta yüklenen programı ve ayarları saklar.",
           "cocuklar": []
         },
         {
           "id": "crystal_40mhz",
           "ad": "40 MHz Kristal Osilatör",
-          "aciklama": "İşlemci saat sinyali ve RF taşıyıcı frekansı için hassas referans osilatör.",
+          "aciklama": "Hassas zamanlama elemanı (crystal oscillator); işlemci ve radyo biriminin aynı düzenli tempoda çalışması için referans saat sinyali üretir.",
           "cocuklar": []
         },
         {
           "id": "pcb_antenna",
           "ad": "2.4 GHz PCB Anten",
-          "aciklama": "Wi-Fi ve Bluetooth sinyallerini iletip alan karta gömülü meander mikroşerit anten.",
+          "aciklama": "Devre kartına gömülü kıvrımlı bakır anten (PCB meander antenna); Wi-Fi ve Bluetooth sinyallerini havaya yayar ve karşıdan alır.",
           "cocuklar": []
         }
       ]
@@ -49,30 +49,30 @@
     {
       "id": "usb_uart",
       "ad": "USB-UART Köprü Çipi (CP2102)",
-      "aciklama": "USB verisini ESP32'nin seri (UART) arayüzüne dönüştüren programlama ve hata ayıklama çipi.",
+      "aciklama": "USB-seri dönüştürücü çip (bu kartta CP2102); bilgisayarın USB verisini işlemcinin anlayacağı seri (UART) sinyale çevirerek program yüklemeyi sağlar.",
       "cocuklar": []
     },
     {
       "id": "voltage_regulator",
       "ad": "3.3V Voltaj Regülatörü (AMS1117)",
-      "aciklama": "5V giriş gerilimini ESP32 için kararlı 3.3V çalışma voltajına düşüren doğrusal regülatör.",
+      "aciklama": "Doğrusal voltaj regülatörü (bu kartta AMS1117); USB'den gelen 5 V gerilimi işlemcinin güvenle çalışacağı sabit 3.3 V düzeyine düşürür.",
       "cocuklar": []
     },
     {
       "id": "usb_port",
       "ad": "Micro-USB Portu",
-      "aciklama": "Karta 5V besleme sağlayan ve bilgisayar ile seri haberleşme kuran bağlantı soketi.",
+      "aciklama": "Kablolu bağlantı soketi (Micro-USB connector); karta genelde 5 V güç verir ve bilgisayarla programlama bağlantısı kurar.",
       "cocuklar": [
         {
           "id": "usb_shell",
           "ad": "Metal Koruma Kılıfı",
-          "aciklama": "Soketi mekanik zorlanmalara ve elektrostatik boşalmaya karşı koruyan dış şasi.",
+          "aciklama": "Dış metal şasi (connector shell); soketi kablo takıp çıkarmadaki zorlanmalara ve statik elektriğe karşı korur.",
           "cocuklar": []
         },
         {
           "id": "usb_tongue",
           "ad": "Kontak Dili ve Pinler",
-          "aciklama": "VBUS, D-, D+, ID ve GND hatlarını taşıyan 5 pinli iç bağlantı birimi.",
+          "aciklama": "5 pinli iç bağlantı birimi (contact tongue); güç (VBUS, GND) ve veri (D-, D+, ID) hatlarını kartın içine aktarır.",
           "cocuklar": []
         }
       ]
@@ -80,30 +80,30 @@
     {
       "id": "boot_button",
       "ad": "BOOT Butonu",
-      "aciklama": "GPIO0 pinini toprağa çekerek ESP32'yi yazılım yükleme (bootloader) moduna alır.",
+      "aciklama": "Küçük basmalı anahtar (bootloader button); basılı tutulduğunda GPIO0 hattını sıfıra çekerek kartı yazılım yükleme moduna alır.",
       "cocuklar": []
     },
     {
       "id": "en_button",
       "ad": "EN (Reset) Butonu",
-      "aciklama": "CHIP_PU hattını sıfırlayarak mikrodenetleyiciyi yeniden başlatan donanım butonu.",
+      "aciklama": "Yeniden başlatma düğmesi (enable / reset button); CHIP_PU hattını sıfırlayarak işlemciyi baştan çalıştırır.",
       "cocuklar": []
     },
     {
       "id": "status_led",
       "ad": "Durum LED'leri (PWR / GPIO2)",
-      "aciklama": "Güç durumunu ve GPIO2 üzerinden kullanıcı tanımlı sinyal çıkışını gösteren SMD LED göstergeleri.",
+      "aciklama": "İki küçük SMD ışık göstergesi (status LEDs); biri kartta güç olduğunu, diğeri programdaki deneme çıkışını gösterir.",
       "cocuklar": [
         {
           "id": "pwr_led",
           "ad": "Güç LED'i (PWR)",
-          "aciklama": "Karta 3.3V güç geldiğinde sürekli yanan kırmızı güç göstergesi.",
+          "aciklama": "Kırmızı SMD ışık göstergesi (power LED); karta 3.3 V güç geldiğinde yazılım olmasa bile sürekli yanar.",
           "cocuklar": []
         },
         {
           "id": "gpio2_led",
           "ad": "Kullanıcı LED'i (GPIO2)",
-          "aciklama": "Program koduyla GPIO2 pininden açılıp kapatılabilen mavi durum göstergesi.",
+          "aciklama": "Programla kontrol edilebilen mavi SMD LED; bu kartta genelde GPIO2 pinine bağlıdır ve kodun çalıştığını ek parça bağlamadan görmeyi sağlar.",
           "cocuklar": []
         }
       ]
@@ -111,19 +111,19 @@
     {
       "id": "passive_smd",
       "ad": "Temsili SMD Pasif Elemanlar (Sembolik)",
-      "aciklama": "Temsili / sembolik yerleşim: otomatik programlama transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
+      "aciklama": "Temsili / sembolik yerleşim (SMD passives); otomatik yükleme transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
       "cocuklar": []
     },
     {
       "id": "pin_header_left",
       "ad": "Sol Pin Header Satırı",
-      "aciklama": "Güç, analog giriş ve genel amaçlı G/Ç (GPIO) bağlantıları sunan 15 pinli başlık.",
+      "aciklama": "Genelde güç (VIN, GND), analog giriş ve genel amaçlı G/Ç (GPIO) hatlarını dışarı taşıyan 15 pinli bağlantı satırı; karta sensör ve modül bağlamayı sağlar.",
       "cocuklar": []
     },
     {
       "id": "pin_header_right",
       "ad": "Sağ Pin Header Satırı",
-      "aciklama": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli başlık.",
+      "aciklama": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli bağlantı satırı; dış devre ve sensör bağlantısı sağlar.",
       "cocuklar": []
     }
   ]

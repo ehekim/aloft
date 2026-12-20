@@ -390,7 +390,9 @@ export class LessonController {
 
   _showTermPopover(termObj, anchorEl) {
     if (!termObj || !anchorEl) return;
-    this.termPopTitleEl.textContent = termObj.terim;
+    const showEn =
+      termObj.en && !String(termObj.terim).toLowerCase().includes(String(termObj.en).toLowerCase());
+    this.termPopTitleEl.textContent = showEn ? `${termObj.terim} (${termObj.en})` : termObj.terim;
     this.termPopBodyEl.textContent = termObj.kisa;
     this.termPopExampleEl.textContent = termObj.ornek ? `Örnek: ${termObj.ornek}` : '';
     this.termPopEl.hidden = false;
@@ -423,7 +425,12 @@ export class LessonController {
       let bestTerm = null;
       for (const term of terms) {
         if (usedIds.has(term.id)) continue;
-        const re = new RegExp(`(^|[\\s.,;:(])(${escapeRegExp(term.terim)})`, 'i');
+        const base = term.terim.replace(/\s*\([^)]*\)\s*/g, '').trim();
+        const pattern =
+          base && base !== term.terim
+            ? `(?:${escapeRegExp(term.terim)}|${escapeRegExp(base)})`
+            : escapeRegExp(term.terim);
+        const re = new RegExp(`(^|[\\s.,;:(])(${pattern})`, 'i');
         const m = re.exec(remaining);
         if (m) {
           const matchStart = m.index + m[1].length;

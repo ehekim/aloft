@@ -122,9 +122,9 @@
   ],
   "iddialar": [
     {
-      "metin": "AMS1117-3.3 doğrusal regülatörü tipik olarak yaklaşık 1.1–1.3 V dropout gerilimine sahiptir ve maksimum 800 mA–1 A sınıfında değerlendirilir.",
-      "kaynak": "AMS1117 / LM1117 üretici veri sayfaları",
-      "guven": "orta"
+      "metin": "AMS1117 datasheet'ine göre regülatör 1 A çıkış akımı sınıfındadır ve 1 A yükte en fazla 1.3 V (düşük yüklerde tipik yaklaşık 1.1 V) dropout gerilimine sahiptir; küçük geliştirme kartlarında ısınma nedeniyle pratik sürekli akım daha düşüktür.",
+      "kaynak": "Advanced Monolithic Systems AMS1117 Datasheet",
+      "guven": "yuksek"
     },
     {
       "metin": "115200 baud hızında 8N1 çerçevesinde bir bit yaklaşık 8.68 mikrosaniye sürer.",
@@ -132,9 +132,9 @@
       "guven": "yuksek"
     },
     {
-      "metin": "Gerçek piyasada satılan ESP32 DevKit kartlarında USB-UART köprü çipi olarak CP2102 yanında CH340 veya CP2104 varyantları da bulunur.",
-      "kaynak": "Çeşitli üretici kart sürümleri",
-      "guven": "orta"
+      "metin": "Bu kartta USB-UART köprü çipi olarak CP2102 temsil edilmektedir; piyasada satılan farklı ESP32 DevKit sürümlerinde aynı görev için CP2102 yanında CH340 veya CP2104 çipleri de kullanılır.",
+      "kaynak": "Silicon Labs CP2102 / WCH CH340 ve DOIT ESP32 DevKit kart sürümleri",
+      "guven": "yuksek"
     },
     {
       "metin": "Bu modeldeki AMS1117 ve CP2102 gövdeleri temsili ölçüdedir; gerçek kartta termal dağıtım bakır alanlarıyla sağlanır.",

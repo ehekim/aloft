@@ -140,14 +140,14 @@
       "guven": "yuksek"
     },
     {
-      "metin": "Karttaki LED akım sınırlama dirençlerinin tam ohm değeri (ör. 330 ohm ile 1 kohm arası) üretici ve klon revizyonuna göre değişir.",
-      "kaynak": "DOIT ESP32 DevKit V1 klon kart şema karşılaştırmaları",
+      "metin": "Yaygın DOIT ESP32 DevKit V1 şemasında LED akım sınırlama dirençleri genelde 1 kohm değerindedir; ancak farklı üretici ve klon revizyonlarında bu direnç değeri değişebilir.",
+      "kaynak": "DOIT ESP32 DevKit V1 şeması ve klon kart karşılaştırmaları",
       "guven": "orta"
     },
     {
-      "metin": "Bazı klon kartlarda GPIO2 LED'i ters lojik (0 yazınca yanan) veya farklı bir pinde bağlı olabilir.",
-      "kaynak": "Çeşitli üretici kart şemaları (tek standart yok)",
-      "guven": "dogrulanamadi"
+      "metin": "Yaygın DOIT ESP32 DevKit V1 (30-pin) şemasında mavi GPIO2 LED'i genelde aktif-yüksek (1 yazınca yanan) bağlıdır; ancak farklı üretici veya klon kartlarda pin numarası ya da bağlantı mantığı değişebilir.",
+      "kaynak": "DOIT ESP32 DevKit V1 (30-pin) referans şeması ve klon kart notları",
+      "guven": "orta"
     }
   ]
 }

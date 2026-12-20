@@ -145,9 +145,9 @@
       "guven": "yuksek"
     },
     {
-      "metin": "ESP-WROOM-32 modülünde SPI flash bellek tipik olarak 4 MB kapasitededir (bazı sürümlerde 8 MB veya 16 MB olabilir).",
-      "kaynak": "Espressif ESP32-WROOM-32 sipariş varyantları",
-      "guven": "orta"
+      "metin": "Espressif ESP32-WROOM-32 / 32E resmi datasheet'ine göre standart modül 4 MB dahili SPI flash ile gelir; sipariş varyantlarına (-N8, -N16 gibi) bağlı olarak 8 MB veya 16 MB sürümleri de bulunur.",
+      "kaynak": "Espressif ESP32-WROOM-32 / ESP32-WROOM-32E Datasheet",
+      "guven": "yuksek"
     }
   ]
 }

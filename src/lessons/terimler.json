@@ -2,169 +2,197 @@
   {
     "id": "elektron",
     "terim": "elektron",
-    "kisa": "Atomun çekirdeği çevresinde bulunan, eksi yüklü çok küçük parçacık. İletken içinde topluca sürüklenmesi elektrik akımını oluşturur.",
+    "en": "electron",
+    "kisa": "Atom çekirdeği çevresindeki eksi yüklü parçacık; iletken içinde topluca akarak elektrik akımını oluşturur.",
     "ornek": "Bakır telde ilerleyen elektronlar lambanın yanmasını sağlar."
   },
   {
     "id": "iletken",
     "terim": "iletken",
-    "kisa": "Elektronların serbestçe hareket edebildiği madde. Metaller bu gruba girer.",
+    "en": "conductor",
+    "kisa": "Elektronların serbestçe hareket edebildiği madde; elektriği devre boyunca taşımaya yarar.",
     "ornek": "Bakır tel ve altın kaplı bacaklar iyi birer iletkendir."
   },
   {
     "id": "yalitkan",
     "terim": "yalıtkan",
-    "kisa": "Elektronların kolayca hareket edemediği madde. Akımın istenmeyen yerlere kaçmasını önler.",
+    "en": "insulator",
+    "kisa": "Elektronların kolayca hareket edemediği madde; akımın istenmeyen yerlere kaçmasını önler.",
     "ornek": "Kabloların dışındaki plastik kılıf yalıtkandır."
   },
   {
     "id": "gerilim",
     "terim": "gerilim",
-    "kisa": "Yükleri devrede iten elektriksel basınç farkı. Birimi volttur (V).",
-    "ornek": "Bir kalem pil yaklaşık 1.5 V, USB çıkışı yaklaşık 5 V gerilim sağlar."
+    "en": "voltage",
+    "kisa": "Yükleri devrede iten elektriksel basınç farkı (birimi volt, V); akımın oluşmasını sağlar.",
+    "ornek": "Bir kalem pil yaklaşık 1.5 V, USB çıkışı genelde 5 V gerilim sağlar."
   },
   {
     "id": "akim",
     "terim": "akım",
-    "kisa": "Bir noktadan saniyede geçen elektrik yükü miktarı. Birimi amperdir (A), küçük devrelerde miliamper (mA) kullanılır.",
-    "ornek": "Küçük bir LED genellikle birkaç miliamper akımla parlar."
+    "en": "current",
+    "kisa": "Bir noktadan saniyede geçen elektrik yükü miktarı (birimi amper, A; küçük devrelerde mA); cihazlara enerji taşır.",
+    "ornek": "Küçük bir LED genelde birkaç miliamper akımla parlar."
   },
   {
     "id": "direnc",
     "terim": "direnç",
-    "kisa": "Akımın geçişine karşı konulan zorluk. Birimi ohmdur.",
-    "ornek": "Boru ne kadar daralırsa suyun geçişi o kadar zorlaşır."
+    "en": "resistance / resistor",
+    "kisa": "Akımın geçişine karşı konulan zorluk (birimi ohm); akımı güvenli aralıkta sınırlamaya yarar.",
+    "ornek": "Boru daraldıkça suyun geçişi nasıl zorlaşırsa direnç arttıkça akım da küçülür."
   },
   {
     "id": "devre",
     "terim": "kapalı devre",
-    "kisa": "Kaynaktan çıkıp yük üzerinden tekrar kaynağa kesintisiz dönen elektrik yolu.",
-    "ornek": "Anahtar kapatıldığında yol tamamlanır ve akım dolaşmaya başlar."
+    "en": "closed circuit",
+    "kisa": "Kaynaktan çıkıp yük üzerinden tekrar kaynağa dönen kesintisiz elektrik yolu; akımın dolaşmasını sağlar.",
+    "ornek": "Anahtar kapatıldığında yol tamamlanır ve lamba yanar."
   },
   {
     "id": "led",
     "terim": "LED",
-    "kisa": "Üzerinden doğru yönde akım geçtiğinde ışık yayan yarı iletken diyot.",
+    "en": "light-emitting diode",
+    "kisa": "Doğru yönde akım geçtiğinde ışık yayan yarı iletken diyot; durum ve sinyal göstergesi olarak kullanılır.",
     "ornek": "Ters bağlanırsa akımı engeller ve ışık vermez."
   },
   {
     "id": "toprak",
     "terim": "toprak (GND)",
-    "kisa": "Devredeki tüm gerilimlerin ölçüldüğü ortak sıfır noktası ve akımın dönüş hattı.",
-    "ornek": "Haritadaki deniz seviyesi gibi ortak bir referans noktasıdır."
+    "en": "ground",
+    "kisa": "Devredeki gerilimlerin ölçüldüğü ortak sıfır referansı; akımın kaynağa dönüş hattıdır.",
+    "ornek": "Haritadaki deniz seviyesi gibi ortak bir başlangıç noktasıdır."
   },
   {
     "id": "islemci",
     "terim": "işlemci",
-    "kisa": "Komutları sırayla okuyup hesaplama ve karar verme işini yapan merkez birim.",
+    "en": "CPU / processor",
+    "kisa": "Komutları sırayla okuyup hesaplama yapan merkez birim; kartın kararlarını yürütür.",
     "ornek": "Mutfaktaki aşçı gibi tarifi adım adım uygular."
   },
   {
     "id": "bellek",
     "terim": "RAM (geçici bellek)",
-    "kisa": "Çalışan işin o an ihtiyaç duyduğu bilgileri tutan hızlı ama elektrik kesilince silinen bellek.",
+    "en": "random-access memory",
+    "kisa": "Elektrik kesilince silinen hızlı çalışma belleği; o an çalışan veriyi geçici olarak tutar.",
     "ornek": "Mutfak tezgahında yalnızca o yemek için çıkarılan malzemeler gibidir."
   },
   {
     "id": "kalici_bellek",
     "terim": "kalıcı bellek (flash)",
-    "kisa": "Elektrik kesildiğinde bile programı ve veriyi saklamaya devam eden bellek.",
+    "en": "non-volatile flash memory",
+    "kisa": "Elektrik kesildiğinde bile veriyi koruyan bellek; program kodunu ve ayarları saklar.",
     "ornek": "Rafa kaldırılan tarif defteri gibi her açılışta yeniden okunur."
   },
   {
     "id": "mikrodenetleyici",
     "terim": "mikrodenetleyici",
-    "kisa": "İşlemci, geçici bellek, kalıcı bellek ve giriş-çıkış bacaklarını tek bir küçük çipte toplayan bilgisayar.",
-    "ornek": "Çamaşır makinesi veya akıllı termostat içindeki beyin gibi tek bir göreve odaklanır."
+    "en": "microcontroller",
+    "kisa": "İşlemci, RAM, flash ve giriş-çıkış bacaklarını tek çipte toplayan küçük bilgisayar; tekil cihaz görevlerini yönetir.",
+    "ornek": "Akıllı termostatın veya çamaşır makinesinin içindeki beyin gibidir."
   },
   {
     "id": "saat_sinyali",
     "terim": "saat sinyali",
-    "kisa": "İşlemcinin adımlarını aynı tempoda atmasını sağlayan düzenli yüksek-alçak elektrik darbesi.",
-    "ornek": "Orkestra şefinin vuruşu gibi her işlemi senkron tutar."
+    "en": "clock signal",
+    "kisa": "Düzenli yüksek-alçak elektrik darbesi; işlemci içindeki adımların aynı tempoda ilerlemesini sağlar.",
+    "ornek": "Orkestra şefinin vuruşu gibi tüm birimleri senkron tutar."
   },
   {
     "id": "frekans",
     "terim": "frekans",
-    "kisa": "Bir olayın saniyede kaç kez tekrarlandığını gösteren ölçü. Birimi hertzdir (Hz).",
+    "en": "frequency",
+    "kisa": "Bir olayın saniyede kaç kez tekrarlandığının ölçüsü (birimi hertz, Hz); hız ve periyodu tarif eder.",
     "ornek": "1 MHz saniyede bir milyon tekrar anlamına gelir."
   },
   {
     "id": "bit",
     "terim": "bit",
-    "kisa": "Sayısal dünyadaki en küçük bilgi birimi. Yalnızca 0 (alçak) ya da 1 (yüksek) değerini alır.",
+    "en": "binary digit",
+    "kisa": "Sayısal dünyadaki en küçük bilgi birimi (0 alçak, 1 yüksek); veriyi ve komutları kodlamaya yarar.",
     "ornek": "Bir anahtarın açık ya da kapalı olması tek bir bit bilgi taşır."
   },
   {
     "id": "gpio",
     "terim": "GPIO",
-    "kisa": "Programla giriş ya da çıkış olarak ayarlanabilen genel amaçlı bağlantı pini.",
-    "ornek": "Bir pini çıkış yapıp 1 yazarsanız bağlı LED yanar."
+    "en": "general-purpose input/output",
+    "kisa": "Programla giriş ya da çıkış yapılabilen genel amaçlı bağlantı pini; sensör okumayı ve LED sürmeyi sağlar.",
+    "ornek": "Çıkış olarak ayarlanan pine 1 yazıldığında bağlı LED yanar."
   },
   {
     "id": "regulator",
     "terim": "voltaj regülatörü",
-    "kisa": "Girişteki daha yüksek veya dalgalı gerilimi sabit ve güvenli bir çıkış gerilimine düşüren devre.",
-    "ornek": "5 V kaynağı hassas elektronik için sabit 3.3 V düzeyine indirir."
+    "en": "voltage regulator",
+    "kisa": "Yüksek veya dalgalı giriş gerilimini sabit düzeye indiren devre; hassas çipleri güvenle besler.",
+    "ornek": "5 V USB beslemesini sabit 3.3 V seviyesine düşürür."
   },
   {
     "id": "guc_kaybi",
     "terim": "ısı kaybı",
-    "kisa": "Doğrusal regülatörde giriş ve çıkış gerilimi arasındaki farkın akımla çarpılarak ısıya dönüşmesi.",
-    "ornek": "Fark büyüdükçe ya da akım arttıkça gövde daha fazla ısınır."
+    "en": "power dissipation",
+    "kisa": "Doğrusal regülatörde gerilim farkının akımla çarpılarak ısıya dönüşmesi; verim ve ısınmayı belirler.",
+    "ornek": "Giriş ile çıkış arasındaki fark büyüdükçe gövde daha çok ısınır."
   },
   {
     "id": "uart",
     "terim": "UART",
-    "kisa": "İki cihazın tek bir gönderim ve tek bir alım hattı üzerinden sırayla bit yollayarak haberleşme yöntemi.",
-    "ornek": "Ayrı bir saat kablosu yerine iki taraf önceden aynı hızda anlaşır."
+    "en": "universal asynchronous receiver-transmitter",
+    "kisa": "Ayrı saat hattı olmadan gönderim ve alım hatlarından sırayla bit yollayan seri haberleşme yöntemi; bilgisayar ile veri alışverişi kurar.",
+    "ornek": "İki taraf önceden aynı hızda anlaşarak metin ve program aktarır."
   },
   {
     "id": "baud",
     "terim": "baud hızı",
-    "kisa": "Seri haberleşmede saniyede gönderilen sembol ya da bit sayısını belirten tempo.",
-    "ornek": "115200 baud değerinde her bir bit yaklaşık 8.7 mikrosaniye sürer."
+    "en": "baud rate",
+    "kisa": "Seri haberleşmede saniyede aktarılan sembol sayısı; alıcı ve vericinin aynı tempoda okumasını sağlar.",
+    "ornek": "115200 baud değerinde bir bit yaklaşık 8.68 mikrosaniye sürer."
   },
   {
     "id": "tasiyici",
     "terim": "taşıyıcı dalga",
-    "kisa": "Bilgiyi havadan uzaklara götürmek için üzerine veri bindirilen yüksek frekanslı düzenli dalga.",
-    "ornek": "Sesin radyo dalgası üzerine bindirilerek şehre yayılması gibidir."
+    "en": "carrier wave",
+    "kisa": "Yüksek frekanslı düzenli elektromanyetik dalga; üzerine veri bindirilerek kablosuz iletişimde uzaklığa taşınır.",
+    "ornek": "Radyo sesinin yüksek frekanslı bir dalgayla yayılması gibidir."
   },
   {
     "id": "modulasyon",
     "terim": "modülasyon",
-    "kisa": "Taşıyıcı dalganın genliğini, frekansını ya da fazını veriye göre değiştirme işlemi.",
-    "ornek": "0 ve 1 değerleri dalganın küçük değişimleri olarak kodlanır."
+    "en": "modulation",
+    "kisa": "Taşıyıcı dalganın genlik, frekans veya fazını veriye göre değiştirme işlemi; 0 ve 1 bilgisini dalgaya işler.",
+    "ornek": "Sayısal veriler dalgadaki küçük değişimler olarak havaya gönderilir."
   },
   {
     "id": "anten",
     "terim": "anten",
-    "kisa": "Elektrik sinyallerini elektromanyetik dalgaya, gelen dalgaları da tekrar elektrik sinyaline çeviren yapı.",
-    "ornek": "Devre kartı üzerindeki zikzaklı bakır iz kablosuz iletişim için anten görevi görür."
+    "en": "antenna",
+    "kisa": "Elektrik sinyali ile elektromanyetik dalga arasında dönüşüm yapan yapı; kablosuz veriyi gönderip almayı sağlar.",
+    "ornek": "Devre kartındaki zikzaklı bakır iz Wi-Fi sinyallerini yayar."
   },
   {
     "id": "kalkan",
     "terim": "EMI kalkanı",
-    "kisa": "Hassas yüksek frekanslı devreyi dışarıdaki elektriksel gürültüden koruyan metal kapak.",
-    "ornek": "Dış parazitin radyo sinyaline karışmasını büyük ölçüde azaltır."
+    "en": "electromagnetic interference shield",
+    "kisa": "Yüksek frekanslı devreyi örten metal kapak; dış parazitleri azaltır ve radyo sinyalini korur.",
+    "ornek": "Ana modülün üzerindeki parlak metal kafes bu görevi görür."
   },
   {
     "id": "diyot",
     "terim": "koruma diyotu",
-    "kisa": "Akımın yalnızca tek yönde geçmesine izin vererek ters besleme veya çakışmayı önleyen eleman.",
-    "ornek": "Tek yönlü vana gibi davranıp akımın geri kaçmasını engeller."
+    "en": "protection diode",
+    "kisa": "Akımı yalnızca tek yönde geçiren yarı iletken eleman; ters besleme veya kaynak çakışmasını önler.",
+    "ornek": "Tek yönlü vana gibi davranarak akımın geri kaçmasını engeller."
   },
   {
     "id": "dekuplaj",
     "terim": "dekuplaj kapasitörü",
-    "kisa": "Çiplerin ani akım ihtiyacını karşılayan ve güç hattındaki küçük dalgalanmaları sönümleyen minik depo.",
-    "ornek": "Su tesisatındaki denge tankı gibi anlık basınç düşüşlerini yumuşatır."
+    "en": "decoupling capacitor",
+    "kisa": "Çip yakınındaki minik enerji deposu; ani akım taleplerini karşılayıp güç hattındaki dalgalanmayı sönümler.",
+    "ornek": "Su tesisatındaki denge tankı gibi ani basınç düşüşlerini yumuşatır."
   },
   {
     "id": "bootloader",
     "terim": "yükleme modu (bootloader)",
-    "kisa": "Çipin yeni bir yazılımı dışarıdan kabul etmek için açıldığı özel başlangıç durumu.",
-    "ornek": "Belirli bir pin açılışta sıfıra çekildiğinde bu moda girilir."
+    "en": "bootloader mode",
+    "kisa": "Çipin yeni yazılımı dışarıdan kabul ettiği özel açılış durumu; program yüklemeyi sağlar.",
+    "ornek": "Açılışta belirli bir pin sıfıra çekildiğinde bu moda girilir."
   }
 ]

@@ -29,8 +29,9 @@ for (const t of termsData) {
   assert.ok(t.id && !termIds.has(t.id), `Yinelenen/eksik terim id: ${t.id}`);
   termIds.add(t.id);
   assert.ok(t.terim && t.kisa, `Eksik terim açıklaması: ${t.id}`);
-  assert.equal(/[!]/.test(`${t.terim} ${t.kisa} ${t.ornek || ''}`), false, `Terimde ünlem yasak: ${t.id}`);
-  assert.equal(emojiRe.test(`${t.terim} ${t.kisa} ${t.ornek || ''}`), false, `Terimde emoji yasak: ${t.id}`);
+  assert.ok(typeof t.en === 'string' && t.en.trim().length > 0, `Eksik İngilizce karşılık (en): ${t.id}`);
+  assert.equal(/[!]/.test(`${t.terim} ${t.en} ${t.kisa} ${t.ornek || ''}`), false, `Terimde ünlem yasak: ${t.id}`);
+  assert.equal(emojiRe.test(`${t.terim} ${t.en} ${t.kisa} ${t.ornek || ''}`), false, `Terimde emoji yasak: ${t.id}`);
 }
 
 const forbiddenInAbstract = [
