@@ -328,7 +328,10 @@ function createShieldStampTexture() {
  * otomatik FPS korumalı post-processing (GTAO + Bloom) hattını kurar.
  * @param {HTMLElement} container
  */
-export function createScene(container, { framebufferScale = 0.85, envVariant = 'b' } = {}) {
+export function createScene(
+  container,
+  { framebufferScale = 0.85, foveation = 1.0, envVariant = 'b' } = {}
+) {
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
@@ -338,7 +341,11 @@ export function createScene(container, { framebufferScale = 0.85, envVariant = '
   let lastWidth = width;
   let lastHeight = height;
   let currentPixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_CONFIG.maxPixelRatio);
-  let currentFoveation = 1.0;
+  let currentFoveation = THREE.MathUtils.clamp(
+    Number.isFinite(Number(foveation)) ? Number(foveation) : 1.0,
+    0,
+    1
+  );
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,

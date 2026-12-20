@@ -13,12 +13,17 @@ const VR_TITLE_FONT_PX = 48; // 48 / 280 * 0.132 m ≈ 0.0226 m (~2.26 cm)
 /**
  * Verilen mesafede VR etiketinin fiziksel genişlik, yükseklik ve başlık yazı boyutunu hesaplar.
  */
-export function computeVRLabelMetrics(distanceMeters = VR_REF_DIST_M) {
+export function computeVRLabelMetrics(distanceMeters = VR_REF_DIST_M, labelScaleMultiplier = 1.0) {
   const scale = THREE.MathUtils.clamp(distanceMeters / VR_REF_DIST_M, 0.75, 2.4);
-  const cardWidthM = VR_CARD_WIDTH_M * scale;
-  const cardHeightM = VR_CARD_HEIGHT_M * scale;
+  const mult = THREE.MathUtils.clamp(
+    Number.isFinite(Number(labelScaleMultiplier)) ? Number(labelScaleMultiplier) : 1.0,
+    0.8,
+    1.5
+  );
+  const cardWidthM = VR_CARD_WIDTH_M * scale * mult;
+  const cardHeightM = VR_CARD_HEIGHT_M * scale * mult;
   const titleHeightM = (VR_TITLE_FONT_PX / VR_CANVAS_H) * cardHeightM;
-  return { scale, cardWidthM, cardHeightM, titleHeightM };
+  return { scale, mult, cardWidthM, cardHeightM, titleHeightM };
 }
 
 function wrapCanvasText(ctx, text, maxWidth) {
@@ -104,6 +109,7 @@ export class LabelManager {
 
     this.activeObject = null;
     this.xrMode = false;
+    this.xrLabelScale = 1.0;
     this._hiding = false;
     this._hideTimer = null;
     this._vrOpacity = 0;
@@ -208,7 +214,7 @@ export class LabelManager {
       const sprite = new THREE.Sprite(mat);
       const anchor = new THREE.Vector3(center.x, box.max.y, center.z);
       const dist = camera ? this._camWorldPos.distanceTo(anchor) : VR_REF_DIST_M;
-      const metrics = computeVRLabelMetrics(dist);
+      const metrics = computeVRLabelMetrics(dist, this.xrLabelScale);
       sprite.position.set(anchor.x, anchor.y + 0.045 + metrics.cardHeightM * 0.45, anchor.z);
       sprite.scale.set(metrics.cardWidthM * 0.85, metrics.cardHeightM * 0.85, 1);
       sprite.renderOrder = 995;
@@ -418,7 +424,7 @@ export class LabelManager {
         if (this.xrMode) {
           camera.getWorldPosition(this._camWorldPos);
           const dist = this._camWorldPos.distanceTo(this._smoothAnchor);
-          const metrics = computeVRLabelMetrics(dist);
+          const metrics = computeVRLabelMetrics(dist, this.xrLabelScale);
 
           this._cardPos.set(
             this._smoothAnchor.x,
@@ -485,6 +491,18 @@ export class LabelManager {
     if (!this.xrMode) {
       this.labelRenderer.render(this.scene, camera);
     }
+  }
+
+  /**
+   * XR etiket boyut çarpanını ayarlar (0.8..1.5, varsayılan 1.0).
+   */
+  setXRLabelScale(mult = 1.0) {
+    this.xrLabelScale = THREE.MathUtils.clamp(
+      Number.isFinite(Number(mult)) ? Number(mult) : 1.0,
+      0.8,
+      1.5
+    );
+    return this.xrLabelScale;
   }
 
   resize(width, height) {

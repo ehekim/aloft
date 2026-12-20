@@ -21,6 +21,7 @@ export const XR_HAND_CONFIG = {
   pinchOpenMeters: 0.03, // 3.0 cm
   shortPinchMaxMs: 450,
   shortPinchMaxMoveMeters: 0.025,
+  selectCooldownMs: 0, // Opsiyonel ?cooldown= (ms), varsayılan 0 (bugünkü davranış)
 
   // Ölçekleme sınırları (masa üstü baz ölçeğine göre)
   minScaleFactor: 0.5,
@@ -226,6 +227,48 @@ export function computeIndexRay(joints) {
 }
 
 /**
+ * Sol el avuç içinin kameraya (kullanıcıya) dönük olup olmadığını kontrol eder.
+ * `vIndex = indexMcp - wrist`, `vPinky = pinkyMcp - wrist` vektörlerinin çapraz çarpımı
+ * sol el avuç içinden dışarı doğru (+Z, kameraya) normal verir.
+ */
+export function isLeftPalmFacingCamera(joints, cameraPos, dotThreshold = 0.65) {
+  if (!joints || !cameraPos) return false;
+  const wrist = getJointPos(joints, 'wrist');
+  const indexMcp =
+    getJointPos(joints, 'index-finger-metacarpal') ||
+    getJointPos(joints, 'index-finger-phalanx-proximal');
+  const pinkyMcp =
+    getJointPos(joints, 'pinky-finger-metacarpal') ||
+    getJointPos(joints, 'pinky-finger-phalanx-proximal');
+  if (!wrist || !indexMcp || !pinkyMcp) return false;
+
+  const vIx = indexMcp.x - wrist.x;
+  const vIy = indexMcp.y - wrist.y;
+  const vIz = indexMcp.z - wrist.z;
+  const vPx = pinkyMcp.x - wrist.x;
+  const vPy = pinkyMcp.y - wrist.y;
+  const vPz = pinkyMcp.z - wrist.z;
+
+  const nx = vIy * vPz - vIz * vPy;
+  const ny = vIz * vPx - vIx * vPz;
+  const nz = vIx * vPy - vIy * vPx;
+  const nLen = Math.hypot(nx, ny, nz);
+  if (nLen < 1e-6) return false;
+
+  const cx = (wrist.x + indexMcp.x + pinkyMcp.x) / 3;
+  const cy = (wrist.y + indexMcp.y + pinkyMcp.y) / 3;
+  const cz = (wrist.z + indexMcp.z + pinkyMcp.z) / 3;
+  const tx = cameraPos.x - cx;
+  const ty = cameraPos.y - cy;
+  const tz = cameraPos.z - cz;
+  const tLen = Math.hypot(tx, ty, tz);
+  if (tLen < 1e-6) return false;
+
+  const dot = (nx * tx + ny * ty + nz * tz) / (nLen * tLen);
+  return dot >= dotThreshold;
+}
+
+/**
  * İki el açık avuç uzaklaştırma (= explode) ve birleştirme/yumruk (= collapse) takipçisi.
  */
 export class XRTwoHandGestureTracker {
@@ -335,7 +378,7 @@ export class XRHandInput {
     this.scene = scene;
     this.modelRoot = modelRoot;
     this.baseScale = baseScale;
-    this.config = config;
+    this.config = { ...XR_HAND_CONFIG, ...(config || {}) };
 
     // Ortak Girdi Arayüzü
     this.pointer = { x: 0, y: 0 };
@@ -349,7 +392,9 @@ export class XRHandInput {
     this.onCollapse = null;
     this.onBack = null;
     this.onNativeSelectEvent = null;
+    this.onTuneUiRayCheck = null;
     this.onBenchmarkUiRayCheck = null;
+    this._lastSelectAtMs = -Infinity;
     this._handsVisible = true;
 
     this._activeRay = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
@@ -464,6 +509,72 @@ export class XRHandInput {
 
   isHandsVisible() {
     return this._handsVisible;
+  }
+
+  /**
+   * Okul ayar modu (`?tune=1`) canlı parametre güncellemesi.
+   * `pinchOpenMeters > pinchCloseMeters` histerezis şartı korunur.
+   */
+  applyTuneConfig(patch = {}) {
+    if (!patch || typeof patch !== 'object') return this.config;
+    const next = { ...this.config };
+    if (patch.rayMode === 'targetRay' || patch.rayMode === 'index') {
+      next.rayMode = patch.rayMode;
+    }
+    if (patch.selectionMode === 'native' || patch.selectionMode === 'joint') {
+      next.selectionMode = patch.selectionMode;
+    }
+    if (Number.isFinite(patch.selectCooldownMs) && patch.selectCooldownMs >= 0) {
+      next.selectCooldownMs = Math.round(patch.selectCooldownMs);
+    }
+    const closeM = Number.isFinite(patch.pinchCloseMeters)
+      ? patch.pinchCloseMeters
+      : next.pinchCloseMeters;
+    const openM = Number.isFinite(patch.pinchOpenMeters)
+      ? patch.pinchOpenMeters
+      : next.pinchOpenMeters;
+    if (openM > closeM && closeM > 0) {
+      next.pinchCloseMeters = closeM;
+      next.pinchOpenMeters = openM;
+    }
+    this.config = next;
+    this._gestureTracker.cfg = next;
+    return this.config;
+  }
+
+  /**
+   * VR ayar paneli için anlık sol/sağ el bulunma durumu ve sol avuç yönelimi.
+   */
+  getHandTrackingStatus(cameraPos = null) {
+    let leftIdx = -1;
+    let rightIdx = -1;
+    for (let i = 0; i < 2; i++) {
+      const h = this._handState[i]?.inputSource?.handedness;
+      if (h === 'left') leftIdx = i;
+      else if (h === 'right') rightIdx = i;
+    }
+    if (leftIdx === -1) leftIdx = rightIdx === 0 ? 1 : 0;
+    if (rightIdx === -1) rightIdx = leftIdx === 1 ? 0 : 1;
+
+    const isHandPresent = (idx) => {
+      if (idx < 0 || idx > 1) return false;
+      const hand = this._hands[idx];
+      const st = this._handState[idx];
+      const hasWrist = Boolean(hand?.joints && getJointPos(hand.joints, 'wrist'));
+      return hasWrist || Boolean(st?.connected && st?.inputSource?.hand);
+    };
+
+    const leftFound = isHandPresent(leftIdx);
+    const rightFound = isHandPresent(rightIdx);
+    const leftJoints = leftFound ? this._hands[leftIdx]?.joints : null;
+    const leftPalmFacing =
+      leftFound &&
+      !this._handState[leftIdx]?.pinching &&
+      !this._handState[leftIdx]?.selecting &&
+      Boolean(cameraPos) &&
+      isLeftPalmFacingCamera(leftJoints, cameraPos);
+
+    return { leftFound, rightFound, leftPalmFacing };
   }
 
   getControllerTargetRay(index = 1) {
@@ -985,9 +1096,17 @@ export class XRHandInput {
         this._angVelRadPerSec = 0;
         const clickRay = this._getPointerRayForIndex(releasedIdx) || this._activeRay;
         this.pulseHaptic(0.3, 28, releasedIdx);
+        if (this.onTuneUiRayCheck?.(clickRay.clone())) {
+          return;
+        }
         if (this.onBenchmarkUiRayCheck?.(clickRay.clone())) {
           return;
         }
+        const cooldownMs = Number(this.config.selectCooldownMs ?? 0);
+        if (cooldownMs > 0 && nowMs - this._lastSelectAtMs < cooldownMs) {
+          return;
+        }
+        this._lastSelectAtMs = nowMs;
         this.onSelect?.(clickRay.clone());
       }
     }

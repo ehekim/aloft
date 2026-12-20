@@ -234,6 +234,22 @@ export class HoverStabilizer {
     this.lastResult = null;
   }
 
+  /**
+   * XR açısal hover yakalama yarıçapı çarpanını ayarlar (1.0..2.0, varsayılan 1.0).
+   */
+  setXRMinAngleMultiplier(mult = 1.0) {
+    const clamped = THREE.MathUtils.clamp(
+      Number.isFinite(Number(mult)) ? Number(mult) : 1.0,
+      1.0,
+      2.0
+    );
+    this.config = {
+      ...this.config,
+      xrMinAngleDeg: Number(HOVER_CONFIG.xrMinAngleDeg ?? 2.5) * clamped
+    };
+    return this.config.xrMinAngleDeg;
+  }
+
   projectScreenCandidates(partIds, partNodes, camera, pointerNdc, viewportW, viewportH) {
     if (!partIds || !partNodes || !camera || viewportW <= 0 || viewportH <= 0) return [];
     const ptrX = (pointerNdc.x * 0.5 + 0.5) * viewportW;
