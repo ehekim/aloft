@@ -1,10 +1,45 @@
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
 
+// VR world-space etiket boyutları (referans 0.70 m mesafede ~2.2 cm başlık yüksekliği)
+const VR_REF_DIST_M = 0.7;
+const VR_CARD_WIDTH_M = 0.3;
+const VR_CARD_HEIGHT_M = 0.132;
+const VR_CANVAS_W = 640;
+const VR_CANVAS_H = 280;
+const VR_TITLE_FONT_PX = 48; // 48 / 280 * 0.132 m ≈ 0.0226 m (~2.26 cm)
+
 /**
- * CSS2DRenderer tabanlı hover bilgi kartı yöneticisi.
- * Etiket doğrudan sahneye eklenir (parça içine değil), böylece
- * parça `Box3` sınır hesaplamalarını etkilemez.
+ * Verilen mesafede VR etiketinin fiziksel genişlik, yükseklik ve başlık yazı boyutunu hesaplar.
+ */
+export function computeVRLabelMetrics(distanceMeters = VR_REF_DIST_M) {
+  const scale = THREE.MathUtils.clamp(distanceMeters / VR_REF_DIST_M, 0.75, 2.4);
+  const cardWidthM = VR_CARD_WIDTH_M * scale;
+  const cardHeightM = VR_CARD_HEIGHT_M * scale;
+  const titleHeightM = (VR_TITLE_FONT_PX / VR_CANVAS_H) * cardHeightM;
+  return { scale, cardWidthM, cardHeightM, titleHeightM };
+}
+
+function wrapCanvasText(ctx, text, maxWidth) {
+  const words = String(text || '').split(/\s+/);
+  const lines = [];
+  let line = '';
+  for (const w of words) {
+    const test = line ? `${line} ${w}` : w;
+    if (ctx.measureText(test).width > maxWidth && line) {
+      lines.push(line);
+      line = w;
+    } else {
+      line = test;
+    }
+  }
+  if (line) lines.push(line);
+  return lines;
+}
+
+/**
+ * CSS2DRenderer (masaüstü) ve world-space Sprite (WebXR/VR) tabanlı
+ * hover bilgi kartı yöneticisi.
  */
 export class LabelManager {
   /**
@@ -66,10 +101,113 @@ export class LabelManager {
     this.scene.add(this.cssObject);
 
     this.activeObject = null;
+    this.xrMode = false;
     this._box = new THREE.Box3();
     this._center = new THREE.Vector3();
     this._anchor = new THREE.Vector3();
     this._ndc = new THREE.Vector3();
+    this._cardPos = new THREE.Vector3();
+    this._camWorldPos = new THREE.Vector3();
+
+    // --- WebXR / VR World-Space Bilgi Kartı (Sprite + İnce Çizgi) ---
+    this.vrGroup = new THREE.Group();
+    this.vrGroup.name = '__vr_label_group__';
+    this.vrGroup.visible = false;
+
+    this._vrCanvas = document.createElement('canvas');
+    this._vrCanvas.width = VR_CANVAS_W;
+    this._vrCanvas.height = VR_CANVAS_H;
+    this._vrCtx = this._vrCanvas.getContext('2d');
+    this._vrTexture = new THREE.CanvasTexture(this._vrCanvas);
+    this._vrTexture.colorSpace = THREE.SRGBColorSpace;
+
+    const spriteMat = new THREE.SpriteMaterial({
+      map: this._vrTexture,
+      transparent: true,
+      depthTest: false,
+      depthWrite: false
+    });
+    this._vrSprite = new THREE.Sprite(spriteMat);
+    this._vrSprite.renderOrder = 999;
+
+    const lineGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0.08, 0)
+    ]);
+    const lineMat = new THREE.LineBasicMaterial({
+      color: 0x2c3e50,
+      transparent: true,
+      opacity: 0.65,
+      depthTest: false
+    });
+    this._vrLine = new THREE.Line(lineGeo, lineMat);
+    this._vrLine.renderOrder = 998;
+
+    this.vrGroup.add(this._vrLine, this._vrSprite);
+    this.scene.add(this.vrGroup);
+  }
+
+  /**
+   * XR world-space etiket modunu açar/kapatır.
+   * @param {boolean} active
+   */
+  setXRMode(active) {
+    this.xrMode = Boolean(active);
+    if (this.xrMode) {
+      this.labelRenderer.domElement.style.display = 'none';
+      this.cssObject.visible = false;
+      this.vrGroup.visible = Boolean(this.activeObject);
+    } else {
+      this.vrGroup.visible = false;
+      this.labelRenderer.domElement.style.display = '';
+      if (this.activeObject) {
+        this.cssObject.visible = true;
+      }
+    }
+  }
+
+  _drawVRCard(partData, hasChildren) {
+    const ctx = this._vrCtx;
+    if (!ctx) return;
+    const w = VR_CANVAS_W;
+    const h = VR_CANVAS_H;
+    ctx.clearRect(0, 0, w, h);
+
+    // Yarı saydam kırık beyaz yuvarlatılmış kart
+    ctx.fillStyle = 'rgba(255, 255, 255, 0.92)';
+    ctx.strokeStyle = 'rgba(30, 30, 28, 0.18)';
+    ctx.lineWidth = 4;
+    ctx.beginPath();
+    ctx.roundRect(10, 10, w - 20, h - 20, 28);
+    ctx.fill();
+    ctx.stroke();
+
+    // Başlık (~2.26 cm @ 0.70 m)
+    ctx.fillStyle = '#1e1e1c';
+    ctx.font = `600 ${VR_TITLE_FONT_PX}px "Segoe UI", system-ui, sans-serif`;
+    ctx.textBaseline = 'top';
+    ctx.textAlign = 'left';
+    ctx.fillText(partData.ad || '', 36, 32, w - 72);
+
+    // Açıklama (en fazla 3 satır)
+    ctx.fillStyle = '#3f3f3b';
+    ctx.font = '400 28px "Segoe UI", system-ui, sans-serif';
+    const lines = wrapCanvasText(ctx, partData.aciklama || '', w - 72).slice(0, 3);
+    lines.forEach((ln, idx) => {
+      ctx.fillText(ln, 36, 100 + idx * 36);
+    });
+
+    if (hasChildren) {
+      ctx.fillStyle = 'rgba(59, 126, 161, 0.16)';
+      ctx.beginPath();
+      ctx.roundRect(36, h - 62, 232, 36, 18);
+      ctx.fill();
+      ctx.fillStyle = '#1f5c7d';
+      ctx.font = '600 20px "Segoe UI", system-ui, sans-serif';
+      ctx.fillText('Alt seviye · Pinch', 56, h - 54);
+    }
+
+    this._vrTexture.needsUpdate = true;
   }
 
   /**
@@ -88,8 +226,16 @@ export class LabelManager {
     this.titleEl.textContent = partData.ad;
     this.descEl.textContent = partData.aciklama;
     this.badgeEl.hidden = !hasChildren;
-    this.cssObject.visible = true;
-    this.rootEl.dataset.visible = 'true';
+
+    if (this.xrMode) {
+      this._drawVRCard(partData, hasChildren);
+      this.vrGroup.visible = true;
+      this.cssObject.visible = false;
+    } else {
+      this.cssObject.visible = true;
+      this.vrGroup.visible = false;
+      this.rootEl.dataset.visible = 'true';
+    }
   }
 
   /**
@@ -98,10 +244,11 @@ export class LabelManager {
   hide() {
     this.activeObject = null;
     this.rootEl.dataset.visible = 'false';
+    this.vrGroup.visible = false;
   }
 
   /**
-   * Her karede bağlantı noktasını günceller ve CSS2D katmanını çizer.
+   * Her karede bağlantı noktasını günceller. XR modunda CSS2DRenderer atlanır.
    * @param {THREE.Camera} camera
    */
   update(camera) {
@@ -112,6 +259,28 @@ export class LabelManager {
       if (!this._box.isEmpty()) {
         this._box.getCenter(this._center);
         this._anchor.set(this._center.x, this._box.max.y, this._center.z);
+
+        if (this.xrMode) {
+          camera.getWorldPosition(this._camWorldPos);
+          const dist = this._camWorldPos.distanceTo(this._anchor);
+          const metrics = computeVRLabelMetrics(dist);
+
+          this._cardPos.set(
+            this._anchor.x,
+            this._anchor.y + 0.08 * metrics.scale + metrics.cardHeightM * 0.5,
+            this._anchor.z
+          );
+          this._vrSprite.position.copy(this._cardPos);
+          this._vrSprite.scale.set(metrics.cardWidthM, metrics.cardHeightM, 1);
+
+          const posAttr = this._vrLine.geometry.getAttribute('position');
+          posAttr.setXYZ(0, this._anchor.x, this._anchor.y, this._anchor.z);
+          posAttr.setXYZ(1, this._cardPos.x, this._cardPos.y - metrics.cardHeightM * 0.45, this._cardPos.z);
+          posAttr.needsUpdate = true;
+          this.vrGroup.visible = true;
+          return;
+        }
+
         this.cssObject.position.copy(this._anchor);
 
         // Ekranın sağ kenarına yakınsa kartı sola çevir
@@ -120,7 +289,9 @@ export class LabelManager {
       }
     }
 
-    this.labelRenderer.render(this.scene, camera);
+    if (!this.xrMode) {
+      this.labelRenderer.render(this.scene, camera);
+    }
   }
 
   resize(width, height) {
@@ -130,6 +301,11 @@ export class LabelManager {
 
   dispose() {
     this.scene.remove(this.cssObject);
+    this.scene.remove(this.vrGroup);
+    this._vrTexture?.dispose?.();
+    this._vrSprite?.material?.dispose?.();
+    this._vrLine?.geometry?.dispose?.();
+    this._vrLine?.material?.dispose?.();
     if (this.labelRenderer.domElement.parentNode === this.container) {
       this.container.removeChild(this.labelRenderer.domElement);
     }

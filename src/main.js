@@ -7,6 +7,8 @@ import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { HandInput } from './input/HandInput.js';
 import { HAND_CONFIG } from './input/handConfig.js';
+import { XRHandInput, XR_HAND_CONFIG } from './input/XRHandInput.js';
+import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { PerfBenchmark } from './perfBenchmark.js';
 import { emitSound } from './audio/events.js';
 import {
@@ -318,6 +320,7 @@ async function init() {
    * ekranın ~%60'ını kaplayacak şekilde kadraja alır.
    */
   const frameCurrentLevel = ({ immediate = false, useDefaultAngle = false } = {}) => {
+    if (sceneCtx.renderer.xr.isPresenting) return;
     const currentId = explodeController.getCurrentLevelId();
     const isExpanded = explodeController.isLevelExpanded(currentId);
     const box = explodeController.getTargetBoundingBox(currentId, isExpanded);
@@ -366,8 +369,12 @@ async function init() {
     sceneCtx.scene.updateMatrixWorld(true);
     sceneCtx.camera.updateMatrixWorld();
 
-    pointerVec.set(pointer.x, pointer.y);
-    raycaster.setFromCamera(pointerVec, sceneCtx.camera);
+    if (pointer instanceof THREE.Ray) {
+      raycaster.ray.copy(pointer);
+    } else {
+      pointerVec.set(pointer.x, pointer.y);
+      raycaster.setFromCamera(pointerVec, sceneCtx.camera);
+    }
 
     const intersects = raycaster.intersectObjects([rootGroup], true);
     if (intersects.length === 0) return null;
@@ -417,8 +424,8 @@ async function init() {
     };
     adapter.onSelect = (pointer) => {
       const hitId = resolveRaycastPart(pointer, 'select');
-      if (inputMode === 'hand' && hitId === null) {
-        if (HAND_CONFIG.emptyPinchBack && explodeController.exitSubLevel()) {
+      if ((inputMode === 'hand' || inputMode === 'xr') && hitId === null) {
+        if ((inputMode === 'xr' || HAND_CONFIG.emptyPinchBack) && explodeController.exitSubLevel()) {
           emitSound('back');
           frameCurrentLevel();
         }
@@ -570,6 +577,92 @@ async function init() {
   });
   window.addEventListener('keydown', handleModeKeyDown);
 
+  // WebXR (Meta Quest 3) oturum butonu ve yaşam döngüsü
+  const hudRootEl = document.querySelector('.hud');
+  const vrButton = VRButton.createButton(sceneCtx.renderer, {
+    optionalFeatures: ['hand-tracking']
+  });
+  vrButton.classList.add('vr-entry-btn');
+  vrButton.addEventListener('click', () => {
+    unlockAudio();
+  });
+  document.body.appendChild(vrButton);
+
+  let savedDesktopTransform = null;
+  let preXRInputMode = 'mouse';
+
+  const handleXRSessionStart = () => {
+    if (perfBenchmark.running) perfBenchmark.cancel();
+    soundPanel.close();
+    if (soundPopover) soundPopover.hidden = true;
+    if (creditsPopover) creditsPopover.hidden = true;
+    if (hudRootEl) hudRootEl.hidden = true;
+
+    preXRInputMode = inputMode;
+    activeInput.dispose();
+
+    // Masaüstü dönüşümünü sakla ve modeli ~35 cm masa üstü ölçeğinde ~70 cm öne yerleştir
+    savedDesktopTransform = {
+      position: rootGroup.position.clone(),
+      quaternion: rootGroup.quaternion.clone(),
+      scale: rootGroup.scale.clone()
+    };
+
+    const box = explodeController.getTargetBoundingBox(explodeController.rootId, false);
+    const size = new THREE.Vector3();
+    box.getSize(size);
+    const maxDim = Math.max(size.x, size.y, size.z, 0.1);
+    const baseScale = XR_HAND_CONFIG.tabletopSizeMeters / maxDim;
+    rootGroup.scale.setScalar(baseScale);
+    rootGroup.position.set(
+      XR_HAND_CONFIG.tabletopPos[0],
+      XR_HAND_CONFIG.tabletopPos[1],
+      XR_HAND_CONFIG.tabletopPos[2]
+    );
+    rootGroup.quaternion.identity();
+
+    sceneCtx.setXRMode(true);
+    labels.setXRMode(true);
+
+    const xrInput = new XRHandInput(sceneCtx.renderer, sceneCtx.scene, {
+      modelRoot: rootGroup,
+      baseScale
+    });
+    inputMode = 'xr';
+    activeInput = xrInput;
+    bindInputCallbacks(activeInput);
+    clearHoverState();
+    unlockAudio();
+    sceneCtx.renderer.setAnimationLoop(animate);
+  };
+
+  const handleXRSessionEnd = () => {
+    activeInput.dispose();
+
+    if (savedDesktopTransform) {
+      rootGroup.position.copy(savedDesktopTransform.position);
+      rootGroup.quaternion.copy(savedDesktopTransform.quaternion);
+      rootGroup.scale.copy(savedDesktopTransform.scale);
+      savedDesktopTransform = null;
+    }
+
+    sceneCtx.setXRMode(false);
+    labels.setXRMode(false);
+    if (hudRootEl) hudRootEl.hidden = false;
+
+    inputMode = 'mouse';
+    activeInput = createMouseAdapter();
+    clearHoverState();
+    updateInputModeButton();
+    frameCurrentLevel({ immediate: true });
+    if (preXRInputMode === 'hand') {
+      showToast('VR oturumu kapandı — fare moduna dönüldü.');
+    }
+  };
+
+  sceneCtx.renderer.xr.addEventListener('sessionstart', handleXRSessionStart);
+  sceneCtx.renderer.xr.addEventListener('sessionend', handleXRSessionEnd);
+
   // 7. Pencere ve kapsayıcı boyutu güncellemesi
   const handleResize = () => {
     const width = container.clientWidth || window.innerWidth;
@@ -581,17 +674,15 @@ async function init() {
   const resizeObserver = new ResizeObserver(handleResize);
   resizeObserver.observe(container);
 
-  // 8. Ana animasyon döngüsü (sekme gizliyken tamamen durur)
+  // 8. Ana animasyon döngüsü (WebXR için setAnimationLoop; sekme gizliyken durur)
   const clock = new THREE.Clock();
-  let mainRafId = null;
   let lastFrameWallMs = performance.now();
 
-  function animate() {
-    if (document.hidden) {
-      mainRafId = null;
+  function animate(_time, xrFrame) {
+    if (document.hidden && !sceneCtx.renderer.xr.isPresenting) {
+      sceneCtx.renderer.setAnimationLoop(null);
       return;
     }
-    mainRafId = requestAnimationFrame(animate);
     const frameNowMs = performance.now();
     const frameWallDtMs = frameNowMs - lastFrameWallMs;
     lastFrameWallMs = frameNowMs;
@@ -600,10 +691,17 @@ async function init() {
 
     explodeController.update(dt);
 
+    if (activeInput.isXR) {
+      activeInput.update(dt, xrFrame);
+    }
+
     // Hover tespiti ve etiket kartı güncellemesi (sürükleme veya HUD buton üzerindeyken kapalı)
     let hoveredId = lastHoveredId;
     if (activeInput.isOverUI || activeInput.isDragging) {
       hoveredId = null;
+    } else if (activeInput.isXR) {
+      const xrRay = activeInput.getActiveRay?.();
+      hoveredId = xrRay ? resolveRaycastPart(xrRay, 'hover') : null;
     } else {
       hoveredId = activeInput.isPointerActive
         ? resolveRaycastPart(activeInput.pointer, 'hover')
@@ -622,11 +720,17 @@ async function init() {
 
         sceneCtx.setHoveredPart(partObj || null);
         labels.show(partInfo, partObj, hasChildren);
-        sceneCtx.renderer.domElement.style.cursor = hasChildren ? 'pointer' : 'default';
+        if (activeInput.isXR) {
+          activeInput.pulseHaptic?.(0.22, 22);
+        } else {
+          sceneCtx.renderer.domElement.style.cursor = hasChildren ? 'pointer' : 'default';
+        }
       } else {
         sceneCtx.setHoveredPart(null);
         labels.hide();
-        sceneCtx.renderer.domElement.style.cursor = 'grab';
+        if (!activeInput.isXR) {
+          sceneCtx.renderer.domElement.style.cursor = 'grab';
+        }
       }
     }
 
@@ -650,29 +754,24 @@ async function init() {
   }
 
   const handleVisibilityChange = () => {
-    if (document.hidden) {
-      if (mainRafId !== null) {
-        cancelAnimationFrame(mainRafId);
-        mainRafId = null;
-      }
+    if (document.hidden && !sceneCtx.renderer.xr.isPresenting) {
+      sceneCtx.renderer.setAnimationLoop(null);
     } else {
       clock.getDelta();
       lastFrameWallMs = performance.now();
-      if (mainRafId === null) {
-        animate();
-      }
+      sceneCtx.renderer.setAnimationLoop(animate);
     }
   };
   document.addEventListener('visibilitychange', handleVisibilityChange);
 
-  animate();
+  sceneCtx.renderer.setAnimationLoop(animate);
 
   // Sayfadan çıkarken kaynakları temizle
   window.addEventListener('beforeunload', () => {
-    if (mainRafId !== null) {
-      cancelAnimationFrame(mainRafId);
-      mainRafId = null;
-    }
+    sceneCtx.renderer.setAnimationLoop(null);
+    sceneCtx.renderer.xr.removeEventListener('sessionstart', handleXRSessionStart);
+    sceneCtx.renderer.xr.removeEventListener('sessionend', handleXRSessionEnd);
+    vrButton?.remove();
     document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('keydown', handleModeKeyDown);

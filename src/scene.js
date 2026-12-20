@@ -285,6 +285,15 @@ export function createScene(container) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
+  // WebXR (Meta Quest 3) kurulumu: local-floor, foveation ve 72 fps ölçeği
+  renderer.xr.enabled = true;
+  renderer.xr.setReferenceSpaceType('local-floor');
+  if (typeof renderer.xr.setFoveation === 'function') {
+    renderer.xr.setFoveation(1.0);
+  }
+  if (typeof renderer.xr.setFramebufferScaleFactor === 'function') {
+    renderer.xr.setFramebufferScaleFactor(0.85);
+  }
   container.appendChild(renderer.domElement);
 
   // Stüdyo çevre yansıması (RoomEnvironment korunuyor)
@@ -420,6 +429,28 @@ export function createScene(container) {
         keyLight.shadow.map = null;
       }
       renderer.shadowMap.needsUpdate = true;
+    }
+  }
+
+  let xrModeActive = false;
+
+  function setXRMode(active) {
+    xrModeActive = Boolean(active);
+    if (xrModeActive) {
+      cameraTransition = null;
+      controls.enabled = false;
+      applyQuality(
+        qualityMonitor.setBenchmarkOverride({
+          postProcessing: false,
+          gtao: false,
+          bloom: false,
+          pixelRatio: 1.0,
+          shadowMapSize: 1024
+        })
+      );
+    } else {
+      applyQuality(qualityMonitor.setBenchmarkOverride(null));
+      controls.enabled = true;
     }
   }
 
@@ -617,22 +648,24 @@ export function createScene(container) {
   const _highlightedMeshes = new Set();
 
   function update(dt) {
-    // 1. Kamera geçiş animasyonu
-    if (cameraTransition) {
-      cameraTransition.elapsed += dt;
-      const rawT = Math.min(cameraTransition.elapsed / cameraTransition.duration, 1);
-      const eased = easeOutCubic(rawT);
+    // 1. Kamera geçiş animasyonu (XR modunda kamera headset tarafından yönetilir)
+    if (!xrModeActive) {
+      if (cameraTransition) {
+        cameraTransition.elapsed += dt;
+        const rawT = Math.min(cameraTransition.elapsed / cameraTransition.duration, 1);
+        const eased = easeOutCubic(rawT);
 
-      camera.position.lerpVectors(cameraTransition.startPos, cameraTransition.endPos, eased);
-      controls.target.lerpVectors(cameraTransition.startTarget, cameraTransition.endTarget, eased);
-      camera.lookAt(controls.target);
+        camera.position.lerpVectors(cameraTransition.startPos, cameraTransition.endPos, eased);
+        controls.target.lerpVectors(cameraTransition.startTarget, cameraTransition.endTarget, eased);
+        camera.lookAt(controls.target);
 
-      if (rawT >= 1) {
-        cameraTransition = null;
+        if (rawT >= 1) {
+          cameraTransition = null;
+          controls.enabled = true;
+        }
+      } else {
         controls.enabled = true;
       }
-    } else {
-      controls.enabled = true;
     }
 
     // 2. Yumuşak emissive hover vurgusu
@@ -685,10 +718,16 @@ export function createScene(container) {
     // 3. Adaptif FPS kalite koruması (histerezisli kademeli düşürme/yükseltme)
     applyQuality(qualityMonitor.tick(dt));
 
-    controls.update();
+    if (!xrModeActive) {
+      controls.update();
+    }
   }
 
   function render() {
+    if (renderer.xr.isPresenting || xrModeActive) {
+      renderer.render(scene, camera);
+      return;
+    }
     if (composer && qualityMonitor.state.postProcessing) {
       composer.render();
     } else {
@@ -725,6 +764,7 @@ export function createScene(container) {
     isDescendantOf,
     setHandModeQuality,
     setBenchmarkQuality,
+    setXRMode,
     getGpuInfo,
     getQualityState: () => qualityMonitor.getEffectiveState(),
     resize,

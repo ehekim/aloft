@@ -972,6 +972,32 @@ body,
   border-top: 1px solid rgba(30, 30, 28, 0.08);
 }
 
+/* --- WebXR VRButton Özelleştirmesi --- */
+.vr-entry-btn {
+  position: fixed !important;
+  right: 20px !important;
+  bottom: 20px !important;
+  left: auto !important;
+  width: auto !important;
+  min-width: 112px;
+  padding: 10px 16px !important;
+  border-radius: 999px !important;
+  border: 1px solid rgba(30, 30, 28, 0.16) !important;
+  background: rgba(30, 30, 28, 0.86) !important;
+  color: #f8f7f3 !important;
+  font-family: inherit !important;
+  font-size: 12px !important;
+  font-weight: 500 !important;
+  letter-spacing: 0.02em;
+  opacity: 0.92 !important;
+  z-index: 35 !important;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+}
+
+.vr-entry-btn:hover {
+  opacity: 1 !important;
+}
+
 .hand-cursor-label {
   position: absolute;
   left: 24px;

@@ -1,0 +1,801 @@
+/**
+ * Anatome — WebXR (Meta Quest 3 El Takibi + Kontrolcü) Girdi Adaptörü
+ *
+ * Mevcut MouseInput / HandInput arayüzünü birebir uygular:
+ * { pointer: {x, y}, isPointerActive, isDragging, isOverUI, isXR: true,
+ *   onSelect, onExplode, onCollapse, onBack, dispose }
+ */
+
+import * as THREE from 'three';
+import { XRHandModelFactory } from 'three/examples/jsm/webxr/XRHandModelFactory.js';
+import { XRControllerModelFactory } from 'three/examples/jsm/webxr/XRControllerModelFactory.js';
+import { emitSound } from '../audio/events.js';
+
+export const XR_HAND_CONFIG = {
+  // Pinch histerezis eşikleri (metre)
+  pinchCloseMeters: 0.015, // 1.5 cm
+  pinchOpenMeters: 0.030, // 3.0 cm
+  shortPinchMaxMs: 450,
+  shortPinchMaxMoveMeters: 0.025,
+
+  // Ölçekleme sınırları (masa üstü baz ölçeğine göre)
+  minScaleFactor: 0.5,
+  maxScaleFactor: 2.0,
+
+  // Bırakma sonrası dönme ataleti
+  inertiaDamping: 5.0,
+  inertiaStopEps: 0.004,
+  maxAngularVel: 6.0,
+
+  // İki el patlat / topla jestleri
+  spreadTriggerDeltaMeters: 0.14,
+  spreadMinSpeedMps: 0.15,
+  fistHoldMs: 600,
+  gestureCooldownMs: 900,
+
+  // Parmak ucu -> avuç içi mesafesi / el boyutu oranları
+  openPalmAvgRatio: 0.92,
+  openPalmMinRatio: 0.72,
+  fistAvgRatio: 0.58,
+  fistMaxRatio: 0.72,
+
+  // Masa üstü yerleştirme (~35 cm model, ~70 cm önde, göz hizasının biraz altında)
+  tabletopSizeMeters: 0.35,
+  tabletopPos: [0, 1.15, -0.70]
+};
+
+const XR_HAND_BONES = [
+  ['wrist', 'thumb-metacarpal'],
+  ['thumb-metacarpal', 'thumb-phalanx-proximal'],
+  ['thumb-phalanx-proximal', 'thumb-phalanx-distal'],
+  ['thumb-phalanx-distal', 'thumb-tip'],
+  ['wrist', 'index-finger-metacarpal'],
+  ['index-finger-metacarpal', 'index-finger-phalanx-proximal'],
+  ['index-finger-phalanx-proximal', 'index-finger-phalanx-intermediate'],
+  ['index-finger-phalanx-intermediate', 'index-finger-phalanx-distal'],
+  ['index-finger-phalanx-distal', 'index-finger-tip'],
+  ['wrist', 'middle-finger-metacarpal'],
+  ['middle-finger-metacarpal', 'middle-finger-phalanx-proximal'],
+  ['middle-finger-phalanx-proximal', 'middle-finger-phalanx-intermediate'],
+  ['middle-finger-phalanx-intermediate', 'middle-finger-phalanx-distal'],
+  ['middle-finger-phalanx-distal', 'middle-finger-tip'],
+  ['wrist', 'ring-finger-metacarpal'],
+  ['ring-finger-metacarpal', 'ring-finger-phalanx-proximal'],
+  ['ring-finger-phalanx-proximal', 'ring-finger-phalanx-intermediate'],
+  ['ring-finger-phalanx-intermediate', 'ring-finger-phalanx-distal'],
+  ['ring-finger-phalanx-distal', 'ring-finger-tip'],
+  ['wrist', 'pinky-finger-metacarpal'],
+  ['pinky-finger-metacarpal', 'pinky-finger-phalanx-proximal'],
+  ['pinky-finger-phalanx-proximal', 'pinky-finger-phalanx-intermediate'],
+  ['pinky-finger-phalanx-intermediate', 'pinky-finger-phalanx-distal'],
+  ['pinky-finger-phalanx-distal', 'pinky-finger-tip']
+];
+
+const FINGERTIP_JOINTS = [
+  'thumb-tip',
+  'index-finger-tip',
+  'middle-finger-tip',
+  'ring-finger-tip',
+  'pinky-finger-tip'
+];
+
+function getJointPos(joints, name) {
+  if (!joints) return null;
+  const j = joints instanceof Map ? joints.get(name) : joints[name];
+  if (!j) return null;
+  if (j.visible === false) return null;
+  return j.position || null;
+}
+
+function getJointQuat(joints, name) {
+  if (!joints) return null;
+  const j = joints instanceof Map ? joints.get(name) : joints[name];
+  if (!j || j.visible === false) return null;
+  return j.quaternion || null;
+}
+
+function vecDist(a, b) {
+  const dx = a.x - b.x;
+  const dy = a.y - b.y;
+  const dz = a.z - b.z;
+  return Math.sqrt(dx * dx + dy * dy + dz * dz);
+}
+
+/**
+ * thumb-tip ile index-finger-tip arasındaki metrik mesafeden histerezisli pinch durumu üretir.
+ * Kapanış: ~1.5 cm, Açılış: ~3.0 cm.
+ */
+export function measureXRPinch(joints, wasPinching = false, cfg = XR_HAND_CONFIG) {
+  const thumb = getJointPos(joints, 'thumb-tip');
+  const index = getJointPos(joints, 'index-finger-tip');
+  if (!thumb || !index) {
+    return { isPinching: false, distanceMeters: Infinity, midpoint: null };
+  }
+
+  const distanceMeters = vecDist(thumb, index);
+  const closeTh = Number(cfg.pinchCloseMeters ?? 0.015);
+  const openTh = Number(cfg.pinchOpenMeters ?? 0.030);
+  const isPinching = wasPinching ? distanceMeters <= openTh : distanceMeters < closeTh;
+
+  return {
+    isPinching,
+    distanceMeters,
+    midpoint: new THREE.Vector3(
+      (thumb.x + index.x) * 0.5,
+      (thumb.y + index.y) * 0.5,
+      (thumb.z + index.z) * 0.5
+    )
+  };
+}
+
+/**
+ * XRHand eklemlerinden parmak uçlarının avuç içine mesafesine göre el pozunu sınıflandırır.
+ * @returns {'OPEN_PALM' | 'FIST' | 'NEUTRAL'}
+ */
+export function classifyXRHandPose(joints, cfg = XR_HAND_CONFIG) {
+  const wrist = getJointPos(joints, 'wrist');
+  const midMcp = getJointPos(joints, 'middle-finger-metacarpal');
+  if (!wrist || !midMcp) return 'NEUTRAL';
+
+  const handSize = Math.max(vecDist(wrist, midMcp), 0.04);
+  // Avuç merkezi yaklaşımı: wrist ile middle-finger-metacarpal orta noktası
+  const palm = {
+    x: (wrist.x + midMcp.x) * 0.5,
+    y: (wrist.y + midMcp.y) * 0.5,
+    z: (wrist.z + midMcp.z) * 0.5
+  };
+
+  let sum = 0;
+  let minR = Infinity;
+  let maxR = -Infinity;
+  let valid = 0;
+
+  for (const name of FINGERTIP_JOINTS) {
+    const tip = getJointPos(joints, name);
+    if (!tip) continue;
+    const r = vecDist(tip, palm) / handSize;
+    sum += r;
+    if (r < minR) minR = r;
+    if (r > maxR) maxR = r;
+    valid += 1;
+  }
+
+  if (valid < 4) return 'NEUTRAL';
+  const avgR = sum / valid;
+
+  if (avgR >= cfg.openPalmAvgRatio && minR >= cfg.openPalmMinRatio) {
+    return 'OPEN_PALM';
+  }
+  if (avgR <= cfg.fistAvgRatio && maxR <= cfg.fistMaxRatio) {
+    return 'FIST';
+  }
+  return 'NEUTRAL';
+}
+
+/**
+ * İşaret parmağı distal -> tip doğrultusunda hedefleme ışını üretir.
+ */
+export function computeIndexRay(joints) {
+  const distal = getJointPos(joints, 'index-finger-phalanx-distal');
+  const tip = getJointPos(joints, 'index-finger-tip');
+  if (!distal || !tip) return null;
+
+  const origin = new THREE.Vector3(tip.x, tip.y, tip.z);
+  const dir = new THREE.Vector3(tip.x - distal.x, tip.y - distal.y, tip.z - distal.z);
+  if (dir.lengthSq() < 1e-8) return null;
+  dir.normalize();
+  return new THREE.Ray(origin, dir);
+}
+
+/**
+ * İki el açık avuç uzaklaştırma (= explode) ve birleştirme/yumruk (= collapse) takipçisi.
+ */
+export class XRTwoHandGestureTracker {
+  constructor(cfg = XR_HAND_CONFIG) {
+    this.cfg = cfg;
+    this.cooldownUntilMs = 0;
+    this.spreadStartDist = null;
+    this.prevDist = null;
+    this.prevTimeMs = null;
+    this.fistStartMs = null;
+    this.holdProgress = 0;
+  }
+
+  /**
+   * @returns {{ action: 'explode' | 'collapse' | null, holdProgress: number }}
+   */
+  update({ poseA, posA, poseB, posB, pinchingAny = false, nowMs = 0 }) {
+    if (nowMs < this.cooldownUntilMs || pinchingAny) {
+      this.spreadStartDist = null;
+      this.prevDist = null;
+      this.prevTimeMs = nowMs;
+      this.fistStartMs = null;
+      this.holdProgress = 0;
+      return { action: null, holdProgress: 0 };
+    }
+
+    const bothOpen = poseA === 'OPEN_PALM' && poseB === 'OPEN_PALM' && posA && posB;
+    const bothFist = poseA === 'FIST' && poseB === 'FIST';
+
+    if (bothOpen) {
+      this.fistStartMs = null;
+      this.holdProgress = 0;
+      const dist = vecDist(posA, posB);
+
+      if (this.spreadStartDist === null) {
+        this.spreadStartDist = dist;
+        this.prevDist = dist;
+        this.prevTimeMs = nowMs;
+        return { action: null, holdProgress: 0 };
+      }
+
+      const dtSec = Math.max((nowMs - (this.prevTimeMs ?? nowMs)) / 1000, 1 / 120);
+      const speed = (dist - (this.prevDist ?? dist)) / dtSec;
+      const delta = dist - this.spreadStartDist;
+
+      this.prevDist = dist;
+      this.prevTimeMs = nowMs;
+
+      if (delta >= this.cfg.spreadTriggerDeltaMeters && speed >= this.cfg.spreadMinSpeedMps) {
+        this.cooldownUntilMs = nowMs + this.cfg.gestureCooldownMs;
+        this.spreadStartDist = null;
+        return { action: 'explode', holdProgress: 1 };
+      }
+      if (delta <= -this.cfg.spreadTriggerDeltaMeters && speed <= -this.cfg.spreadMinSpeedMps) {
+        this.cooldownUntilMs = nowMs + this.cfg.gestureCooldownMs;
+        this.spreadStartDist = null;
+        return { action: 'collapse', holdProgress: 1 };
+      }
+      return { action: null, holdProgress: 0 };
+    }
+
+    this.spreadStartDist = null;
+    this.prevDist = null;
+
+    if (bothFist) {
+      if (this.fistStartMs === null) {
+        this.fistStartMs = nowMs;
+      }
+      this.holdProgress = Math.min(1, (nowMs - this.fistStartMs) / this.cfg.fistHoldMs);
+      if (this.holdProgress >= 1) {
+        this.cooldownUntilMs = nowMs + this.cfg.gestureCooldownMs;
+        this.fistStartMs = null;
+        this.holdProgress = 0;
+        return { action: 'collapse', holdProgress: 1 };
+      }
+      return { action: null, holdProgress: this.holdProgress };
+    }
+
+    this.fistStartMs = null;
+    this.holdProgress = 0;
+    return { action: null, holdProgress: 0 };
+  }
+
+  reset() {
+    this.spreadStartDist = null;
+    this.prevDist = null;
+    this.fistStartMs = null;
+    this.holdProgress = 0;
+  }
+}
+
+/* -------------------------------------------------------------------------- */
+/* XRHandInput Adaptörü                                                       */
+/* -------------------------------------------------------------------------- */
+
+export class XRHandInput {
+  /**
+   * @param {THREE.WebGLRenderer} renderer
+   * @param {THREE.Scene} scene
+   * @param {object} [opts]
+   * @param {THREE.Object3D | null} [opts.modelRoot]
+   * @param {number} [opts.baseScale=1]
+   * @param {object} [opts.config]
+   */
+  constructor(renderer, scene, { modelRoot = null, baseScale = 1, config = XR_HAND_CONFIG } = {}) {
+    this.renderer = renderer;
+    this.scene = scene;
+    this.modelRoot = modelRoot;
+    this.baseScale = baseScale;
+    this.config = config;
+
+    // Ortak Girdi Arayüzü
+    this.pointer = { x: 0, y: 0 };
+    this.isPointerActive = false;
+    this.isDragging = false;
+    this.isOverUI = false;
+    this.isXR = true;
+
+    this.onSelect = null;
+    this.onExplode = null;
+    this.onCollapse = null;
+    this.onBack = null;
+
+    this._activeRay = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+    this._gestureTracker = new XRTwoHandGestureTracker(config);
+    this._disposed = false;
+
+    // Tek el tutma + atalet durumu
+    this._singleGrabHand = -1;
+    this._singleGrabStartMs = 0;
+    this._singleGrabStartPos = new THREE.Vector3();
+    this._singleGrabMaxMove = 0;
+    this._singlePrevQuat = new THREE.Quaternion();
+    this._singlePrevPos = new THREE.Vector3();
+    this._deltaQuat = new THREE.Quaternion();
+    this._invPrevQuat = new THREE.Quaternion();
+    this._angVelAxis = new THREE.Vector3(0, 1, 0);
+    this._angVelRadPerSec = 0;
+    this._stepQuat = new THREE.Quaternion();
+
+    // İki el ölçek + taşıma
+    this._twoHandActive = false;
+    this._twoHandStartDist = 0.2;
+    this._twoHandStartScale = baseScale;
+    this._twoHandPrevMid = new THREE.Vector3();
+
+    // Her el/kontrolcü için durum
+    this._hands = [];
+    this._controllers = [];
+    this._controllerGrips = [];
+    this._handLines = [];
+    this._rayLines = [];
+    this._handState = [
+      { pinching: false, selecting: false, squeezing: false, connected: false, inputSource: null },
+      { pinching: false, selecting: false, squeezing: false, connected: false, inputSource: null }
+    ];
+
+    this._handFactory = new XRHandModelFactory();
+    this._ctrlFactory = new XRControllerModelFactory();
+
+    this._listeners = [];
+    this._initRig();
+  }
+
+  setModelRoot(root, baseScale = 1) {
+    this.modelRoot = root;
+    this.baseScale = baseScale;
+  }
+
+  getActiveRay() {
+    return this.isPointerActive ? this._activeRay : null;
+  }
+
+  _initRig() {
+    const rayGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, -1.6)
+    ]);
+    const rayMat = new THREE.LineBasicMaterial({
+      color: 0x3b7ea1,
+      transparent: true,
+      opacity: 0.45
+    });
+    const boneMat = new THREE.LineBasicMaterial({
+      color: 0xe6e8ec,
+      transparent: true,
+      opacity: 0.35
+    });
+
+    for (let i = 0; i < 2; i++) {
+      const state = this._handState[i];
+
+      // Kontrolcü + ince ışın
+      const ctrl = this.renderer.xr.getController(i);
+      const rayLine = new THREE.Line(rayGeo.clone(), rayMat.clone());
+      rayLine.name = `xr_ray_${i}`;
+      rayLine.visible = false;
+      ctrl.add(rayLine);
+      this.scene.add(ctrl);
+      this._controllers.push(ctrl);
+      this._rayLines.push(rayLine);
+
+      const onConnected = (ev) => {
+        state.connected = true;
+        state.inputSource = ev.data || null;
+        rayLine.visible = Boolean(ev.data && !ev.data.hand);
+      };
+      const onDisconnected = () => {
+        state.connected = false;
+        state.inputSource = null;
+        state.selecting = false;
+        state.squeezing = false;
+        state.pinching = false;
+        rayLine.visible = false;
+      };
+      const onSelectStart = () => {
+        state.selecting = true;
+        this.pulseHaptic(0.25, 22, i);
+      };
+      const onSelectEnd = () => {
+        state.selecting = false;
+      };
+      const onSqueezeStart = () => {
+        state.squeezing = true;
+      };
+      const onSqueezeEnd = () => {
+        state.squeezing = false;
+      };
+
+      ctrl.addEventListener('connected', onConnected);
+      ctrl.addEventListener('disconnected', onDisconnected);
+      ctrl.addEventListener('selectstart', onSelectStart);
+      ctrl.addEventListener('selectend', onSelectEnd);
+      ctrl.addEventListener('squeezestart', onSqueezeStart);
+      ctrl.addEventListener('squeezeend', onSqueezeEnd);
+      this._listeners.push(
+        () => ctrl.removeEventListener('connected', onConnected),
+        () => ctrl.removeEventListener('disconnected', onDisconnected),
+        () => ctrl.removeEventListener('selectstart', onSelectStart),
+        () => ctrl.removeEventListener('selectend', onSelectEnd),
+        () => ctrl.removeEventListener('squeezestart', onSqueezeStart),
+        () => ctrl.removeEventListener('squeezeend', onSqueezeEnd)
+      );
+
+      // Kontrolcü 3B modeli (grip)
+      const grip = this.renderer.xr.getControllerGrip(i);
+      grip.add(this._ctrlFactory.createControllerModel(grip));
+      this.scene.add(grip);
+      this._controllerGrips.push(grip);
+
+      // XRHand eklem küreleri (XRHandModelFactory 'spheres') + ince kemik çizgileri
+      const hand = this.renderer.xr.getHand(i);
+      const handModel = this._handFactory.createHandModel(hand, 'spheres');
+      const onHandConnected = () => {
+        // Eklem kürelerini ince, yarı saydam, gölgesiz yap (Quest 72 fps)
+        const mesh = handModel.motionController?.handMesh;
+        if (mesh && mesh.material) {
+          mesh.material.color.setHex(0xe8eaed);
+          mesh.material.roughness = 0.55;
+          mesh.material.metalness = 0.1;
+          mesh.material.transparent = true;
+          mesh.material.opacity = 0.55;
+          mesh.castShadow = false;
+          mesh.receiveShadow = false;
+        }
+      };
+      hand.addEventListener('connected', onHandConnected);
+      this._listeners.push(() => hand.removeEventListener('connected', onHandConnected));
+      this.scene.add(hand);
+      this._hands.push(hand);
+
+      const bonePositions = new Float32Array(XR_HAND_BONES.length * 2 * 3);
+      const boneGeo = new THREE.BufferGeometry();
+      boneGeo.setAttribute('position', new THREE.BufferAttribute(bonePositions, 3));
+      const boneLines = new THREE.LineSegments(boneGeo, boneMat.clone());
+      boneLines.frustumCulled = false;
+      boneLines.visible = false;
+      this.scene.add(boneLines);
+      this._handLines.push(boneLines);
+    }
+  }
+
+  /**
+   * Varsa kontrolcü titreşimi (haptic) tetikler.
+   */
+  pulseHaptic(intensity = 0.25, durationMs = 25, index = -1) {
+    const targets = index >= 0 ? [index] : [0, 1];
+    for (const i of targets) {
+      const gp = this._handState[i]?.inputSource?.gamepad;
+      if (!gp) continue;
+      try {
+        if (gp.hapticActuators && gp.hapticActuators[0]) {
+          gp.hapticActuators[0].pulse(intensity, durationMs);
+        } else if (gp.vibrationActuator && gp.vibrationActuator.playEffect) {
+          gp.vibrationActuator.playEffect('dual-rumble', {
+            duration: durationMs,
+            strongMagnitude: intensity,
+            weakMagnitude: intensity * 0.5
+          });
+        }
+      } catch {
+        // Desteklenmeyen haptic sessizce atlanır
+      }
+    }
+  }
+
+  _updateBoneLines(index) {
+    const hand = this._hands[index];
+    const line = this._handLines[index];
+    if (!hand || !line || !hand.joints) {
+      if (line) line.visible = false;
+      return;
+    }
+
+    const posAttr = line.geometry.getAttribute('position');
+    const arr = posAttr.array;
+    let anyVisible = false;
+    let ptr = 0;
+
+    for (const [aName, bName] of XR_HAND_BONES) {
+      const pa = getJointPos(hand.joints, aName);
+      const pb = getJointPos(hand.joints, bName);
+      if (pa && pb) {
+        arr[ptr++] = pa.x;
+        arr[ptr++] = pa.y;
+        arr[ptr++] = pa.z;
+        arr[ptr++] = pb.x;
+        arr[ptr++] = pb.y;
+        arr[ptr++] = pb.z;
+        anyVisible = true;
+      } else {
+        arr[ptr++] = 0; arr[ptr++] = 0; arr[ptr++] = 0;
+        arr[ptr++] = 0; arr[ptr++] = 0; arr[ptr++] = 0;
+      }
+    }
+
+    line.visible = anyVisible;
+    if (anyVisible) posAttr.needsUpdate = true;
+  }
+
+  _getPointerRayForIndex(index) {
+    const hand = this._hands[index];
+    if (hand?.joints) {
+      const ray = computeIndexRay(hand.joints);
+      if (ray) return ray;
+    }
+    const ctrl = this._controllers[index];
+    if (ctrl && this._handState[index]?.connected) {
+      const origin = new THREE.Vector3();
+      const dir = new THREE.Vector3(0, 0, -1);
+      ctrl.getWorldPosition(origin);
+      const q = new THREE.Quaternion();
+      ctrl.getWorldQuaternion(q);
+      dir.applyQuaternion(q).normalize();
+      return new THREE.Ray(origin, dir);
+    }
+    return null;
+  }
+
+  _getGrabPose(index) {
+    const hand = this._hands[index];
+    const wristPos = hand?.joints ? getJointPos(hand.joints, 'wrist') : null;
+    const wristQuat = hand?.joints ? getJointQuat(hand.joints, 'wrist') : null;
+    const pinchRes = hand?.joints
+      ? measureXRPinch(hand.joints, this._handState[index].pinching, this.config)
+      : { isPinching: false, distanceMeters: Infinity, midpoint: null };
+
+    if (wristPos && wristQuat) {
+      return {
+        grabbing: pinchRes.isPinching,
+        pinching: pinchRes.isPinching,
+        pos: pinchRes.midpoint ? pinchRes.midpoint.clone() : new THREE.Vector3(wristPos.x, wristPos.y, wristPos.z),
+        quat: new THREE.Quaternion(wristQuat.x, wristQuat.y, wristQuat.z, wristQuat.w),
+        isHand: true
+      };
+    }
+
+    const ctrl = this._controllers[index];
+    const st = this._handState[index];
+    if (ctrl && st.connected) {
+      const pos = new THREE.Vector3();
+      const quat = new THREE.Quaternion();
+      ctrl.getWorldPosition(pos);
+      ctrl.getWorldQuaternion(quat);
+      return {
+        grabbing: st.selecting || st.squeezing,
+        pinching: st.selecting,
+        pos,
+        quat,
+        isHand: false
+      };
+    }
+    return { grabbing: false, pinching: false, pos: null, quat: null, isHand: false };
+  }
+
+  /**
+   * Her XR karesinde çağrılır.
+   * @param {number} dtSec
+   */
+  update(dtSec) {
+    if (this._disposed) return;
+    const nowMs = performance.now();
+
+    const g0 = this._getGrabPose(0);
+    const g1 = this._getGrabPose(1);
+    this._handState[0].pinching = g0.pinching;
+    this._handState[1].pinching = g1.pinching;
+
+    // Kemik çizgilerini güncelle
+    this._updateBoneLines(0);
+    this._updateBoneLines(1);
+
+    // İmleç ışını (sağ/ilk aktif el)
+    const ray = this._getPointerRayForIndex(1) || this._getPointerRayForIndex(0);
+    if (ray) {
+      this._activeRay.copy(ray);
+      this.isPointerActive = true;
+      // Işın çizgisini el için de görünür tut
+      this._rayLines[1].visible = Boolean(this._handState[1].connected && !this._handState[1].inputSource?.hand);
+      this._rayLines[0].visible = Boolean(this._handState[0].connected && !this._handState[0].inputSource?.hand);
+    } else {
+      this.isPointerActive = false;
+    }
+
+    // İki el pinch -> ölçek (0.5x..2.0x) + taşıma
+    if (g0.grabbing && g1.grabbing && g0.pos && g1.pos && this.modelRoot) {
+      const dist = Math.max(g0.pos.distanceTo(g1.pos), 0.04);
+      const mid = g0.pos.clone().add(g1.pos).multiplyScalar(0.5);
+
+      if (!this._twoHandActive) {
+        this._twoHandActive = true;
+        this._singleGrabHand = -1;
+        this._angVelRadPerSec = 0;
+        this.isDragging = true;
+        this._twoHandStartDist = dist;
+        this._twoHandStartScale = this.modelRoot.scale.x;
+        this._twoHandPrevMid.copy(mid);
+        emitSound('grab:start', { eller: 2 });
+      } else {
+        const ratio = dist / this._twoHandStartDist;
+        const targetScale = THREE.MathUtils.clamp(
+          this._twoHandStartScale * ratio,
+          this.baseScale * this.config.minScaleFactor,
+          this.baseScale * this.config.maxScaleFactor
+        );
+        const scaleDelta = Math.abs(targetScale - this.modelRoot.scale.x);
+        this.modelRoot.scale.setScalar(targetScale);
+        if (scaleDelta > 0.002) {
+          emitSound('zoom:delta', { hiz: Math.min(1, scaleDelta * 25) });
+        }
+
+        const panDelta = mid.clone().sub(this._twoHandPrevMid);
+        this.modelRoot.position.add(panDelta);
+        this._twoHandPrevMid.copy(mid);
+      }
+      return;
+    }
+
+    if (this._twoHandActive) {
+      this._twoHandActive = false;
+      this.isDragging = false;
+      emitSound('grab:end', { eller: 2 });
+    }
+
+    // Tek el pinch / select -> kısa tık = onSelect; tut-çevir = delta rotasyon + atalet
+    const grabIdx = g0.grabbing ? 0 : g1.grabbing ? 1 : -1;
+    const grabPose = grabIdx === 0 ? g0 : grabIdx === 1 ? g1 : null;
+
+    if (grabIdx !== -1 && grabPose?.pos && grabPose?.quat) {
+      if (this._singleGrabHand !== grabIdx) {
+        this._singleGrabHand = grabIdx;
+        this._angVelRadPerSec = 0;
+        this._singleGrabStartMs = nowMs;
+        this._singleGrabStartPos.copy(grabPose.pos);
+        this._singleGrabMaxMove = 0;
+        this._singlePrevQuat.copy(grabPose.quat);
+        this._singlePrevPos.copy(grabPose.pos);
+        this.isDragging = false;
+      } else {
+        const moved = grabPose.pos.distanceTo(this._singleGrabStartPos);
+        if (moved > this._singleGrabMaxMove) this._singleGrabMaxMove = moved;
+
+        if (
+          !this.isDragging &&
+          (nowMs - this._singleGrabStartMs > 160 || moved > this.config.shortPinchMaxMoveMeters)
+        ) {
+          this.isDragging = true;
+          emitSound('grab:start', { eller: 1 });
+        }
+
+        if (this.isDragging && this.modelRoot) {
+          this._invPrevQuat.copy(this._singlePrevQuat).invert();
+          this._deltaQuat.copy(grabPose.quat).multiply(this._invPrevQuat);
+          this.modelRoot.quaternion.premultiply(this._deltaQuat);
+
+          // Atalet için açısal hız
+          const angle = 2 * Math.acos(THREE.MathUtils.clamp(Math.abs(this._deltaQuat.w), 0, 1));
+          if (angle > 1e-4 && dtSec > 1e-4) {
+            const s = Math.sqrt(Math.max(1 - this._deltaQuat.w * this._deltaQuat.w, 1e-8));
+            const sign = this._deltaQuat.w >= 0 ? 1 : -1;
+            this._angVelAxis.set(
+              (this._deltaQuat.x / s) * sign,
+              (this._deltaQuat.y / s) * sign,
+              (this._deltaQuat.z / s) * sign
+            ).normalize();
+            this._angVelRadPerSec = Math.min(angle / dtSec, this.config.maxAngularVel);
+          }
+        }
+        this._singlePrevQuat.copy(grabPose.quat);
+        this._singlePrevPos.copy(grabPose.pos);
+      }
+      return;
+    }
+
+    if (this._singleGrabHand !== -1) {
+      const durationMs = nowMs - this._singleGrabStartMs;
+      const wasShort =
+        !this.isDragging &&
+        durationMs < this.config.shortPinchMaxMs &&
+        this._singleGrabMaxMove < this.config.shortPinchMaxMoveMeters;
+      const releasedIdx = this._singleGrabHand;
+
+      if (this.isDragging) {
+        emitSound('grab:end', { eller: 1 });
+      }
+      this._singleGrabHand = -1;
+      this.isDragging = false;
+
+      if (wasShort) {
+        this._angVelRadPerSec = 0;
+        const clickRay = this._getPointerRayForIndex(releasedIdx) || this._activeRay;
+        this.pulseHaptic(0.3, 28, releasedIdx);
+        this.onSelect?.(clickRay.clone());
+      }
+    }
+
+    // Bırakınca açısal hız atalet sönümü
+    if (this.modelRoot && this._angVelRadPerSec > this.config.inertiaStopEps) {
+      this._stepQuat.setFromAxisAngle(this._angVelAxis, this._angVelRadPerSec * dtSec);
+      this.modelRoot.quaternion.premultiply(this._stepQuat);
+      this._angVelRadPerSec *= Math.exp(-this.config.inertiaDamping * dtSec);
+      if (this._angVelRadPerSec <= this.config.inertiaStopEps) {
+        this._angVelRadPerSec = 0;
+      }
+    }
+
+    // İki el patlat / topla (açık avuç uzaklaştırma / birleştirme veya yumruk)
+    const pose0 = classifyXRHandPose(this._hands[0]?.joints, this.config);
+    const pose1 = classifyXRHandPose(this._hands[1]?.joints, this.config);
+    const p0 = getJointPos(this._hands[0]?.joints, 'wrist');
+    const p1 = getJointPos(this._hands[1]?.joints, 'wrist');
+
+    const gRes = this._gestureTracker.update({
+      poseA: pose0,
+      posA: p0,
+      poseB: pose1,
+      posB: p1,
+      pinchingAny: g0.grabbing || g1.grabbing,
+      nowMs
+    });
+
+    if (gRes.holdProgress > 0) {
+      emitSound('hold:progress', { jest: 'FIST', progress: gRes.holdProgress });
+    }
+    if (gRes.action === 'explode') {
+      this.onExplode?.();
+    } else if (gRes.action === 'collapse') {
+      this.onCollapse?.();
+    }
+  }
+
+  dispose() {
+    if (this._disposed) return;
+    this._disposed = true;
+    for (const off of this._listeners) {
+      try {
+        off();
+      } catch {
+        // Yok say
+      }
+    }
+    this._listeners = [];
+
+    for (const line of this._rayLines) {
+      line.geometry?.dispose?.();
+      line.material?.dispose?.();
+      line.parent?.remove(line);
+    }
+    for (const line of this._handLines) {
+      line.geometry?.dispose?.();
+      line.material?.dispose?.();
+      this.scene.remove(line);
+    }
+    for (const ctrl of this._controllers) {
+      this.scene.remove(ctrl);
+    }
+    for (const grip of this._controllerGrips) {
+      this.scene.remove(grip);
+    }
+    for (const hand of this._hands) {
+      this.scene.remove(hand);
+    }
+    this._rayLines = [];
+    this._handLines = [];
+    this._controllers = [];
+    this._controllerGrips = [];
+    this._hands = [];
+    this.isPointerActive = false;
+    this.isDragging = false;
+  }
+}
