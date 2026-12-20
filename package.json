@@ -11,8 +11,9 @@
     "lint": "eslint src scripts",
     "format": "prettier --write src scripts",
     "test:core": "node scripts/test-core.mjs",
+    "test:hand": "node scripts/test-hand.mjs",
     "test:xr": "node scripts/test-xr-iwer.mjs",
-    "check": "npm run lint && npm run build && npm run test:core && npm run test:xr"
+    "check": "npm run lint && npm run build && npm run test:core && npm run test:hand && npm run test:xr"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",

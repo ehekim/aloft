@@ -13,8 +13,10 @@
  */
 
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import * as THREE from 'three';
 import { XRDevice, metaQuest3 } from 'iwer';
+import { FpsQualityMonitor } from '../src/quality.js';
 import {
   XRHandInput,
   XR_HAND_CONFIG,
@@ -87,9 +89,15 @@ function makeJoints({
   pinchDist = 0.06,
   pose = 'OPEN_PALM'
 } = {}) {
+  // WebXR Hand Input Level 1 anatomik eklem yerleşimi:
+  // wrist -> middle-finger-metacarpal ~2.5 cm (taban),
+  // wrist -> middle-finger-phalanx-proximal (MCP) ~8.8 cm (palm merkezi orta nokta ~4.4 cm)
   const [wx, wy, wz] = wrist;
-  const handSize = 0.095;
-  const ext = pose === 'OPEN_PALM' ? 0.11 : pose === 'FIST' ? 0.032 : 0.068;
+  const mcpY = wy + 0.088;
+  const mcpZ = wz - 0.01;
+  const palmY = (wy + mcpY) * 0.5;
+  const palmZ = (wz + mcpZ) * 0.5;
+
   const joints = {};
   const set = (name, x, y, z, q = wristQuat) => {
     joints[name] = {
@@ -101,41 +109,54 @@ function makeJoints({
   };
 
   set('wrist', wx, wy, wz);
-  set('middle-finger-metacarpal', wx, wy + handSize * 0.8, wz - 0.02);
+  set('middle-finger-metacarpal', wx, wy + 0.025, wz - 0.003);
+  set('middle-finger-phalanx-proximal', wx, mcpY, mcpZ);
 
-  // Palm center ≈ [wx, wy + handSize * 0.4, wz - 0.01]
-  const py = wy + handSize * 0.4;
-  const pz = wz - 0.01;
+  const fingers = [
+    { prefix: 'index-finger', x: -0.02 },
+    { prefix: 'middle-finger', x: 0.0 },
+    { prefix: 'ring-finger', x: 0.018 },
+    { prefix: 'pinky-finger', x: 0.036 }
+  ];
 
-  // Thumb & index tips placed pinchDist apart
-  set('thumb-metacarpal', wx - 0.025, wy + 0.02, wz);
-  set('thumb-phalanx-proximal', wx - 0.035, wy + 0.04, wz - 0.01);
-  set('thumb-phalanx-distal', wx - 0.025, py + 0.02, pz - 0.02);
-  set('thumb-tip', wx - pinchDist * 0.5, py + ext * 0.72, pz - 0.02);
+  for (const f of fingers) {
+    if (f.prefix !== 'middle-finger') {
+      set(`${f.prefix}-metacarpal`, wx + f.x * 0.5, wy + 0.024, wz - 0.003);
+      set(`${f.prefix}-phalanx-proximal`, wx + f.x, mcpY - 0.004, mcpZ);
+    }
+    if (pose === 'OPEN_PALM') {
+      set(`${f.prefix}-phalanx-intermediate`, wx + f.x, mcpY + 0.042, mcpZ);
+      set(`${f.prefix}-phalanx-distal`, wx + f.x, mcpY + 0.068, mcpZ - 0.004);
+      set(`${f.prefix}-tip`, wx + f.x, mcpY + 0.088, mcpZ - 0.008);
+    } else if (pose === 'FIST') {
+      set(`${f.prefix}-phalanx-intermediate`, wx + f.x, mcpY + 0.018, mcpZ + 0.025);
+      set(`${f.prefix}-phalanx-distal`, wx + f.x, mcpY - 0.008, mcpZ + 0.032);
+      set(`${f.prefix}-tip`, wx + f.x, palmY + 0.012, palmZ + 0.022);
+    } else {
+      // NEUTRAL
+      set(`${f.prefix}-phalanx-intermediate`, wx + f.x, mcpY + 0.034, mcpZ + 0.01);
+      set(`${f.prefix}-phalanx-distal`, wx + f.x, mcpY + 0.046, mcpZ + 0.018);
+      set(`${f.prefix}-tip`, wx + f.x, mcpY + 0.052, mcpZ + 0.02);
+    }
+  }
 
-  set('index-finger-metacarpal', wx - 0.015, py + 0.02, pz);
-  set('index-finger-phalanx-proximal', wx - 0.015, py + 0.045, pz - 0.01);
-  set('index-finger-phalanx-intermediate', wx - 0.01, py + 0.06, pz - 0.02);
-  set('index-finger-phalanx-distal', wx + pinchDist * 0.5, py + ext * 0.72, pz - 0.005);
-  set('index-finger-tip', wx + pinchDist * 0.5, py + ext * 0.72, pz - 0.025);
+  // Başparmak ve pinch mesafesi
+  set('thumb-metacarpal', wx - 0.024, wy + 0.024, wz);
+  set('thumb-phalanx-proximal', wx - 0.04, wy + 0.05, wz - 0.005);
+  set('thumb-phalanx-distal', wx - 0.052, wy + 0.078, wz - 0.01);
+  if (pose === 'OPEN_PALM') {
+    set('thumb-tip', wx - 0.076, wy + 0.098, wz - 0.012);
+  } else if (pose === 'FIST') {
+    set('thumb-tip', wx - 0.006, palmY + 0.022, palmZ + 0.035);
+  } else {
+    set('thumb-tip', wx - 0.02 - pinchDist, mcpY + 0.052, mcpZ + 0.02);
+  }
 
-  // Other fingertips
-  set('middle-finger-phalanx-proximal', wx, py + 0.03, pz);
-  set('middle-finger-phalanx-intermediate', wx, py + 0.045, pz);
-  set('middle-finger-phalanx-distal', wx, py + 0.055, pz);
-  set('middle-finger-tip', wx, py + ext, pz);
-
-  set('ring-finger-metacarpal', wx + 0.018, py + 0.01, pz);
-  set('ring-finger-phalanx-proximal', wx + 0.018, py + 0.03, pz);
-  set('ring-finger-phalanx-intermediate', wx + 0.018, py + 0.045, pz);
-  set('ring-finger-phalanx-distal', wx + 0.018, py + 0.055, pz);
-  set('ring-finger-tip', wx + 0.018, py + ext, pz);
-
-  set('pinky-finger-metacarpal', wx + 0.035, py, pz);
-  set('pinky-finger-phalanx-proximal', wx + 0.035, py + 0.025, pz);
-  set('pinky-finger-phalanx-intermediate', wx + 0.035, py + 0.038, pz);
-  set('pinky-finger-phalanx-distal', wx + 0.035, py + 0.048, pz);
-  set('pinky-finger-tip', wx + 0.035, py + ext * 0.92, pz);
+  // Pinch testleri için işaret-başparmak uç mesafesini doğrudan ayarla
+  if (pose !== 'OPEN_PALM' && pose !== 'FIST') {
+    const idxTip = joints['index-finger-tip'].position;
+    joints['thumb-tip'].position.set(idxTip.x - pinchDist, idxTip.y, idxTip.z);
+  }
 
   return joints;
 }
@@ -191,6 +212,29 @@ async function main() {
 
   assert.equal(classifyXRHandPose(openJoints), 'OPEN_PALM');
   assert.equal(classifyXRHandPose(fistJoints), 'FIST');
+  assert.equal(classifyXRHandPose(midJoints), 'NEUTRAL');
+
+  // Yerel WebXR kontrolcü profillerinin varlığını doğrula (CDN bağımlılığı yok)
+  for (const rel of [
+    './public/vendor/webxr-input-profiles/profilesList.json',
+    './public/vendor/webxr-input-profiles/generic-trigger/profile.json',
+    './public/vendor/webxr-input-profiles/generic-trigger/left.glb',
+    './public/vendor/webxr-input-profiles/generic-trigger/right.glb',
+    './public/vendor/webxr-input-profiles/generic-trigger/none.glb'
+  ]) {
+    assert.equal(fs.existsSync(rel), true, `Yerel kontrolcü dosyası eksik: ${rel}`);
+  }
+
+  // FpsQualityMonitor XR kilidi benchmark override sıfırlanınca korunmalı (#4)
+  const qmXr = new FpsQualityMonitor();
+  qmXr.setXRMode(true);
+  qmXr.setBenchmarkOverride({ postProcessing: true, gtao: true, bloom: true, pixelRatioCap: 2 });
+  assert.equal(qmXr.getEffectiveState().postProcessing, false, 'XR kilidi PP kapalı tutmalı');
+  qmXr.setBenchmarkOverride(null);
+  assert.equal(qmXr.getEffectiveState().xrMode, true, 'Benchmark bitince XR kilidi kalmalı');
+  assert.equal(qmXr.getEffectiveState().postProcessing, false);
+  qmXr.setXRMode(false);
+  assert.equal(qmXr.getEffectiveState().xrMode, false);
 
   const ray = computeIndexRay(openJoints);
   assert.ok(ray instanceof THREE.Ray && ray.direction.length() > 0.99);
@@ -266,6 +310,13 @@ async function main() {
   modelRoot.position.set(0, 1.15, -0.7);
 
   const xrInput = new XRHandInput(fakeRenderer, scene, { modelRoot, baseScale });
+  assert.equal(
+    xrInput._ctrlFactory.path,
+    '/vendor/webxr-input-profiles',
+    'XRControllerModelFactory yerel yol kullanmalı'
+  );
+  assert.equal(fakeHands[0].children.length, 1, 'handModel hand düğümüne eklenmeli (#1)');
+  assert.equal(fakeHands[1].children.length, 1, 'handModel hand düğümüne eklenmeli (#1)');
   let selectCount = 0;
   let explodeCount = 0;
   let collapseCount = 0;
@@ -280,19 +331,20 @@ async function main() {
   };
 
   // Kısa pinch -> onSelect
-  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01 });
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
   xrInput.update(0.014);
-  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.06 });
+  assert.equal(xrInput._handRayLine?.visible, true, 'El modunda hedef ışını görünür olmalı (#7)');
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
   xrInput.update(0.014);
   assert.equal(selectCount, 1, 'Kısa pinch onSelect tetiklemeli');
 
   // İki el pinch -> ölçekleme (baseScale=0.06 için 0.5x=0.03 .. 2.0x=0.12) ve orta nokta taşıma
-  fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.1, -0.5], pinchDist: 0.01 });
-  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01 });
+  fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.1, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
   xrInput.update(0.014);
   // Üst sınır (2.0x = 0.12)
-  fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.01 });
-  fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.01 });
+  fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
   xrInput.update(0.014);
   const maxScaleClamped = modelRoot.scale.x;
   assert.ok(
@@ -301,8 +353,8 @@ async function main() {
   );
   assert.ok(modelRoot.position.y > 1.2, 'Orta nokta hareketi modeli taşımalı');
   // Alt sınır (0.5x = 0.03)
-  fakeHands[0].joints = makeJoints({ wrist: [-0.01, 1.2, -0.5], pinchDist: 0.01 });
-  fakeHands[1].joints = makeJoints({ wrist: [0.01, 1.2, -0.5], pinchDist: 0.01 });
+  fakeHands[0].joints = makeJoints({ wrist: [-0.01, 1.2, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.01, 1.2, -0.5], pinchDist: 0.01, pose: 'NEUTRAL' });
   xrInput.update(0.014);
   const minScaleClamped = modelRoot.scale.x;
   assert.ok(
@@ -310,8 +362,8 @@ async function main() {
     'Ölçek 0.5x ile sınırlanmalı'
   );
   // İki eli bırak
-  fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.06 });
-  fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.06 });
+  fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
   xrInput.update(0.014);
 
   // Tut-çevir + bırakınca atalet
@@ -320,18 +372,20 @@ async function main() {
   fakeHands[0].joints = makeJoints({
     wrist: [-0.1, 1.1, -0.5],
     pinchDist: 0.01,
+    pose: 'NEUTRAL',
     wristQuat: [0, 0, 0, 1]
   });
   xrInput.update(0.014);
   fakeHands[0].joints = makeJoints({
     wrist: [-0.2, 1.1, -0.5],
     pinchDist: 0.01,
+    pose: 'NEUTRAL',
     wristQuat: [qRot.x, qRot.y, qRot.z, qRot.w]
   });
   xrInput.update(0.014);
   assert.ok(modelRoot.quaternion.angleTo(startQuat) > 0.2, 'Tut-çevir model dönüşünü güncellemeli');
   const releaseQuat = modelRoot.quaternion.clone();
-  fakeHands[0].joints = makeJoints({ wrist: [-0.2, 1.1, -0.5], pinchDist: 0.06 });
+  fakeHands[0].joints = makeJoints({ wrist: [-0.2, 1.1, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
   xrInput.update(0.014);
   xrInput.update(0.014);
   assert.ok(
@@ -394,6 +448,18 @@ async function main() {
   assert.equal(collapseCount, 1, 'İki el açık avuç birleştirme onCollapse tetiklemeli');
 
   xrInput.dispose();
+
+  // Tekrarlı VR giriş/çıkışında hand/grip/ctrl çocuklarının birikmediğini doğrula (#8)
+  for (let cycle = 0; cycle < 3; cycle++) {
+    const tmp = new XRHandInput(fakeRenderer, scene, { modelRoot, baseScale });
+    tmp.dispose();
+  }
+  assert.equal(fakeHands[0].children.length, 1, 'hand[0] çocukları birikmemeli');
+  assert.equal(fakeHands[1].children.length, 1, 'hand[1] çocukları birikmemeli');
+  assert.equal(fakeGrips[0].children.length, 1, 'grip[0] çocukları birikmemeli');
+  assert.equal(fakeGrips[1].children.length, 1, 'grip[1] çocukları birikmemeli');
+  assert.equal(fakeCtrls[0].children.length, 0, 'ctrl[0] rayLine dispose sonrası kalkmalı');
+  assert.equal(fakeCtrls[1].children.length, 0, 'ctrl[1] rayLine dispose sonrası kalkmalı');
 
   // 4. World-space VR etiket ve benchmark panel okunabilirlik kontrolü (>= 2 cm)
   const labelMetrics = computeVRLabelMetrics(0.7);

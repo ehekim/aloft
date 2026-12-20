@@ -23,7 +23,7 @@ Tüm doğrulamaları tek komutla çalıştırmak için:
 npm run check
 ```
 
-(`npm run check` = `lint` + `build` + `test:core` + `test:xr`)
+(`npm run check` = `lint` + `build` + `test:core` + `test:hand` + `test:xr`)
 
 > **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`) repoya dahil değildir. Kurulum ve atıf bilgisi için `public/audio/CREDITS.md` dosyasına bakın.
 
@@ -43,7 +43,7 @@ npm run check
 - **Pinch tut ve sürükle:** Modeli 1:1 çevir (bırakınca atalet)
 - **İki el pinch veya yumruk:** Yakınlaş / uzaklaş
 - **Açık avuç (600 ms):** Patlat · **Yumruk (600 ms):** Topla
-- **`C`:** 5 sn pinch kalibrasyonu
+- **`C`:** 5 sn pinch kalibrasyonu *(not: el modunda `C` kalibrasyon başlatır; toplamak için yumruk 600 ms veya `Topla` butonu kullanılır)*
 
 ### Meta Quest 3 (WebXR)
 - **İşaret parmağı ışını:** Hover (parça vurgusu, world-space etiket, kontrolcü varsa haptic)
@@ -78,6 +78,8 @@ WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalış
 - **Gerçek Quest 3 doğrulaması:** Geliştirme ortamında fiziksel Meta Quest 3 olmadığı için stereoskopik 72/90 Hz performans, foveation etkisi, fiziksel el takibi gecikmesi, 1.5/3 cm pinch hissi, VR etiket okunurluğu, haptic ve Quest Browser streaming ses davranışı yalnızca IWER emülasyonuyla (mantık düzeyinde) doğrulanmıştır.
 - **Gerçek kamera / ses:** Kamera el takibi ve Web Audio çıkış kalitesi gerçek donanımda kullanıcı tarafından ayarlanmalıdır (`?debug=1` ile `T` ses paneli, `D` hassasiyet sürgüsü).
 - **WASM paketi:** `public/mediapipe/wasm/mask_tracker_wasm_*` dosyaları MediaPipe paketinin dahili bütünlüğü korunarak bırakılmıştır; canlı test olmadan silinmemiştir.
+- **Yerel varlıklar ve CDN:** MediaPipe WASM/model (`public/mediapipe/`), ambient ses (`public/audio/ambient.ogg`) ve WebXR kontrolcü profilleri/modelleri (`public/vendor/webxr-input-profiles/`) yerel olarak sunulur; çalışma zamanında harici CDN isteği yapılmaz. (Three.js `three-addons` paketi içinde kullanılmayan varsayılan `cdn.jsdelivr.net` sabit dizeleri bulunur ancak çağrılmaz.)
+- **Dinamik yükleme:** `HandInput`, `XRHandInput`, `AutoBenchmark`, `qr`, `PerfBenchmark`, `SoundPanel` ve `GLTFLoader` ihtiyaç anında dinamik yüklenir. `manualChunks` tüm `three/examples/jsm` eklentilerini tek `three-addons` chunk'ında topladığı için `GLTFLoader` bu chunk içinde yer alır.
 - **Müzik dosyası:** `public/audio/ambient.ogg` (`.gitignore`'da) bu ortamda `ffmpeg` bulunmadığı için yeniden kodlanmamıştır.
 
 ## Lisans ve Atıflar
