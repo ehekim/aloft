@@ -1,12 +1,9 @@
 /**
- * MediaPipe HandLandmarker Module Web Worker
+ * Aloft — Hafif MediaPipe HandLandmarker Module Web Worker
  *
- * `ImageBitmap` transferi ile tespit işini ana thread dışına taşır;
- * GPU delegate için Worker içinde `OffscreenCanvas` (MediaPipe dahili) kullanır,
- * GPU başarısız olursa otomatik CPU delegate'e düşer.
- *
- * Module worker'larda `importScripts` bulunmadığı için MediaPipe'ın WASM yükleyicisini
- * ES modül sürümüne (`vision_wasm_module_internal.js`) yönlendiren ince bir shim eklenir.
+ * Yalnızca yerel `wasmPath` ve `modelPath` dosyalarını kullanır (CDN yok).
+ * `createImageBitmap` transferiyle tespit işini ana thread dışında çalıştırır.
+ * GPU delegate başarısız olursa sessizce CPU delegate'e düşer (yalnızca debug modda loglar).
  */
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 
@@ -16,6 +13,7 @@ if (typeof self.importScripts !== 'function') {
   };
 }
 
+// MediaPipe WASM yükleyicisini yerel ES modül sürümüne yönlendir
 self.import = async (url) => {
   const esmUrl = String(url).replace('vision_wasm_internal.js', 'vision_wasm_module_internal.js');
   const mod = await import(/* @vite-ignore */ esmUrl);
@@ -24,8 +22,10 @@ self.import = async (url) => {
 
 let handLandmarker = null;
 let lastTimestampMs = 0;
+let debugMode = false;
 
 async function initLandmarker(config) {
+  debugMode = Boolean(config.debug);
   const vision = await FilesetResolver.forVisionTasks(config.wasmPath);
   const makeOptions = (delegate) => ({
     baseOptions: {
@@ -39,14 +39,14 @@ async function initLandmarker(config) {
     minTrackingConfidence: config.minTrackingConfidence
   });
 
-  // GPU delegate dene (Worker içinde OffscreenCanvas destekliyse WebGL kullanır)
-  const hasOffscreenCanvas = typeof OffscreenCanvas !== 'undefined';
-  if (hasOffscreenCanvas) {
+  if (typeof OffscreenCanvas !== 'undefined') {
     try {
       handLandmarker = await HandLandmarker.createFromOptions(vision, makeOptions('GPU'));
       return 'GPU';
     } catch (gpuError) {
-      console.warn('[handWorker] GPU delegate başarısız, CPU moduna düşülüyor:', gpuError);
+      if (debugMode) {
+        console.warn('[handWorker] GPU delegate başarısız, CPU kullanılıyor:', gpuError);
+      }
     }
   }
 
@@ -60,46 +60,39 @@ self.addEventListener('message', async (event) => {
 
   if (msg.type === 'init') {
     try {
-      const delegate = await initLandmarker(msg.config);
+      const delegate = await initLandmarker(msg.config || {});
       self.postMessage({ type: 'ready', delegate });
     } catch (error) {
-      self.postMessage({
-        type: 'error',
-        message: error?.message || String(error)
-      });
+      self.postMessage({ type: 'error', message: error?.message || String(error) });
     }
     return;
   }
 
   if (msg.type === 'frame') {
-    const { bitmap, timestampMs, videoTimeMs, frameCaptureMs } = msg;
+    const { bitmap, timestampMs, frameId } = msg;
     if (!handLandmarker || !bitmap) {
       bitmap?.close?.();
       return;
     }
 
-    const safeTs = Math.max(timestampMs, lastTimestampMs + 1);
+    const safeTs = Math.max(Number(timestampMs) || 0, lastTimestampMs + 1);
     lastTimestampMs = safeTs;
 
     try {
       const t0 = performance.now();
       const result = handLandmarker.detectForVideo(bitmap, safeTs);
       const detectMs = performance.now() - t0;
-
       self.postMessage({
         type: 'result',
         landmarks: result?.landmarks || [],
-        worldLandmarks: result?.worldLandmarks || [],
         handednesses: result?.handednesses || [],
         detectMs,
-        videoTimeMs,
-        frameCaptureMs
+        frameId
       });
     } catch (error) {
-      self.postMessage({
-        type: 'frame-error',
-        message: error?.message || String(error)
-      });
+      if (debugMode) {
+        self.postMessage({ type: 'frame-error', message: error?.message || String(error) });
+      }
     } finally {
       bitmap.close();
     }
@@ -111,7 +104,7 @@ self.addEventListener('message', async (event) => {
       try {
         handLandmarker.close();
       } catch {
-        // Kapatma sırasında hata olursa sessizce geç
+        // Kapatma hatası yok sayılır
       }
       handLandmarker = null;
     }
