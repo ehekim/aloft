@@ -455,7 +455,11 @@ async function init() {
       sceneCtx.setHandModeQuality(true);
       clearHoverState();
       hud.updateInputModeButton('hand');
-      hud.showToast(`El takibi aktif (${handInput.delegate}/${handInput.executionMode})`);
+      hud.showToast(
+        debugEnabled
+          ? `El takibi aktif (${handInput.delegate}/${handInput.executionMode})`
+          : 'El takibi aktif'
+      );
       return true;
     } catch (error) {
       handInput?.dispose();
