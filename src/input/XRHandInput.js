@@ -33,11 +33,15 @@ export const XR_HAND_CONFIG = {
   fistHoldMs: 600,
   gestureCooldownMs: 900,
 
-  // Parmak ucu -> avuç içi mesafesi / el boyutu oranları
-  openPalmAvgRatio: 0.92,
-  openPalmMinRatio: 0.72,
-  fistAvgRatio: 0.58,
-  fistMaxRatio: 0.72,
+  // Parmak ucu -> avuç içi mesafesi / el boyutu (wrist -> middle-finger-phalanx-proximal)
+  // ve bükülme oranı (tip -> wrist / intermediate -> wrist)
+  openPalmAvgRatio: 1.15,
+  openPalmMinRatio: 0.95,
+  openPalmAvgCurlRatio: 1.18,
+  openPalmThumbRatio: 0.72,
+  fistAvgRatio: 0.78,
+  fistMaxRatio: 0.92,
+  fistAvgCurlRatio: 1.05,
 
   // Masa üstü yerleştirme (~35 cm model, ~70 cm önde, göz hizasının biraz altında)
   tabletopSizeMeters: 0.35,
@@ -71,12 +75,11 @@ const XR_HAND_BONES = [
   ['pinky-finger-phalanx-distal', 'pinky-finger-tip']
 ];
 
-const FINGERTIP_JOINTS = [
-  'thumb-tip',
-  'index-finger-tip',
-  'middle-finger-tip',
-  'ring-finger-tip',
-  'pinky-finger-tip'
+const FOUR_FINGERS = [
+  { tip: 'index-finger-tip', inter: 'index-finger-phalanx-intermediate' },
+  { tip: 'middle-finger-tip', inter: 'middle-finger-phalanx-intermediate' },
+  { tip: 'ring-finger-tip', inter: 'ring-finger-phalanx-intermediate' },
+  { tip: 'pinky-finger-tip', inter: 'pinky-finger-phalanx-intermediate' }
 ];
 
 function getJointPos(joints, name) {
@@ -129,44 +132,71 @@ export function measureXRPinch(joints, wasPinching = false, cfg = XR_HAND_CONFIG
 }
 
 /**
- * XRHand eklemlerinden parmak uçlarının avuç içine mesafesine göre el pozunu sınıflandırır.
+ * WebXR Hand Input Level 1 (25 eklem) spesifikasyonuna göre el pozunu sınıflandırır.
+ * Gerçek MCP eklemi olarak `middle-finger-phalanx-proximal` kullanılır
+ * (`middle-finger-metacarpal` bileğe yakın sabit tarak tabanıdır).
  * @returns {'OPEN_PALM' | 'FIST' | 'NEUTRAL'}
  */
 export function classifyXRHandPose(joints, cfg = XR_HAND_CONFIG) {
   const wrist = getJointPos(joints, 'wrist');
-  const midMcp = getJointPos(joints, 'middle-finger-metacarpal');
+  const midMcp =
+    getJointPos(joints, 'middle-finger-phalanx-proximal') ||
+    getJointPos(joints, 'middle-finger-metacarpal');
   if (!wrist || !midMcp) return 'NEUTRAL';
 
-  const handSize = Math.max(vecDist(wrist, midMcp), 0.04);
-  // Avuç merkezi yaklaşımı: wrist ile middle-finger-metacarpal orta noktası
+  const handSize = Math.max(vecDist(wrist, midMcp), 0.05);
+  // Avuç merkezi: wrist ile orta parmak MCP (phalanx-proximal) orta noktası
   const palm = {
     x: (wrist.x + midMcp.x) * 0.5,
     y: (wrist.y + midMcp.y) * 0.5,
     z: (wrist.z + midMcp.z) * 0.5
   };
 
-  let sum = 0;
-  let minR = Infinity;
-  let maxR = -Infinity;
+  let sumPalm = 0;
+  let minPalm = Infinity;
+  let maxPalm = -Infinity;
+  let sumCurl = 0;
+  let curlValid = 0;
   let valid = 0;
 
-  for (const name of FINGERTIP_JOINTS) {
-    const tip = getJointPos(joints, name);
+  for (const finger of FOUR_FINGERS) {
+    const tip = getJointPos(joints, finger.tip);
     if (!tip) continue;
     const r = vecDist(tip, palm) / handSize;
-    sum += r;
-    if (r < minR) minR = r;
-    if (r > maxR) maxR = r;
+    sumPalm += r;
+    if (r < minPalm) minPalm = r;
+    if (r > maxPalm) maxPalm = r;
     valid += 1;
+
+    const inter = getJointPos(joints, finger.inter);
+    if (inter) {
+      const c = vecDist(tip, wrist) / Math.max(vecDist(inter, wrist), 0.02);
+      sumCurl += c;
+      curlValid += 1;
+    }
   }
 
-  if (valid < 4) return 'NEUTRAL';
-  const avgR = sum / valid;
+  if (valid < 3) return 'NEUTRAL';
+  const avgPalm = sumPalm / valid;
+  const avgCurl = curlValid > 0 ? sumCurl / curlValid : null;
 
-  if (avgR >= cfg.openPalmAvgRatio && minR >= cfg.openPalmMinRatio) {
+  const thumbTip = getJointPos(joints, 'thumb-tip');
+  const thumbPalmOk =
+    !thumbTip || vecDist(thumbTip, palm) / handSize >= (cfg.openPalmThumbRatio ?? 0.72);
+
+  if (
+    avgPalm >= cfg.openPalmAvgRatio &&
+    minPalm >= cfg.openPalmMinRatio &&
+    thumbPalmOk &&
+    (avgCurl === null || avgCurl >= (cfg.openPalmAvgCurlRatio ?? 1.18))
+  ) {
     return 'OPEN_PALM';
   }
-  if (avgR <= cfg.fistAvgRatio && maxR <= cfg.fistMaxRatio) {
+  if (
+    avgPalm <= cfg.fistAvgRatio &&
+    maxPalm <= cfg.fistMaxRatio &&
+    (avgCurl === null || avgCurl <= (cfg.fistAvgCurlRatio ?? 1.05))
+  ) {
     return 'FIST';
   }
   return 'NEUTRAL';
@@ -339,6 +369,7 @@ export class XRHandInput {
 
     // Her el/kontrolcü için durum
     this._hands = [];
+    this._handModels = [];
     this._controllers = [];
     this._controllerGrips = [];
     this._handLines = [];
@@ -371,6 +402,9 @@ export class XRHandInput {
     this._handsVisible = Boolean(visible);
     for (let i = 0; i < this._hands.length; i++) {
       this._hands[i].visible = this._handsVisible;
+    }
+    for (let i = 0; i < this._handModels.length; i++) {
+      if (this._handModels[i]) this._handModels[i].visible = this._handsVisible;
     }
     for (let i = 0; i < this._handLines.length; i++) {
       if (!this._handsVisible) this._handLines[i].visible = false;
@@ -498,10 +532,9 @@ export class XRHandInput {
 
       // XRHand eklem küreleri (XRHandModelFactory 'spheres') + ince kemik çizgileri
       const hand = this.renderer.xr.getHand(i);
-      const handModel = this._handFactory.createHandModel(hand, 'spheres');
-      const onHandConnected = () => {
+      const applyHandMeshStyle = (model) => {
         // Eklem kürelerini ince, yarı saydam, gölgesiz yap (Quest 72 fps)
-        const mesh = handModel.motionController?.handMesh;
+        const mesh = model?.motionController?.handMesh;
         if (mesh && mesh.material) {
           mesh.material.color.setHex(0xe8eaed);
           mesh.material.roughness = 0.55;
@@ -512,10 +545,22 @@ export class XRHandInput {
           mesh.receiveShadow = false;
         }
       };
+
+      let handModel = hand.userData._aloftHandModel || null;
+      if (!handModel) {
+        handModel = this._handFactory.createHandModel(hand, 'spheres');
+        hand.add(handModel);
+        hand.userData._aloftHandModel = handModel;
+      }
+      handModel.visible = this._handsVisible;
+      applyHandMeshStyle(handModel);
+
+      const onHandConnected = () => applyHandMeshStyle(handModel);
       hand.addEventListener('connected', onHandConnected);
       this._listeners.push(() => hand.removeEventListener('connected', onHandConnected));
       this.scene.add(hand);
       this._hands.push(hand);
+      this._handModels.push(handModel);
 
       const bonePositions = new Float32Array(XR_HAND_BONES.length * 2 * 3);
       const boneGeo = new THREE.BufferGeometry();
