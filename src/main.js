@@ -21,7 +21,10 @@ import {
   HOVER_CONFIG,
   isDebugEnabled,
   parseBenchmarkUrlParams,
-  parseEnvVariant
+  parseEnvVariant,
+  parseTuneParams,
+  toXRHandOverrides,
+  formatActiveTuneSummary
 } from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
 import { createAudioController } from './app/audioController.js';
@@ -42,6 +45,15 @@ async function init() {
   const debugEnabled = isDebugEnabled();
   const benchParams = parseBenchmarkUrlParams(window.location.search);
   const envVariant = parseEnvVariant(window.location.search);
+  const tuneParams = parseTuneParams(window.location.search);
+  const liveTuneValues = { ...tuneParams.values };
+  if (tuneParams.tuneEnabled || tuneParams.hasAnyOverride || tuneParams.ignored.length > 0) {
+    console.info('[Aloft Tune] Aktif ayarlar:', formatActiveTuneSummary(liveTuneValues), {
+      tune: tuneParams.tuneEnabled,
+      values: liveTuneValues,
+      ignored: tuneParams.ignored
+    });
+  }
   const hud = createHudController({ debugEnabled });
   const container = document.getElementById('app');
 
@@ -58,6 +70,7 @@ async function init() {
   try {
     sceneCtx = createScene(container, {
       framebufferScale: benchParams.framebufferScale,
+      foveation: liveTuneValues.foveation,
       envVariant
     });
   } catch {
@@ -79,7 +92,9 @@ async function init() {
   hud.setSplashProgress(85);
 
   const labels = new LabelManager(container, sceneCtx.scene);
+  labels.setXRLabelScale(liveTuneValues.label);
   const hoverStabilizer = new HoverStabilizer(HOVER_CONFIG);
+  hoverStabilizer.setXRMinAngleMultiplier(liveTuneValues.hover);
   const hoverDebugOverlay = debugEnabled ? new HoverDebugOverlay(container) : null;
   const {
     btnExplode,
@@ -286,9 +301,21 @@ async function init() {
   let perfBenchmark = null;
   let autoBenchmark = null;
   let vrBenchUI = null;
+  let vrTuneUI = null;
   let vrButton = null;
   let lessonController = null;
   let frameCount = 0;
+
+  const applyXRTargetFrameRate = async (session, targetHz) => {
+    if (!session || !targetHz || typeof session.updateTargetFrameRate !== 'function') return;
+    const supported = session.supportedFrameRates;
+    if (supported && !Array.from(supported).includes(targetHz)) return;
+    try {
+      await session.updateTargetFrameRate(targetHz);
+    } catch {
+      // Cihaz istenen Hz değerini desteklemiyorsa sessizce atla
+    }
+  };
 
   const publishLoopState = () => {
     window.__aloftLoopState = {
@@ -463,8 +490,48 @@ async function init() {
 
     const xrInput = new XRHandInput(sceneCtx.renderer, sceneCtx.scene, {
       modelRoot: rootGroup,
-      baseScale
+      baseScale,
+      config: { ...XR_HAND_CONFIG, ...toXRHandOverrides(liveTuneValues) }
     });
+    const session = sceneCtx.renderer.xr.getSession();
+    if (liveTuneValues.hz !== null) {
+      applyXRTargetFrameRate(session, liveTuneValues.hz);
+    }
+
+    if (tuneParams.tuneEnabled) {
+      if (!vrTuneUI) {
+        const { VRTuneUI } = await import('./tune/vrTuneUI.js');
+        if (mySeq !== xrSessionSeq || !sceneCtx.renderer.xr.isPresenting) {
+          xrInput.dispose();
+          return;
+        }
+        vrTuneUI = new VRTuneUI(sceneCtx.scene, {
+          initialValues: liveTuneValues,
+          onOptionChange: (key, value) => {
+            if (key === 'pinchPair' && Array.isArray(value)) {
+              liveTuneValues.pinchClose = value[0];
+              liveTuneValues.pinchOpen = value[1];
+            } else {
+              liveTuneValues[key] = value;
+            }
+            xrInput.applyTuneConfig(toXRHandOverrides(liveTuneValues));
+            labels.setXRLabelScale(liveTuneValues.label);
+            hoverStabilizer.setXRMinAngleMultiplier(liveTuneValues.hover);
+            sceneCtx.setFoveation(liveTuneValues.foveation);
+            if (key === 'hz') {
+              applyXRTargetFrameRate(sceneCtx.renderer.xr.getSession(), value);
+            }
+            console.info('[Aloft Tune] Güncellendi:', formatActiveTuneSummary(liveTuneValues), {
+              key,
+              value
+            });
+          }
+        });
+      }
+      vrTuneUI.setSessionActive(true, liveTuneValues);
+      xrInput.onTuneUiRayCheck = (ray) => vrTuneUI?.handleRaySelect(ray) || false;
+    }
+
     xrInput.onBenchmarkUiRayCheck = (ray) => {
       const action = vrBenchUI?.hitTestRay(ray);
       if (action === 'start' && ab && !ab.running) {
@@ -501,6 +568,7 @@ async function init() {
     );
     autoBenchmark?.cancel();
     vrBenchUI?.setSessionActive(false);
+    vrTuneUI?.setSessionActive(false);
     labels.clearAllXRLabels();
     activeInput?.dispose?.();
     activeInput = null;
@@ -524,6 +592,8 @@ async function init() {
     if (hadXRReport) {
       lastShownXRReportTs = xrReportTs;
       autoBenchmark.showDesktopResults();
+    } else if (tuneParams.tuneEnabled && vrTuneUI) {
+      vrTuneUI.showDesktopSummary(liveTuneValues, window.location.href);
     }
   };
 
@@ -748,6 +818,15 @@ async function init() {
     if (isAutoBench) {
       autoBenchmark.recordFrame(frameWallDtMs, performance.now() - jsT0);
     }
+    if (vrTuneUI && activeInput?.isXR) {
+      vrTuneUI.recordFrame(frameWallDtMs);
+      vrTuneUI.update(
+        dt,
+        sceneCtx.camera,
+        activeInput.getHandTrackingStatus?.(sceneCtx.camera.position),
+        frameNowMs
+      );
+    }
   }
 
   const handleVisibilityChange = () => {
@@ -788,6 +867,7 @@ async function init() {
     perfBenchmark?.dispose();
     autoBenchmark?.dispose();
     vrBenchUI?.dispose();
+    vrTuneUI?.dispose();
     audio.dispose();
     hud.dispose();
     activeInput?.dispose?.();
