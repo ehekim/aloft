@@ -1,8 +1,9 @@
 /**
- * Aloft — Dersler 3B Sahne Köprüsü (yalnızca "Kartta Bul" bölümünde çalışır)
+ * Aloft — Dersler 3B Sahne Köprüsü ve Örnekleme Kancası
  *
- * Komutlar: focus, highlight, setExplode, showPath, reassemble, reset.
- * Sinyal yolu görselleştirmesi temiz dispose edilir; sahne estetiğini bozmaz.
+ * Soyut adımlarda tam ESP32 kartını gizler; `kisa_ornekleme` adımlarında
+ * yalnızca belirtilen parça veya mini grup yumuşakça stüdyoya gelir.
+ * Çıkışta tüm görünürlük ve dönüşüm değerleri eksiksiz geri yüklenir.
  */
 
 import * as THREE from 'three';
@@ -13,9 +14,14 @@ const PATH_COLORS = {
   gpio: 0x2f855a // yumuşak yeşil (GPIO)
 };
 
+function easeOutCubic(t) {
+  return 1 - Math.pow(1 - t, 3);
+}
+
 export class LessonSceneBridge {
-  constructor({ scene, partNodes, explodeController, sceneCtx, frameCurrentLevel }) {
+  constructor({ scene, rootGroup, partNodes, explodeController, sceneCtx, frameCurrentLevel }) {
     this.scene = scene;
+    this.rootGroup = rootGroup || null;
     this.partNodes = partNodes;
     this.explodeController = explodeController;
     this.sceneCtx = sceneCtx;
@@ -33,10 +39,190 @@ export class LessonSceneBridge {
     this._reassembleTimer = null;
     this._highlightedId = null;
     this._onExternalHighlight = null;
+
+    // Örnekleme durumu ve geri alınabilir görünürlük anlık görüntüsü
+    this._visibilitySnapshot = null;
+    this._sampleActive = false;
+    this._sampledPartIds = [];
+    this._entryTween = null;
   }
 
   setHighlightCallback(fn) {
     this._onExternalHighlight = fn;
+  }
+
+  _snapshotBoardVisibility() {
+    if (!this.rootGroup || this._visibilitySnapshot) return;
+    const snap = new Map();
+    this.rootGroup.traverse((obj) => {
+      snap.set(obj, obj.visible);
+    });
+    this._visibilitySnapshot = snap;
+  }
+
+  _restoreVisibilityFromSnapshot() {
+    if (!this.rootGroup || !this._visibilitySnapshot) return;
+    this._visibilitySnapshot.forEach((origVisible, obj) => {
+      obj.visible = origVisible;
+    });
+  }
+
+  _clearEntryTween() {
+    if (!this._entryTween) return;
+    const { obj, baseScale, baseY } = this._entryTween;
+    if (obj) {
+      obj.scale.copy(baseScale);
+      obj.position.y = baseY;
+    }
+    this._entryTween = null;
+  }
+
+  /**
+   * Soyut bloklarda ESP32 modelini tamamen gizler.
+   */
+  hideBoard() {
+    this._clearEntryTween();
+    this.clearPath();
+    this.highlight(null);
+    this._snapshotBoardVisibility();
+    if (this.rootGroup) {
+      this.rootGroup.visible = false;
+    }
+    this._sampleActive = false;
+    this._sampledPartIds = [];
+  }
+
+  /**
+   * Derslerden çıkıldığında veya tam kart gerektiğinde tüm modeli eski haline getirir.
+   */
+  restoreFullBoard() {
+    this._clearEntryTween();
+    this.clearPath();
+    this.highlight(null);
+    this._restoreVisibilityFromSnapshot();
+    this._visibilitySnapshot = null;
+    if (this.rootGroup) {
+      this.rootGroup.visible = true;
+    }
+    this._sampleActive = false;
+    this._sampledPartIds = [];
+  }
+
+  /**
+   * `kisa_ornekleme` adımlarında ilgili parça veya mini grubu yumuşakça sahneye getirir.
+   */
+  enterSample(ornekleme = {}) {
+    this._clearEntryTween();
+    this.clearPath();
+    this._snapshotBoardVisibility();
+
+    const mod = ornekleme.mod || 'single';
+    const partIds = Array.isArray(ornekleme.partIds) ? ornekleme.partIds : [];
+    const focusId = ornekleme.focusId || partIds[0] || null;
+
+    // İzin verilen düğümleri izole etmeden önce tüm kartı temiz başlangıç konumuna çek
+    if (this.explodeController) {
+      this.explodeController.jumpToLevel(this.explodeController.rootId);
+      if (ornekleme.explode) {
+        this.explodeController.explode(this.explodeController.rootId);
+      } else {
+        this.explodeController.collapse(this.explodeController.rootId);
+      }
+    }
+
+    if (mod === 'board') {
+      this._restoreVisibilityFromSnapshot();
+      if (this.rootGroup) this.rootGroup.visible = true;
+      this._sampleActive = true;
+      this._sampledPartIds = partIds.slice();
+      if (ornekleme.reassemble) {
+        this.reassemble();
+      } else {
+        this.frameCurrentLevel?.();
+      }
+      return;
+    }
+
+    // single / mini izolasyonu
+    if (this.rootGroup) {
+      const keepObjects = new Set();
+      keepObjects.add(this.rootGroup);
+
+      for (const pid of partIds) {
+        const node = this.partNodes.get(pid);
+        if (!node) continue;
+        // Atalar (rootGroup'a kadar) görünür olmalı
+        let p = node;
+        while (p && p !== this.rootGroup) {
+          keepObjects.add(p);
+          p = p.parent;
+        }
+        // Düğümün kendi alt çocukları görünür olmalı
+        node.traverse((child) => keepObjects.add(child));
+      }
+
+      // Doğrudan atanmış gövde mesh'lerini (ör. modül alt plakası) koru
+      for (const obj of Array.from(keepObjects)) {
+        if (obj === this.rootGroup) continue;
+        for (const child of obj.children || []) {
+          if (child.isMesh && !child.userData?.partId) {
+            keepObjects.add(child);
+          }
+        }
+      }
+
+      this.rootGroup.traverse((obj) => {
+        obj.visible = keepObjects.has(obj);
+      });
+      this.rootGroup.visible = true;
+    }
+
+    this._sampleActive = true;
+    this._sampledPartIds = partIds.slice();
+
+    const targetObj = focusId ? this.partNodes.get(focusId) : null;
+    if (targetObj) {
+      this._entryTween = {
+        obj: targetObj,
+        baseScale: targetObj.scale.clone(),
+        baseY: targetObj.position.y,
+        elapsed: 0,
+        duration: 0.38
+      };
+      targetObj.scale.copy(this._entryTween.baseScale).multiplyScalar(0.88);
+      targetObj.position.y = this._entryTween.baseY - 0.14;
+      this.highlight(focusId);
+
+      // Odak kutusunu tüm görünür örnek grubundan hesapla
+      const box = new THREE.Box3();
+      for (const pid of partIds) {
+        const o = this.partNodes.get(pid);
+        if (!o) continue;
+        o.updateWorldMatrix(true, true);
+        box.expandByObject(o);
+      }
+      if (!box.isEmpty()) {
+        this.sceneCtx.frameBoundingBox(box, { fillRatio: 0.5 });
+      } else {
+        this.sceneCtx.focusOnObject(targetObj, 0.52);
+      }
+    }
+
+    if (ornekleme.showPath && Array.isArray(ornekleme.showPath.partIds)) {
+      this.showPath(ornekleme.showPath);
+    }
+  }
+
+  exitSample() {
+    this.hideBoard();
+  }
+
+  getSampleState() {
+    return {
+      esp32Visible: Boolean(this.rootGroup?.visible),
+      sampleActive: this._sampleActive,
+      sampledPartIds: this._sampledPartIds.slice()
+    };
   }
 
   /**
@@ -61,7 +247,6 @@ export class LessonSceneBridge {
     const partData = this.explodeController.getPartData(partId);
     if (!partData) return;
 
-    // Alt seviye parçasıysa ilgili ebeveyn seviyeye in
     const subParents = ['main_module', 'usb_port', 'status_led'];
     for (const parentId of subParents) {
       const pData = this.explodeController.getPartData(parentId);
@@ -75,7 +260,6 @@ export class LessonSceneBridge {
       }
     }
 
-    // Kök seviye parçasıysa köke dön
     if (this.explodeController.getLevelStack().length > 1) {
       this.explodeController.jumpToLevel(this.explodeController.rootId);
     }
@@ -203,8 +387,24 @@ export class LessonSceneBridge {
   }
 
   update(dt) {
+    const safeDt = Math.min(dt, 0.05);
+
+    if (this._entryTween) {
+      const tw = this._entryTween;
+      tw.elapsed += safeDt;
+      const p = Math.min(1, tw.elapsed / tw.duration);
+      const e = easeOutCubic(p);
+      tw.obj.scale.copy(tw.baseScale).multiplyScalar(0.88 + 0.12 * e);
+      tw.obj.position.y = tw.baseY - 0.14 * (1 - e);
+      if (p >= 1) {
+        tw.obj.scale.copy(tw.baseScale);
+        tw.obj.position.y = tw.baseY;
+        this._entryTween = null;
+      }
+    }
+
     if (!this._pathGroup.visible || !this._curve || this._beads.length === 0) return;
-    this._pathTime = (this._pathTime + Math.min(dt, 0.05) * 0.42) % 1;
+    this._pathTime = (this._pathTime + safeDt * 0.42) % 1;
     const count = this._beads.length;
     for (let i = 0; i < count; i++) {
       const u = (this._pathTime + i / count) % 1;
@@ -214,6 +414,7 @@ export class LessonSceneBridge {
   }
 
   dispose() {
+    this.restoreFullBoard();
     this.clearPath();
     if (this._reassembleTimer) {
       clearTimeout(this._reassembleTimer);
