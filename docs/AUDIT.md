@@ -434,9 +434,9 @@ flowchart TD
 
 ### DÜŞÜK
 
-22. **Kaçışsız `.innerHTML` kullanımları** — **Durum: ERTELENDİ (düşük öncelik, yalnızca dahili metin basılıyor)** — `src/benchmark/autoBenchmark.js:765,813`, `src/perfBenchmark.js:511,538`, `src/app/hudController.js:74` `[KODDAN OKUDUM]`. Şu an yalnızca yerel/dahili veriler basılıyor; yine de `textContent` / DOM düğümü tercih edilmeli.
-23. **Debug panelinde canlı `Gecikme (ms)` satırı kayboluyor** — **Durum: ERTELENDİ (düşük öncelik, yalnızca `?debug=1` paneli)** — `src/input/HandInput.js:1305` ilk metinde `Gecikme: — ms` var, ancak canlı güncelleme satır 2391'de `this._frameToCursorMsEma` yazılmıyor `[KODDAN OKUDUM]`.
-24. **`LabelManager.hide()` ve toplu XR etiketleri** — **Durum: ERTELENDİ (düşük öncelik, görsel/yerleşim riski)** — `src/labels.js:204, 321-325` `[KODDAN OKUDUM]`. `hide()` `cssObject.visible = false` yapmıyor; `showAllXRLabels` `0.85×` ölçeğiyle başlık yüksekliği 70 cm'de `1.92 cm` (< `2.0 cm`) ve süzülen parçaları takip etmiyor.
+22. **Kaçışsız `.innerHTML` kullanımları** — **Durum: DÜZELTİLDİ (`v1.4.1` temizlik turu)** — `src/app/hudController.js` ve `src/lessons/widgets/computerKitchenWidget.js` doğrudan DOM düğümü + `textContent` kullanımına geçti; `src/benchmark/autoBenchmark.js` ve `src/perfBenchmark.js` dinamik alanları `escapeHtml(...)` ile kaçırıyor `[ÇALIŞTIRILDI]`.
+23. **Debug panelinde canlı `Gecikme (ms)` satırı kayboluyor** — **Durum: GEÇERSİZ (`v1.4.0`'da masaüstü webcam `HandInput.js` tamamen kaldırıldı)** `[KODDAN OKUDUM]`.
+24. **`LabelManager.hide()` ve toplu XR etiketleri** — **Durum: KISMEN DÜZELTİLDİ (`hide()` artık hem `immediate` hem solma sonunda `cssObject.visible = false` yapıyor); `showAllXRLabels` `0.85×` ölçeği ERTELENDİ (gerçek Quest 3 okunurluk testiyle ayarlanmalı)** — `src/labels.js:213, 355, 371` `[KODDAN OKUDUM]`.
 25. **Tarayıcı uyumu riskleri (Firefox / Chrome / Quest Browser)** — **Durum: ERTELENDİ (bilgilendirme / canlı cihaz testi gerektirir)** `[KODDAN OKUDUM]` `[DOĞRULANMADI]`:
     - `requestVideoFrameCallback`: Firefox 132+ destekli; eski sürümlerde `rAF` yedeği mevcut (`HandInput.js:1446`).
     - `handWorker.js:19-23` `self.import` shim'i ve worker içinde `OffscreenCanvas` WebGL: Firefox/Quest sürümüne göre GPU başarısızlığında CPU fallback mevcut ancak yavaş olabilir.
@@ -444,15 +444,15 @@ flowchart TD
     - `CompressionStream('deflate-raw')`: Firefox 113+/Chrome/Quest destekler; yoksa `AL0.` sıkıştırmasız koda düşer (`metrics.js:418`).
     - WebXR `hand-tracking`: Yalnızca HTTPS veya `localhost` üzerinde Quest Browser'da aktif.
     - `AudioContext` autoplay: Tarayıcıda ilk etkileşime kadar `Sesi aç` çipi gösterilir; Windows başlatıcı `--autoplay-policy=no-user-gesture-required` kullanır.
-26. **Erişilebilirlik ve keşfedilebilirlik** — **Durum: ERTELENDİ (düşük öncelik, CSS/görünüm değiştirilmemesi kuralı)** — `src/style.css` içinde sıfır `:focus`/`:focus-visible` kuralı ve 19 adet `9.5px–11px` yazı boyutu (`[ÇALIŞTIRILDI]`). `index.html:55` tooltip'i normal modda kapalı `T` kısayolunu yazıyor; `B` benchmark kısayolu HUD'da hiç görünmüyor `[KODDAN OKUDUM]`.
-27. **`HandInput.js` için repoda birim testi yok** — **Durum: DÜZELTİLDİ (Commit 4)** — `scripts/test-hand.mjs` (`npm run test:hand` ve `npm run check`) eklendi `[ÇALIŞTIRILDI]`.
-28. **Eski paket sürümleri, `console.info` kalıntıları ve küçük XR tahsisleri** — **Durum: KISMEN DÜZELTİLDİ (`886fa9a`: `XRHandInput` şablon `dispose()` eklendi); `three`/`vite` majör güncelleme ve `console.info` ERTELENDİ (kapsam dışı yükseltme riski)** `[ÇALIŞTIRILDI]` `[KODDAN OKUDUM]`.
+26. **Erişilebilirlik ve keşfedilebilirlik** — **Durum: KISMEN DÜZELTİLDİ (`index.html` varsayılan tooltip'inden `T: Ayarlar` kaldırıldı, yalnızca `?debug=1`'de ekleniyor); `:focus-visible` ve küçük yazı boyutları ERTELENDİ (CSS/görünüm değiştirilmemesi kuralı)** — `src/style.css` içinde sıfır `:focus`/`:focus-visible` kuralı ve 19 adet `9.5px–11px` yazı boyutu (`[ÇALIŞTIRILDI]`). `B` benchmark kısayolu HUD'da görünmüyor `[KODDAN OKUDUM]`.
+27. **`HandInput.js` için repoda birim testi yok** — **Durum: DÜZELTİLDİ (Commit 4)** — `scripts/test-hand.mjs` (`npm run test:hand` ve `npm run check`) eklendi `[ÇALIŞTIRILDI]`. *(Not: `v1.4.0`'da webcam el takibi ile birlikte kaldırıldı.)*
+28. **Eski paket sürümleri, `console.info` kalıntıları ve küçük XR tahsisleri** — **Durum: KISMEN DÜZELTİLDİ (`886fa9a`: `XRHandInput` şablon `dispose()` eklendi; `v1.4.1`: `quality.js` `console.info` satırları temizlendi); `three`/`vite` majör güncelleme ERTELENDİ (kapsam dışı yükseltme riski)** `[ÇALIŞTIRILDI]` `[KODDAN OKUDUM]`.
 
 ### KOZMETİK
 
-29. **`launcher/README.md:20` ikon yolu tutarsızlığı** — **Durum: ERTELENDİ (kozmetik belge)** — Belge `launcher/aloft.ico` diyor, `install-shortcut.ps1:6` öncelikle `assets/branding/aloft.ico` kullanıyor `[KODDAN OKUDUM]`.
-30. **Göreli `og:image` URL'si** — **Durum: ERTELENDİ (kozmetik; yayına alınacak domain belli olunca doldurulmalı)** — `index.html:11` `/icons/og-image.png` kullanıyor; bazı sosyal medya tarayıcıları mutlak HTTPS URL ister `[KODDAN OKUDUM]`.
-31. **`parts.json:107` sağ pin header açıklaması** — **Durum: ERTELENDİ (kozmetik veri metni)** — Sağ 15 pinli satırda `GND` ve `3V3` pinleri de bulunmasına rağmen yalnızca dijital G/Ç belirtilmiş. Genel olarak `parts.json` teknik açıdan DOIT 30-pin ESP32 DevKit V1 ile tutarlıdır (`ESP-WROOM-32`, `ESP32-D0WDQ6`, 4 MB Flash, 40 MHz kristal, `CP2102`, `AMS1117`, `GPIO0` BOOT, `CHIP_PU` EN, `GPIO2` LED, Micro-USB 5-pin `ID`, 15+15 pin) ve Türkçe yazımı temizdir `[KODDAN OKUDUM]`.
+29. **`launcher/README.md:20` ikon yolu tutarsızlığı** — **Durum: DÜZELTİLDİ (`v1.4.1` temizlik turu)** — `launcher/README.md` birincil yol `assets/branding/aloft.ico` ve yedek `launcher/aloft.ico` olarak netleştirildi; eski kamera izni maddesi ayrı profil/ayar kalıcılığı olarak güncellendi `[KODDAN OKUDUM]`.
+30. **Göreli `og:image` URL'si** — **Durum: DÜZELTİLDİ (`v1.4.1` temizlik turu)** — `index.html` içinde `og:image` ve `twitter:image` mutlak `https://ehekim.github.io/aloft/icons/og-image.png` URL'sine geçirildi, `twitter:card` eklendi `[KODDAN OKUDUM]`.
+31. **`parts.json:126` sağ pin header açıklaması** — **Durum: DÜZELTİLDİ (`v1.4.1` temizlik turu)** — Açıklama `"Genelde 3V3 ve GND güç pinleriyle birlikte ..."` olarak güncellendi `[KODDAN OKUDUM]`.
 
 ### Güvenlik, Gizlilik ve Lisans Özeti
 
