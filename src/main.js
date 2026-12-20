@@ -16,8 +16,7 @@ import { ExplodeController } from './explode.js';
 import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { emitSound } from './audio/events.js';
-import { APP_CONFIG, isDebugEnabled } from './config/appConfig.js';
-import { parseBenchmarkUrlParams } from './benchmark/metrics.js';
+import { APP_CONFIG, isDebugEnabled, parseBenchmarkUrlParams } from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
 import { createAudioController } from './app/audioController.js';
 
@@ -131,6 +130,11 @@ async function init() {
     }
   };
 
+  let activePartIdSet = new Set();
+  const refreshActivePartIds = () => {
+    activePartIdSet = new Set(explodeController.getActivePartIds());
+  };
+
   explodeController = new ExplodeController(partsData, partNodes, {
     onStateChange: (state) => {
       refreshHUD();
@@ -138,11 +142,13 @@ async function init() {
     },
     onLevelChange: () => {
       lastHoveredId = null;
+      refreshActivePartIds();
       labels.hide();
       sceneCtx.setHoveredPart(null);
       refreshHUD();
     }
   });
+  refreshActivePartIds();
 
   frameCurrentLevel({ immediate: true, useDefaultAngle: true });
   refreshHUD();
@@ -153,7 +159,7 @@ async function init() {
   const allPartIds = explodeController.getAllPartIds();
 
   function resolveRaycastPart(pointer, mode = 'hover') {
-    sceneCtx.scene.updateMatrixWorld(true);
+    rootGroup.updateMatrixWorld(true);
     sceneCtx.camera.updateMatrixWorld();
 
     if (pointer instanceof THREE.Ray) {
@@ -166,14 +172,13 @@ async function init() {
     const intersects = raycaster.intersectObjects([rootGroup], true);
     if (intersects.length === 0) return null;
 
-    const activeIdSet = new Set(explodeController.getActivePartIds());
     const currentLevelId = explodeController.getCurrentLevelId();
     const isSubLevel = explodeController.getLevelStack().length > 1;
 
     let cur = intersects[0].object;
     while (cur) {
       if (cur.name && allPartIds.has(cur.name)) {
-        if (activeIdSet.has(cur.name)) return cur.name;
+        if (activePartIdSet.has(cur.name)) return cur.name;
         if (mode === 'select' && isSubLevel && cur.name === currentLevelId) return currentLevelId;
       }
       cur = cur.parent;
@@ -187,14 +192,17 @@ async function init() {
   let xrSessionSeq = 0;
   let emptyPinchBackEnabled = true;
 
+  const handleExplodeBtnSound = () => emitSound('ui:click', { id: 'explode' });
+  const handleCollapseBtnSound = () => emitSound('ui:click', { id: 'collapse' });
+  btnExplode?.addEventListener('click', handleExplodeBtnSound);
+  btnCollapse?.addEventListener('click', handleCollapseBtnSound);
+
   const bindInputCallbacks = (adapter) => {
     adapter.onExplode = () => {
-      emitSound('ui:click', { id: 'explode' });
       explodeController.explode();
       frameCurrentLevel();
     };
     adapter.onCollapse = () => {
-      emitSound('ui:click', { id: 'collapse' });
       explodeController.collapse();
       frameCurrentLevel();
     };
@@ -414,6 +422,7 @@ async function init() {
   let savedDesktopTransform = null;
   let preXRInputMode = 'mouse';
   let xrModuleRef = null;
+  let lastShownXRReportTs = null;
 
   const handleXRSessionStart = async () => {
     const mySeq = ++xrSessionSeq;
@@ -496,8 +505,11 @@ async function init() {
     handSwitchSeq += 1;
     isSwitchingInput = false;
 
+    const xrReportTs = autoBenchmark?.lastReport?.timestamp || null;
     const hadXRReport = Boolean(
-      autoBenchmark?.lastReport && autoBenchmark.lastReport.mode === 'xr'
+      autoBenchmark?.lastReport &&
+        autoBenchmark.lastReport.mode === 'xr' &&
+        xrReportTs !== lastShownXRReportTs
     );
     autoBenchmark?.cancel();
     vrBenchUI?.setSessionActive(false);
@@ -524,6 +536,7 @@ async function init() {
     frameCurrentLevel({ immediate: true });
 
     if (hadXRReport) {
+      lastShownXRReportTs = xrReportTs;
       autoBenchmark.showDesktopResults();
     } else if (preXRInputMode === 'hand') {
       hud.showToast('VR oturumu kapandı — fare moduna dönüldü.');
@@ -647,9 +660,13 @@ async function init() {
     sceneCtx.update(dt);
 
     const aT0 = isBench ? performance.now() : 0;
-    const camDist = sceneCtx.camera.position.distanceTo(sceneCtx.controls.target);
-    const distSpan = Math.max(0.01, sceneCtx.controls.maxDistance - sceneCtx.controls.minDistance);
-    audio.setZoomNormalized((camDist - sceneCtx.controls.minDistance) / distSpan);
+    const zoomTarget = activeInput?.isXR ? rootGroup.position : sceneCtx.controls.target;
+    const camDist = sceneCtx.camera.position.distanceTo(zoomTarget);
+    const distSpan = activeInput?.isXR
+      ? 1.5
+      : Math.max(0.01, sceneCtx.controls.maxDistance - sceneCtx.controls.minDistance);
+    const minDist = activeInput?.isXR ? 0.25 : sceneCtx.controls.minDistance;
+    audio.setZoomNormalized((camDist - minDist) / distSpan);
     const audioMs = isBench ? performance.now() - aT0 : 0;
 
     const rT0 = isBench ? performance.now() : 0;
@@ -695,6 +712,8 @@ async function init() {
     sceneCtx.renderer.domElement.removeEventListener('wheel', handleWheelSound);
     btnZoomIn?.removeEventListener('click', handleZoomIn);
     btnZoomOut?.removeEventListener('click', handleZoomOut);
+    btnExplode?.removeEventListener('click', handleExplodeBtnSound);
+    btnCollapse?.removeEventListener('click', handleCollapseBtnSound);
     btnInputMode?.removeEventListener('click', handleModeBtnClick);
     resizeObserver.disconnect();
     perfBenchmark?.dispose();

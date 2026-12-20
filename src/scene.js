@@ -1,6 +1,5 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/examples/jsm/controls/OrbitControls.js';
-import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { EffectComposer } from 'three/examples/jsm/postprocessing/EffectComposer.js';
@@ -43,6 +42,9 @@ function collectPartIds(node, result = new Set()) {
  * @param {THREE.Object3D} root
  */
 function prepareMeshesForHighlightAndShadow(root) {
+  const origMaterials = new Set();
+  const clonedSet = new Set();
+
   root.traverse((obj) => {
     if (!obj.isMesh) return;
 
@@ -52,7 +54,9 @@ function prepareMeshesForHighlightAndShadow(root) {
     const materials = Array.isArray(obj.material) ? obj.material : [obj.material];
     const clonedMaterials = materials.map((mat) => {
       if (!mat) return mat;
+      origMaterials.add(mat);
       const uniqueMat = mat.clone();
+      clonedSet.add(uniqueMat);
       if ('emissive' in uniqueMat && uniqueMat.emissive) {
         uniqueMat.userData._origEmissive = uniqueMat.emissive.clone();
         uniqueMat.userData._origEmissiveIntensity =
@@ -63,6 +67,11 @@ function prepareMeshesForHighlightAndShadow(root) {
 
     obj.material = Array.isArray(obj.material) ? clonedMaterials : clonedMaterials[0];
   });
+
+  // Artık hiçbir mesh'in kullanmadığı orijinal materyalleri temizle (dokular klonlarda paylaşılır)
+  for (const orig of origMaterials) {
+    if (!clonedSet.has(orig)) orig.dispose?.();
+  }
 }
 
 /* -------------------------------------------------------------------------- */
@@ -354,7 +363,9 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
 
   // Stüdyo çevre yansıması (RoomEnvironment korunuyor)
   const pmremGenerator = new THREE.PMREMGenerator(renderer);
-  const envTarget = pmremGenerator.fromScene(new RoomEnvironment(), 0.04);
+  const roomEnv = new RoomEnvironment();
+  const envTarget = pmremGenerator.fromScene(roomEnv, 0.04);
+  roomEnv.dispose();
   scene.environment = envTarget.texture;
   scene.environmentIntensity = 0.55;
   pmremGenerator.dispose();
@@ -1237,6 +1248,7 @@ export async function loadESP32Model(partsData, { glbUrl = null } = {}) {
   }
 
   const validIds = collectPartIds(partsData);
+  const { GLTFLoader } = await import('three/examples/jsm/loaders/GLTFLoader.js');
   const loader = new GLTFLoader();
 
   try {

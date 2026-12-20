@@ -204,6 +204,33 @@ function fingerOpenScore3D(lm, mcpIdx, pipIdx, tipIdx, cfg) {
 
 const PINCH_CALIB_STORAGE_KEY = 'aloft.pinchCalibration.v1';
 const LEGACY_PINCH_CALIB_STORAGE_KEY = 'anatome.pinchCalibration.v1';
+const PINCH_SENS_STORAGE_KEY = 'aloft.pinchSensitivity.v1';
+
+export function loadPinchSensitivity(fallback = 0) {
+  try {
+    if (typeof localStorage === 'undefined') return fallback;
+    const raw = localStorage.getItem(PINCH_SENS_STORAGE_KEY);
+    if (raw === null) return fallback;
+    const parsed = Number(raw);
+    if (Number.isFinite(parsed)) {
+      return clamp(parsed, -0.15, 0.15);
+    }
+  } catch {
+    // localStorage erişilemiyor
+  }
+  return fallback;
+}
+
+export function savePinchSensitivity(value) {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    const clamped = clamp(Number(value) || 0, -0.15, 0.15);
+    localStorage.setItem(PINCH_SENS_STORAGE_KEY, String(clamped));
+    return true;
+  } catch {
+    return false;
+  }
+}
 
 /**
  * 2D normalize ve 3B dünya koordinatlı pinch mesafelerini hibrit olarak birleştirir.
@@ -689,9 +716,9 @@ export class HandInput {
     this.debugEnabled = Boolean(debugEnabled);
     this.config = { ...config };
 
-    // Kayıtlı pinch kalibrasyonunu yükle (localStorage, try/catch)
+    // Kayıtlı pinch kalibrasyonu ve hassasiyetini yükle (localStorage, try/catch)
     this._calibration = loadPinchCalibration();
-    this._pinchSensitivity = Number(this.config.pinchSensitivity) || 0;
+    this._pinchSensitivity = loadPinchSensitivity(Number(this.config.pinchSensitivity) || 0);
     this._applyPinchThresholds();
     this._calibActive = false;
     this._calibAutoTried = Boolean(this._calibration);
@@ -823,7 +850,15 @@ export class HandInput {
     // Olay dinleyicileri
     this._handleKeyDown = this._handleKeyDown.bind(this);
     this._handleVisibilityChange = this._handleVisibilityChange.bind(this);
-    this._handleResize = this._resizeSkeletonOverlay.bind(this);
+    this._domRect = null;
+    this._refreshDomRect = () => {
+      this._domRect = this.domElement?.getBoundingClientRect?.() || null;
+    };
+    this._refreshDomRect();
+    this._handleResize = () => {
+      this._refreshDomRect();
+      this._resizeSkeletonOverlay();
+    };
     this._cancelInertia = () => {
       this._angVelTheta = 0;
       this._angVelPhi = 0;
@@ -1357,6 +1392,7 @@ export class HandInput {
     this._sensSliderEl.addEventListener('input', () => {
       this._pinchSensitivity = Number(this._sensSliderEl.value);
       this._sensValEl.textContent = `${this._pinchSensitivity >= 0 ? '+' : ''}${this._pinchSensitivity.toFixed(2)}`;
+      savePinchSensitivity(this._pinchSensitivity);
       this._applyPinchThresholds();
     });
     this._calibBtnEl = document.createElement('button');
@@ -2444,7 +2480,7 @@ export class HandInput {
   /* ------------------------------------------------------------------------ */
 
   _ndcToScreen(ndc) {
-    const rect = this.domElement.getBoundingClientRect();
+    const rect = this._domRect || this.domElement.getBoundingClientRect();
     return {
       x: rect.left + ((ndc.x + 1) / 2) * rect.width,
       y: rect.top + ((-ndc.y + 1) / 2) * rect.height

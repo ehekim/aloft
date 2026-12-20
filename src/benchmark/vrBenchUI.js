@@ -216,7 +216,7 @@ export class VRBenchUI {
       const line = p.skippedReason
         ? `${label}  ATLANDI`
         : `${label} ${String(p.fpsAvg).padStart(5)} ${String(p.fpsLow1Pct).padStart(5)} ${String(p.p95Ms).padStart(6)} ${String(p.droppedFrames).padStart(4)}  ${p.bottleneck}`;
-      ctx.fillText(line, 36, y);
+      ctx.fillText(line, 36, y, 685);
       y += 28;
     }
 

@@ -48,3 +48,27 @@ export function isDebugEnabled(
     return false;
   }
 }
+
+/**
+ * URL sorgu dizgesinden `?bench=1` ve `?scale=0.7|0.85|1.0` değerlerini okur.
+ * `qrcode-generator` bağımlılığını açılışta yüklememek için burada tanımlıdır.
+ */
+export function parseBenchmarkUrlParams(search = '') {
+  const params = new URLSearchParams(search || '');
+  const benchRaw = params.get('bench');
+  const autoBench = benchRaw === '1' || benchRaw === 'true';
+
+  const scaleRaw = params.get('scale');
+  let framebufferScale = 0.85;
+  let scaleExplicit = false;
+  if (scaleRaw !== null && scaleRaw !== '') {
+    const parsed = Number(scaleRaw);
+    if (Number.isFinite(parsed)) {
+      const clamped = Math.max(0.4, Math.min(1.25, parsed));
+      framebufferScale = Math.round(clamped * 100) / 100;
+      scaleExplicit = true;
+    }
+  }
+
+  return { autoBench, framebufferScale, scaleExplicit };
+}

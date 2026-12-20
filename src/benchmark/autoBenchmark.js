@@ -788,8 +788,8 @@ export class AutoBenchmark {
     const sys = report.system || {};
     const precisionHtml = report.handPrecision
       ? `<div class="bench-section"><h3>El Hassasiyet Testi (15 sn)</h3>
-          <p>Özel (1.5/3 cm): ${report.handPrecision.custom.pinchCount}/5 (kaçırılan ${report.handPrecision.custom.missedCount}, bırakma ${report.handPrecision.custom.unintendedReleases}, titreme ${report.handPrecision.custom.holdJitterMm} mm, gecikme ${report.handPrecision.custom.avgLatencyMs} ms)</p>
-          <p>Yerel XR select: ${report.handPrecision.native.pinchCount}/5 (kaçırılan ${report.handPrecision.native.missedCount}, bırakma ${report.handPrecision.native.unintendedReleases}, gecikme ${report.handPrecision.native.avgLatencyMs} ms)</p>
+          <p>Özel (1.5/3 cm): ${report.handPrecision.custom.pinchCount}/5 (kaçırılan ${report.handPrecision.custom.missedCount}, bırakma ${report.handPrecision.custom.unintendedReleases}, titreme ${report.handPrecision.custom.holdJitterMm} mm, ort. aralık ${report.handPrecision.custom.pinchIntervalMs ?? report.handPrecision.custom.avgLatencyMs} ms)</p>
+          <p>Yerel XR select: ${report.handPrecision.native.pinchCount}/5 (kaçırılan ${report.handPrecision.native.missedCount}, bırakma ${report.handPrecision.native.unintendedReleases}, ort. aralık ${report.handPrecision.native.pinchIntervalMs ?? report.handPrecision.native.avgLatencyMs} ms)</p>
           <p>Işın kararlılığı: indexTip=${report.handPrecision.rays.indexTipJitterDeg}° · targetRay=${report.handPrecision.rays.targetRayJitterDeg}° → <b>${report.handPrecision.rays.moreStableRay}</b></p>
         </div>`
       : '';

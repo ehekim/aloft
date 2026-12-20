@@ -300,11 +300,16 @@ export class ExplodeController {
     if (partId === this.getCurrentLevelId()) return false;
     if (!this.levels.has(partId)) return false;
 
+    const prevState = this.levels.get(partId)?.state;
     this.levelStack.push(partId);
     this.explode(partId);
+    const nextState = this.levels.get(partId)?.state;
     this.onLevelChange?.(this.getLevelStack());
-    this.onStateChange?.(this.getCurrentState(), partId);
-    emitSound('state', { state: this.getCurrentState() });
+    // this.explode durum değiştiğinde zaten onStateChange + emitSound çağırır
+    if (prevState === nextState) {
+      this.onStateChange?.(this.getCurrentState(), partId);
+      emitSound('state', { state: this.getCurrentState() });
+    }
     return true;
   }
 

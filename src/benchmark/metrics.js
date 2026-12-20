@@ -5,6 +5,7 @@
  */
 
 import qrcode from 'qrcode-generator';
+export { parseBenchmarkUrlParams } from '../config/appConfig.js';
 
 export const BENCH_HISTORY_KEY = 'aloft.benchHistory.v1';
 const MAX_HISTORY_ENTRIES = 8;
@@ -31,28 +32,6 @@ function round(v, d = 2) {
   if (!Number.isFinite(v)) return 0;
   const f = 10 ** d;
   return Math.round(v * f) / f;
-}
-
-/**
- * URL sorgu dizgesinden `?bench=1` ve `?scale=0.7|0.85|1.0` değerlerini okur.
- */
-export function parseBenchmarkUrlParams(search = '') {
-  const params = new URLSearchParams(search || '');
-  const benchRaw = params.get('bench');
-  const autoBench = benchRaw === '1' || benchRaw === 'true';
-
-  const scaleRaw = params.get('scale');
-  let framebufferScale = 0.85;
-  let scaleExplicit = false;
-  if (scaleRaw !== null && scaleRaw !== '') {
-    const parsed = Number(scaleRaw);
-    if (Number.isFinite(parsed)) {
-      framebufferScale = round(clamp(parsed, 0.4, 1.25), 2);
-      scaleExplicit = true;
-    }
-  }
-
-  return { autoBench, framebufferScale, scaleExplicit };
 }
 
 /**
@@ -194,6 +173,9 @@ export function analyzeHandPrecision(record = {}) {
     moreStableRay = 'targetRaySpace';
   }
 
+  const customIntervalMs = round(avg(customLatencies), 1);
+  const nativeIntervalMs = round(avg(nativeLatencies), 1);
+
   return {
     targetPinches,
     custom: {
@@ -201,13 +183,15 @@ export function analyzeHandPrecision(record = {}) {
       missedCount: Math.max(0, targetPinches - customTapCount),
       unintendedReleases: customHoldDrops,
       holdJitterMm: round(stdDev(holdDistsMm), 2),
-      avgLatencyMs: round(avg(customLatencies), 1)
+      pinchIntervalMs: customIntervalMs,
+      avgLatencyMs: customIntervalMs
     },
     native: {
       pinchCount: nativeTapCount,
       missedCount: Math.max(0, targetPinches - nativeTapCount),
       unintendedReleases: nativeHoldDrops,
-      avgLatencyMs: round(avg(nativeLatencies), 1)
+      pinchIntervalMs: nativeIntervalMs,
+      avgLatencyMs: nativeIntervalMs
     },
     rays: {
       indexTipJitterDeg: round(indexJitterDeg, 3),
