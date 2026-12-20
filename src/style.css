@@ -432,6 +432,17 @@ body,
   gap: 2px;
 }
 
+.hud-brand-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+
+.hud-brand-icon {
+  border-radius: 5px;
+  display: block;
+}
+
 .hud-title {
   font-size: 24px;
   font-weight: 300;
