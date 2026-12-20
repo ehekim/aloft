@@ -1,6 +1,6 @@
 # Aloft — Ders İçerikleri ve Teknik İddia İncelemesi (`docs/CONTENT_REVIEW.md`)
 
-Bu rapor `src/lessons/lessons.json` içindeki tüm sayısal ve çip/donanım iddialarını güven düzeyine göre listeler. `orta` ve `dogrulanamadi` satırları kullanıcı tarafından incelenip mühürlenmek üzere ayrı tablolarda verilmiştir.
+Bu rapor `src/lessons/data/ders-0.json` – `ders-3.json` içindeki tüm sayısal ve çip/donanım iddialarını güven düzeyine göre listeler. Her ders ~15 dakikalık 4 bloktan (`sezgi`, `etkilesim_ariza`, `kisa_ornekleme`, `kontrol`) oluşur ve ayrı lazy chunk olarak yüklenir. `orta` ve `dogrulanamadi` satırları kullanıcı tarafından incelenip mühürlenmek üzere ayrı tablolarda verilmiştir.
 
 ---
 
@@ -37,8 +37,10 @@ Bu rapor `src/lessons/lessons.json` içindeki tüm sayısal ve çip/donanım idd
 
 ---
 
-## 4. Model Uyumu ve Sembolik Etiketleme
+## 4. Model Uyumu ve Örnekleme Kancası
 
-- `status_led` düğümü altında **`pwr_led`** ve **`gpio2_led`** ayrı düğümler olarak bölünmüştür.
-- Modelde fiziksel olarak eksik olan NPN transistörler, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotu tek bir **`passive_smd`** grubunda toplanmış ve hem `parts.json` hem de `lessons.json` (`temsili: true`) içinde açıkça **temsili / sembolik** olarak etiketlenmiştir.
-- `public/vendor/webxr-input-profiles/*.glb` dosyaları ders köprüsünde kullanılmaz.
+- Soyut bloklarda (`sezgi`, `etkilesim_ariza`, `kontrol`) tam ESP32 modeli gizlenir ve kavramlar `src/lessons/stage3D.js` ile Aloft Gerçekliği içinde anlatılır.
+- `kisa_ornekleme` adımlarında yalnızca belirtilen parça veya mini grup (`src/lessons/sceneBridge.js` `enterSample`) sahneye gelir; `d3-o-reassemble` adımında tam kart yumuşakça toplanır.
+- `status_led` düğümü altında **`pwr_led`** ve **`gpio2_led`** ayrı düğümler olarak bulunur.
+- Eksik pasif elemanlar tek bir **`passive_smd`** grubunda toplanmış ve hem `parts.json` hem de `ders-0.json` (`temsili: true`) içinde açıkça **temsili / sembolik** olarak etiketlenmiştir.
+- `public/vendor/webxr-input-profiles/*.glb` dosyaları derslerde kullanılmaz.

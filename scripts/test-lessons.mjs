@@ -1,5 +1,5 @@
 /**
- * Aloft — Dersler Şema, İçerik Kuralları ve Widget Hesap Birim Testleri
+ * Aloft — 15 dk 4 Bloklu Dersler Şema, İçerik Kuralları ve Hesap Birim Testleri
  */
 
 import assert from 'node:assert/strict';
@@ -11,7 +11,7 @@ import { encodeUartFrame } from '../src/lessons/widgets/uartTimingWidget.js';
 import { computeLinearRegulator } from '../src/lessons/widgets/voltageRegulatorWidget.js';
 
 const partsData = JSON.parse(fs.readFileSync('./src/data/parts.json', 'utf8'));
-const lessonsData = JSON.parse(fs.readFileSync('./src/lessons/lessons.json', 'utf8'));
+const catalogData = JSON.parse(fs.readFileSync('./src/lessons/catalog.json', 'utf8'));
 const termsData = JSON.parse(fs.readFileSync('./src/lessons/terimler.json', 'utf8'));
 
 // Tüm parça id'lerini topla
@@ -33,7 +33,7 @@ for (const t of termsData) {
   assert.equal(emojiRe.test(`${t.terim} ${t.kisa} ${t.ornek || ''}`), false, `Terimde emoji yasak: ${t.id}`);
 }
 
-const forbiddenInTopic = [
+const forbiddenInAbstract = [
   /esp32/i,
   /wroom/i,
   /cp2102/i,
@@ -48,37 +48,84 @@ const countWords = (s) =>
     .split(/\s+/)
     .filter(Boolean).length;
 
+const BLOCK_ORDER = ['sezgi', 'etkilesim_ariza', 'kisa_ornekleme', 'kontrol'];
+const validBlocks = new Set(BLOCK_ORDER);
+const validSampleMods = new Set(['single', 'mini', 'board']);
 const validConf = new Set(['yuksek', 'orta', 'dogrulanamadi']);
-const validCommands = new Set(['focus', 'highlight', 'setExplode', 'showPath', 'clearPath', 'reassemble', 'reset']);
+
+assert.equal(Array.isArray(catalogData.dersler), true);
+assert.equal(catalogData.dersler.length, 4, 'catalog.json içinde Ders 0-3 (toplam 4 ders) olmalı');
+
 const lessonsById = new Map();
 const usedWidgets = new Set();
+let totalSteps = 0;
 
-assert.equal(Array.isArray(lessonsData.dersler), true);
-assert.equal(lessonsData.dersler.length, 4, 'Ders 0-3 (toplam 4 ders) olmalı');
-
-for (const lesson of lessonsData.dersler) {
+for (const cat of catalogData.dersler) {
+  assert.equal(cat.sure_dk, 15, `Katalog süresi 15 dk olmalı: ${cat.id}`);
+  const filePath = `./src/lessons/data/${cat.id}.json`;
+  assert.equal(fs.existsSync(filePath), true, `Lazy ders dosyası eksik: ${filePath}`);
+  const lesson = JSON.parse(fs.readFileSync(filePath, 'utf8'));
   lessonsById.set(lesson.id, lesson);
-  assert.ok(Array.isArray(lesson.konu_adimlari) && lesson.konu_adimlari.length > 0);
-  assert.ok(Array.isArray(lesson.karta_bagla_adimlari) && lesson.karta_bagla_adimlari.length > 0);
 
-  // 1) KONU ADIMLARI (ESP32 / parça id / sahne komutu YASAK)
-  for (const step of lesson.konu_adimlari) {
-    assert.equal(step.komutlar, undefined, `Konu adımında sahne komutu olamaz: ${step.id}`);
-    assert.equal(step.parca_id, undefined, `Konu adımında parça id olamaz: ${step.id}`);
+  assert.equal(lesson.id, cat.id);
+  assert.equal(lesson.sure_dk, 15, `Ders süresi 15 dk olmalı: ${lesson.id}`);
+  assert.ok(Array.isArray(lesson.adimlar) && lesson.adimlar.length > 0, `Adımlar boş olamaz: ${lesson.id}`);
+
+  let sumMinutes = 0;
+  let maxBlockIdx = -1;
+  const seenBlocks = new Set();
+  const seenStepIds = new Set();
+
+  for (const step of lesson.adimlar) {
+    totalSteps += 1;
+    assert.ok(step.id && !seenStepIds.has(step.id), `Yinelenen/eksik adım id: ${step.id}`);
+    seenStepIds.add(step.id);
+
+    assert.equal(validBlocks.has(step.blok), true, `Geçersiz blok (${step.blok}): ${step.id}`);
+    const bIdx = BLOCK_ORDER.indexOf(step.blok);
+    assert.ok(bIdx >= maxBlockIdx, `Blok sırası bozuk (${step.blok}): ${step.id}`);
+    maxBlockIdx = bIdx;
+    seenBlocks.add(step.blok);
+
+    assert.ok(Number.isFinite(step.sure_dk) && step.sure_dk > 0, `Geçersiz sure_dk: ${step.id}`);
+    sumMinutes += step.sure_dk;
 
     const blob = `${step.baslik} ${step.metin} ${step.widget?.soru || ''} ${(step.widget?.secenekler || []).join(' ')} ${step.widget?.aciklama || ''}`;
-    for (const re of forbiddenInTopic) {
-      assert.equal(re.test(blob), false, `Konu adımında yasak ifade (${re}): ${step.id}`);
-    }
-    assert.equal(/!/.test(blob), false, `Konu adımında ünlem yasak: ${step.id}`);
-    assert.equal(emojiRe.test(blob), false, `Konu adımında emoji yasak: ${step.id}`);
-    assert.equal(/https?:\/\//i.test(blob), false, `Konu adımında harici URL yasak: ${step.id}`);
+    assert.equal(/!/.test(blob), false, `Adımda ünlem yasak: ${step.id}`);
+    assert.equal(emojiRe.test(blob), false, `Adımda emoji yasak: ${step.id}`);
+    assert.equal(/https?:\/\//i.test(blob), false, `Adımda harici URL yasak: ${step.id}`);
 
     const wc = countWords(step.metin);
-    assert.ok(wc >= 30 && wc <= 320, `Konu kelime sayısı aralık dışı (${wc}): ${step.id}`);
+    assert.ok(wc >= 20 && wc <= 240, `Kelime sayısı aralık dışı (${wc}): ${step.id}`);
 
     for (const tid of step.terimler || []) {
       assert.equal(termIds.has(tid), true, `Bilinmeyen terim (${tid}): ${step.id}`);
+    }
+
+    if (step.blok === 'sezgi' || step.blok === 'etkilesim_ariza') {
+      assert.equal(step.ornekleme, undefined, `Soyut blokta örnekleme kancası olamaz: ${step.id}`);
+      for (const re of forbiddenInAbstract) {
+        assert.equal(re.test(blob), false, `Soyut adımda yasak ifade (${re}): ${step.id}`);
+      }
+    } else if (step.blok === 'kontrol') {
+      assert.equal(step.ornekleme, undefined, `Kontrol bloğunda örnekleme kancası olamaz: ${step.id}`);
+    } else if (step.blok === 'kisa_ornekleme') {
+      assert.ok(step.ornekleme && typeof step.ornekleme === 'object', `Örnekleme nesnesi eksik: ${step.id}`);
+      assert.equal(validSampleMods.has(step.ornekleme.mod), true, `Geçersiz örnekleme modu: ${step.id}`);
+      assert.ok(Array.isArray(step.ornekleme.partIds) && step.ornekleme.partIds.length > 0, `partIds boş: ${step.id}`);
+      for (const pid of step.ornekleme.partIds) {
+        assert.equal(validPartIds.has(pid), true, `Geçersiz örnekleme partId (${pid}): ${step.id}`);
+      }
+      if (step.ornekleme.focusId) {
+        assert.equal(validPartIds.has(step.ornekleme.focusId), true, `Geçersiz focusId: ${step.id}`);
+      }
+      for (const pid of step.ornekleme.showPath?.partIds || []) {
+        assert.equal(validPartIds.has(pid), true, `Geçersiz showPath partId (${pid}): ${step.id}`);
+      }
+      if (step.ornekleme.partIds.includes('passive_smd')) {
+        assert.equal(step.temsili, true, 'passive_smd adımı temsili:true olmalı');
+        assert.equal(step.ornekleme.temsili, true, 'passive_smd örnekleme temsili:true olmalı');
+      }
     }
 
     if (step.widget?.type) {
@@ -92,40 +139,11 @@ for (const lesson of lessonsData.dersler) {
     }
   }
 
-  // 2) KÖPRÜ ADIMLARI
-  for (const step of lesson.karta_bagla_adimlari) {
-    assert.ok(validPartIds.has(step.parca_id), `Geçersiz parça id (${step.parca_id}): ${step.id}`);
-    const blob = `${step.baslik} ${step.metin}`;
-    assert.equal(/!/.test(blob), false, `Köprü adımında ünlem yasak: ${step.id}`);
-    assert.equal(emojiRe.test(blob), false, `Köprü adımında emoji yasak: ${step.id}`);
-    assert.equal(/https?:\/\//i.test(blob), false, `Köprü adımında harici URL yasak: ${step.id}`);
-
-    const wc = countWords(step.metin);
-    assert.ok(wc >= 30 && wc <= 320, `Köprü kelime sayısı aralık dışı (${wc}): ${step.id}`);
-
-    if (step.parca_id === 'passive_smd') {
-      assert.equal(step.temsili, true, 'passive_smd adımı temsili:true olarak işaretlenmeli');
-    }
-
-    for (const tid of step.terimler || []) {
-      assert.equal(termIds.has(tid), true, `Bilinmeyen terim (${tid}): ${step.id}`);
-    }
-
-    for (const cmd of step.komutlar || []) {
-      assert.equal(validCommands.has(cmd.cmd), true, `Geçersiz sahne komutu (${cmd.cmd}): ${step.id}`);
-      if (cmd.partId) assert.equal(validPartIds.has(cmd.partId), true, `Geçersiz komut parça id (${cmd.partId})`);
-      for (const pid of cmd.partIds || []) {
-        assert.equal(validPartIds.has(pid), true, `Geçersiz showPath parça id (${pid})`);
-      }
-    }
-
-    if (step.widget?.type) {
-      assert.ok(LESSON_WIDGETS[step.widget.type], `Kayıtsız widget (${step.widget.type}): ${step.id}`);
-      usedWidgets.add(step.widget.type);
-    }
+  assert.equal(sumMinutes, 15, `Adım süreleri toplamı 15 dk olmalı (${sumMinutes}): ${lesson.id}`);
+  for (const bk of BLOCK_ORDER) {
+    assert.equal(seenBlocks.has(bk), true, `Eksik blok (${bk}): ${lesson.id}`);
   }
 
-  // 3) İDDİALAR
   for (const claim of lesson.iddialar || []) {
     assert.ok(claim.metin && claim.kaynak, `Eksik iddia alanı: ${lesson.id}`);
     assert.equal(validConf.has(claim.guven), true, `Geçersiz güven düzeyi (${claim.guven}): ${lesson.id}`);
@@ -138,15 +156,14 @@ for (const wName of Object.keys(LESSON_WIDGETS)) {
   assert.equal(usedWidgets.has(wName), true, `Kullanılmayan widget: ${wName}`);
 }
 
-// Ters harita doğrulaması
+// Ters harita doğrulaması (her parça bir kisa_ornekleme adımına bağlanmalı)
 for (const [partId, entry] of Object.entries(PART_LESSON_MAP)) {
   assert.equal(validPartIds.has(partId), true, `partLessonMap bilinmeyen parça: ${partId}`);
   const l = lessonsById.get(entry.lessonId);
   assert.ok(l, `partLessonMap bilinmeyen ders: ${entry.lessonId}`);
-  assert.ok(
-    l.karta_bagla_adimlari.some((s) => s.id === entry.bridgeStepId),
-    `partLessonMap bilinmeyen köprü adımı: ${entry.bridgeStepId}`
-  );
+  const targetStep = l.adimlar.find((s) => s.id === entry.bridgeStepId);
+  assert.ok(targetStep, `partLessonMap bilinmeyen adım: ${entry.bridgeStepId}`);
+  assert.equal(targetStep.blok, 'kisa_ornekleme', `partLessonMap hedefi kisa_ornekleme olmalı: ${entry.bridgeStepId}`);
 }
 
 // Saf widget hesap birim testleri
@@ -158,7 +175,7 @@ const uart = encodeUartFrame('A', 115200);
 assert.equal(uart.ascii, 65);
 assert.equal(uart.startBit, 0);
 assert.equal(uart.stopBit, 1);
-assert.deepEqual(uart.dataBits, [1, 0, 0, 0, 0, 0, 1, 0]); // LSB-first 0x41
+assert.deepEqual(uart.dataBits, [1, 0, 0, 0, 0, 0, 1, 0]);
 assert.equal(uart.frameBits.length, 10);
 assert.ok(Math.abs(uart.bitDurationUs - 8.68) < 0.05);
 
@@ -168,7 +185,8 @@ assert.equal(reg.heatW, 0.85);
 assert.equal(reg.efficiencyPct, 66);
 
 console.log('LESSONS_TESTS_PASSED', {
-  lessons: lessonsData.dersler.length,
+  lessons: catalogData.dersler.length,
+  totalSteps,
   terms: termsData.length,
   widgetsUsed: usedWidgets.size,
   mappedParts: Object.keys(PART_LESSON_MAP).length,

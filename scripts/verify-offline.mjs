@@ -78,7 +78,18 @@ function scanDistStatic() {
     throw new Error(`dist/ içinde beklenmeyen harici URL bulundu:\n${badUrls.join('\n')}`);
   }
 
-  return { scannedFiles: filesToScan.length, allowedHitsCount: allowedHits.length };
+  // Lazy ders chunk'larının ayrıldığını doğrula
+  const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
+  const lessonChunks = [];
+  for (let i = 0; i < 4; i++) {
+    const found = assetFiles.find((f) => f.startsWith(`lesson-${i}-`) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy ders chunk'ı: lesson-${i}-*.js`);
+    }
+    lessonChunks.push(found);
+  }
+
+  return { scannedFiles: filesToScan.length, allowedHitsCount: allowedHits.length, lessonChunks };
 }
 
 function killTree(pid) {
@@ -303,16 +314,20 @@ async function main() {
       throw new Error('Uygulama canvas ve HUD düğmeleri yüklenmedi.');
     }
 
-    // Dersler (Konu) modunda 3B render döngüsünün durduğunu ve Köprü modunda yeniden başladığını kanıtla
+    // Dersler: Aloft Gerçekliği (canlı 3B döngü açık, soyut grafik -> örnekleme -> soyut -> tam kart)
     await cdp.send('Runtime.evaluate', {
       expression: `document.getElementById('btn-lessons')?.click()`,
       returnByValue: true
     });
     let lessonsOpened = false;
-    for (let i = 0; i < 40; i++) {
+    for (let i = 0; i < 50; i++) {
       await new Promise((r) => setTimeout(r, 100));
       const res = await cdp.send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('.lessons-root:not([hidden])') && window.__aloftLoopState?.running === false)`,
+        expression: `Boolean(
+          document.querySelector('.lessons-root:not([hidden])') &&
+          window.__aloftLessonState?.open === true &&
+          window.__aloftLessonState?.stepId === 'd0-s-1'
+        )`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
@@ -321,49 +336,101 @@ async function main() {
       }
     }
     if (!lessonsOpened) {
-      throw new Error('Dersler Konu modunda açılmadı veya 3B render döngüsü durmadı.');
+      throw new Error('Dersler Aloft Gerçekliği modunda açılmadı veya d0-s-1 yüklenmedi.');
     }
+
     const loopSnap1 = (
       await cdp.send('Runtime.evaluate', {
         expression: `window.__aloftLoopState`,
         returnByValue: true
       })
     )?.result?.value;
-    await new Promise((r) => setTimeout(r, 450));
+    const abstractState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (
+      abstractState?.esp32Visible !== false ||
+      abstractState?.stage3DActive !== true ||
+      abstractState?.sampleActive !== false
+    ) {
+      throw new Error(`Soyut adımda sahne durumu hatalı: ${JSON.stringify(abstractState)}`);
+    }
+
+    await new Promise((r) => setTimeout(r, 380));
     const loopSnap2 = (
       await cdp.send('Runtime.evaluate', {
         expression: `window.__aloftLoopState`,
         returnByValue: true
       })
     )?.result?.value;
-    if (loopSnap2?.running !== false || loopSnap2?.frameCount !== loopSnap1?.frameCount) {
+    if (loopSnap2?.running !== true || !(loopSnap2?.frameCount > loopSnap1?.frameCount)) {
       throw new Error(
-        `Konu modunda 3B döngü askıya alınmadı: before=${JSON.stringify(loopSnap1)} after=${JSON.stringify(loopSnap2)}`
+        `Dersler sırasında canlı 3B döngü çalışmıyor: before=${JSON.stringify(loopSnap1)} after=${JSON.stringify(loopSnap2)}`
       );
     }
-    // Kartta göster -> döngü yeniden başlamalı
-    await cdp.send('Runtime.evaluate', {
-      expression: `document.querySelector('.lsn-btn-bridge')?.click()`,
-      returnByValue: true
-    });
-    await new Promise((r) => setTimeout(r, 350));
-    const loopBridge = (
+
+    // kisa_ornekleme adımına ilerle (d0-s-1 -> d0-e-1 -> d0-e-2 -> d0-o-usb)
+    for (let s = 0; s < 3; s++) {
       await cdp.send('Runtime.evaluate', {
-        expression: `window.__aloftLoopState`,
+        expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
+        returnByValue: true
+      });
+      await new Promise((r) => setTimeout(r, 120));
+    }
+    const sampleState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
         returnByValue: true
       })
     )?.result?.value;
-    if (loopBridge?.running !== true || !(loopBridge?.frameCount > loopSnap2.frameCount)) {
-      throw new Error(
-        `Kartta Bul modunda 3B döngü yeniden başlamadı: ${JSON.stringify(loopBridge)}`
-      );
+    if (
+      sampleState?.blok !== 'kisa_ornekleme' ||
+      sampleState?.sampleActive !== true ||
+      sampleState?.esp32Visible !== true ||
+      sampleState?.stage3DActive !== false ||
+      !(sampleState?.sampledPartIds?.length > 0)
+    ) {
+      throw new Error(`Örnekleme adımında parça sahneye gelmedi: ${JSON.stringify(sampleState)}`);
     }
-    // Dersleri kapat
+
+    // Soyut grafiğe geri dön düğmesi
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-sample')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 120));
+    const backAbstractState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (
+      backAbstractState?.sampleActive !== false ||
+      backAbstractState?.esp32Visible !== false ||
+      backAbstractState?.stage3DActive !== true
+    ) {
+      throw new Error(`Örneklemeden soyut grafiğe dönülemedi: ${JSON.stringify(backAbstractState)}`);
+    }
+
+    // Dersleri kapat -> tam kart geri yüklenmeli
     await cdp.send('Runtime.evaluate', {
       expression: `Array.from(document.querySelectorAll('.lessons-topbar-actions .lsn-btn')).find(b => b.textContent.includes('Sahneye'))?.click()`,
       returnByValue: true
     });
     await new Promise((r) => setTimeout(r, 200));
+    const closedState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (closedState?.open !== false || closedState?.esp32Visible !== true) {
+      throw new Error(`Dersler kapanınca tam kart geri yüklenmedi: ${JSON.stringify(closedState)}`);
+    }
 
     // Sahte kamera ile El Takibi modunu başlat (MediaPipe WASM + model + ilk tespit)
     await cdp.send('Runtime.evaluate', {
@@ -417,12 +484,15 @@ async function main() {
       failedRequests: failedRequests.length,
       runtimeExceptions: exceptions.length,
       consoleErrors: consoleErrors.length,
-      lessonsLoopCheck: {
-        konuRunning: loopSnap2.running,
-        konuFramesBefore: loopSnap1.frameCount,
-        konuFramesAfter: loopSnap2.frameCount,
-        bridgeRunning: loopBridge.running,
-        bridgeFramesAfter: loopBridge.frameCount
+      lessonsRealityCheck: {
+        loopRunning: loopSnap2.running,
+        framesBefore: loopSnap1.frameCount,
+        framesAfter: loopSnap2.frameCount,
+        abstractStage3D: abstractState.stage3DActive,
+        sampleStepId: sampleState.stepId,
+        sampledPartIds: sampleState.sampledPartIds,
+        backToAbstract: backAbstractState.stage3DActive,
+        restoredOnClose: closedState.esp32Visible
       },
       handTracking: telemetry
     });
