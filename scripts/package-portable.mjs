@@ -262,7 +262,7 @@ function buildLicensesTxt() {
     'Aloft — Lisans ve Üçüncü Taraf Atıf Özeti',
     '=========================================',
     '',
-    '- Aloft kaynak kodu: MIT (Copyright (c) 2026 ehekim, tam metin: LICENSE)',
+    '- Aloft kaynak kodu: PolyForm Noncommercial License 1.0.0 (ticari kullanım yasak; Required Notice: Copyright (c) 2026 ehekim — https://github.com/ehekim/aloft, tam metin: LICENSE)',
     '- Node.js (node/node.exe): MIT (tam metin: node/LICENSE)',
     '- Three.js: MIT',
     '- @mediapipe/tasks-vision (WASM ve hand_landmarker.task): Apache-2.0',

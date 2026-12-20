@@ -100,7 +100,8 @@ WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalış
 
 ## Lisans ve Atıflar
 
-- **Kaynak kodu (MIT):** Bu depoda yer alan Aloft kaynak kodu [`LICENSE`](LICENSE) dosyası kapsamında **MIT** lisanslıdır (`Copyright (c) 2026 ehekim`). MIT lisansı **yalnızca proje kapsamında yazılan kaynak kodu** (ve koddan üretilen yerel geometriler) için geçerlidir; aşağıdaki üçüncü taraf varlık ve kütüphaneler kendi lisanslarına tabidir.
+- **Kaynak kodu (PolyForm Noncommercial 1.0.0):** Bu depoda yer alan Aloft kaynak kodu (ve koddan üretilen yerel geometriler) [`LICENSE`](LICENSE) dosyası kapsamında **PolyForm Noncommercial License 1.0.0** (`PolyForm-Noncommercial-1.0.0`) ile lisanslanmıştır. Kişisel kullanım, okul/eğitim projeleri, araştırma ve ticari olmayan geliştirme/dağıtım serbesttir; **ticari kullanım yasaktır** (ayrı yazılı izin gerekir).
+  `Required Notice: Copyright (c) 2026 ehekim (https://github.com/ehekim/aloft)`
 - **Müzik (CC BY 4.0):**
   `1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)`
   *(Aynı atıf metni `public/audio/CREDITS.md` dosyasında ve uygulama içi "i / Credits" bölümünde de yer alır.)*
@@ -109,4 +110,4 @@ WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalış
   - `@mediapipe/tasks-vision` ve `hand_landmarker.task` — Apache-2.0
   - `qrcode-generator` — MIT
   - `iwer` — MIT *(yalnızca `devDependencies`)*
-- **3B modeller (`.glb`):** ESP32 DevKit modeli harici bir `.glb` dosyası değil, Three.js ile koddan (prosedürel) üretilmektedir. Repodaki `public/vendor/webxr-input-profiles/generic-trigger/{left,right,none}.glb` dosyaları ise proje içinde üretilmiş (`generator: "Aloft local WebXR profile generator"`) ~1 KB boyutunda minimal yer tutucu kontrolcü geometrileridir (MIT). Harici üçüncü taraf `.glb` modeli bulunmamaktadır.
+- **3B modeller (`.glb`):** ESP32 DevKit modeli harici bir `.glb` dosyası değil, Three.js ile koddan (prosedürel) üretilmektedir. Repodaki `public/vendor/webxr-input-profiles/generic-trigger/{left,right,none}.glb` dosyaları ise proje içinde üretilmiş (`generator: "Aloft local WebXR profile generator"`) ~1 KB boyutunda minimal yer tutucu kontrolcü geometrileridir (PolyForm-Noncommercial-1.0.0). Harici üçüncü taraf `.glb` modeli bulunmamaktadır.
