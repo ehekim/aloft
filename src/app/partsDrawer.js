@@ -92,9 +92,10 @@ export function createPartsDrawer({
     const clamped = (idx + items.length) % items.length;
     items[focusedIdx]?.btn && (items[focusedIdx].btn.tabIndex = -1);
     focusedIdx = clamped;
-    const nextBtn = items[focusedIdx].btn;
-    nextBtn.tabIndex = 0;
-    nextBtn.focus();
+    const nextItem = items[focusedIdx];
+    nextItem.btn.tabIndex = 0;
+    nextItem.btn.focus();
+    onHoverPart?.(nextItem.id);
   };
 
   const handleTreeKeyDown = (event) => {

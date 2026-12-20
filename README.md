@@ -5,6 +5,9 @@ Three.js + Vite tabanlı, masaüstünde **fare + klavye + dersler**, sanal gerç
 ## Özellikler
 
 - **Stüdyo 3B sahne:** Kırık beyaz `#F2F0EB` ufuksuz zemin, radyal temas gölgesi, toz zerrecikleri, PBR malzemeler ve prosedürel PCB serigrafisi.
+- **Masaüstü gezinme ve UX (`v1.6.0`):** Tek üst çubuk (`Aloft | Keşfet / Dersler | Ses, ?, Hakkında`), klavyeyle gezilebilir 21 parçalık katlanır sol liste (dar ekranda alt çekmece), tek `Patlat`/`Topla` eylemi ve `Görünümü sıfırla`.
+- **Doğrulanmış sade tanımlar:** `parts.json` (21 parça) ve `terimler.json` (28 terim) sade Türkçe + İngilizce karşılıkla yenilendi; teknik iddialar `docs/CONTENT_REVIEW.md` içinde datasheet'lerle güncellendi.
+- **Erişilebilirlik ve önce/sonra kanıt:** Tutarlı cam panel sistemi, `:focus-visible` halkaları, `prefers-reduced-motion` desteği ve `docs/ux/` ekran görüntüleri eklendi.
 - **Hiyerarşik patlatma:** Durum makinesi (`COLLAPSED` / `EXPLODING` / `EXPLODED` / `COLLAPSING`), alt seviyelere giriş/çıkış ve ekran/açısal kararlı hover bilgi kartları.
 - **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput` (masaüstü) ve `XRHandInput` (Meta Quest 3 WebXR el takibi ve kontrolcü).
 - **Web Audio ses sistemi:** Streaming `ambient.ogg` drone + prosedürel mekanik efektler (ducking, reverb, sahneye göre filtre nefes alışı).
