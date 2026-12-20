@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { emitSound } from './audio/events.js';
+import { HOVER_CONFIG } from './config/appConfig.js';
 
 /**
  * Patlatma durum makinesi sabitleri.
@@ -80,8 +81,47 @@ export class ExplodeController {
     /** @type {string[]} */
     this.levelStack = [this.rootId];
     this.floatTime = 0;
+    this._hoveredPartId = null;
+    /** @type {Set<string>} */
+    this._neighborPartIds = new Set();
 
     this._indexAndRegisterLevels(partsData, 0);
+  }
+
+  /**
+   * Hover edilen parça ve isabet alanı içindeki komşular için süzülme sakinleşmesini ayarlar.
+   * @param {string | null} hoveredId
+   * @param {Iterable<string>} [neighborIds=[]]
+   */
+  setHoverCalm(hoveredId, neighborIds = []) {
+    this._hoveredPartId = hoveredId || null;
+    this._neighborPartIds = new Set(neighborIds || []);
+  }
+
+  /**
+   * Ortam temas gölgesi için aktif seviyenin patlama oranı, yayılım yarıçapı ve ortalama yüksekliğini döner.
+   */
+  getExpansionMetrics() {
+    const level = this.levels.get(this.getCurrentLevelId());
+    if (!level || level.items.length === 0) {
+      return { ratio: 0, maxRadius: 2.5, avgElevation: 0 };
+    }
+    let sumP = 0;
+    let sumElev = 0;
+    let maxR = 0;
+    for (const item of level.items) {
+      sumP += item.progress;
+      const pos = item.object3D.position;
+      const r = Math.hypot(pos.x, pos.z);
+      if (r > maxR) maxR = r;
+      sumElev += Math.max(0, pos.y - item.restPosition.y);
+    }
+    const count = level.items.length;
+    return {
+      ratio: sumP / count,
+      maxRadius: Math.max(1.2, maxR),
+      avgElevation: sumElev / count
+    };
   }
 
   _indexAndRegisterLevels(node, depth) {
@@ -116,6 +156,20 @@ export class ExplodeController {
           collapseOrder = index;
         }
 
+        const baseBobAmp = depth === 0 ? 0.12 : 0.06;
+        const localBox = new THREE.Box3().setFromObject(object3D);
+        let maxBobAmp = baseBobAmp;
+        if (!localBox.isEmpty()) {
+          const size = localBox.getSize(new THREE.Vector3());
+          const diag = size.length();
+          if (diag > 0.001) {
+            maxBobAmp = Math.max(
+              HOVER_CONFIG.minBobAmpFloor,
+              Math.min(baseBobAmp, diag * HOVER_CONFIG.maxBobRatioOfPartSize)
+            );
+          }
+        }
+
         items.push({
           id: child.id,
           object3D,
@@ -129,7 +183,9 @@ export class ExplodeController {
           progress: 0,
           animStartProgress: 0,
           phase: index * 1.17 + depth * 2.3,
-          bobDamp: 1
+          bobDamp: 1,
+          hoverCalmScale: 1,
+          maxBobAmp
         });
       }
 
@@ -440,10 +496,20 @@ export class ExplodeController {
       }
 
       // Pozisyon ve sinüsoidal havada süzülme uygulaması
+      const calmTau = Math.max(0.01, HOVER_CONFIG.bobCalmDurationMs / 3000);
+      const calmLerp = 1 - Math.exp(-dt / calmTau);
       for (const item of level.items) {
         const isFocused = this.levelStack.length > 1 && this.levelStack.includes(item.id);
         const targetBobDamp = isFocused ? 0 : 1;
         item.bobDamp += (targetBobDamp - item.bobDamp) * bobLerp;
+
+        let targetCalm = 1;
+        if (this._hoveredPartId === item.id) {
+          targetCalm = HOVER_CONFIG.hoverBobScale;
+        } else if (this._neighborPartIds.has(item.id)) {
+          targetCalm = HOVER_CONFIG.neighborBobScale;
+        }
+        item.hoverCalmScale += (targetCalm - item.hoverCalmScale) * calmLerp;
 
         const p = item.progress;
         if (level.state === ExplodeState.COLLAPSED && p <= 0.0001) {
@@ -452,8 +518,9 @@ export class ExplodeController {
           continue;
         }
 
-        const floatWeight = p * p * item.bobDamp;
-        const bobY = Math.sin(this.floatTime * 1.55 + item.phase) * level.bobAmp * floatWeight;
+        const floatWeight = p * p * item.bobDamp * item.hoverCalmScale;
+        const bobAmp = item.maxBobAmp ?? level.bobAmp;
+        const bobY = Math.sin(this.floatTime * 1.55 + item.phase) * bobAmp * floatWeight;
         const rotX = Math.sin(this.floatTime * 0.9 + item.phase) * 0.045 * floatWeight;
         const rotZ = Math.cos(this.floatTime * 0.8 + item.phase * 1.3) * 0.038 * floatWeight;
 

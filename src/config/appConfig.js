@@ -35,6 +35,92 @@ export const APP_CONFIG = {
 };
 
 /**
+ * Küçük parça hover kararlılığı, histerezis ve etiket yumuşatma eşikleri.
+ * Mouse, el takibi ve WebXR girdilerinin tamamı bu ortak değerleri kullanır.
+ */
+export const HOVER_CONFIG = {
+  // Minimum isabet yakalama yarıçapları
+  mouseMinRadiusPx: 30,
+  handMinRadiusPx: 40,
+  xrMinAngleDeg: 2.5,
+
+  // Histerezis: bırakma yarıçapı = R * 1.6, bırakma gecikmesi = 350 ms
+  releaseRadiusMultiplier: 1.6,
+  releaseDelayMs: 350,
+
+  // Yeni aday geçiş koşulu: mevcut hedeften en az %25 daha yakın ve 120 ms stabil
+  switchCloserRatio: 0.75,
+  switchHoldMs: 120,
+
+  // Bu oranı aşan parçalar büyük kabul edilir ve klasik raycast davranışı korunur
+  largePartRadiusMultiplier: 1.15,
+
+  // Hover sakinleşmesi (bob genliği): hedef %5, komşular %60, ~200 ms yumuşak geçiş
+  hoverBobScale: 0.05,
+  neighborBobScale: 0.6,
+  bobCalmDurationMs: 200,
+
+  // Çok küçük parçalarda süzülme genliği üst sınırı (parça yerel diyagonaline göre)
+  maxBobRatioOfPartSize: 0.14,
+  minBobAmpFloor: 0.015,
+
+  // Bilgi kartı bağlantı noktası düşük geçiren filtre, kaybolma ve ekran kenar boşluğu
+  labelAnchorSmoothHz: 10,
+  labelFadeOutMs: 250,
+  labelViewportMarginPx: 14
+};
+
+/**
+ * Ortam derinliği yapılandırması (kırık beyaz #F2F0EB paleti korunur).
+ * Varyantlar: ?env=a (zemin+temas+gradyan), ?env=b (a+toz, varsayılan), ?env=c (b+silik halkalar)
+ */
+export const ENV_CONFIG = {
+  bgColorHex: '#F2F0EB',
+  zenithColorHex: '#E3E5E7',
+  defaultVariant: 'b',
+
+  // Ufuksuz zemin + aynı renkte mesafe sisi
+  desktopFogNear: 18,
+  desktopFogFar: 62,
+  xrFogNear: 6,
+  xrFogFar: 22,
+
+  // Toz zerrecikleri (düşük kalitede yarıya iner)
+  dustCountFull: 150,
+  dustCountLow: 75,
+  dustDesktopMinM: 1,
+  dustDesktopMaxM: 30,
+  dustXrMinM: 1,
+  dustXrMaxM: 15,
+
+  // Masaüstü hafif fare parallax'ı (XR'da kapalı)
+  parallaxMaxDeg: 1.5,
+  parallaxSmoothHz: 5,
+
+  // Varyant C silik zemin halkaları (en fazla <= 0.06)
+  ringMaxOpacity: 0.055,
+
+  // Gradyan banding önleme gürültüsü
+  ditherStrength: 1.5 / 255
+};
+
+/**
+ * URL sorgu dizgesinden `?env=a|b|c` varyantını okur (varsayılan: 'b').
+ */
+export function parseEnvVariant(
+  search = typeof window !== 'undefined' ? window.location.search : ''
+) {
+  try {
+    const params = new URLSearchParams(search || '');
+    const raw = (params.get('env') || '').trim().toLowerCase();
+    if (raw === 'a' || raw === 'b' || raw === 'c') return raw;
+  } catch {
+    // Varsayılana düş
+  }
+  return ENV_CONFIG.defaultVariant;
+}
+
+/**
  * URL sorgusunda `?debug=1` olup olmadığını kontrol eder.
  * Varsayılan olarak geliştirici/debug panelleri ve kısayolları (D, T, P, K, R) kapalıdır.
  */

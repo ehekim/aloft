@@ -15,8 +15,14 @@ import { createScene, loadESP32Model } from './scene.js';
 import { ExplodeController } from './explode.js';
 import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
+import { HoverStabilizer, HoverDebugOverlay } from './hover/hoverStabilizer.js';
 import { emitSound } from './audio/events.js';
-import { APP_CONFIG, isDebugEnabled, parseBenchmarkUrlParams } from './config/appConfig.js';
+import {
+  APP_CONFIG,
+  HOVER_CONFIG,
+  isDebugEnabled,
+  parseBenchmarkUrlParams
+} from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
 import { createAudioController } from './app/audioController.js';
 
@@ -68,6 +74,8 @@ async function init() {
   hud.setSplashProgress(85);
 
   const labels = new LabelManager(container, sceneCtx.scene);
+  const hoverStabilizer = new HoverStabilizer(HOVER_CONFIG);
+  const hoverDebugOverlay = debugEnabled ? new HoverDebugOverlay(container) : null;
   const { btnExplode, btnCollapse, btnBack, btnZoomIn, btnZoomOut, btnInputMode } = hud.elements;
 
   const _zoomOffset = new THREE.Vector3();
@@ -142,8 +150,11 @@ async function init() {
     },
     onLevelChange: () => {
       lastHoveredId = null;
+      hoverStabilizer.reset();
+      hoverDebugOverlay?.clear();
+      explodeController.setHoverCalm(null, []);
       refreshActivePartIds();
-      labels.hide();
+      labels.hide({ immediate: true });
       sceneCtx.setHoveredPart(null);
       refreshHUD();
     }
@@ -158,7 +169,7 @@ async function init() {
   const pointerVec = new THREE.Vector2();
   const allPartIds = explodeController.getAllPartIds();
 
-  function resolveRaycastPart(pointer, mode = 'hover') {
+  function resolveRaycastHit(pointer, mode = 'hover') {
     rootGroup.updateMatrixWorld(true);
     sceneCtx.camera.updateMatrixWorld();
 
@@ -170,7 +181,7 @@ async function init() {
     }
 
     const intersects = raycaster.intersectObjects([rootGroup], true);
-    if (intersects.length === 0) return null;
+    if (intersects.length === 0) return { id: null, depth: Infinity };
 
     const currentLevelId = explodeController.getCurrentLevelId();
     const isSubLevel = explodeController.getLevelStack().length > 1;
@@ -178,12 +189,16 @@ async function init() {
     let cur = intersects[0].object;
     while (cur) {
       if (cur.name && allPartIds.has(cur.name)) {
-        if (activePartIdSet.has(cur.name)) return cur.name;
-        if (mode === 'select' && isSubLevel && cur.name === currentLevelId) return currentLevelId;
+        if (activePartIdSet.has(cur.name)) {
+          return { id: cur.name, depth: intersects[0].distance };
+        }
+        if (mode === 'select' && isSubLevel && cur.name === currentLevelId) {
+          return { id: currentLevelId, depth: intersects[0].distance };
+        }
       }
       cur = cur.parent;
     }
-    return null;
+    return { id: null, depth: Infinity };
   }
 
   let inputMode = 'mouse';
@@ -213,7 +228,10 @@ async function init() {
       }
     };
     adapter.onSelect = (pointer) => {
-      const hitId = resolveRaycastPart(pointer, 'select');
+      const hitId =
+        lastHoveredId && activePartIdSet.has(lastHoveredId)
+          ? lastHoveredId
+          : resolveRaycastHit(pointer, 'select').id;
       if ((inputMode === 'hand' || inputMode === 'xr') && hitId === null) {
         if ((inputMode === 'xr' || emptyPinchBackEnabled) && explodeController.exitSubLevel()) {
           emitSound('back');
@@ -246,8 +264,11 @@ async function init() {
 
   const clearHoverState = () => {
     lastHoveredId = null;
+    hoverStabilizer.reset();
+    hoverDebugOverlay?.clear();
+    explodeController.setHoverCalm(null, []);
     sceneCtx.setHoveredPart(null);
-    labels.hide();
+    labels.hide({ immediate: true });
     sceneCtx.renderer.domElement.style.cursor = 'grab';
   };
 
@@ -576,6 +597,7 @@ async function init() {
     const height = container.clientHeight || window.innerHeight;
     sceneCtx.resize(width, height);
     labels.resize(width, height);
+    hoverDebugOverlay?.resize(width, height);
   };
   window.addEventListener('resize', handleResize);
   const resizeObserver = new ResizeObserver(handleResize);
@@ -620,17 +642,70 @@ async function init() {
       activeInput.update(dt, xrFrame);
     }
 
-    let hoveredId;
+    let hoveredId = null;
+    let hoverNeighbors = [];
     if (!activeInput || activeInput.isOverUI || activeInput.isDragging) {
-      hoveredId = null;
+      hoverStabilizer.reset();
+      hoverDebugOverlay?.clear();
     } else if (activeInput.isXR) {
       const xrRay = activeInput.getActiveRay?.();
-      hoveredId = xrRay ? resolveRaycastPart(xrRay, 'hover') : null;
+      if (xrRay) {
+        const hit = resolveRaycastHit(xrRay, 'hover');
+        const candidates = hoverStabilizer.projectXRCandidates(activePartIdSet, partNodes, xrRay);
+        const hRes = hoverStabilizer.update({
+          mode: 'xr',
+          pointerActive: true,
+          candidates,
+          raycastHitId: hit.id,
+          raycastHitDepth: hit.depth,
+          nowMs: frameNowMs
+        });
+        hoveredId = hRes.hoveredId;
+        hoverNeighbors = hRes.neighborIds;
+      } else {
+        const hRes = hoverStabilizer.update({
+          mode: 'xr',
+          pointerActive: false,
+          candidates: [],
+          raycastHitId: null,
+          nowMs: frameNowMs
+        });
+        hoveredId = hRes.hoveredId;
+        hoverNeighbors = hRes.neighborIds;
+      }
+      hoverDebugOverlay?.clear();
     } else {
-      hoveredId = activeInput.isPointerActive
-        ? resolveRaycastPart(activeInput.pointer, 'hover')
-        : null;
+      const mode = inputMode === 'hand' ? 'hand' : 'mouse';
+      const ptrActive = Boolean(activeInput.isPointerActive);
+      const hit = ptrActive
+        ? resolveRaycastHit(activeInput.pointer, 'hover')
+        : { id: null, depth: Infinity };
+      const vw = container.clientWidth || window.innerWidth;
+      const vh = container.clientHeight || window.innerHeight;
+      const candidates = ptrActive
+        ? hoverStabilizer.projectScreenCandidates(
+            activePartIdSet,
+            partNodes,
+            sceneCtx.camera,
+            activeInput.pointer,
+            vw,
+            vh
+          )
+        : [];
+      const hRes = hoverStabilizer.update({
+        mode,
+        pointerActive: ptrActive,
+        candidates,
+        raycastHitId: hit.id,
+        raycastHitDepth: hit.depth,
+        nowMs: frameNowMs
+      });
+      hoveredId = hRes.hoveredId;
+      hoverNeighbors = hRes.neighborIds;
+      hoverDebugOverlay?.draw(hRes, ptrActive ? activeInput.pointer : null, ptrActive);
     }
+
+    explodeController.setHoverCalm(hoveredId, hoverNeighbors);
 
     if (hoveredId !== lastHoveredId) {
       lastHoveredId = hoveredId;
@@ -673,7 +748,7 @@ async function init() {
     sceneCtx.render();
     const renderMs = isBench ? performance.now() - rT0 : 0;
 
-    labels.update(sceneCtx.camera);
+    labels.update(sceneCtx.camera, dt);
 
     if (isBench) {
       perfBenchmark.recordFrame(frameWallDtMs, renderMs, audioMs);
@@ -722,6 +797,7 @@ async function init() {
     audio.dispose();
     hud.dispose();
     activeInput?.dispose?.();
+    hoverDebugOverlay?.dispose();
     labels.dispose();
     sceneCtx.dispose();
   });

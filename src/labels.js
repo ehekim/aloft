@@ -1,5 +1,6 @@
 import * as THREE from 'three';
 import { CSS2DRenderer, CSS2DObject } from 'three/examples/jsm/renderers/CSS2DRenderer.js';
+import { HOVER_CONFIG } from './config/appConfig.js';
 
 // VR world-space etiket boyutları (referans 0.70 m mesafede ~2.2 cm başlık yüksekliği)
 const VR_REF_DIST_M = 0.7;
@@ -81,6 +82,7 @@ export class LabelManager {
 
     const cardEl = document.createElement('div');
     cardEl.className = 'part-label-card';
+    this.cardEl = cardEl;
 
     this.titleEl = document.createElement('div');
     this.titleEl.className = 'part-label-title';
@@ -102,6 +104,13 @@ export class LabelManager {
 
     this.activeObject = null;
     this.xrMode = false;
+    this._hiding = false;
+    this._hideTimer = null;
+    this._vrOpacity = 0;
+    this._viewportWidth = width;
+    this._viewportHeight = height;
+    this._smoothAnchor = new THREE.Vector3();
+    this._hasSmoothAnchor = false;
     this._box = new THREE.Box3();
     this._center = new THREE.Vector3();
     this._anchor = new THREE.Vector3();
@@ -299,6 +308,15 @@ export class LabelManager {
       return;
     }
 
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
+    this._hiding = false;
+    if (this.activeObject !== targetObject) {
+      this._hasSmoothAnchor = false;
+    }
+
     this.activeObject = targetObject;
     this.titleEl.textContent = partData.ad;
     this.descEl.textContent = partData.aciklama;
@@ -306,6 +324,9 @@ export class LabelManager {
 
     if (this.xrMode) {
       this._drawVRCard(partData, hasChildren);
+      this._vrOpacity = 1;
+      this._vrSprite.material.opacity = 1;
+      this._vrLine.material.opacity = 0.65;
       this.vrGroup.visible = true;
       this.cssObject.visible = false;
     } else {
@@ -316,19 +337,67 @@ export class LabelManager {
   }
 
   /**
-   * Bilgi kartını yumuşakça gizler.
+   * Bilgi kartını 250 ms yumuşak solmayla gizler.
+   * @param {{ immediate?: boolean }} [opts]
    */
-  hide() {
-    this.activeObject = null;
+  hide({ immediate = false } = {}) {
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
+
+    if (immediate) {
+      this.activeObject = null;
+      this._hiding = false;
+      this._hasSmoothAnchor = false;
+      this._vrOpacity = 0;
+      this.rootEl.dataset.visible = 'false';
+      this.cssObject.visible = false;
+      this.vrGroup.visible = false;
+      return;
+    }
+
+    if (!this.activeObject) return;
+    this._hiding = true;
     this.rootEl.dataset.visible = 'false';
-    this.vrGroup.visible = false;
+
+    if (!this.xrMode) {
+      const fadeMs = Number(HOVER_CONFIG.labelFadeOutMs ?? 250);
+      this._hideTimer = setTimeout(() => {
+        this._hideTimer = null;
+        if (this._hiding) {
+          this.activeObject = null;
+          this._hasSmoothAnchor = false;
+          this.cssObject.visible = false;
+          this._hiding = false;
+        }
+      }, fadeMs);
+    }
   }
 
   /**
-   * Her karede bağlantı noktasını günceller. XR modunda CSS2DRenderer atlanır.
+   * Her karede düşük geçiren filtreli bağlantı noktasını günceller.
+   * Ekran kenarına taşmayı önler; XR modunda CSS2DRenderer atlanır.
    * @param {THREE.Camera} camera
+   * @param {number} [dt=1/60]
    */
-  update(camera) {
+  update(camera, dt = 1 / 60) {
+    const safeDt = Math.min(Math.max(dt, 0), 0.05);
+
+    if (this.xrMode && this._hiding) {
+      const fadeSec = Math.max(0.05, Number(HOVER_CONFIG.labelFadeOutMs ?? 250) / 1000);
+      this._vrOpacity = Math.max(0, this._vrOpacity - safeDt / fadeSec);
+      this._vrSprite.material.opacity = this._vrOpacity;
+      this._vrLine.material.opacity = 0.65 * this._vrOpacity;
+      if (this._vrOpacity <= 0.001) {
+        this.vrGroup.visible = false;
+        this.activeObject = null;
+        this._hasSmoothAnchor = false;
+        this._hiding = false;
+        return;
+      }
+    }
+
     if (this.activeObject) {
       this.activeObject.updateWorldMatrix(true, true);
       this._box.setFromObject(this.activeObject);
@@ -337,21 +406,30 @@ export class LabelManager {
         this._box.getCenter(this._center);
         this._anchor.set(this._center.x, this._box.max.y, this._center.z);
 
+        // Bağlantı noktasını düşük geçiren filtreyle sabitle
+        if (!this._hasSmoothAnchor) {
+          this._smoothAnchor.copy(this._anchor);
+          this._hasSmoothAnchor = true;
+        } else {
+          const alpha = 1 - Math.exp(-Number(HOVER_CONFIG.labelAnchorSmoothHz ?? 10) * safeDt);
+          this._smoothAnchor.lerp(this._anchor, alpha);
+        }
+
         if (this.xrMode) {
           camera.getWorldPosition(this._camWorldPos);
-          const dist = this._camWorldPos.distanceTo(this._anchor);
+          const dist = this._camWorldPos.distanceTo(this._smoothAnchor);
           const metrics = computeVRLabelMetrics(dist);
 
           this._cardPos.set(
-            this._anchor.x,
-            this._anchor.y + 0.08 * metrics.scale + metrics.cardHeightM * 0.5,
-            this._anchor.z
+            this._smoothAnchor.x,
+            this._smoothAnchor.y + 0.08 * metrics.scale + metrics.cardHeightM * 0.5,
+            this._smoothAnchor.z
           );
           this._vrSprite.position.copy(this._cardPos);
           this._vrSprite.scale.set(metrics.cardWidthM, metrics.cardHeightM, 1);
 
           const posAttr = this._vrLine.geometry.getAttribute('position');
-          posAttr.setXYZ(0, this._anchor.x, this._anchor.y, this._anchor.z);
+          posAttr.setXYZ(0, this._smoothAnchor.x, this._smoothAnchor.y, this._smoothAnchor.z);
           posAttr.setXYZ(
             1,
             this._cardPos.x,
@@ -363,11 +441,44 @@ export class LabelManager {
           return;
         }
 
-        this.cssObject.position.copy(this._anchor);
+        this.cssObject.position.copy(this._smoothAnchor);
 
-        // Ekranın sağ kenarına yakınsa kartı sola çevir
-        this._ndc.copy(this._anchor).project(camera);
-        this.rootEl.classList.toggle('flip-left', this._ndc.x > 0.32);
+        // Ekranın sağ kenarına yakınsa kartı sola çevir ve kenara taşmayı engelle
+        this._ndc.copy(this._smoothAnchor).project(camera);
+        const flipLeft = this._ndc.x > 0.32;
+        this.rootEl.classList.toggle('flip-left', flipLeft);
+
+        const vw = this._viewportWidth || window.innerWidth;
+        const vh = this._viewportHeight || window.innerHeight;
+        const margin = Number(HOVER_CONFIG.labelViewportMarginPx ?? 14);
+        const sx = (this._ndc.x * 0.5 + 0.5) * vw;
+        const sy = (-this._ndc.y * 0.5 + 0.5) * vh;
+        const cardW = this.cardEl?.offsetWidth || 240;
+        const cardH = this.cardEl?.offsetHeight || 88;
+        const offsetX = 82;
+        const offsetY = 26;
+
+        let shiftX = 0;
+        if (!flipLeft) {
+          const rightEdge = sx + offsetX + cardW;
+          const leftEdge = sx + offsetX;
+          if (rightEdge > vw - margin) shiftX = vw - margin - rightEdge;
+          else if (leftEdge < margin) shiftX = margin - leftEdge;
+        } else {
+          const leftEdge = sx - offsetX - cardW;
+          const rightEdge = sx - offsetX;
+          if (leftEdge < margin) shiftX = -(margin - leftEdge);
+          else if (rightEdge > vw - margin) shiftX = rightEdge - (vw - margin);
+        }
+
+        let shiftY = 0;
+        const topEdge = sy - offsetY - cardH;
+        const bottomEdge = sy - offsetY;
+        if (topEdge < margin) shiftY = -(margin - topEdge);
+        else if (bottomEdge > vh - margin) shiftY = bottomEdge - (vh - margin);
+
+        this.rootEl.style.setProperty('--card-shift-x', `${Math.round(shiftX)}px`);
+        this.rootEl.style.setProperty('--card-shift-y', `${Math.round(shiftY)}px`);
       }
     }
 
@@ -378,10 +489,16 @@ export class LabelManager {
 
   resize(width, height) {
     if (width <= 0 || height <= 0) return;
+    this._viewportWidth = width;
+    this._viewportHeight = height;
     this.labelRenderer.setSize(width, height);
   }
 
   dispose() {
+    if (this._hideTimer) {
+      clearTimeout(this._hideTimer);
+      this._hideTimer = null;
+    }
     this.clearAllXRLabels();
     this.scene.remove(this.vrBulkGroup);
     this.scene.remove(this.cssObject);

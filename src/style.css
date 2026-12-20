@@ -1422,7 +1422,7 @@ body,
   height: 0;
   pointer-events: none;
   opacity: 0;
-  transition: opacity 0.22s ease;
+  transition: opacity 0.25s ease;
 }
 
 .part-label[data-visible='true'] {
@@ -1461,6 +1461,8 @@ body,
   position: absolute;
   left: 82px;
   bottom: 26px;
+  margin-left: var(--card-shift-x, 0px);
+  margin-bottom: var(--card-shift-y, 0px);
   width: 240px;
   padding: 10px 13px;
   border-radius: 10px;
@@ -1514,6 +1516,8 @@ body,
 .part-label.flip-left .part-label-card {
   left: auto;
   right: 82px;
+  margin-left: 0;
+  margin-right: var(--card-shift-x, 0px);
 }
 
 @keyframes cardFloat {
