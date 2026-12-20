@@ -310,6 +310,9 @@ async function main() {
   modelRoot.position.set(0, 1.15, -0.7);
 
   const xrInput = new XRHandInput(fakeRenderer, scene, { modelRoot, baseScale });
+  assert.equal(XR_HAND_CONFIG.selectionMode, 'native', 'Varsayılan seçim modu native olmalı');
+  assert.equal(XR_HAND_CONFIG.rayMode, 'targetRay', 'Varsayılan ışın modu targetRay olmalı');
+  assert.equal(XR_HAND_CONFIG.gestureCooldownMs, 400, 'Jest cooldown 400 ms olmalı');
   assert.ok(
     xrInput._ctrlFactory.path === './vendor/webxr-input-profiles' ||
       String(xrInput._ctrlFactory.path).endsWith('/vendor/webxr-input-profiles'),
@@ -446,6 +449,47 @@ async function main() {
   });
   xrInput.update(0.014);
   assert.equal(collapseCount, 1, 'İki el açık avuç birleştirme onCollapse tetiklemeli');
+
+  // Hover ışın vurgusu (Aloft estetiği)
+  const baseRayOpacity = xrInput._handRayLine.material.opacity;
+  xrInput.setHoverActive(true);
+  assert.ok(
+    xrInput._handRayLine.material.opacity > baseRayOpacity,
+    'Hover sırasında hedef ışını belirginleşmeli'
+  );
+  xrInput.setHoverActive(false);
+  assert.equal(xrInput._handRayLine.material.opacity, baseRayOpacity);
+
+  // Yerel (native) selectstart/selectend + targetRaySpace seçimi ve ölçek sonrası 400 ms cooldown
+  const nativeSelectBefore = selectCount;
+  fakeCtrls[1].position.set(0.15, 1.2, -0.3);
+  fakeCtrls[1].updateWorldMatrix(true, false);
+  fakeCtrls[1].dispatchEvent({ type: 'connected', data: { hand: {} } });
+  fakeCtrls[1].dispatchEvent({ type: 'selectstart' });
+  xrInput.update(0.014);
+  assert.equal(xrInput._activeRay.origin.x, 0.15, 'Bağlıyken targetRaySpace ışını kullanılmalı');
+  fakeCtrls[1].dispatchEvent({ type: 'selectend' });
+  xrInput.update(0.014);
+  assert.equal(selectCount, nativeSelectBefore + 1, 'Yerel selectstart/selectend onSelect tetiklemeli');
+
+  // İki el ölçeklemeden çıkışta 400 ms cooldown: açık avuç uzaklaştırma yanlış patlatma yapmamalı
+  fakeCtrls[0].dispatchEvent({ type: 'connected', data: { hand: {} } });
+  fakeCtrls[0].dispatchEvent({ type: 'selectstart' });
+  fakeCtrls[1].dispatchEvent({ type: 'selectstart' });
+  xrInput.update(0.014);
+  fakeCtrls[0].dispatchEvent({ type: 'selectend' });
+  fakeCtrls[1].dispatchEvent({ type: 'selectend' });
+  xrInput.update(0.014);
+  const expBeforeCooldown = explodeCount;
+  fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  xrInput.update(0.014);
+  fakeHands[0].joints = makeJoints({ wrist: [-0.35, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[1].joints = makeJoints({ wrist: [0.35, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  xrInput.update(0.014);
+  assert.equal(explodeCount, expBeforeCooldown, 'Ölçekleme sonrası 400 ms cooldown patlatmayı engellemeli');
+  fakeCtrls[0].dispatchEvent({ type: 'disconnected' });
+  fakeCtrls[1].dispatchEvent({ type: 'disconnected' });
 
   xrInput.dispose();
 

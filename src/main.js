@@ -691,6 +691,7 @@ async function init() {
           hud.updatePartLessonLink(null);
         }
         if (activeInput?.isXR) {
+          activeInput.setHoverActive?.(true);
           activeInput.pulseHaptic?.(0.22, 22);
         } else {
           sceneCtx.renderer.domElement.style.cursor = hasChildren ? 'pointer' : 'default';
@@ -699,7 +700,9 @@ async function init() {
         sceneCtx.setHoveredPart(null);
         labels.hide();
         hud.updatePartLessonLink(null);
-        if (!activeInput?.isXR) {
+        if (activeInput?.isXR) {
+          activeInput.setHoverActive?.(false);
+        } else {
           sceneCtx.renderer.domElement.style.cursor = 'grab';
         }
       }
