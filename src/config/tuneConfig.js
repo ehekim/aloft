@@ -235,10 +235,8 @@ export function formatActiveTuneSummary(values = TUNE_DEFAULTS, activeOverrides 
  */
 export function buildTuneUrl(
   values = TUNE_DEFAULTS,
-  baseHref = typeof window !== 'undefined' ? window.location.href : 'http://localhost:5190/'
+  baseHref = typeof window !== 'undefined' ? window.location.href : ''
 ) {
-  const url = new URL(baseHref);
-  url.hash = '';
   const params = new URLSearchParams();
   params.set('tune', '1');
 
@@ -261,6 +259,11 @@ export function buildTuneUrl(
     }
   }
 
+  if (!baseHref) {
+    return `?${params.toString()}`;
+  }
+  const url = new URL(baseHref);
+  url.hash = '';
   url.search = params.toString();
   return url.toString();
 }
