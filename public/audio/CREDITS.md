@@ -1,4 +1,4 @@
-# Ses Kredileri / Audio Credits
+# Aloft — Ses Kredileri / Audio Credits
 
 Bu projedeki arka plan ambient müzik dosyası lisans ve repo boyutu nedeniyle Git deposuna dahil edilmemiştir.
 

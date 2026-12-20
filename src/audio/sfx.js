@@ -1,5 +1,5 @@
 /**
- * Anatome — Prosedürel mekanik ses efektleri (Web Audio API).
+ * Aloft — Prosedürel mekanik ses efektleri (Web Audio API).
  *
  * Karakter: temiz, kısa, yumuşak ve hissedilen mekanik doku
  * (sessiz anahtar, MagSafe oturması, hassas işlenmiş metal, TE düğmeleri).

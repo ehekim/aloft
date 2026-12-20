@@ -1,5 +1,5 @@
 /**
- * Anatome — IWER (Immersive Web Emulation Runtime) Masaüstü WebXR Testi
+ * Aloft — IWER (Immersive Web Emulation Runtime) Masaüstü WebXR Testi
  *
  * Gerçek bir Meta Quest 3 olmadan:
  *  1) Sahte Quest 3 WebXR oturumunun açıldığını (`immersive-vr`, `hand-tracking`)

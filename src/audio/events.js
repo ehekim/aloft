@@ -1,5 +1,5 @@
 /**
- * Anatome — Ses olay veri yolu (EventTarget tabanlı).
+ * Aloft — Ses olay veri yolu (EventTarget tabanlı).
  *
  * Sahne, patlatma ve girdi modülleri ses motorunu doğrudan import etmek yerine
  * bu hafif olay veri yolu üzerinden olay yayınlar.

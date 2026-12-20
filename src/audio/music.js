@@ -1,5 +1,5 @@
 /**
- * Anatome — Streaming tabanlı ambient müzik kontrolcüsü.
+ * Aloft — Streaming tabanlı ambient müzik kontrolcüsü.
  *
  * ÖNEMLİ: 1 saatlik (~57 MB) Ogg Vorbis dosyası ASLA decodeAudioData ile
  * belleğe yüklenmez. HTMLAudioElement + MediaElementAudioSourceNode ile
@@ -54,7 +54,7 @@ export class AmbientMusic {
     el.addEventListener('error', () => {
       if (!this._hasError) {
         this._hasError = true;
-        console.warn('[Anatome Audio] Müzik dosyası yüklenemedi:', url);
+        console.warn('[Aloft Audio] Müzik dosyası yüklenemedi:', url);
       }
     });
 
@@ -78,7 +78,7 @@ export class AmbientMusic {
     try {
       this.mediaSource = ctx.createMediaElementSource(el);
     } catch (err) {
-      console.warn('[Anatome Audio] MediaElementAudioSourceNode oluşturulamadı:', err);
+      console.warn('[Aloft Audio] MediaElementAudioSourceNode oluşturulamadı:', err);
       return false;
     }
 

@@ -1,5 +1,5 @@
 /**
- * Anatome — Yerleşik 20 Saniyelik Performans Testi (P tuşu)
+ * Aloft — Yerleşik 20 Saniyelik Performans Testi (P tuşu)
  *
  * Sırayla 7 konfigürasyonu (~2.85 sn/adım, ilk 350 ms ısınma hariç) dener:
  *  (a)  El kapalı · tüm efektler açık

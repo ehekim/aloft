@@ -1,5 +1,5 @@
 /**
- * Anatome — WebXR (Meta Quest 3 El Takibi + Kontrolcü) Girdi Adaptörü
+ * Aloft — WebXR (Meta Quest 3 El Takibi + Kontrolcü) Girdi Adaptörü
  *
  * Mevcut MouseInput / HandInput arayüzünü birebir uygular:
  * { pointer: {x, y}, isPointerActive, isDragging, isOverUI, isXR: true,

@@ -1,4 +1,4 @@
-# Anatome — İnteraktif ESP32 DevKit Exploded-View
+# Aloft — ESP32 exploded view
 
 Three.js + Vite tabanlı, fare, kamera el takibi (MediaPipe) ve **WebXR (Meta Quest 3 el takibi)** destekli ESP32 DevKit patlatma (exploded-view) uygulaması.
 

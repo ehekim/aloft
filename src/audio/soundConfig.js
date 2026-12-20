@@ -1,11 +1,12 @@
 /**
- * Anatome — Ses sistemi yapılandırması ve malzeme profilleri.
+ * Aloft — Ses sistemi yapılandırması ve malzeme profilleri.
  *
  * Tüm eşikler, filtre aralıkları, reverb/ducking parametreleri ve efekt ayarları
  * tek yerde toplanır. localStorage üzerinde güvenli (try/catch) saklanır.
  */
 
-export const STORAGE_KEY = 'anatome.soundConfig.v1';
+export const STORAGE_KEY = 'aloft.soundConfig.v1';
+export const LEGACY_STORAGE_KEY = 'anatome.soundConfig.v1';
 
 export const ATTRIBUTION_TEXT = '[PARÇA ADI] — [SANATÇI] — [LİNK] — [LİSANS ADI]';
 
@@ -275,10 +276,19 @@ export function loadSoundConfig() {
   const cfg = createDefaultSoundConfig();
   try {
     if (typeof localStorage !== 'undefined') {
-      const raw = localStorage.getItem(STORAGE_KEY);
+      let raw = localStorage.getItem(STORAGE_KEY);
+      let migratedFromLegacy = false;
+      if (!raw) {
+        raw = localStorage.getItem(LEGACY_STORAGE_KEY);
+        migratedFromLegacy = Boolean(raw);
+      }
       if (raw) {
         const parsed = JSON.parse(raw);
         deepMerge(cfg, parsed);
+        if (migratedFromLegacy) {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
+          localStorage.removeItem(LEGACY_STORAGE_KEY);
+        }
       }
     }
   } catch {
@@ -303,6 +313,7 @@ export function resetSoundConfig() {
   try {
     if (typeof localStorage !== 'undefined') {
       localStorage.removeItem(STORAGE_KEY);
+      localStorage.removeItem(LEGACY_STORAGE_KEY);
     }
   } catch {
     // Yok say

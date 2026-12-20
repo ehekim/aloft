@@ -1,5 +1,5 @@
 /**
- * Anatome — Merkezi Web Audio motoru.
+ * Aloft — Merkezi Web Audio motoru.
  *
  * Tek AudioContext üzerinde:
  *  - masterGain -> DynamicsCompressorNode (yumuşak limiter) -> AnalyserNode -> destination

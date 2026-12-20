@@ -185,7 +185,8 @@ function fingerOpenScore3D(lm, mcpIdx, pipIdx, tipIdx, cfg) {
   };
 }
 
-const PINCH_CALIB_STORAGE_KEY = 'anatome.pinchCalibration.v1';
+const PINCH_CALIB_STORAGE_KEY = 'aloft.pinchCalibration.v1';
+const LEGACY_PINCH_CALIB_STORAGE_KEY = 'anatome.pinchCalibration.v1';
 
 /**
  * 2D normalize ve 3B dünya koordinatlı pinch mesafelerini hibrit olarak birleştirir.
@@ -269,7 +270,12 @@ export function computeCalibratedPinchThresholds(
 export function loadPinchCalibration() {
   try {
     if (typeof localStorage === 'undefined') return null;
-    const raw = localStorage.getItem(PINCH_CALIB_STORAGE_KEY);
+    let raw = localStorage.getItem(PINCH_CALIB_STORAGE_KEY);
+    let migratedFromLegacy = false;
+    if (!raw) {
+      raw = localStorage.getItem(LEGACY_PINCH_CALIB_STORAGE_KEY);
+      migratedFromLegacy = Boolean(raw);
+    }
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     if (
@@ -278,6 +284,10 @@ export function loadPinchCalibration() {
       Number.isFinite(parsed.closedRatio) &&
       parsed.openRatio > parsed.closedRatio
     ) {
+      if (migratedFromLegacy) {
+        localStorage.setItem(PINCH_CALIB_STORAGE_KEY, JSON.stringify(parsed));
+        localStorage.removeItem(LEGACY_PINCH_CALIB_STORAGE_KEY);
+      }
       return parsed;
     }
   } catch {

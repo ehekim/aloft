@@ -1,5 +1,5 @@
 /**
- * Anatome — Canlı ses ayar paneli (T tuşu ile açılır/kapanır).
+ * Aloft — Canlı ses ayar paneli (T tuşu ile açılır/kapanır).
  *
  * - Her efekt için "▶ Çal" önizleme butonu ve Ses/Perde/Sönüm/Parlaklık sürgüleri
  * - Müzik filtre aralıkları, reverb boyutu/miktarı ve ducking parametreleri

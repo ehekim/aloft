@@ -11,7 +11,7 @@ $LogFile = Join-Path $ScriptDir 'launcher.log'
 $Port = 5190
 $AppUrl = "http://localhost:$Port"
 $DistIndex = Join-Path $ProjectRoot 'dist\index.html'
-$ProfileDir = Join-Path $env:LOCALAPPDATA 'Anatome\profile'
+$ProfileDir = Join-Path $env:LOCALAPPDATA 'Aloft\profile'
 
 function Write-Log {
     param([string]$Message, [string]$Level = 'INFO')
@@ -30,7 +30,7 @@ function Write-Log {
 function Show-Alert {
     param(
         [string]$Message,
-        [string]$Title = 'Anatome',
+        [string]$Title = 'Aloft',
         [string]$Icon = 'Warning'
     )
     Write-Log "Mesaj kutusu ($Icon): $Message" $Icon.ToUpper()
@@ -110,7 +110,7 @@ Write-Log "Proje klasörü: $ProjectRoot"
 # 1. npm.cmd yolunu bul ve PATH'e ekle (npm.ps1 kullanılmaz)
 $npmCmd = Find-NpmCmd
 if (-not $npmCmd) {
-    Show-Alert "Node.js / npm.cmd bulunamadı. Lütfen Node.js LTS kurun ve tekrar deneyin." 'Anatome — Hata' 'Error'
+    Show-Alert "Node.js / npm.cmd bulunamadı. Lütfen Node.js LTS kurun ve tekrar deneyin." 'Aloft — Hata' 'Error'
     exit 1
 }
 $nodeDir = Split-Path -Parent $npmCmd
@@ -120,8 +120,8 @@ if ($env:PATH -notlike "*$nodeDir*") {
 Write-Log "npm.cmd bulundu: $npmCmd"
 
 # 2. Otomatik derleme (npm.cmd run build)
-$buildOut = Join-Path $env:TEMP "anatome_build_out_$([guid]::NewGuid().ToString('N')).log"
-$buildErr = Join-Path $env:TEMP "anatome_build_err_$([guid]::NewGuid().ToString('N')).log"
+$buildOut = Join-Path $env:TEMP "aloft_build_out_$([guid]::NewGuid().ToString('N')).log"
+$buildErr = Join-Path $env:TEMP "aloft_build_err_$([guid]::NewGuid().ToString('N')).log"
 $buildExit = -1
 
 try {
@@ -151,9 +151,9 @@ try {
 
 if ($buildExit -ne 0) {
     if (Test-Path -LiteralPath $DistIndex) {
-        Show-Alert "Son derleme başarısız, eski sürüm açılıyor." 'Anatome — Uyarı' 'Warning'
+        Show-Alert "Son derleme başarısız, eski sürüm açılıyor." 'Aloft — Uyarı' 'Warning'
     } else {
-        Show-Alert "Derleme başarısız oldu ve önceki dist klasörü bulunamadı.`nAyrıntılar: $LogFile" 'Anatome — Hata' 'Error'
+        Show-Alert "Derleme başarısız oldu ve önceki dist klasörü bulunamadı.`nAyrıntılar: $LogFile" 'Aloft — Hata' 'Error'
         exit 1
     }
 }
@@ -168,15 +168,15 @@ foreach ($ownerPid in $existingPids) {
     $isOurPreview = (
         ($cmdLine -match 'vite' -and $cmdLine -match 'preview') -or
         ($cmdLine -like "*$ProjectRoot*" -and $cmdLine -match "$Port") -or
-        ($cmdLine -like '*Anatome*' -and $cmdLine -match 'preview')
+        (($cmdLine -like '*Aloft*' -or $cmdLine -like '*Anatome*') -and $cmdLine -match 'preview')
     )
 
     if ($isOurPreview) {
-        Write-Log "5190 portundaki eski Anatome preview süreci kapatılıyor: PID=$ownerPid" 'WARN'
+        Write-Log "5190 portundaki eski Aloft preview süreci kapatılıyor: PID=$ownerPid" 'WARN'
         Stop-ProcessTree -ProcessId $ownerPid -Reason 'eski preview sunucusu'
         Start-Sleep -Milliseconds 600
     } else {
-        Show-Alert "Port $Port başka bir uygulama tarafından kullanılıyor ($procName, PID: $ownerPid).`nLütfen o uygulamayı kapatıp tekrar deneyin." 'Anatome — Port Dolu' 'Error'
+        Show-Alert "Port $Port başka bir uygulama tarafından kullanılıyor ($procName, PID: $ownerPid).`nLütfen o uygulamayı kapatıp tekrar deneyin." 'Aloft — Port Dolu' 'Error'
         exit 1
     }
 }
@@ -247,7 +247,7 @@ try {
         Write-Log "Uygulama penceresi kapandı."
     }
 } catch {
-    Show-Alert "$($_.Exception.Message)`nAyrıntılar: $LogFile" 'Anatome — Hata' 'Error'
+    Show-Alert "$($_.Exception.Message)`nAyrıntılar: $LogFile" 'Aloft — Hata' 'Error'
     exit 1
 } finally {
     # 7. Preview sunucusunu ve tüm alt süreçlerini (node) tamamen kapat
