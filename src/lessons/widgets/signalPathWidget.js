@@ -46,6 +46,7 @@ export function mountSignalPathWidget(container, cfg = {}, ctx = {}) {
     b.addEventListener('click', () => {
       activeKind = key;
       sync();
+      ctx?.onStageParams?.({ kindParam: key });
       if (ctx?.bridge) {
         ctx.bridge.showPath({ kind: key, partIds: def.sceneIds });
       }

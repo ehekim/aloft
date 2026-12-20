@@ -308,29 +308,14 @@ async function init() {
   let vrBenchUI = null;
   let vrButton = null;
   let lessonController = null;
-  let suspendedByLessons = false;
   let frameCount = 0;
 
   const publishLoopState = () => {
     window.__aloftLoopState = {
       running: loopRunning,
-      suspendedByLessons,
+      suspendedByLessons: false,
       frameCount
     };
-  };
-
-  const setSceneSuspended = (suspended) => {
-    if (sceneCtx.renderer.xr.isPresenting) return;
-    suspendedByLessons = Boolean(suspended);
-    if (suspendedByLessons) {
-      stopLoop();
-      if (container) container.style.visibility = 'hidden';
-      hud.updatePartLessonLink(null);
-    } else {
-      if (container) container.style.visibility = '';
-      startLoop();
-    }
-    publishLoopState();
   };
 
   const ensureLessonController = async () => {
@@ -341,11 +326,11 @@ async function init() {
     ]);
     lessonController = new LessonController({
       scene: sceneCtx.scene,
+      rootGroup,
       partNodes,
       explodeController,
       sceneCtx,
       frameCurrentLevel,
-      setSceneSuspended,
       onRequestResize: () => handleResize(),
       onClose: () => {
         if (!sceneCtx.renderer.xr.isPresenting) {
@@ -362,20 +347,22 @@ async function init() {
     audio.handleFirstGesture();
     audio.closePopovers();
     hud.updatePartLessonLink(null);
+    labels.hide();
+    sceneCtx.setHoveredPart(null);
     const lc = await ensureLessonController();
     hud.setHudHidden(true);
-    lc.open(opts);
+    await lc.open(opts);
   };
 
   const handleLessonsBtnClick = () => {
-    openLessons({ mode: 'konu' });
+    openLessons({});
   };
 
   const handlePartLessonLinkClick = () => {
     const lessonId = partLessonLinkEl?.dataset?.lessonId;
     const bridgeStepId = partLessonLinkEl?.dataset?.bridgeStepId || null;
     if (!lessonId) return;
-    openLessons({ lessonId, mode: 'kopru', bridgeStepId });
+    openLessons({ lessonId, stepId: bridgeStepId });
   };
 
   btnLessons?.addEventListener('click', handleLessonsBtnClick);
@@ -706,7 +693,6 @@ async function init() {
 
   const startLoop = () => {
     if (loopRunning) return;
-    if (suspendedByLessons && !sceneCtx.renderer.xr.isPresenting) return;
     loopRunning = true;
     clock.getDelta();
     lastFrameWallMs = performance.now();
@@ -715,10 +701,7 @@ async function init() {
   };
 
   function animate(_time, xrFrame) {
-    if (
-      (document.hidden || suspendedByLessons) &&
-      !sceneCtx.renderer.xr.isPresenting
-    ) {
+    if (document.hidden && !sceneCtx.renderer.xr.isPresenting) {
       stopLoop();
       return;
     }
@@ -741,7 +724,7 @@ async function init() {
 
     let hoveredId = null;
     let hoverNeighbors = [];
-    if (!activeInput || activeInput.isOverUI || activeInput.isDragging) {
+    if (lessonController?.isOpen || !activeInput || activeInput.isOverUI || activeInput.isDragging) {
       hoverStabilizer.reset();
       hoverDebugOverlay?.clear();
     } else if (activeInput.isXR) {
@@ -804,7 +787,7 @@ async function init() {
 
     explodeController.setHoverCalm(hoveredId, hoverNeighbors);
 
-    if (hoveredId !== lastHoveredId) {
+    if (hoveredId !== lastHoveredId && !lessonController?.isOpen) {
       lastHoveredId = hoveredId;
       emitSound('hover:part', { id: hoveredId });
 
