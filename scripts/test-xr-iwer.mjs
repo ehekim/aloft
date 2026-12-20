@@ -23,8 +23,15 @@ import {
   measureXRPinch,
   classifyXRHandPose,
   computeIndexRay,
+  isLeftPalmFacingCamera,
   XRTwoHandGestureTracker
 } from '../src/input/XRHandInput.js';
+import {
+  parseTuneParams,
+  toXRHandOverrides,
+  buildTuneUrl
+} from '../src/config/tuneConfig.js';
+import { VRTuneUI } from '../src/tune/vrTuneUI.js';
 import { computeVRLabelMetrics } from '../src/labels.js';
 import {
   parseBenchmarkUrlParams,
@@ -656,6 +663,108 @@ async function main() {
     'Otomatik kalibrasyon bayrağı geri yüklenmeli'
   );
 
+  // 6. Okul Ayar Modu (?tune=1) IWER + VRTuneUI entegrasyon testi
+  const tuneParsed = parseTuneParams(
+    '?tune=1&ray=tip&pinch=metric&pinchClose=1.2&pinchOpen=2.5&foveation=0.5&label=1.25&hover=1.5&cooldown=250&hz=90'
+  );
+  const tuneInput = new XRHandInput(fakeRenderer, scene, {
+    modelRoot,
+    baseScale,
+    config: toXRHandOverrides(tuneParsed.values)
+  });
+  assert.equal(tuneInput.config.rayMode, 'index', '?ray=tip -> index');
+  assert.equal(tuneInput.config.selectionMode, 'joint', '?pinch=metric -> joint');
+  assert.equal(tuneInput.config.selectCooldownMs, 250, '?cooldown=250');
+
+  let tuneSelectCount = 0;
+  tuneInput.onSelect = () => {
+    tuneSelectCount += 1;
+  };
+  // İlk kısa pinch -> seçim kabul
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.008, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  assert.equal(tuneSelectCount, 1);
+  // 250 ms cooldown içinde ikinci pinch -> engellenmeli
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.008, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  assert.equal(tuneSelectCount, 1, '250 ms cooldown ikinci seçimi engellemeli');
+  await new Promise((r) => setTimeout(r, 270));
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.008, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.06, pose: 'NEUTRAL' });
+  tuneInput.update(0.014);
+  assert.equal(tuneSelectCount, 2, 'Cooldown sonrası seçim kabul edilmeli');
+  tuneInput.dispose();
+
+  // Sol el avuç kameraya dönük testi (vIndex x vPinky -> +Z kamera yönü)
+  const palmFacingJoints = {
+    wrist: { position: { x: 0, y: 1.1, z: -0.4 }, visible: true },
+    'index-finger-metacarpal': { position: { x: 0.03, y: 1.18, z: -0.4 }, visible: true },
+    'pinky-finger-metacarpal': { position: { x: -0.03, y: 1.18, z: -0.4 }, visible: true }
+  };
+  const backFacingJoints = {
+    wrist: { position: { x: 0, y: 1.1, z: -0.4 }, visible: true },
+    'index-finger-metacarpal': { position: { x: -0.03, y: 1.18, z: -0.4 }, visible: true },
+    'pinky-finger-metacarpal': { position: { x: 0.03, y: 1.18, z: -0.4 }, visible: true }
+  };
+  assert.equal(
+    isLeftPalmFacingCamera(palmFacingJoints, { x: 0, y: 1.2, z: 0 }),
+    true,
+    'Avuç kameraya dönükken true dönmeli'
+  );
+  assert.equal(
+    isLeftPalmFacingCamera(backFacingJoints, { x: 0, y: 1.2, z: 0 }),
+    false,
+    'El sırtı kameraya dönükken false dönmeli'
+  );
+
+  // VRTuneUI: kapalı başlar, sol avuç 280 ms ile açılır, UV tıklama çalışır, dışarı pinch kapatır
+  const tuneScene = new THREE.Scene();
+  const tuneChanges = [];
+  const tuneUI = new VRTuneUI(tuneScene, {
+    initialValues: tuneParsed.values,
+    onOptionChange: (k, v) => tuneChanges.push([k, v])
+  });
+  tuneUI.setSessionActive(true, tuneParsed.values);
+  assert.equal(tuneUI.isOpen, false, 'Panel başlangıçta kapalı olmalı');
+  assert.equal(tuneUI._badgeMesh.visible, true, '?tune=1 iken rozet görünür olmalı');
+  assert.equal(tuneUI._panelMesh.visible, false);
+
+  const testCam = new THREE.PerspectiveCamera();
+  testCam.position.set(0, 1.3, 0);
+  testCam.lookAt(0, 1.2, -0.7);
+  tuneUI.recordFrame(13.9);
+  tuneUI.recordFrame(14.2);
+  tuneUI.update(0.014, testCam, { leftFound: true, rightFound: true, leftPalmFacing: true }, 100);
+  tuneUI.update(0.014, testCam, { leftFound: true, rightFound: true, leftPalmFacing: true }, 220);
+  assert.equal(tuneUI.isOpen, false, 'Kısa süre avuç açıkken henüz açılmamalı');
+  tuneUI.update(0.014, testCam, { leftFound: true, rightFound: true, leftPalmFacing: true }, 340);
+  tuneUI.update(0.014, testCam, { leftFound: true, rightFound: true, leftPalmFacing: true }, 460);
+  assert.equal(tuneUI.isOpen, true, 'Sol avuç >=280ms tutulunca panel açılmalı');
+  assert.equal(tuneUI._panelMesh.visible, true);
+
+  // UV hit-test ile ray=target düğmesini bul ve kontrol et
+  const targetBtn = tuneUI._buttons.find((b) => b.key === 'ray' && b.value === 'target');
+  assert.ok(targetBtn, 'ray=target düğmesi bulunmalı');
+  const uBtn = (targetBtn.x + targetBtn.w * 0.5) / 960;
+  const vBtn = 1 - (targetBtn.y + targetBtn.h * 0.5) / 680;
+  const hitBtn = tuneUI.hitTestButtonAtUv(uBtn, vBtn);
+  assert.equal(hitBtn?.key, 'ray');
+  assert.equal(hitBtn?.value, 'target');
+
+  // Panel dışına ışın -> panel kapanır
+  const missRay = new THREE.Ray(new THREE.Vector3(0, 1.3, 0), new THREE.Vector3(0, 1, 0));
+  assert.equal(tuneUI.handleRaySelect(missRay), true);
+  assert.equal(tuneUI.isOpen, false, 'Panel dışı pinch paneli kapatmalı');
+  const tuneUrl = buildTuneUrl(tuneParsed.values, 'https://ehekim.github.io/aloft/');
+  const tuneQr = generateQrMatrix(tuneUrl);
+  assert.ok(tuneQr.size >= 21, 'Tune URL QR matrisi üretilmeli');
+  tuneUI.dispose();
+
   console.log('IWER_XR_TEST_PASSED', {
     iwerSessionOpened: true,
     jointsPerHand: { left: leftHandJointsCount, right: rightHandJointsCount },
@@ -673,6 +782,12 @@ async function main() {
     },
     vrLabelTitleCmAt70cm: Number((labelMetrics.titleHeightM * 100).toFixed(2)),
     vrBenchTitleCmAt75cm: Number((benchPanelMetrics.titleHeightM * 100).toFixed(2)),
+    tuneMode: {
+      panelOpenedByLeftPalm: true,
+      cooldownBlockedDoubleSelect: true,
+      outsidePinchClosed: true,
+      tuneQrModules: tuneQr.size
+    },
     benchmark: {
       phases: benchOut.report.phases.length,
       reportCodeLen: benchOut.reportCode.length,

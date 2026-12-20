@@ -175,6 +175,9 @@ function makeCanvas(w, h) {
   const c = document.createElement('canvas');
   c.width = w;
   c.height = h;
+  if (typeof c.getContext !== 'function') {
+    c.getContext = () => null;
+  }
   return c;
 }
 
@@ -335,6 +338,10 @@ export class VRTuneUI {
     if (handStatus) this._lastHandStatus = handStatus;
 
     if (!this.isOpen) {
+      if (!Number.isFinite(this._lastPalmCheckMs)) {
+        this._lastPalmCheckMs = nowMs;
+        return;
+      }
       if (nowMs - this._lastPalmCheckMs < PALM_CHECK_INTERVAL_MS) return;
       const elapsed = Math.min(250, Math.max(0, nowMs - this._lastPalmCheckMs));
       this._lastPalmCheckMs = nowMs;
