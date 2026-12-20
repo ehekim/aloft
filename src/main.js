@@ -7,6 +7,7 @@ import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { HandInput } from './input/HandInput.js';
 import { HAND_CONFIG } from './input/handConfig.js';
+import { PerfBenchmark } from './perfBenchmark.js';
 import { emitSound } from './audio/events.js';
 import {
   ATTRIBUTION_TEXT,
@@ -469,6 +470,7 @@ async function init() {
   };
 
   const switchToMouseMode = (toastMessage = null) => {
+    sceneCtx.setHandModeQuality(false);
     if (inputMode === 'mouse') {
       updateInputModeButton();
       if (toastMessage) showToast(toastMessage);
@@ -482,8 +484,11 @@ async function init() {
     if (toastMessage) showToast(toastMessage);
   };
 
-  const switchToHandMode = async () => {
-    if (isSwitchingInput || inputMode === 'hand') return;
+  let perfBenchmark = null;
+
+  const switchToHandMode = async ({ rethrow = false } = {}) => {
+    if (inputMode === 'hand') return true;
+    if (isSwitchingInput) return false;
     isSwitchingInput = true;
     if (btnInputMode) {
       btnInputMode.disabled = true;
@@ -495,7 +500,8 @@ async function init() {
       getExplodeState: () => explodeController.getCurrentState(),
       explodeButton: btnExplode,
       collapseButton: btnCollapse,
-      backButton: btnBack
+      backButton: btnBack,
+      onPerfSample: (sample) => perfBenchmark?.recordHandSample(sample)
     });
 
     try {
@@ -504,19 +510,33 @@ async function init() {
       inputMode = 'hand';
       activeInput = handInput;
       bindInputCallbacks(activeInput);
+      sceneCtx.setHandModeQuality(true);
       clearHoverState();
       updateInputModeButton();
-      showToast(`El takibi aktif (${handInput.delegate})`);
+      showToast(`El takibi aktif (${handInput.delegate}/${handInput.executionMode})`);
+      return true;
     } catch (error) {
       handInput.dispose();
       console.warn('[HandInput] Başlatılamadı:', error);
       inputMode = 'mouse';
+      sceneCtx.setHandModeQuality(false);
       updateInputModeButton();
       showToast(error?.message || 'Kamera açılamadı — fare moduna dönüldü.');
+      if (rethrow) throw error;
+      return false;
     } finally {
       isSwitchingInput = false;
     }
   };
+
+  perfBenchmark = new PerfBenchmark({
+    getInputMode: () => inputMode,
+    ensureHandMode: () => switchToHandMode({ rethrow: true }),
+    switchToMouseMode: () => switchToMouseMode(),
+    getActiveHandInput: () => (inputMode === 'hand' ? activeInput : null),
+    setBenchmarkQuality: (override) => sceneCtx.setBenchmarkQuality(override),
+    getGpuInfo: () => sceneCtx.getGpuInfo()
+  });
 
   const toggleInputMode = () => {
     if (isSwitchingInput) return;
@@ -537,6 +557,10 @@ async function init() {
       toggleMute();
     } else if (event.key === 't' || event.key === 'T') {
       soundPanel.toggle();
+    } else if (event.key === 'p' || event.key === 'P') {
+      if (!perfBenchmark.running) perfBenchmark.start();
+    } else if (event.key === 'Escape' && perfBenchmark.running) {
+      perfBenchmark.cancel();
     }
   };
 
@@ -557,12 +581,22 @@ async function init() {
   const resizeObserver = new ResizeObserver(handleResize);
   resizeObserver.observe(container);
 
-  // 8. Ana animasyon döngüsü
+  // 8. Ana animasyon döngüsü (sekme gizliyken tamamen durur)
   const clock = new THREE.Clock();
+  let mainRafId = null;
+  let lastFrameWallMs = performance.now();
 
   function animate() {
-    requestAnimationFrame(animate);
+    if (document.hidden) {
+      mainRafId = null;
+      return;
+    }
+    mainRafId = requestAnimationFrame(animate);
+    const frameNowMs = performance.now();
+    const frameWallDtMs = frameNowMs - lastFrameWallMs;
+    lastFrameWallMs = frameNowMs;
     const dt = Math.min(clock.getDelta(), 0.05);
+    const isBench = perfBenchmark.running;
 
     explodeController.update(dt);
 
@@ -597,17 +631,49 @@ async function init() {
     }
 
     sceneCtx.update(dt);
+
+    const aT0 = isBench ? performance.now() : 0;
     const camDist = sceneCtx.camera.position.distanceTo(sceneCtx.controls.target);
     const distSpan = Math.max(0.01, sceneCtx.controls.maxDistance - sceneCtx.controls.minDistance);
     ambientMusic.setZoomNormalized((camDist - sceneCtx.controls.minDistance) / distSpan);
+    const audioMs = isBench ? performance.now() - aT0 : 0;
+
+    const rT0 = isBench ? performance.now() : 0;
     sceneCtx.render();
+    const renderMs = isBench ? performance.now() - rT0 : 0;
+
     labels.update(sceneCtx.camera);
+
+    if (isBench) {
+      perfBenchmark.recordFrame(frameWallDtMs, renderMs, audioMs);
+    }
   }
+
+  const handleVisibilityChange = () => {
+    if (document.hidden) {
+      if (mainRafId !== null) {
+        cancelAnimationFrame(mainRafId);
+        mainRafId = null;
+      }
+    } else {
+      clock.getDelta();
+      lastFrameWallMs = performance.now();
+      if (mainRafId === null) {
+        animate();
+      }
+    }
+  };
+  document.addEventListener('visibilitychange', handleVisibilityChange);
 
   animate();
 
   // Sayfadan çıkarken kaynakları temizle
   window.addEventListener('beforeunload', () => {
+    if (mainRafId !== null) {
+      cancelAnimationFrame(mainRafId);
+      mainRafId = null;
+    }
+    document.removeEventListener('visibilitychange', handleVisibilityChange);
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('keydown', handleModeKeyDown);
     window.removeEventListener('pointerdown', handleFirstGesture);
@@ -622,6 +688,7 @@ async function init() {
     btnSoundMute?.removeEventListener('click', handlePopMuteClick);
     btnOpenSoundPanel?.removeEventListener('click', handleOpenPanelClick);
     resizeObserver.disconnect();
+    perfBenchmark.dispose();
     soundPanel.dispose();
     soundEffects.dispose();
     ambientMusic.dispose();

@@ -185,11 +185,122 @@ function fingerOpenScore3D(lm, mcpIdx, pipIdx, tipIdx, cfg) {
   };
 }
 
+const PINCH_CALIB_STORAGE_KEY = 'anatome.pinchCalibration.v1';
+
+/**
+ * 2D normalize ve 3B dünya koordinatlı pinch mesafelerini hibrit olarak birleştirir.
+ * El kameraya yaklaşık dönükken (düşük eğim) kararlı 2D normalize mesafeyi,
+ * çok eğikken 3B dünya mesafesini kullanır.
+ */
+export function computeHybridPinch(lm2D, lm3D, cfg = HAND_CONFIG) {
+  const handSize3D = Math.max(dist3D(lm3D[0], lm3D[9]), 1e-5);
+  const pinch3D = dist3D(lm3D[4], lm3D[8]) / handSize3D;
+
+  let pinch2D = pinch3D;
+  if (lm2D && lm2D[0] && lm2D[4] && lm2D[8] && lm2D[9]) {
+    const handSize2D = Math.max(dist2D(lm2D[0], lm2D[9]), 1e-5);
+    pinch2D = dist2D(lm2D[4], lm2D[8]) / handSize2D;
+  }
+
+  // Avuç içi normal vektöründen eğim tahmini: v1 = 0->5, v2 = 0->17
+  let tilt = 0;
+  if (lm3D[0] && lm3D[5] && lm3D[17]) {
+    const v1x = lm3D[5].x - lm3D[0].x;
+    const v1y = lm3D[5].y - lm3D[0].y;
+    const v1z = (lm3D[5].z || 0) - (lm3D[0].z || 0);
+    const v2x = lm3D[17].x - lm3D[0].x;
+    const v2y = lm3D[17].y - lm3D[0].y;
+    const v2z = (lm3D[17].z || 0) - (lm3D[0].z || 0);
+
+    const nx = v1y * v2z - v1z * v2y;
+    const ny = v1z * v2x - v1x * v2z;
+    const nz = v1x * v2y - v1y * v2x;
+    const mag = Math.hypot(nx, ny, nz);
+    if (mag > 1e-6) {
+      tilt = clamp01(1 - Math.abs(nz) / mag);
+    }
+  }
+
+  const mode = cfg.pinchMode || 'hybrid';
+  if (mode === '2d') {
+    return { ratio: pinch2D, pinch2D, pinch3D, tilt, w3D: 0, source: '2D' };
+  }
+  if (mode === '3d') {
+    return { ratio: pinch3D, pinch2D, pinch3D, tilt, w3D: 1, source: '3D' };
+  }
+
+  const low = Number(cfg.pinchHybridTiltLow ?? 0.25);
+  const high = Math.max(low + 0.05, Number(cfg.pinchHybridTiltHigh ?? 0.65));
+  const w3D = clamp01((tilt - low) / (high - low));
+  const ratio = pinch2D * (1 - w3D) + pinch3D * w3D;
+  const source = w3D <= 0.05 ? '2D' : w3D >= 0.95 ? '3D' : 'HYB';
+  return { ratio, pinch2D, pinch3D, tilt, w3D, source };
+}
+
+/**
+ * Kişisel açık/kapalı pinch oranlarından histerezisli eşikleri hesaplar.
+ */
+export function computeCalibratedPinchThresholds(
+  openRatio,
+  closedRatio,
+  cfg = HAND_CONFIG,
+  sensitivity = 0
+) {
+  const safeClosed = Number.isFinite(closedRatio) ? closedRatio : 0.14;
+  const safeOpen = Number.isFinite(openRatio) ? openRatio : 0.78;
+  const span = Math.max(safeOpen - safeClosed, 0.2);
+
+  const closeFrac = Number(cfg.pinchCalibCloseFrac ?? 0.35);
+  const openFrac = Number(cfg.pinchCalibOpenFrac ?? 0.55);
+  const sens = clamp(Number(sensitivity) || 0, -0.15, 0.15);
+
+  const closeTh = clamp(safeClosed + span * closeFrac + sens, 0.1, 0.85);
+  const openTh = clamp(
+    Math.max(closeTh + 0.06, safeClosed + span * openFrac + sens),
+    0.16,
+    0.95
+  );
+  return {
+    pinchCloseThreshold: Number(closeTh.toFixed(3)),
+    pinchOpenThreshold: Number(openTh.toFixed(3))
+  };
+}
+
+export function loadPinchCalibration() {
+  try {
+    if (typeof localStorage === 'undefined') return null;
+    const raw = localStorage.getItem(PINCH_CALIB_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (
+      parsed &&
+      Number.isFinite(parsed.openRatio) &&
+      Number.isFinite(parsed.closedRatio) &&
+      parsed.openRatio > parsed.closedRatio
+    ) {
+      return parsed;
+    }
+  } catch {
+    // localStorage erişilemiyor veya bozuk JSON
+  }
+  return null;
+}
+
+export function savePinchCalibration(data) {
+  try {
+    if (typeof localStorage === 'undefined') return false;
+    localStorage.setItem(PINCH_CALIB_STORAGE_KEY, JSON.stringify(data));
+    return true;
+  } catch {
+    return false;
+  }
+}
+
 /**
  * 21 adet metrik 3B world landmark noktasından jest sınıflandırması yapar.
- * Avuç içi, el sırtı ve eğik açılarda aynı şekilde çalışır.
+ * `lm2D` verildiğinde hibrit 2D/3B pinch mesafesi kullanılır.
  */
-export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
+export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG, lm2D = null) {
   const wrist = lm[0];
   const handSize3D = Math.max(dist3D(wrist, lm[9]), 1e-5);
 
@@ -213,7 +324,17 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
   const r = ring.open;
   const p = pinky.open;
 
-  const pinchRatio = dist3D(lm[4], lm[8]) / handSize3D;
+  const pinchInfo = lm2D
+    ? computeHybridPinch(lm2D, lm, cfg)
+    : {
+        ratio: dist3D(lm[4], lm[8]) / handSize3D,
+        pinch2D: dist3D(lm[4], lm[8]) / handSize3D,
+        pinch3D: dist3D(lm[4], lm[8]) / handSize3D,
+        tilt: 1,
+        w3D: 1,
+        source: '3D'
+      };
+  const pinchRatio = pinchInfo.ratio;
   const isFistShape = i < 0.28 && m < 0.28 && r < 0.28 && p < 0.28;
 
   let isPinching;
@@ -222,6 +343,12 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
   } else {
     isPinching = pinchRatio < cfg.pinchCloseThreshold && !isFistShape;
   }
+
+  // İmleç halkası için 0..1 pinch kapanma oranı (1 = tam pinch)
+  const fullOpenRef = Math.max(cfg.pinchOpenThreshold + 0.34, cfg.pinchCloseThreshold + 0.45);
+  const pinchCloseness = clamp01(
+    (fullOpenRef - pinchRatio) / Math.max(fullOpenRef - cfg.pinchCloseThreshold, 0.08)
+  );
 
   const pinchRange = Math.max(cfg.pinchOpenThreshold - cfg.pinchCloseThreshold, 0.05);
   const pinchRaw = clamp01(1 - (pinchRatio - cfg.pinchCloseThreshold) / (pinchRange * 1.6));
@@ -257,6 +384,8 @@ export function classifyHand3D(lm, wasPinching = false, cfg = HAND_CONFIG) {
     gesture,
     isPinching,
     pinchRatio,
+    pinchCloseness,
+    pinchInfo,
     fingerAngles: {
       thumb: Math.round(thumbAngle),
       index: Math.round(index.angle),
@@ -524,6 +653,7 @@ export class HandInput {
       explodeButton = null,
       collapseButton = null,
       backButton = null,
+      onPerfSample = null,
       config = HAND_CONFIG
     } = {}
   ) {
@@ -533,7 +663,18 @@ export class HandInput {
     this.explodeButton = explodeButton;
     this.collapseButton = collapseButton;
     this.backButton = backButton;
-    this.config = config;
+    this.onPerfSample = onPerfSample;
+    this.config = { ...config };
+
+    // Kayıtlı pinch kalibrasyonunu yükle (localStorage, try/catch)
+    this._calibration = loadPinchCalibration();
+    this._pinchSensitivity = Number(this.config.pinchSensitivity) || 0;
+    this._applyPinchThresholds();
+    this._calibActive = false;
+    this._calibAutoTried = Boolean(this._calibration);
+    this._calibStartMs = 0;
+    this._calibOpenSamples = [];
+    this._calibClosedSamples = [];
 
     // --- Ortak Girdi Arayüzü (MouseInput ile birebir aynı) ---
     this.pointer = { x: 0, y: 0 };
@@ -557,9 +698,15 @@ export class HandInput {
       this.controls.enableDamping = false;
     }
 
-    // Worker / Main thread detector
+    // Worker / Main thread detector + arka basınç
     this._worker = null;
     this._workerBusy = false;
+    this._creatingBitmap = false;
+    this._pendingFrame = false;
+    this._droppedFrames = 0;
+    this._lastDispatchMs = -Infinity;
+    this._videoResolution = `${this.config.cameraWidth}x${this.config.cameraHeight}`;
+    this._workerInputResolution = '—';
     this.handLandmarker = null;
     this.video = null;
     this.stream = null;
@@ -631,6 +778,10 @@ export class HandInput {
     this._frameToCursorMsEma = 0;
     this._intervalP95Ms = 0;
     this._pendingFrameCaptureMs = null;
+    this._lastProcessMs = 0;
+    this._lastSkeletonMs = 0;
+    this._skeletonScaleX = 1;
+    this._skeletonScaleY = 1;
 
     // R tuşu 5 saniyelik kayıt
     this._recording = false;
@@ -642,6 +793,7 @@ export class HandInput {
     // DOM katmanları
     this._createSkeletonOverlay();
     this._createGrabBadge();
+    this._createCalibrationUI();
     this._createCursorUI();
     this._createDebugUI();
 
@@ -705,6 +857,10 @@ export class HandInput {
     this.video.playsInline = true;
     this.video.muted = true;
     await this.video.play();
+
+    if (this.video.videoWidth > 0 && this.video.videoHeight > 0) {
+      this._videoResolution = `${this.video.videoWidth}x${this.video.videoHeight}`;
+    }
 
     // Önce Module Web Worker dene; hata/zaman aşımında ana thread'e düş
     let workerStarted = false;
@@ -794,13 +950,34 @@ export class HandInput {
     if (msg.type === 'frame-error') {
       this._workerBusy = false;
       console.warn('[HandInput] Worker kare hatası:', msg.message);
+      this._drainPendingFrame();
       return;
     }
 
     if (msg.type === 'result') {
       this._workerBusy = false;
       this._onDetectionResult(msg, msg.detectMs, msg.videoTimeMs, msg.frameCaptureMs);
+      this._drainPendingFrame();
     }
+  }
+
+  _drainPendingFrame() {
+    if (!this._pendingFrame || this._disposed || !this.isRunning || !this.video || document.hidden) {
+      return;
+    }
+    const minIntervalMs = this._getMinDetectIntervalMs();
+    if (performance.now() - this._lastDispatchMs < minIntervalMs) {
+      return;
+    }
+    this._pendingFrame = false;
+    this._submitVideoFrame(this.video.currentTime * 1000);
+  }
+
+  _getMinDetectIntervalMs() {
+    const hz = this._hadAnyHand
+      ? Number(this.config.detectHzActive ?? 30)
+      : Number(this.config.detectHzIdle ?? 10);
+    return 1000 / Math.max(1, hz);
   }
 
   _terminateWorker() {
@@ -814,6 +991,8 @@ export class HandInput {
       this._worker = null;
     }
     this._workerBusy = false;
+    this._creatingBitmap = false;
+    this._pendingFrame = false;
   }
 
   async _startMainThreadDetector() {
@@ -854,14 +1033,163 @@ export class HandInput {
 
   _resizeSkeletonOverlay() {
     if (!this._skeletonCanvas) return;
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    this._skeletonCanvas.width = Math.round(w * dpr);
-    this._skeletonCanvas.height = Math.round(h * dpr);
+    const w = Math.max(1, window.innerWidth);
+    const h = Math.max(1, window.innerHeight);
+    const maxW = Math.max(240, Number(this.config.skeletonMaxCanvasWidth ?? 640));
+    const scale = Math.min(1, maxW / w);
+    const cw = Math.max(1, Math.round(w * scale));
+    const ch = Math.max(1, Math.round(h * scale));
+    this._skeletonCanvas.width = cw;
+    this._skeletonCanvas.height = ch;
     this._skeletonCanvas.style.width = `${w}px`;
     this._skeletonCanvas.style.height = `${h}px`;
-    this._skeletonCtx?.setTransform(dpr, 0, 0, dpr, 0, 0);
+    this._skeletonScaleX = cw / w;
+    this._skeletonScaleY = ch / h;
+    this._skeletonCtx?.setTransform(1, 0, 0, 1, 0, 0);
+  }
+
+  _applyPinchThresholds() {
+    if (this._calibration) {
+      const th = computeCalibratedPinchThresholds(
+        this._calibration.openRatio,
+        this._calibration.closedRatio,
+        this.config,
+        this._pinchSensitivity
+      );
+      this.config.pinchCloseThreshold = th.pinchCloseThreshold;
+      this.config.pinchOpenThreshold = th.pinchOpenThreshold;
+    } else {
+      const baseClose = Number(HAND_CONFIG.pinchCloseThreshold ?? 0.34);
+      const baseOpen = Number(HAND_CONFIG.pinchOpenThreshold ?? 0.46);
+      const sens = clamp(this._pinchSensitivity, -0.15, 0.15);
+      this.config.pinchCloseThreshold = Number(clamp(baseClose + sens, 0.1, 0.85).toFixed(3));
+      this.config.pinchOpenThreshold = Number(
+        clamp(Math.max(this.config.pinchCloseThreshold + 0.06, baseOpen + sens), 0.16, 0.95).toFixed(3)
+      );
+    }
+  }
+
+  _createCalibrationUI() {
+    this._calibBannerEl = document.createElement('div');
+    this._calibBannerEl.className = 'hand-calib-banner';
+    this._calibBannerEl.hidden = true;
+
+    const top = document.createElement('div');
+    top.className = 'hand-calib-top';
+    this._calibTextEl = document.createElement('span');
+    this._calibTextEl.className = 'hand-calib-text';
+    this._calibTextEl.textContent = 'Pinch Kalibrasyonu';
+
+    const skipBtn = document.createElement('button');
+    skipBtn.type = 'button';
+    skipBtn.className = 'hand-calib-skip';
+    skipBtn.textContent = 'Atla';
+    skipBtn.addEventListener('click', () => this.cancelCalibration());
+    top.append(this._calibTextEl, skipBtn);
+
+    const track = document.createElement('div');
+    track.className = 'hand-calib-track';
+    this._calibFillEl = document.createElement('div');
+    this._calibFillEl.className = 'hand-calib-fill';
+    track.appendChild(this._calibFillEl);
+
+    this._calibBannerEl.append(top, track);
+    document.body.appendChild(this._calibBannerEl);
+  }
+
+  startCalibration() {
+    this._calibActive = true;
+    this._calibAutoTried = true;
+    this._calibStartMs = performance.now();
+    this._calibOpenSamples = [];
+    this._calibClosedSamples = [];
+    if (this._calibBannerEl) {
+      this._calibBannerEl.hidden = false;
+      this._calibTextEl.textContent = 'Elini aç (1/2) · 2.5 sn';
+      this._calibFillEl.style.width = '0%';
+    }
+  }
+
+  cancelCalibration() {
+    this._calibActive = false;
+    this._calibAutoTried = true;
+    if (this._calibBannerEl) {
+      this._calibBannerEl.hidden = true;
+    }
+  }
+
+  _updateCalibration(slot, nowMs) {
+    if (!this._calibActive || !this._calibBannerEl) return;
+    const duration = Math.max(1000, Number(this.config.pinchCalibDurationMs ?? 5000));
+    const half = duration * 0.5;
+    const elapsed = nowMs - this._calibStartMs;
+    const ratio = slot.classification?.pinchRatio;
+
+    if (Number.isFinite(ratio)) {
+      if (elapsed < half) {
+        // İlk 400 ms hazırlık payı
+        if (elapsed >= 350) this._calibOpenSamples.push(ratio);
+      } else {
+        if (elapsed >= half + 350) this._calibClosedSamples.push(ratio);
+      }
+    }
+
+    const pct = clamp01(elapsed / duration) * 100;
+    this._calibFillEl.style.width = `${pct.toFixed(1)}%`;
+    this._calibTextEl.textContent =
+      elapsed < half
+        ? `Elini aç (1/2) · ${((half - elapsed) / 1000).toFixed(1)}s`
+        : `Pinch yap (2/2) · ${Math.max(0, (duration - elapsed) / 1000).toFixed(1)}s`;
+
+    if (elapsed >= duration) {
+      this._finishCalibration();
+    }
+  }
+
+  _finishCalibration() {
+    this._calibActive = false;
+    if (this._calibBannerEl) this._calibBannerEl.hidden = true;
+
+    const openMed = percentile(this._calibOpenSamples, 50);
+    const closedMed = percentile(this._calibClosedSamples, 50);
+    if (
+      this._calibOpenSamples.length >= 4 &&
+      this._calibClosedSamples.length >= 4 &&
+      openMed > closedMed + 0.12
+    ) {
+      this._calibration = {
+        openRatio: Number(openMed.toFixed(3)),
+        closedRatio: Number(closedMed.toFixed(3)),
+        updatedAt: Date.now()
+      };
+      savePinchCalibration(this._calibration);
+      this._applyPinchThresholds();
+      this._triggerFlash('KALİBRE EDİLDİ', performance.now());
+      console.info('[HandInput] Pinch kalibrasyonu kaydedildi:', {
+        ...this._calibration,
+        closeTh: this.config.pinchCloseThreshold,
+        openTh: this.config.pinchOpenThreshold
+      });
+    } else {
+      console.warn('[HandInput] Kalibrasyon aralığı yetersiz; varsayılan/önceki eşik korundu.');
+    }
+  }
+
+  getPerfSnapshot() {
+    return {
+      delegate: this.delegate,
+      executionMode: this.executionMode,
+      camFps: this._camFps,
+      detectMs: this._detectMsEma,
+      intervalP95Ms: this._intervalP95Ms,
+      droppedFrames: this._droppedFrames,
+      videoResolution: this._videoResolution,
+      workerInputResolution: this._workerInputResolution,
+      lastProcessMs: this._lastProcessMs,
+      lastSkeletonMs: this._lastSkeletonMs,
+      debugVisible: this._debugVisible,
+      skeletonVisible: this._skeletonVisible
+    };
   }
 
   _createGrabBadge() {
@@ -891,12 +1219,24 @@ export class HandInput {
     this._ringCircumference = 2 * Math.PI * radius;
 
     this._progressCircle = document.createElementNS(svgNS, 'circle');
+    this._progressCircle.setAttribute('class', 'hand-cursor-hold-arc');
     this._progressCircle.setAttribute('cx', '22');
     this._progressCircle.setAttribute('cy', '22');
     this._progressCircle.setAttribute('r', String(radius));
     this._progressCircle.setAttribute('stroke-dasharray', String(this._ringCircumference));
     this._progressCircle.setAttribute('stroke-dashoffset', String(this._ringCircumference));
     progressSvg.appendChild(this._progressCircle);
+
+    const pinchRadius = 13.5;
+    this._pinchCircumference = 2 * Math.PI * pinchRadius;
+    this._pinchCircle = document.createElementNS(svgNS, 'circle');
+    this._pinchCircle.setAttribute('class', 'hand-cursor-pinch-arc');
+    this._pinchCircle.setAttribute('cx', '22');
+    this._pinchCircle.setAttribute('cy', '22');
+    this._pinchCircle.setAttribute('r', String(pinchRadius));
+    this._pinchCircle.setAttribute('stroke-dasharray', String(this._pinchCircumference));
+    this._pinchCircle.setAttribute('stroke-dashoffset', String(this._pinchCircumference));
+    progressSvg.appendChild(this._pinchCircle);
 
     this._cursorLabelEl = document.createElement('span');
     this._cursorLabelEl.className = 'hand-cursor-label';
@@ -965,17 +1305,47 @@ export class HandInput {
       this._confidenceBars[gesture] = { row, fill, valEl };
     }
 
+    this._pinchMetricsEl = document.createElement('div');
+    this._pinchMetricsEl.className = 'hand-debug-metrics';
+    this._pinchMetricsEl.textContent = `Pinch: — · Eşik: ${this.config.pinchCloseThreshold.toFixed(2)}/${this.config.pinchOpenThreshold.toFixed(2)}`;
+
+    const sensRow = document.createElement('div');
+    sensRow.className = 'hand-debug-sens';
+    const sensLabel = document.createElement('span');
+    sensLabel.textContent = 'Hassas.';
+    this._sensSliderEl = document.createElement('input');
+    this._sensSliderEl.type = 'range';
+    this._sensSliderEl.min = '-0.15';
+    this._sensSliderEl.max = '0.15';
+    this._sensSliderEl.step = '0.01';
+    this._sensSliderEl.value = String(this._pinchSensitivity);
+    this._sensValEl = document.createElement('span');
+    this._sensValEl.textContent = `${this._pinchSensitivity >= 0 ? '+' : ''}${this._pinchSensitivity.toFixed(2)}`;
+    this._sensSliderEl.addEventListener('input', () => {
+      this._pinchSensitivity = Number(this._sensSliderEl.value);
+      this._sensValEl.textContent = `${this._pinchSensitivity >= 0 ? '+' : ''}${this._pinchSensitivity.toFixed(2)}`;
+      this._applyPinchThresholds();
+    });
+    this._calibBtnEl = document.createElement('button');
+    this._calibBtnEl.type = 'button';
+    this._calibBtnEl.className = 'hand-debug-calib-btn';
+    this._calibBtnEl.textContent = 'Kalibre (C)';
+    this._calibBtnEl.addEventListener('click', () => this.startCalibration());
+    sensRow.append(sensLabel, this._sensSliderEl, this._sensValEl, this._calibBtnEl);
+
     this._debugRecordEl = document.createElement('div');
     this._debugRecordEl.className = 'hand-debug-record';
     this._debugRecordEl.textContent = this._recordSummaryText;
 
     this._debugStatusEl = document.createElement('div');
     this._debugStatusEl.className = 'hand-debug-status';
-    this._debugStatusEl.textContent = 'El: — · K: İskelet · D: Gizle';
+    this._debugStatusEl.textContent = 'El: — · K: İskelet · C: Kalibre · D: Gizle';
 
     this._debugEl.append(
       header,
       this._metricsEl,
+      this._pinchMetricsEl,
+      sensRow,
       this._debugCanvas,
       barsWrap,
       this._debugRecordEl,
@@ -1070,19 +1440,49 @@ export class HandInput {
     if (this.video.readyState < 2 || document.hidden) return;
 
     const frameCaptureMs = performance.now();
+
+    // Sabit hız sınırı: el görünüyorken 30 Hz, el yokken 10 Hz
+    const minIntervalMs = this._getMinDetectIntervalMs();
+    if (frameCaptureMs - this._lastDispatchMs < minIntervalMs) {
+      this._pendingFrame = true;
+      return;
+    }
+
+    // Arka basınç: aynı anda en fazla 1 kare işlemde; meşgulse at (en yeni kare kazanır)
+    if (this._worker && (this._workerBusy || this._creatingBitmap)) {
+      this._droppedFrames += 1;
+      this._pendingFrame = true;
+      return;
+    }
+
     const videoTimeMs = Math.max(rawVideoTimeMs, this._lastVideoTimeMs + 1);
     this._lastVideoTimeMs = videoTimeMs;
 
     if (this._worker) {
-      if (this._workerBusy) return;
-      this._workerBusy = true;
-      createImageBitmap(this.video)
+      this._creatingBitmap = true;
+      this._lastDispatchMs = frameCaptureMs;
+      const vw = this.video.videoWidth || 0;
+      const vh = this.video.videoHeight || 0;
+      const targetW = Number(this.config.workerInputWidth) || 0;
+      const shouldResize = targetW > 0 && vw > targetW && vh > 0;
+      const bitmapPromise = shouldResize
+        ? createImageBitmap(this.video, {
+            resizeWidth: targetW,
+            resizeHeight: Math.max(1, Math.round((vh * targetW) / vw)),
+            resizeQuality: 'low'
+          }).catch(() => createImageBitmap(this.video))
+        : createImageBitmap(this.video);
+
+      bitmapPromise
         .then((bitmap) => {
+          this._creatingBitmap = false;
           if (this._disposed || !this._worker) {
             bitmap.close();
             this._workerBusy = false;
             return;
           }
+          this._workerInputResolution = `${bitmap.width}x${bitmap.height}`;
+          this._workerBusy = true;
           this._worker.postMessage(
             {
               type: 'frame',
@@ -1096,6 +1496,7 @@ export class HandInput {
           this._lastArrivalVideoMs = frameCaptureMs;
         })
         .catch(() => {
+          this._creatingBitmap = false;
           this._workerBusy = false;
         });
       return;
@@ -1103,6 +1504,8 @@ export class HandInput {
 
     if (!this.handLandmarker) return;
 
+    this._lastDispatchMs = frameCaptureMs;
+    this._workerInputResolution = `${this.video.videoWidth || 0}x${this.video.videoHeight || 0}`;
     const t0 = performance.now();
     const result = this.handLandmarker.detectForVideo(this.video, frameCaptureMs);
     const detectMs = performance.now() - t0;
@@ -1124,7 +1527,9 @@ export class HandInput {
   /* ------------------------------------------------------------------------ */
 
   _onDetectionResult(result, detectMs, videoTimeMs, frameCaptureMs) {
-    const arrivalMs = performance.now();
+    const procStartMs = performance.now();
+    const arrivalMs = procStartMs;
+    this._lastSkeletonMs = 0;
 
     // Kamera gerçek FPS ve sonuç aralığı p95
     this._camFpsSamples.push(arrivalMs);
@@ -1182,7 +1587,7 @@ export class HandInput {
         y: (filtered2D[4].y + filtered2D[8].y) * 0.5
       });
 
-      const classification = classifyHand3D(det.lm3D, slot.isPinching, this.config);
+      const classification = classifyHand3D(det.lm3D, slot.isPinching, this.config, det.lm2D);
       slot.classification = classification;
       slot.isPinching = classification.isPinching;
       slot.isGrabbing = slot.isPinching || classification.gesture === 'FIST';
@@ -1208,12 +1613,22 @@ export class HandInput {
       }
       if (this._debugVisible) this._renderDebug(arrivalMs);
       this._updateTelemetryGlobal();
+      this._lastProcessMs = Math.max(0, performance.now() - procStartMs - this._lastSkeletonMs);
+      this.onPerfSample?.({
+        detectMs,
+        camFps: this._camFps,
+        processMs: this._lastProcessMs,
+        skeletonMs: this._lastSkeletonMs
+      });
       return;
     }
 
     if (!this._hadAnyHand) {
       this._hadAnyHand = true;
       emitSound('hand:found', { count: activeSides.length });
+      if (this.config.pinchAutoCalibrateOnFirstHand && !this._calibAutoTried && !this._calibActive) {
+        this.startCalibration();
+      }
     }
 
     // İki el yakınlaştırma (PINCH veya FIST) + hafif pan
@@ -1252,6 +1667,13 @@ export class HandInput {
       this._renderSkeletonOverlay();
       if (this._debugVisible) this._renderDebug(arrivalMs);
       this._updateTelemetryGlobal();
+      this._lastProcessMs = Math.max(0, performance.now() - procStartMs - this._lastSkeletonMs);
+      this.onPerfSample?.({
+        detectMs,
+        camFps: this._camFps,
+        processMs: this._lastProcessMs,
+        skeletonMs: this._lastSkeletonMs
+      });
       return;
     }
 
@@ -1285,6 +1707,10 @@ export class HandInput {
     }
 
     const pointerSlot = this._hands[this._pointerHandSide];
+
+    if (this._calibActive) {
+      this._updateCalibration(pointerSlot, arrivalMs);
+    }
 
     // Tek kademeli yumuşatma: OneEuro çıktısını doğrudan hedef yap
     this._filteredTarget.x = pointerSlot.filteredCursorNdc.x;
@@ -1327,6 +1753,13 @@ export class HandInput {
       this._renderDebug(arrivalMs);
     }
     this._updateTelemetryGlobal();
+    this._lastProcessMs = Math.max(0, performance.now() - procStartMs - this._lastSkeletonMs);
+    this.onPerfSample?.({
+      detectMs,
+      camFps: this._camFps,
+      processMs: this._lastProcessMs,
+      skeletonMs: this._lastSkeletonMs
+    });
   }
 
   _updateTelemetryGlobal() {
@@ -1719,6 +2152,15 @@ export class HandInput {
     const dashOffset = this._ringCircumference * (1 - holdSlot.holdProgress);
     this._progressCircle.setAttribute('stroke-dashoffset', String(dashOffset));
 
+    if (this._pinchCircle) {
+      const pinchCloseness = activeSlot.classification?.pinchCloseness ?? 0;
+      const pinchOffset = this._pinchCircumference * (1 - pinchCloseness);
+      this._pinchCircle.setAttribute('stroke-dashoffset', String(pinchOffset));
+      this._pinchCircle.classList.toggle('is-closed', activeSlot.isPinching);
+      const ringScale = 1 - pinchCloseness * 0.34;
+      this._cursorEl.style.setProperty('--pinch-scale', ringScale.toFixed(3));
+    }
+
     if (now < this._triggerFlashUntilMs && this._lastTriggeredLabel) {
       this._cursorLabelEl.textContent = `✓ ${this._lastTriggeredLabel}`;
     } else if (holdSlot.holdGesture) {
@@ -1752,7 +2194,7 @@ export class HandInput {
 
   _clearSkeletonOverlay() {
     if (!this._skeletonHasContent || !this._skeletonCtx) return;
-    this._skeletonCtx.clearRect(0, 0, window.innerWidth, window.innerHeight);
+    this._skeletonCtx.clearRect(0, 0, this._skeletonCanvas.width, this._skeletonCanvas.height);
     this._skeletonHasContent = false;
   }
 
@@ -1770,10 +2212,11 @@ export class HandInput {
       return;
     }
 
+    const skelT0 = performance.now();
     const ctx = this._skeletonCtx;
-    const w = window.innerWidth;
-    const h = window.innerHeight;
-    ctx.clearRect(0, 0, w, h);
+    const cw = this._skeletonCanvas.width;
+    const ch = this._skeletonCanvas.height;
+    ctx.clearRect(0, 0, cw, ch);
     this._skeletonHasContent = true;
 
     const toScreen = (lm) => {
@@ -1781,24 +2224,16 @@ export class HandInput {
       const margin = (1 - this.config.roiSize) / 2;
       const u = clamp01((mx - margin) / this.config.roiSize);
       const v = clamp01((lm.y - margin) / this.config.roiSize);
-      return { x: u * w, y: v * h };
+      return { x: u * cw, y: v * ch };
     };
 
     for (const side of activeSides) {
       const slot = this._hands[side];
       const lms = slot.filtered2D;
-      const isPointer = side === this._pointerHandSide;
 
-      const color = slot.isGrabbing
-        ? slot.isPinching
-          ? 'rgba(230, 57, 70, 0.72)'
-          : 'rgba(245, 158, 11, 0.72)'
-        : isPointer
-          ? 'rgba(59, 126, 161, 0.42)'
-          : 'rgba(95, 115, 130, 0.36)';
-
-      ctx.strokeStyle = color;
-      ctx.lineWidth = isPointer ? 1.8 : 1.4;
+      // İnce (1.2 px), nötr gri-beyaz, %35 opaklık
+      ctx.strokeStyle = 'rgba(130, 134, 140, 0.35)';
+      ctx.lineWidth = 1.2;
       ctx.lineCap = 'round';
 
       ctx.beginPath();
@@ -1810,30 +2245,28 @@ export class HandInput {
       }
       ctx.stroke();
 
-      for (let i = 0; i < lms.length; i++) {
+      // Sadece parmak uçları ve pinch noktası vurgulu
+      for (const i of FINGERTIP_INDICES) {
         const pt = toScreen(lms[i]);
-        const isTip = FINGERTIP_INDICES.has(i);
         const isPinchPoint = slot.isPinching && (i === 4 || i === 8);
 
         if (isPinchPoint) {
           ctx.beginPath();
-          ctx.arc(pt.x, pt.y, 11, 0, Math.PI * 2);
-          ctx.fillStyle = 'rgba(230, 57, 70, 0.28)';
+          ctx.arc(pt.x, pt.y, 6, 0, Math.PI * 2);
+          ctx.fillStyle = 'rgba(230, 57, 70, 0.32)';
           ctx.fill();
         }
 
         ctx.beginPath();
-        ctx.arc(pt.x, pt.y, isPinchPoint ? 5 : isTip ? 3.8 : 2, 0, Math.PI * 2);
+        ctx.arc(pt.x, pt.y, isPinchPoint ? 3 : 2, 0, Math.PI * 2);
         ctx.fillStyle = isPinchPoint
-          ? 'rgba(230, 57, 70, 0.95)'
-          : isTip
-            ? color.replace(/0\.\d+\)$/, '0.82)')
-            : 'rgba(255, 255, 255, 0.65)';
+          ? 'rgba(230, 57, 70, 0.92)'
+          : 'rgba(235, 238, 242, 0.65)';
         ctx.fill();
       }
     }
 
-    // İki el görünüyorsa aralarında ince çizgi ve ZOOM göstergesi çiz
+    // İki el görünüyorsa ince nötr çizgi ve ZOOM göstergesi çiz
     if (activeSides.length === 2) {
       const rMid = toScreen({
         x: (this._hands.right.filtered2D[4].x + this._hands.right.filtered2D[8].x) * 0.5,
@@ -1846,37 +2279,19 @@ export class HandInput {
 
       ctx.save();
       ctx.strokeStyle = this._zoomSM.active
-        ? 'rgba(46, 204, 113, 0.85)'
-        : 'rgba(59, 126, 161, 0.48)';
-      ctx.lineWidth = this._zoomSM.active ? 2.4 : 1.5;
-      ctx.setLineDash(this._zoomSM.active ? [] : [6, 5]);
+        ? 'rgba(46, 204, 113, 0.72)'
+        : 'rgba(130, 134, 140, 0.35)';
+      ctx.lineWidth = this._zoomSM.active ? 1.5 : 1.0;
+      ctx.setLineDash(this._zoomSM.active ? [] : [4, 4]);
       ctx.beginPath();
       ctx.moveTo(rMid.x, rMid.y);
       ctx.lineTo(lMid.x, lMid.y);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      const mx = (rMid.x + lMid.x) * 0.5;
-      const my = (rMid.y + lMid.y) * 0.5;
-      const label = this._zoomSM.active
-        ? 'ZOOM'
-        : this._zoomSM.armProgress > 0
-          ? `ZOOM ${Math.round(this._zoomSM.armProgress * 100)}%`
-          : '2 EL';
-
-      ctx.font = '600 11px Inter, Segoe UI, system-ui, sans-serif';
-      const tw = ctx.measureText(label).width;
-      ctx.fillStyle = this._zoomSM.active ? 'rgba(30, 30, 28, 0.88)' : 'rgba(255, 255, 255, 0.82)';
-      ctx.beginPath();
-      ctx.roundRect(mx - tw / 2 - 9, my - 11, tw + 18, 22, 11);
-      ctx.fill();
-
-      ctx.fillStyle = this._zoomSM.active ? '#2ecc71' : '#2c3e50';
-      ctx.textAlign = 'center';
-      ctx.textBaseline = 'middle';
-      ctx.fillText(label, mx, my);
       ctx.restore();
     }
+
+    this._lastSkeletonMs = performance.now() - skelT0;
   }
 
   /* ------------------------------------------------------------------------ */
@@ -1928,10 +2343,21 @@ export class HandInput {
     this._delegateEl.textContent = `${this.delegate}/${this.executionMode}`;
     this._fpsEl.textContent = `${this._camFps} fps`;
     this._metricsEl.textContent =
-      `p95: ${this._intervalP95Ms.toFixed(0)}ms · Tespit: ${this._detectMsEma.toFixed(1)}ms · Gecikme: ${this._frameToCursorMsEma.toFixed(0)}ms`;
+      `${this._videoResolution}→${this._workerInputResolution} · p95: ${this._intervalP95Ms.toFixed(0)}ms · Tespit: ${this._detectMsEma.toFixed(1)}ms`;
 
     const activeSlot = this._hands[this._pointerHandSide];
     const classification = activeSlot.visible ? activeSlot.classification : null;
+
+    if (this._pinchMetricsEl) {
+      if (classification?.pinchInfo) {
+        const pi = classification.pinchInfo;
+        this._pinchMetricsEl.textContent =
+          `Pinch: ${pi.ratio.toFixed(2)} (${pi.source} 2D:${pi.pinch2D.toFixed(2)}/3D:${pi.pinch3D.toFixed(2)}) · Eşik: ${this.config.pinchCloseThreshold.toFixed(2)}/${this.config.pinchOpenThreshold.toFixed(2)}`;
+      } else {
+        this._pinchMetricsEl.textContent =
+          `Pinch: — · Eşik: ${this.config.pinchCloseThreshold.toFixed(2)}/${this.config.pinchOpenThreshold.toFixed(2)}`;
+      }
+    }
     const activeGesture = this._zoomSM.active
       ? 'ZOOM'
       : classification
@@ -2088,10 +2514,14 @@ export class HandInput {
     } else if (event.key === 'e' || event.key === 'E') {
       this.onExplode?.();
     } else if (event.key === 'c' || event.key === 'C') {
-      this.onCollapse?.();
+      this.startCalibration();
     } else if (event.key === 'Escape' || event.key === 'Backspace') {
       if (event.key === 'Backspace') event.preventDefault();
-      this.onBack?.();
+      if (this._calibActive) {
+        this.cancelCalibration();
+      } else {
+        this.onBack?.();
+      }
     }
   }
 
@@ -2099,10 +2529,15 @@ export class HandInput {
     if (this._disposed || !this.isRunning) return;
     if (document.hidden) {
       this._cancelScheduledFrame();
+      if (this._cursorRafHandle !== null) {
+        cancelAnimationFrame(this._cursorRafHandle);
+        this._cursorRafHandle = null;
+      }
       this._onAllHandsLost();
     } else {
       this._cursorLastRafMs = performance.now();
       this._scheduleNextFrame();
+      this._scheduleCursorLoop();
     }
   }
 
@@ -2154,6 +2589,7 @@ export class HandInput {
 
     this._skeletonCanvas?.remove();
     this._grabBadgeEl?.remove();
+    this._calibBannerEl?.remove();
     this._cursorEl?.remove();
     this._debugEl?.remove();
 

@@ -1,8 +1,8 @@
 /**
- * MediaPipe El Takibi v3 Yapılandırması
+ * MediaPipe El Takibi Yapılandırması
  *
- * Tüm eşik, süre, filtre, atalet ve görsel ayarlar tek yerde toplanmıştır.
- * Kendi kameranıza ve ortam ışığınıza göre değerleri buradan ince ayar yapabilirsiniz.
+ * Tüm eşik, süre, çözünürlük, arka basınç, hibrit pinch ve görsel ayarlar
+ * tek yerde toplanmıştır. Kendi kameranıza göre buradan ince ayar yapabilirsiniz.
  */
 export const HAND_CONFIG = {
   // --- Yerel MediaPipe varlıkları (CDN bağımlılığı yok) ---
@@ -19,11 +19,22 @@ export const HAND_CONFIG = {
   useWorker: true,
   workerInitTimeoutMs: 8000,
 
-  // --- Kamera akışı (640x480, ideal 60fps / minimum 30fps) ---
-  cameraWidth: 640,
-  cameraHeight: 480,
-  cameraFpsIdeal: 60,
-  cameraFpsMin: 30,
+  // --- Kamera çözünürlük ön ayarları ve Worker ölçekleme ---
+  cameraResolutionPresets: {
+    '320x240': { width: 320, height: 240 },
+    '424x240': { width: 424, height: 240 },
+    '640x480': { width: 640, height: 480 }
+  },
+  cameraPreset: '424x240',
+  cameraWidth: 424,
+  cameraHeight: 240,
+  cameraFpsIdeal: 30,
+  cameraFpsMin: 24,
+  workerInputWidth: 256, // Worker'a gönderilen ImageBitmap genişliği (0 = ölçekleme yok)
+
+  // --- Arka basınç ve tespit hız sınırı ---
+  detectHzActive: 30, // El görünüyorken sabit üst sınır (~33.3 ms)
+  detectHzIdle: 10, // El yokken düşük tarama hızı (100 ms)
 
   // --- Roller, aktif kamera bölgesi (ROI) ve aynalama ---
   roiSize: 0.7, // Ortadaki %70'lik bölge tüm ekrana eşlenir
@@ -52,9 +63,17 @@ export const HAND_CONFIG = {
   thumbPalmOpenRatio3D: 1.15,
   thumbPalmClosedRatio3D: 0.78,
 
-  // --- 3B PINCH (histerezisli + 85ms dondurma) ---
+  // --- Hibrit 2D/3D PINCH (histerezisli + kalibrasyon + 85ms dondurma) ---
+  pinchMode: 'hybrid', // 'hybrid' | '2d' | '3d'
+  pinchHybridTiltLow: 0.25, // Bu eğimin altında (el kameraya dönük) saf 2D kullanılır
+  pinchHybridTiltHigh: 0.65, // Bu eğimin üstünde (el yan/çok eğik) saf 3B kullanılır
   pinchCloseThreshold: 0.34,
   pinchOpenThreshold: 0.46,
+  pinchCalibDurationMs: 5000, // 5 sn: 2.5s elini aç + 2.5s pinch yap
+  pinchCalibCloseFrac: 0.35, // Kapanış eşiği = kapalı + (açık - kapalı) * 0.35
+  pinchCalibOpenFrac: 0.55, // Açılış eşiği = kapalı + (açık - kapalı) * 0.55
+  pinchAutoCalibrateOnFirstHand: true, // Kayıtlı kalibrasyon yoksa ilk elde başlat
+  pinchSensitivity: 0, // Debug panelindeki hassasiyet sürgüsü (-0.15..+0.15)
   pinchFreezeLookbackMs: 85,
   pinchClickMaxMs: 550,
   pinchClickMaxMoveNdc: 0.11,
@@ -86,7 +105,8 @@ export const HAND_CONFIG = {
   emptyPinchBack: true, // Boş alana kısa pinch = onBack
 
   // --- Ekran iskeleti, debug paneli ve 5s kayıt ---
-  skeletonOverlayDefaultVisible: true, // K tuşuyla aç/kapa
+  skeletonOverlayDefaultVisible: false, // Varsayılan KAPALI (K tuşuyla aç/kapa)
+  skeletonMaxCanvasWidth: 640, // Ayrı küçük canvas genişlik üst sınırı (DPR=1)
   debugDefaultVisible: true, // D tuşuyla aç/kapa (sol alt)
   recordDurationMs: 5000, // R tuşuyla 5 saniyelik zamanlama kaydı
   cursorSizePx: 28

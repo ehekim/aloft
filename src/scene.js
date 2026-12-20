@@ -270,11 +270,16 @@ export function createScene(container) {
   const scene = new THREE.Scene();
   scene.background = new THREE.Color('#F2F0EB');
 
+  let lastWidth = width;
+  let lastHeight = height;
+  let currentPixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_CONFIG.maxPixelRatio);
+  let currentShadowSize = QUALITY_CONFIG.shadowMapSize;
+
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
     powerPreference: 'high-performance'
   });
-  renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+  renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height);
   renderer.shadowMap.enabled = true;
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
@@ -346,7 +351,7 @@ export function createScene(container) {
   controls.target.copy(DEFAULT_CAMERA_TARGET);
   controls.update();
 
-  // --- Post-Processing (src/quality.js bayrakları + FPS < 50 otomatik kapatma) ---
+  // --- Post-Processing (src/quality.js bayrakları + adaptif histerezis) ---
   const qualityMonitor = new FpsQualityMonitor(QUALITY_CONFIG);
   let composer = null;
   let gtaoPass = null;
@@ -354,7 +359,7 @@ export function createScene(container) {
 
   if (QUALITY_CONFIG.postProcessing) {
     composer = new EffectComposer(renderer);
-    composer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    composer.setPixelRatio(currentPixelRatio);
     composer.setSize(width, height);
 
     const renderPass = new RenderPass(scene, camera);
@@ -382,6 +387,72 @@ export function createScene(container) {
     const outputPass = new OutputPass();
     composer.addPass(outputPass);
   }
+
+  function applyQuality(qState) {
+    if (!qState) return;
+    if (gtaoPass) gtaoPass.enabled = qState.gtao;
+    if (bloomPass) bloomPass.enabled = qState.bloom;
+
+    const dpr = window.devicePixelRatio || 1;
+    const targetPr =
+      typeof qState.pixelRatioExact === 'number'
+        ? qState.pixelRatioExact
+        : Math.min(dpr, qState.pixelRatioCap);
+
+    if (Math.abs(currentPixelRatio - targetPr) > 0.005) {
+      currentPixelRatio = targetPr;
+      renderer.setPixelRatio(currentPixelRatio);
+      renderer.setSize(lastWidth, lastHeight);
+      if (composer) {
+        composer.setPixelRatio(currentPixelRatio);
+        composer.setSize(lastWidth, lastHeight);
+      }
+      if (gtaoPass) gtaoPass.setSize(lastWidth, lastHeight);
+      if (bloomPass) bloomPass.setSize(lastWidth, lastHeight);
+    }
+
+    const targetShadow = Number(qState.shadowMapSize) || QUALITY_CONFIG.shadowMapSize;
+    if (currentShadowSize !== targetShadow) {
+      currentShadowSize = targetShadow;
+      keyLight.shadow.mapSize.set(targetShadow, targetShadow);
+      if (keyLight.shadow.map) {
+        keyLight.shadow.map.dispose();
+        keyLight.shadow.map = null;
+      }
+      renderer.shadowMap.needsUpdate = true;
+    }
+  }
+
+  function setHandModeQuality(active) {
+    applyQuality(qualityMonitor.setHandMode(active));
+  }
+
+  function setBenchmarkQuality(override) {
+    applyQuality(qualityMonitor.setBenchmarkOverride(override));
+  }
+
+  function getGpuInfo() {
+    let rendererName = 'Bilinmiyor';
+    let vendorName = 'Bilinmiyor';
+    try {
+      const gl = renderer.getContext();
+      if (gl) {
+        const ext = gl.getExtension('WEBGL_debug_renderer_info');
+        if (ext) {
+          rendererName = gl.getParameter(ext.UNMASKED_RENDERER_WEBGL) || rendererName;
+          vendorName = gl.getParameter(ext.UNMASKED_VENDOR_WEBGL) || vendorName;
+        } else {
+          rendererName = gl.getParameter(gl.RENDERER) || rendererName;
+          vendorName = gl.getParameter(gl.VENDOR) || vendorName;
+        }
+      }
+    } catch {
+      // Debug extension erişilemiyor
+    }
+    return { renderer: String(rendererName), vendor: String(vendorName) };
+  }
+
+  applyQuality(qualityMonitor.state);
 
   // Kamera geçiş durumu
   let cameraTransition = null;
@@ -526,6 +597,8 @@ export function createScene(container) {
 
   function resize(newWidth, newHeight) {
     if (newWidth <= 0 || newHeight <= 0) return;
+    lastWidth = newWidth;
+    lastHeight = newHeight;
     camera.aspect = newWidth / newHeight;
     camera.updateProjectionMatrix();
     renderer.setSize(newWidth, newHeight);
@@ -609,10 +682,8 @@ export function createScene(container) {
       }
     }
 
-    // 3. Otomatik FPS kalite koruması (FPS < 50 -> GTAO, sonra post-processing kapanır)
-    const qState = qualityMonitor.tick(dt);
-    if (gtaoPass) gtaoPass.enabled = qState.gtao;
-    if (bloomPass) bloomPass.enabled = qState.bloom;
+    // 3. Adaptif FPS kalite koruması (histerezisli kademeli düşürme/yükseltme)
+    applyQuality(qualityMonitor.tick(dt));
 
     controls.update();
   }
@@ -652,6 +723,10 @@ export function createScene(container) {
     resetCamera,
     setHoveredPart,
     isDescendantOf,
+    setHandModeQuality,
+    setBenchmarkQuality,
+    getGpuInfo,
+    getQualityState: () => qualityMonitor.getEffectiveState(),
     resize,
     update,
     render,
