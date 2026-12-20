@@ -31,6 +31,9 @@ export const PART_MATERIAL_MAP = {
   boot_button: 'buton',
   en_button: 'buton',
   status_led: 'led',
+  pwr_led: 'led',
+  gpio2_led: 'led',
+  passive_smd: 'plastik',
   pin_header_left: 'metal_pin',
   pin_header_right: 'metal_pin'
 };
@@ -55,6 +58,9 @@ export const PART_SIZE_PITCH = {
   boot_button: 1.28,
   en_button: 1.28,
   status_led: 1.38,
+  pwr_led: 1.42,
+  gpio2_led: 1.44,
+  passive_smd: 1.32,
   pin_header_left: 1.0,
   pin_header_right: 1.0
 };
@@ -186,8 +192,6 @@ export const EFFECT_META = {
   zoomTick: { label: 'Zoom Dişli Tık' },
   grab: { label: 'Tutma / Bırakma' },
   holdTick: { label: 'Jest Dolum Çıtırtısı' },
-  handFound: { label: 'El Bulundu' },
-  handLost: { label: 'El Kayboldu' },
   uiClick: { label: 'Arayüz Tık' }
 };
 
@@ -233,8 +237,6 @@ export const DEFAULT_SOUND_CONFIG = {
     zoomTick: { gain: 0.16, pitch: 1.05, decay: 0.65, brightness: 1.05 },
     grab: { gain: 0.24, pitch: 0.98, decay: 0.85, brightness: 0.95 },
     holdTick: { gain: 0.15, pitch: 1.0, decay: 0.6, brightness: 1.0 },
-    handFound: { gain: 0.2, pitch: 1.0, decay: 0.9, brightness: 1.05 },
-    handLost: { gain: 0.18, pitch: 0.92, decay: 0.9, brightness: 0.85 },
     uiClick: { gain: 0.24, pitch: 1.02, decay: 0.75, brightness: 1.0 }
   }
 };

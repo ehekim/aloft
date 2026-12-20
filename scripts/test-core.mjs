@@ -14,6 +14,11 @@ import { ExplodeController, ExplodeState } from '../src/explode.js';
 import {
   STORAGE_KEY,
   LEGACY_STORAGE_KEY,
+  PART_MATERIAL_MAP,
+  PART_SIZE_PITCH,
+  MATERIAL_PROFILES,
+  EFFECT_META,
+  DEFAULT_SOUND_CONFIG,
   loadSoundConfig,
   resetSoundConfig
 } from '../src/audio/soundConfig.js';
@@ -136,10 +141,55 @@ envMgr.setXRMode(true);
 assert.equal(envMgr._dustMat.uniforms.uMaxDist.value, ENV_CONFIG.dustXrMaxM);
 envMgr.dispose();
 
+// 6) Ses profilleri ve ölü kod temizliği doğrulaması
+for (const id of ['pwr_led', 'gpio2_led', 'passive_smd']) {
+  assert.ok(PART_MATERIAL_MAP[id], `PART_MATERIAL_MAP eksik: ${id}`);
+  assert.ok(
+    MATERIAL_PROFILES[PART_MATERIAL_MAP[id]],
+    `MATERIAL_PROFILES tanımsız: ${id} -> ${PART_MATERIAL_MAP[id]}`
+  );
+  assert.ok(
+    Number.isFinite(PART_SIZE_PITCH[id]) && PART_SIZE_PITCH[id] > 0,
+    `PART_SIZE_PITCH geçersiz: ${id}`
+  );
+}
+assert.equal(PART_MATERIAL_MAP.pwr_led, 'led');
+assert.equal(PART_MATERIAL_MAP.gpio2_led, 'led');
+assert.equal(PART_MATERIAL_MAP.passive_smd, 'plastik');
+
+for (const id of seenIds) {
+  assert.ok(PART_MATERIAL_MAP[id], `PART_MATERIAL_MAP eksik parça: ${id}`);
+  assert.ok(
+    MATERIAL_PROFILES[PART_MATERIAL_MAP[id]],
+    `MATERIAL_PROFILES eksik profil: ${id} -> ${PART_MATERIAL_MAP[id]}`
+  );
+  assert.ok(
+    Number.isFinite(PART_SIZE_PITCH[id]) && PART_SIZE_PITCH[id] > 0,
+    `PART_SIZE_PITCH geçersiz parça: ${id}`
+  );
+}
+
+assert.equal('handFound' in EFFECT_META, false, 'handFound EFFECT_META içinde olmamalı');
+assert.equal('handLost' in EFFECT_META, false, 'handLost EFFECT_META içinde olmamalı');
+assert.equal(
+  'handFound' in DEFAULT_SOUND_CONFIG.effects,
+  false,
+  'handFound effects içinde olmamalı'
+);
+assert.equal(
+  'handLost' in DEFAULT_SOUND_CONFIG.effects,
+  false,
+  'handLost effects içinde olmamalı'
+);
+assert.equal('handModeAutoOptimize' in QUALITY_CONFIG, false, 'handModeAutoOptimize kaldırılmalı');
+assert.equal(typeof qm.setHandMode, 'undefined', 'setHandMode kaldırılmalı');
+
 console.log('CORE_TESTS_PASSED', {
   partsValidated: nodeCount,
   explodeStates: Object.values(ExplodeState),
   migrationVerified: true,
   hysteresisVerified: true,
-  envVariantsVerified: true
+  envVariantsVerified: true,
+  soundProfilesVerified: true,
+  deadCodeRemoved: true
 });

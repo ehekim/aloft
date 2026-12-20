@@ -470,7 +470,7 @@ export function createScene(container, { framebufferScale = 0.85, envVariant = '
       if (bloomPass) bloomPass.setSize(lastWidth, lastHeight);
     }
 
-    const isLowQ = qState.tier >= 2 || qState.pixelRatioCap <= 1.0 || Boolean(qState.handMode);
+    const isLowQ = qState.tier >= 2 || qState.pixelRatioCap <= 1.0;
     environment.setLowQuality(isLowQ);
   }
 
@@ -494,10 +494,6 @@ export function createScene(container, { framebufferScale = 0.85, envVariant = '
       applyQuality(qualityMonitor.setXRMode(false));
       controls.enabled = true;
     }
-  }
-
-  function setHandModeQuality(active) {
-    applyQuality(qualityMonitor.setHandMode(active));
   }
 
   function setBenchmarkQuality(override) {
@@ -848,7 +844,6 @@ export function createScene(container, { framebufferScale = 0.85, envVariant = '
     resetCamera,
     setHoveredPart,
     isDescendantOf,
-    setHandModeQuality,
     setBenchmarkQuality,
     setXRMode,
     framebufferScale,

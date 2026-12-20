@@ -66,8 +66,6 @@ export class SoundEffects {
       onSound('zoom:delta', (d) => this.playZoomDelta(d?.hiz ?? d?.speed ?? 0)),
       onSound('grab:start', (d) => this.playGrab(true, d?.eller ?? 1)),
       onSound('grab:end', (d) => this.playGrab(false, d?.eller ?? 1)),
-      onSound('hand:found', () => this.playHandFound()),
-      onSound('hand:lost', () => this.playHandLost()),
       onSound('hold:progress', (d) => this.playHoldProgress(d?.jest, d?.progress)),
       onSound('ui:click', () => this.playUiClick())
     );
@@ -628,60 +626,6 @@ export class SoundEffects {
     });
   }
 
-  playHandFound() {
-    if (!this._canPlay()) return false;
-    const ctx = this.engine.ctx;
-    const now = ctx.currentTime;
-    const ok = this._play3Layer({
-      material: 'led',
-      fxName: 'handFound',
-      startTime: now,
-      bodyFreqOverride: 320,
-      bodyEndFreqOverride: 360,
-      decayScale: 0.7,
-      reverbMix: 0.35,
-      skipDuck: true
-    });
-    this._play3Layer({
-      material: 'led',
-      fxName: 'handFound',
-      startTime: now + 0.065,
-      bodyFreqOverride: 440,
-      bodyEndFreqOverride: 510,
-      decayScale: 0.85,
-      reverbMix: 0.45,
-      skipDuck: true
-    });
-    return ok;
-  }
-
-  playHandLost() {
-    if (!this._canPlay()) return false;
-    const ctx = this.engine.ctx;
-    const now = ctx.currentTime;
-    const ok = this._play3Layer({
-      material: 'plastik',
-      fxName: 'handLost',
-      startTime: now,
-      bodyFreqOverride: 280,
-      bodyEndFreqOverride: 220,
-      decayScale: 0.7,
-      reverbMix: 0.3,
-      skipDuck: true
-    });
-    this._play3Layer({
-      material: 'plastik',
-      fxName: 'handLost',
-      startTime: now + 0.07,
-      bodyFreqOverride: 195,
-      bodyEndFreqOverride: 140,
-      decayScale: 0.8,
-      reverbMix: 0.35,
-      skipDuck: true
-    });
-    return ok;
-  }
-
   playUiClick() {
     return this._play3Layer({
       material: 'buton',
@@ -722,10 +666,6 @@ export class SoundEffects {
       case 'holdTick':
         this._lastHoldTickAt = -Infinity;
         return this.playHoldProgress('preview', 0.7);
-      case 'handFound':
-        return this.playHandFound();
-      case 'handLost':
-        return this.playHandLost();
       case 'uiClick':
       default:
         return this.playUiClick();

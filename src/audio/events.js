@@ -14,8 +14,6 @@
  *  - zoom:delta    { hiz }
  *  - grab:start    { eller }
  *  - grab:end      { eller }
- *  - hand:found    { count? }
- *  - hand:lost     {}
  *  - hold:progress { jest, progress }   (progress: 0..1)
  *  - ui:click      { id? }
  */
