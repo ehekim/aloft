@@ -284,7 +284,7 @@ export class HandInput {
       } catch (err) {
         lastErr = err;
         if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
-          throw new Error('Kamera izni reddedildi — fare moduna dönüldü.');
+          throw new Error('Kamera izni reddedildi — fare moduna dönüldü.', { cause: err });
         }
       }
     }

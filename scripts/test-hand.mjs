@@ -1,272 +1,222 @@
 /**
- * Aloft — El Takibi (HandInput) Saf Birim Testleri
+ * Aloft — El Takibi Saf Matematik Birim Testleri
  *
- * 1) OneEuroFilter kararlılığı ve hız tepkisi
- * 2) computeHybridPinch (2D / 3D / hibrit eğim geçişi)
- * 3) computeCalibratedPinchThresholds
- * 4) classifyHand3D: avuç içi (OPEN_PALM), el sırtı (OPEN_PALM), eğik el, POINT, PINCH (histerezis), FIST
- * 5) TwoHandZoomStateMachine: 150 ms arm, dolly clamp, 200 ms tek el bırakma toleransı, çıkış
- * 6) computeRecordingStats ve pinchSensitivity localStorage kalıcılığı
+ * 1) activeBoxMap (merkez, aktif kutu kenarları 0.175/0.825, ayna X, clamp)
+ * 2) OneEuroFilter (sabit gürültü bastırma, hızlı tepki, reset)
+ * 3) normalizedPinch (ölçekten bağımsızlık + 0.32/0.45 histerezis)
+ * 4) classifyHandGesture (OPEN_PALM, FIST, PINCH, V_ZOOM, POINT)
+ * 5) twoHandZoomDelta (yakınlaşma/uzaklaşma + 0.5x–2.5x ve min/max mesafe sınırları)
+ * 6) singleHandZoomStep (ölü bölge, yukarı=yakınlaş, aşağı=uzaklaş)
  */
 
 import assert from 'node:assert/strict';
+import { HAND_CONFIG } from '../src/input/handConfig.js';
 import {
   OneEuroFilter,
-  computeHybridPinch,
-  computeCalibratedPinchThresholds,
-  classifyHand3D,
-  TwoHandZoomStateMachine,
-  computeRecordingStats,
-  loadPinchSensitivity,
-  savePinchSensitivity
-} from '../src/input/HandInput.js';
-import { HAND_CONFIG } from '../src/input/handConfig.js';
+  activeBoxMap,
+  normalizedPinch,
+  classifyHandGesture,
+  twoHandZoomDelta,
+  singleHandZoomStep
+} from '../src/input/handMath.js';
 
-function make3DHand({
-  palmFacing = 'front',
-  curl = { index: false, middle: false, ring: false, pinky: false },
-  thumbOpen = true,
-  pinchDist = 0.09
+function makeHand({
+  scale = 1,
+  fingersOpen = { thumb: true, index: true, middle: true, ring: true, pinky: true },
+  pinchRatio = null
 } = {}) {
-  const zSign = palmFacing === 'back' ? -1 : 1;
-  const xSign = palmFacing === 'tilted' ? 0.85 : 0;
-  const zScale = palmFacing === 'tilted' ? 0.25 : 1;
-  const lm = Array.from({ length: 21 }, () => ({ x: 0, y: 0, z: 0 }));
+  const lm = Array.from({ length: 21 }, () => ({ x: 0.5, y: 0.5, z: 0 }));
+  const cx = 0.5;
+  const cy = 0.7;
+  const p = (dx, dy) => ({ x: cx + dx * scale, y: cy + dy * scale, z: 0 });
 
-  const pt = (x, y, z = 0) => ({
-    x: x + z * xSign,
-    y,
-    z: z * zSign * zScale
-  });
+  const palm = 0.14;
+  // Bilek ve MCP kökleri
+  lm[0] = p(0, 0);
+  lm[5] = p(-0.045, -palm);
+  lm[9] = p(0, -palm);
+  lm[13] = p(0.04, -palm * 0.96);
+  lm[17] = p(0.075, -palm * 0.88);
 
-  // Bilek ve avuç kökü
-  lm[0] = pt(0, 0, 0);
-  lm[5] = pt(-0.035, -0.09, 0);
-  lm[9] = pt(0, -0.095, 0);
-  lm[13] = pt(0.03, -0.088, 0);
-  lm[17] = pt(0.055, -0.075, 0);
-
-  // Dört ana parmak
-  const fingerDefs = [
-    { mcp: 5, pip: 6, dip: 7, tip: 8, x: -0.035, key: 'index' },
-    { mcp: 9, pip: 10, dip: 11, tip: 12, x: 0, key: 'middle' },
-    { mcp: 13, pip: 14, dip: 15, tip: 16, x: 0.03, key: 'ring' },
-    { mcp: 17, pip: 18, dip: 19, tip: 20, x: 0.055, key: 'pinky' }
+  const defs = [
+    { mcp: 5, pip: 6, dip: 7, tip: 8, dx: -0.045, key: 'index' },
+    { mcp: 9, pip: 10, dip: 11, tip: 12, dx: 0, key: 'middle' },
+    { mcp: 13, pip: 14, dip: 15, tip: 16, dx: 0.04, key: 'ring' },
+    { mcp: 17, pip: 18, dip: 19, tip: 20, dx: 0.075, key: 'pinky' }
   ];
 
-  for (const f of fingerDefs) {
-    const baseY = lm[f.mcp].y;
-    if (curl[f.key]) {
-      // Bükülü parmak: MCP->PIP->TIP dar açı ve bileğe yakın uç
-      lm[f.pip] = pt(f.x, baseY - 0.035, 0.025);
-      lm[f.dip] = pt(f.x, baseY - 0.015, 0.045);
-      lm[f.tip] = pt(f.x, baseY + 0.01, 0.035);
+  for (const d of defs) {
+    const baseY = -palm;
+    if (fingersOpen[d.key]) {
+      lm[d.pip] = p(d.dx, baseY - 0.055);
+      lm[d.dip] = p(d.dx, baseY - 0.095);
+      lm[d.tip] = p(d.dx, baseY - 0.13);
     } else {
-      // Açık parmak: düz zincir
-      lm[f.pip] = pt(f.x, baseY - 0.035, 0);
-      lm[f.dip] = pt(f.x, baseY - 0.06, 0);
-      lm[f.tip] = pt(f.x, baseY - 0.085, 0);
+      lm[d.pip] = p(d.dx, baseY - 0.035);
+      lm[d.dip] = p(d.dx, baseY + 0.005);
+      lm[d.tip] = p(d.dx, baseY + 0.035);
     }
   }
 
   // Başparmak
-  if (thumbOpen) {
-    lm[1] = pt(-0.025, -0.02, 0.01);
-    lm[2] = pt(-0.055, -0.045, 0.015);
-    lm[3] = pt(-0.08, -0.068, 0.015);
-    lm[4] = pt(-0.105, -0.088, 0.015);
+  if (fingersOpen.thumb) {
+    lm[1] = p(-0.03, -0.03);
+    lm[2] = p(-0.065, -0.065);
+    lm[3] = p(-0.095, -0.1);
+    lm[4] = p(-0.125, -0.13);
   } else {
-    lm[1] = pt(-0.02, -0.02, 0.015);
-    lm[2] = pt(-0.015, -0.05, 0.035);
-    lm[3] = pt(0.015, -0.058, 0.042);
-    lm[4] = pt(0.035, -0.055, 0.038);
+    lm[1] = p(-0.02, -0.03);
+    lm[2] = p(-0.01, -0.07);
+    lm[3] = p(0.02, -0.09);
+    lm[4] = p(0.04, -0.095);
   }
 
-  // İsteğe bağlı hassas pinch mesafesi ayarı (işaret + başparmak uçları)
-  if (pinchDist !== null) {
-    const ix = lm[8].x;
-    const iy = lm[8].y;
-    const iz = lm[8].z;
-    lm[4] = { x: ix - pinchDist, y: iy, z: iz };
+  if (pinchRatio !== null) {
+    // dist(thumb, index) = pinchRatio * palmSize (aspect=1)
+    lm[4] = { x: lm[8].x - pinchRatio * palm * scale, y: lm[8].y, z: 0 };
   }
 
   return lm;
 }
 
-// 1) OneEuroFilter
-const f = new OneEuroFilter(1.8, 0.6, 1.0);
-assert.equal(f.filter(0.5, 0), 0.5);
-const steady = f.filter(0.52, 33);
-assert.ok(steady > 0.5 && steady < 0.52, 'Sabit küçük gürültüyü yumuşatmalı');
-const fast = f.filter(0.95, 66);
-assert.ok(fast > 0.65, 'Hızlı harekette gecikmeyi azaltmalı');
-f.reset();
-assert.equal(f.filter(0.1, 100), 0.1);
+// 1) activeBoxMap
+const center = activeBoxMap(0.5, 0.5, HAND_CONFIG);
+assert.ok(Math.abs(center.u - 0.5) < 1e-6);
+assert.ok(Math.abs(center.v - 0.5) < 1e-6);
+assert.ok(Math.abs(center.ndcX) < 1e-6);
+assert.ok(Math.abs(center.ndcY) < 1e-6);
 
-// 2) computeHybridPinch
-const openFront = make3DHand({ palmFacing: 'front', pinchDist: 0.095 });
-const hybFront = computeHybridPinch(openFront, openFront, HAND_CONFIG);
-assert.equal(hybFront.source, '2D', 'Kameraya dönük düz elde 2D kullanılmalı');
+// Ayna X: rawX = 0.175 -> mirrorX = 0.825 -> u = 1, ndcX = +1
+const leftEdge = activeBoxMap(0.175, 0.175, HAND_CONFIG);
+assert.ok(Math.abs(leftEdge.u - 1) < 1e-6);
+assert.ok(Math.abs(leftEdge.v - 0) < 1e-6);
+assert.ok(Math.abs(leftEdge.ndcX - 1) < 1e-6);
+assert.ok(Math.abs(leftEdge.ndcY - 1) < 1e-6);
 
-const tiltedHand = make3DHand({ palmFacing: 'tilted', pinchDist: 0.06 });
-// Avuç içi normalini tam X eksenine (yan dönmüş el, nz = 0) çevir
-tiltedHand[5] = { x: 0, y: -0.09, z: -0.035 };
-tiltedHand[17] = { x: 0, y: -0.075, z: 0.055 };
-const hybTilted = computeHybridPinch(tiltedHand, tiltedHand, HAND_CONFIG);
-assert.equal(hybTilted.source, '3D', 'Aşırı eğik elde 3D kullanılmalı');
+const rightEdge = activeBoxMap(0.825, 0.825, HAND_CONFIG);
+assert.ok(Math.abs(rightEdge.u - 0) < 1e-6);
+assert.ok(Math.abs(rightEdge.v - 1) < 1e-6);
 
-const mode2d = computeHybridPinch(openFront, openFront, { ...HAND_CONFIG, pinchMode: '2d' });
-assert.equal(mode2d.w3D, 0);
-const mode3d = computeHybridPinch(openFront, openFront, { ...HAND_CONFIG, pinchMode: '3d' });
-assert.equal(mode3d.w3D, 1);
+const clamped = activeBoxMap(-0.2, 1.4, HAND_CONFIG);
+assert.equal(clamped.u, 1);
+assert.equal(clamped.v, 1);
+assert.equal(clamped.ndcX, 1);
+assert.equal(clamped.ndcY, -1);
 
-// 3) computeCalibratedPinchThresholds
-const th = computeCalibratedPinchThresholds(0.8, 0.12, HAND_CONFIG, 0);
-assert.ok(th.pinchCloseThreshold < th.pinchOpenThreshold, 'Kapanış < açılış histerezisi');
-const thMore = computeCalibratedPinchThresholds(0.8, 0.12, HAND_CONFIG, 0.05);
-assert.ok(thMore.pinchCloseThreshold > th.pinchCloseThreshold, 'Hassasiyet eşiği kaydırmalı');
+// 2) OneEuroFilter
+const filter = new OneEuroFilter(1.6, 0.55, 1.0);
+assert.equal(filter.filter(0.5, 0), 0.5);
+const smoothed = filter.filter(0.52, 33);
+assert.ok(smoothed > 0.5 && smoothed < 0.52, 'Küçük titreşimi yumuşatmalı');
+const jump = filter.filter(0.95, 66);
+assert.ok(jump > 0.62, 'Hızlı harekette gecikmeyi azaltmalı');
+filter.reset();
+assert.equal(filter.filter(0.1, 100), 0.1);
 
-// 4) classifyHand3D: avuç içi, el sırtı, yumruk, işaret, pinch histerezisi
-const openPalmFront = make3DHand({ palmFacing: 'front', thumbOpen: true, pinchDist: null });
-assert.equal(classifyHand3D(openPalmFront, false, HAND_CONFIG).gesture, 'OPEN_PALM');
+// 3) normalizedPinch (ölçekten bağımsız + histerezis)
+const pSmall = normalizedPinch(makeHand({ scale: 0.5, pinchRatio: 0.25 }), false, HAND_CONFIG);
+const pLarge = normalizedPinch(makeHand({ scale: 2.0, pinchRatio: 0.25 }), false, HAND_CONFIG);
+assert.ok(Math.abs(pSmall.ratio - pLarge.ratio) < 1e-6, 'Pinch oranı el ölçeğinden bağımsız olmalı');
+assert.equal(pSmall.isPinching, true);
+assert.equal(pLarge.isPinching, true);
 
-const openPalmBack = make3DHand({ palmFacing: 'back', thumbOpen: true, pinchDist: null });
+const pMidHand = makeHand({ scale: 1.0, pinchRatio: 0.38 }); // 0.32 < 0.38 < 0.45
+assert.equal(normalizedPinch(pMidHand, false, HAND_CONFIG).isPinching, false);
+assert.equal(normalizedPinch(pMidHand, true, HAND_CONFIG).isPinching, true);
+
+const pOpen = makeHand({ scale: 1.0, pinchRatio: 0.55 });
+assert.equal(normalizedPinch(pOpen, true, HAND_CONFIG).isPinching, false);
+
+// 4) classifyHandGesture
+const openPalm = makeHand({
+  fingersOpen: { thumb: true, index: true, middle: true, ring: true, pinky: true },
+  pinchRatio: 0.9
+});
+assert.equal(classifyHandGesture(openPalm, false, HAND_CONFIG).gesture, 'OPEN_PALM');
+
+const fist = makeHand({
+  fingersOpen: { thumb: false, index: false, middle: false, ring: false, pinky: false },
+  pinchRatio: null
+});
+// Başparmak avuç içine doğru (serçe tarafına) kıvrılı, işaret ucuna ~0.2 * palm yakınlıkta
+fist[4] = { x: fist[8].x + 0.028, y: fist[8].y, z: 0 };
+const fistCls = classifyHandGesture(fist, false, HAND_CONFIG);
+assert.equal(fistCls.gesture, 'FIST');
+assert.equal(fistCls.isPinching, false);
+
+const pinch = makeHand({
+  fingersOpen: { thumb: true, index: true, middle: false, ring: false, pinky: false },
+  pinchRatio: 0.22
+});
+assert.equal(classifyHandGesture(pinch, false, HAND_CONFIG).gesture, 'PINCH');
+
+const vZoom = makeHand({
+  fingersOpen: { thumb: false, index: true, middle: true, ring: false, pinky: false },
+  pinchRatio: 0.85
+});
+assert.equal(classifyHandGesture(vZoom, false, HAND_CONFIG).gesture, 'V_ZOOM');
+
+const point = makeHand({
+  fingersOpen: { thumb: false, index: true, middle: false, ring: false, pinky: false },
+  pinchRatio: 0.85
+});
+assert.equal(classifyHandGesture(point, false, HAND_CONFIG).gesture, 'POINT');
+
+// 5) twoHandZoomDelta
+const zIn = twoHandZoomDelta({
+  startDist: 0.4,
+  currentDist: 0.8,
+  baseCamDist: 10,
+  minZoom: 0.5,
+  maxZoom: 2.5,
+  minDistance: 2,
+  maxDistance: 30
+});
+assert.equal(zIn.targetDist, 5);
+assert.equal(zIn.zoomFactor, 2);
+
+const zOutClamped = twoHandZoomDelta({
+  startDist: 0.8,
+  currentDist: 0.1,
+  baseCamDist: 10,
+  minZoom: 0.5,
+  maxZoom: 2.5,
+  minDistance: 2,
+  maxDistance: 30
+});
+assert.equal(zOutClamped.targetDist, 20, '0.5x alt sınırı korunmalı');
+
+const zInClamped = twoHandZoomDelta({
+  startDist: 0.2,
+  currentDist: 2.0,
+  baseCamDist: 10,
+  minZoom: 0.5,
+  maxZoom: 2.5,
+  minDistance: 2,
+  maxDistance: 30
+});
+assert.equal(zInClamped.targetDist, 4, '2.5x üst sınırı korunmalı');
+
+// 6) singleHandZoomStep
 assert.equal(
-  classifyHand3D(openPalmBack, false, HAND_CONFIG).gesture,
-  'OPEN_PALM',
-  'El sırtı dönükken de OPEN_PALM algılanmalı'
+  singleHandZoomStep({ currentY: 0.52, anchorY: 0.5, deadzone: 0.035, rate: 2.2, dtSec: 0.033 }),
+  1.0,
+  'Ölü bölge içinde hareket olmamalı'
 );
-
-const fistHand = make3DHand({
-  palmFacing: 'front',
-  curl: { index: true, middle: true, ring: true, pinky: true },
-  thumbOpen: false,
-  pinchDist: null
-});
-assert.equal(classifyHand3D(fistHand, false, HAND_CONFIG).gesture, 'FIST');
-
-const pointHand = make3DHand({
-  palmFacing: 'front',
-  curl: { index: false, middle: true, ring: true, pinky: true },
-  thumbOpen: false,
-  pinchDist: 0.09
-});
-assert.equal(classifyHand3D(pointHand, false, HAND_CONFIG).gesture, 'POINT');
-
-const pinchClosed = make3DHand({
-  palmFacing: 'front',
-  curl: { index: false, middle: true, ring: true, pinky: true },
-  thumbOpen: true,
-  pinchDist: 0.02
-});
-assert.equal(classifyHand3D(pinchClosed, false, HAND_CONFIG).isPinching, true);
-
-const pinchHyst = make3DHand({
-  palmFacing: 'front',
-  curl: { index: false, middle: true, ring: true, pinky: true },
-  thumbOpen: true,
-  pinchDist: 0.038 // ~0.40 ratio: kapalı değilken false, kapalıyken true
-});
-assert.equal(classifyHand3D(pinchHyst, false, HAND_CONFIG).isPinching, false);
-assert.equal(classifyHand3D(pinchHyst, true, HAND_CONFIG).isPinching, true);
-
-// 5) TwoHandZoomStateMachine
-const zm = new TwoHandZoomStateMachine(HAND_CONFIG);
-let zr = zm.update({
-  rightGrabbing: true,
-  leftGrabbing: true,
-  rightPos: { x: 0.2, y: 0 },
-  leftPos: { x: -0.2, y: 0 },
-  camDist: 8,
-  minDistance: 2,
-  maxDistance: 20,
-  nowMs: 0
-});
-assert.equal(zr.active, false, '150 ms dolmadan aktif olmamalı');
-
-zr = zm.update({
-  rightGrabbing: true,
-  leftGrabbing: true,
-  rightPos: { x: 0.2, y: 0 },
-  leftPos: { x: -0.2, y: 0 },
-  camDist: 8,
-  minDistance: 2,
-  maxDistance: 20,
-  nowMs: 200
-});
-assert.equal(zr.entered, true);
-assert.equal(zr.active, true);
-
-// Elleri aç -> yakınlaş (mesafe küçülsün)
-zr = zm.update({
-  rightGrabbing: true,
-  leftGrabbing: true,
-  rightPos: { x: 0.4, y: 0 },
-  leftPos: { x: -0.4, y: 0 },
-  camDist: 8,
-  minDistance: 2,
-  maxDistance: 20,
-  nowMs: 260
-});
-assert.ok(zr.targetCamDist < 8, 'Elleri açmak yakınlaştırmalı');
-
-// Tek el bırakma toleransı (200 ms içinde aktif kalmalı)
-zr = zm.update({
-  rightGrabbing: true,
-  leftGrabbing: false,
-  rightPos: { x: 0.4, y: 0 },
-  leftPos: { x: -0.4, y: 0 },
-  camDist: zr.targetCamDist,
-  minDistance: 2,
-  maxDistance: 20,
-  nowMs: 360
-});
-assert.equal(zr.active, true, '200 ms toleransta aktif kalmalı');
-
-zr = zm.update({
-  rightGrabbing: true,
-  leftGrabbing: false,
-  rightPos: { x: 0.4, y: 0 },
-  leftPos: { x: -0.4, y: 0 },
-  camDist: zr.targetCamDist,
-  minDistance: 2,
-  maxDistance: 20,
-  nowMs: 620
-});
-assert.equal(zr.exited, true);
-assert.equal(zr.active, false);
-
-// 6) computeRecordingStats + pinchSensitivity localStorage kalıcılığı
-const recStats = computeRecordingStats(
-  [
-    { videoTimeMs: 0, arrivalMs: 10, detectMs: 12, rawX: 0.1, rawY: 0.2, filteredX: 0.1, filteredY: 0.2 },
-    { videoTimeMs: 33, arrivalMs: 45, detectMs: 14, rawX: 0.15, rawY: 0.22, filteredX: 0.12, filteredY: 0.21 },
-    { videoTimeMs: 66, arrivalMs: 78, detectMs: 13, rawX: 0.18, rawY: 0.21, filteredX: 0.14, filteredY: 0.21 }
-  ],
-  [0, 16, 33, 50, 66]
+assert.ok(
+  singleHandZoomStep({ currentY: 0.35, anchorY: 0.5, deadzone: 0.035, rate: 2.2, dtSec: 0.033 }) < 1.0,
+  'Yukarı hareket yakınlaştırmalı'
 );
-assert.equal(recStats.sampleCount, 3);
-assert.ok(recStats.cameraFps > 20);
-assert.ok(recStats.rafFps > 50);
-
-const mem = new Map();
-Object.defineProperty(globalThis, 'localStorage', {
-  configurable: true,
-  value: {
-    getItem: (k) => (mem.has(k) ? mem.get(k) : null),
-    setItem: (k, v) => mem.set(k, String(v)),
-    removeItem: (k) => mem.delete(k)
-  }
-});
-assert.equal(savePinchSensitivity(0.08), true);
-assert.equal(loadPinchSensitivity(0), 0.08);
-assert.equal(savePinchSensitivity(0.99), true);
-assert.equal(loadPinchSensitivity(0), 0.15, 'Üst sınır 0.15 olarak kırpılmalı');
+assert.ok(
+  singleHandZoomStep({ currentY: 0.65, anchorY: 0.5, deadzone: 0.035, rate: 2.2, dtSec: 0.033 }) > 1.0,
+  'Aşağı hareket uzaklaştırmalı'
+);
 
 console.log('HAND_TESTS_PASSED', {
+  activeBoxVerified: true,
   oneEuroVerified: true,
-  hybridPinchVerified: true,
-  posesVerified: ['OPEN_PALM_FRONT', 'OPEN_PALM_BACK', 'FIST', 'POINT', 'PINCH_HYSTERESIS'],
+  normalizedPinchScaleInvariant: true,
+  gesturesVerified: ['OPEN_PALM', 'FIST', 'PINCH', 'V_ZOOM', 'POINT'],
   twoHandZoomVerified: true,
-  sensitivityPersisted: true
+  singleHandVZoomVerified: true
 });

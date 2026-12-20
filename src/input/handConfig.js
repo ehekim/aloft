@@ -44,7 +44,7 @@ export const HAND_CONFIG = {
   // --- Parmak açık/kapalı oranları (uç-bilek / PIP-bilek) ---
   fingerOpenRatio: 1.15,
   fingerClosedRatio: 1.06,
-  thumbOpenRatio: 0.58,
+  thumbOpenRatio: 0.85,
 
   // --- Döndürme (Orbit) + atalet ---
   pinchClickMaxMs: 380,
