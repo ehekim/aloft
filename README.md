@@ -66,6 +66,22 @@ Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısay
 - **Rapor paylaşımı:** VR panelinde sıkıştırılmış `base64url` rapor kodu ve **QR kod** gösterilir; masaüstünde **`JSON Kopyala`** / **`JSON İndir`** bulunur.
 - **Opsiyonel POST (`VITE_BENCH_ENDPOINT`):** `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_BENCH_ENDPOINT` değerini doldurursanız sonuçlar otomatik `POST` edilir (varsayılan boş/kapalı).
 
+## Okulda Çalıştırma (Plan A ve Plan B)
+
+### Plan A — HTTPS Yayın Linki (Önerilen)
+- **Ne zaman:** Okul bilgisayarı internete çıkıyorsa ve **Meta Quest 3** kullanılacaksa.
+- **Nasıl:** GitHub Pages yayın linkini (`.github/workflows/pages.yml`) tarayıcıda açın. WebXR (`immersive-vr`) ve kamera izinleri HTTPS üzerinde doğrudan çalışır.
+- **Not:** Repo `main` dalına push edildiğinde otomatik derlenip yayınlanır; `vite.config.js` içindeki `base: './'` ayarı sayesinde alt yollarda (`/repo-adi/`) da sorunsuz çalışır.
+
+### Plan B — Taşınabilir USB Paketi (Çevrimdışı Windows)
+- **Ne zaman:** Yönetici hakkı yoksa, Node/Python kurulu değilse veya okul ağı kısıtlı/çevrimdışıysa.
+- **Nasıl:** `npm run package` ile üretilen (veya GitHub Release'ten indirilen) `release/Aloft-portable-v<sürüm>.zip` dosyasını bir klasöre çıkarıp **`Start-Aloft.bat`** dosyasına çift tıklayın. Kapatmak için **`Stop-Aloft.bat`** kullanın.
+- **Önemli:** **Meta Quest 3 için Plan B (USB paketi) DEĞİL, Plan A (HTTPS yayın linki) gerekir.** Quest gözlüğü bu Windows bilgisayardaki `http://localhost` adresine ulaşamaz.
+- **Bilinen engeller ve çözümler:**
+  - *SmartScreen / "İnternetten indirildi" uyarısı:* Zip'e sağ tık → **Özellikler** → **Engellemeyi kaldır** seçip yeniden çıkarın.
+  - *Antivirüs / grup ilkesi engeli:* Zip'i farklı bir klasöre (ör. Masaüstü/Belgeler) çıkarın, BT biriminden izin isteyin veya **Plan A** yayın linkini açın.
+  - *Kısıtlı çalıştırma:* Yanındaki `node\node.exe` engellenirse `Start-Aloft.bat` sırayla sistem `node`'u ve `python` (`http.server`, ses sarma sınırlı) dener.
+
 ## HTTPS ile Yayınlama ve Quest 3'ten Açma
 
 WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalışır:
