@@ -361,6 +361,7 @@ export class AutoBenchmark {
       xrSessionMode: mode === 'xr' ? 'immersive-vr' : null,
       framebufferScale: mode === 'xr' ? (this.sceneCtx?.framebufferScale ?? 0.85) : 1.0,
       foveation: mode === 'xr' ? (this.sceneCtx?.getFoveation?.() ?? null) : null,
+      envVariant: this.sceneCtx?.getEnvVariant?.() ?? 'b',
       frameRate: session?.frameRate ?? null,
       supportedFrameRates: supportedRates
     };
@@ -379,6 +380,7 @@ export class AutoBenchmark {
     const session = mode === 'xr' ? this.getXRSession?.() : null;
     const prevExploded = this.explodeController.isLevelExpanded();
     const prevFoveation = this.sceneCtx?.getFoveation?.() ?? 1.0;
+    const prevEnvVariant = this.sceneCtx?.getEnvVariant?.() ?? 'b';
     const prevFrameRate = session?.frameRate ?? 72;
     const prevInputMode = this.getInputMode?.() || 'mouse';
     const prevActiveInput = this.getActiveInput?.();
@@ -541,6 +543,24 @@ export class AutoBenchmark {
           );
         }
 
+        // 6.5 Ortam derinliği karşılaştırma: env a / b / c
+        for (const variant of ['a', 'b', 'c']) {
+          await runXRPhase(
+            `xr_env_${variant}`,
+            `Ortam varyantı (${variant})`,
+            `Env ${variant.toUpperCase()}`,
+            this.timings.fovDurationMs,
+            this.timings.fovWarmupMs,
+            72,
+            () => {
+              this.labels?.clearAllXRLabels?.();
+              this.explodeController.explode();
+              this.sceneCtx?.setEnvVariant?.(variant);
+            }
+          );
+        }
+        this.sceneCtx?.setEnvVariant?.(prevEnvVariant);
+
         // 7. El hassasiyet testi (15 sn: 7.5s tap + 7.5s tutma)
         if (!this._cancelled && xrInput) {
           this._precisionRecord = {
@@ -673,6 +693,38 @@ export class AutoBenchmark {
             shadowMapSize: 2048
           });
         });
+
+        // 7. Ortam derinliği karşılaştırma (sabit kaliteyle a/b/c kare süresi maliyeti)
+        for (const variant of ['a', 'b', 'c']) {
+          if (this._cancelled) break;
+          this.switchToMouseMode?.();
+          this.explodeController.explode();
+          this.sceneCtx?.setBenchmarkQuality?.({
+            postProcessing: true,
+            gtao: true,
+            bloom: true,
+            pixelRatioCap: 2,
+            shadowMapSize: 2048
+          });
+          this.sceneCtx?.setEnvVariant?.(variant);
+          this._warmupMs = this.timings.fovWarmupMs;
+          this._samples = this._emptySamples();
+          this._phaseStartMs = performance.now();
+          await this._waitWithProgress(
+            this.timings.fovDurationMs,
+            `7. Ortam varyantı (${variant})`
+          );
+          if (!this._cancelled) {
+            phases.push({
+              id: `dt_env_${variant}`,
+              label: `7. Ortam varyantı (${variant})`,
+              shortLabel: `Env ${variant.toUpperCase()}`,
+              ...computePhaseMetrics(this._samples, 60)
+            });
+          }
+          this._samples = null;
+        }
+        this.sceneCtx?.setEnvVariant?.(prevEnvVariant);
       }
 
       if (this._cancelled) return null;
@@ -719,6 +771,7 @@ export class AutoBenchmark {
       if (prevExploded) this.explodeController.explode();
       else this.explodeController.collapse();
       this.sceneCtx?.setFoveation?.(prevFoveation);
+      this.sceneCtx?.setEnvVariant?.(prevEnvVariant);
       if (session && typeof session.updateTargetFrameRate === 'function' && prevFrameRate) {
         session.updateTargetFrameRate(prevFrameRate).catch(() => {});
       }
@@ -786,6 +839,11 @@ export class AutoBenchmark {
       .join('');
 
     const sys = report.system || {};
+    const envCostHtml = ev.envCost
+      ? `<div class="bench-section"><h3>Ortam Derinliği Maliyeti (a/b/c)</h3>
+          <p>env=a: ${ev.envCost.envAMs} ms · env=b: ${ev.envCost.envBMs} ms (Δ ${ev.envCost.bDeltaMs >= 0 ? '+' : ''}${ev.envCost.bDeltaMs} ms) · env=c: ${ev.envCost.envCMs} ms (Δ ${ev.envCost.cDeltaMs >= 0 ? '+' : ''}${ev.envCost.cDeltaMs} ms)</p>
+        </div>`
+      : '';
     const precisionHtml = report.handPrecision
       ? `<div class="bench-section"><h3>El Hassasiyet Testi (15 sn)</h3>
           <p>Özel (1.5/3 cm): ${report.handPrecision.custom.pinchCount}/5 (kaçırılan ${report.handPrecision.custom.missedCount}, bırakma ${report.handPrecision.custom.unintendedReleases}, titreme ${report.handPrecision.custom.holdJitterMm} mm, ort. aralık ${report.handPrecision.custom.pinchIntervalMs ?? report.handPrecision.custom.avgLatencyMs} ms)</p>
@@ -812,7 +870,7 @@ export class AutoBenchmark {
 
     this._bodyEl.innerHTML = `
       <div class="perf-meta">
-        <div><b>GPU:</b> ${sys.gpuRenderer} · <b>DPR:</b> ${sys.devicePixelRatio} · <b>CPU:</b> ${sys.hardwareConcurrency ?? '—'}</div>
+        <div><b>GPU:</b> ${sys.gpuRenderer} · <b>DPR:</b> ${sys.devicePixelRatio} · <b>CPU:</b> ${sys.hardwareConcurrency ?? '—'} · <b>Ortam:</b> ?env=${sys.envVariant ?? 'b'}</div>
         <div><b>XR Scale:</b> ${sys.framebufferScale ?? '—'} · <b>Foveation:</b> ${sys.foveation ?? '—'} · <b>Hz:</b> ${sys.frameRate ?? '—'} (desteklenen: ${sys.supportedFrameRates ? sys.supportedFrameRates.join(', ') : '—'})</div>
       </div>
       <div class="perf-table-wrap">
@@ -826,6 +884,7 @@ export class AutoBenchmark {
           <tbody>${phaseRows}</tbody>
         </table>
       </div>
+      ${envCostHtml}
       ${precisionHtml}
       <div class="bench-share">
         <canvas id="bench-qr-canvas" width="160" height="160"></canvas>

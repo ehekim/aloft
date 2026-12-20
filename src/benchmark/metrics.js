@@ -309,10 +309,25 @@ export function evaluateBenchmarkReport(report, history = []) {
     }
   }
 
+  const envA = find('xr_env_a') || find('dt_env_a');
+  const envB = find('xr_env_b') || find('dt_env_b');
+  const envC = find('xr_env_c') || find('dt_env_c');
+  const envCost =
+    envA && envB && envC
+      ? {
+          envAMs: envA.avgMs,
+          envBMs: envB.avgMs,
+          envCMs: envC.avgMs,
+          bDeltaMs: round(envB.avgMs - envA.avgMs, 2),
+          cDeltaMs: round(envC.avgMs - envA.avgMs, 2)
+        }
+      : null;
+
   return {
     verdict,
     grade,
     dominantBottleneck,
+    envCost,
     recommended: {
       foveation: recFoveation,
       scale: recScale,

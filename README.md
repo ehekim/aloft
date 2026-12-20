@@ -63,6 +63,7 @@ Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısay
 - **Masaüstünde:** `B` tuşu veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar).
 - **Quest 3 XR'da:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine tıklayın veya **`?bench=1`** ekli URL ile `ENTER VR` yapın.
 - **Framebuffer ölçek karşılaştırması:** **`?scale=0.7`**, **`?scale=0.85`** veya **`?scale=1.0`** ile ayrı oturumlar açın (ör. `?bench=1&scale=0.7`). Geçmiş sonuçlar `localStorage`'da (`aloft.benchHistory.v1`) yan yana karşılaştırılır.
+- **Ortam derinliği varyantları (`?env=`):** **`?env=a`** (ufuksuz zemin + mesafe sisi + radyal temas gölgesi + dithering'li ışık gradyanı), **`?env=b`** (*varsayılan*, `a` + yavaş toz zerrecikleri) veya **`?env=c`** (`b` + zeminde silik halkalar, opaklık ≤ 0.06). Benchmark raporu `a/b/c` fazlarının kare süresi maliyetini ayrıca karşılaştırır.
 - **Rapor paylaşımı:** VR panelinde sıkıştırılmış `base64url` rapor kodu ve **QR kod** gösterilir; masaüstünde **`JSON Kopyala`** / **`JSON İndir`** bulunur.
 - **Opsiyonel POST (`VITE_BENCH_ENDPOINT`):** `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_BENCH_ENDPOINT` değerini doldurursanız sonuçlar otomatik `POST` edilir (varsayılan boş/kapalı).
 

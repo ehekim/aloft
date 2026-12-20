@@ -474,6 +474,7 @@ async function main() {
 
   let mockExploded = false;
   let mockFov = 1.0;
+  let mockEnvVariant = 'b';
   let mockHandsVis = true;
   let mockLabelsCleared = false;
   let mockQualityOverride = 'initial';
@@ -486,6 +487,11 @@ async function main() {
     getFoveation: () => mockFov,
     setFoveation: (v) => {
       mockFov = v;
+      return v;
+    },
+    getEnvVariant: () => mockEnvVariant,
+    setEnvVariant: (v) => {
+      mockEnvVariant = v;
       return v;
     },
     setBenchmarkQuality: (ov) => {
@@ -577,14 +583,15 @@ async function main() {
   clearInterval(feeder);
 
   assert.ok(benchOut?.report && benchOut?.reportCode, 'Rapor ve rapor kodu üretilmeli');
-  assert.equal(benchOut.report.phases.length, 9, 'Tüm 9 XR alt fazı tamamlanmalı');
+  assert.equal(benchOut.report.phases.length, 12, 'Tüm 12 XR alt fazı tamamlanmalı (ortam a/b/c dahil)');
+  assert.ok(benchOut.report.evaluation?.envCost, 'Ortam maliyeti özeti üretilmeli');
   assert.ok(benchOut.report.handPrecision, '15s el hassasiyet özeti olmalı');
   assert.equal(mockResultShown, true, 'VR sonuç paneli gösterilmeli');
 
   // Rapor kodu çözme & QR üretme kontrolü
   const decoded = await decodeReportCode(benchOut.reportCode);
   assert.equal(decoded.m, 'xr');
-  assert.equal(decoded.p.length, 9);
+  assert.equal(decoded.p.length, 12);
   const qr = generateQrMatrix(benchOut.reportCode);
   assert.ok(qr.size >= 21, 'QR matrisi üretilmeli');
 
@@ -595,6 +602,7 @@ async function main() {
   // Tüm ayarların geri yüklendiğini doğrula
   assert.equal(mockExploded, false, 'Patlatma durumu geri yüklenmeli');
   assert.equal(mockFov, 1.0, 'Foveation geri yüklenmeli');
+  assert.equal(mockEnvVariant, 'b', 'Ortam varyantı geri yüklenmeli');
   assert.equal(mockHandsVis, true, 'El görünürlüğü geri yüklenmeli');
   assert.equal(mockLabelsCleared, true, 'Toplu etiketler temizlenmeli');
   assert.equal(mockQualityOverride, null, 'Kalite override sıfırlanmalı');

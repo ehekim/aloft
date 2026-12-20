@@ -18,6 +18,8 @@ import {
   resetSoundConfig
 } from '../src/audio/soundConfig.js';
 import { FpsQualityMonitor, QUALITY_CONFIG } from '../src/quality.js';
+import { ENV_CONFIG, parseEnvVariant } from '../src/config/appConfig.js';
+import { EnvironmentManager } from '../src/environment.js';
 
 // 1) parts.json şema doğrulaması
 const partsData = JSON.parse(fs.readFileSync('./src/data/parts.json', 'utf8'));
@@ -108,9 +110,36 @@ assert.equal(qm.tierIndex, 1, 'Histerezis bandında değişmemeli');
 pump(60, 10.5);
 assert.equal(qm.tierIndex, 0, '10 sn stabil >=53 FPS tek kademe çıkmalı');
 
+// 5) Ortam varyantları, toz yarıya indirme ve XR modu
+assert.equal(parseEnvVariant(''), 'b');
+assert.equal(parseEnvVariant('?env=a'), 'a');
+assert.equal(parseEnvVariant('?env=c'), 'c');
+assert.equal(parseEnvVariant('?env=invalid'), 'b');
+
+const envScene = new THREE.Scene();
+const envCam = new THREE.PerspectiveCamera();
+const envMgr = new EnvironmentManager(envScene, envCam, { variant: 'b' });
+assert.equal(envMgr.getVariant(), 'b');
+assert.equal(envMgr._dustPoints.visible, true);
+assert.equal(envMgr._ringsMesh.visible, false);
+assert.equal(envMgr.getActiveDustCount(), ENV_CONFIG.dustCountFull);
+envMgr.setLowQuality(true);
+assert.equal(envMgr.getActiveDustCount(), ENV_CONFIG.dustCountLow);
+envMgr.setVariant('a');
+assert.equal(envMgr._dustPoints.visible, false);
+assert.equal(envMgr._ringsMesh.visible, false);
+envMgr.setVariant('c');
+assert.equal(envMgr._dustPoints.visible, true);
+assert.equal(envMgr._ringsMesh.visible, true);
+assert.ok(envMgr._ringsMat.uniforms.uMaxOpacity.value <= 0.06);
+envMgr.setXRMode(true);
+assert.equal(envMgr._dustMat.uniforms.uMaxDist.value, ENV_CONFIG.dustXrMaxM);
+envMgr.dispose();
+
 console.log('CORE_TESTS_PASSED', {
   partsValidated: nodeCount,
   explodeStates: Object.values(ExplodeState),
   migrationVerified: true,
-  hysteresisVerified: true
+  hysteresisVerified: true,
+  envVariantsVerified: true
 });
