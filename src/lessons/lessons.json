@@ -5,205 +5,433 @@
       "id": "ders-0",
       "no": 0,
       "baslik": "Elektriğin temeli",
-      "alt_baslik": "Yük hareketi, direnç ve basit devre",
-      "ozet": "Elektriğin ne olduğunu gündelik benzetmelerle kavrar, ardından karttaki güç ve ışık karşılıklarını görürsün.",
+      "alt_baslik": "Yük hareketi, Ohm kanunu, basit devre ve karttaki güç-ışık karşılıkları",
+      "ozet": "Sıfırdan başlayıp elektron akışını, gerilim ve direnç ilişkisini, ardından basit bir LED devresini öğrenirsin. Sonra bunların kart üzerinde tam olarak nerede durduğuna bakarsın.",
       "konu_adimlari": [
         {
           "id": "d0-k-1",
-          "baslik": "Akım nasıl oluşur",
-          "metin": "Elektrik, maddenin içindeki elektron adı verilen eksi yüklü minik parçacıkların düzenli hareketidir. Bakır gibi iletken maddelerde bu parçacıklar gevşek bağlıdır ve küçük bir itme ile aynı yöne doğru sürüklenebilir. Plastik veya cam gibi yalıtkan maddelerde ise sıkıca tutundukları için yerlerinden kolayca kıpırdamazlar. Bu yüzden kabloların içi metalden, dış kaplaması ise bizi ve devreyi korumak için plastikten yapılır.",
+          "baslik": "Elektrik aslında ne hareketidir",
+          "metin": "Elektriği anlamak için karmaşık formüllerle başlamaya gerek yok. Her madde atomlardan oluşur ve bu atomların çevresinde elektron adı verilen eksi yüklü minik parçacıklar bulunur. Bakır gibi bir iletken maddede dışarıdaki elektronlar atomlarına gevşek tutunur; bir uçtan itildiğinde hep birlikte düzenli bir akış oluştururlar. Plastik veya cam gibi bir yalıtkan maddede ise elektronlar sıkıca bağlıdır ve yerlerinden pek kıpırdamazlar. Bu yüzden kabloların içi metalden, dışı ise akımın istenmeyen yere kaçmasını önlemek için plastikten yapılır. İletken olmasa enerji taşınamaz, yalıtkan olmasa her dokunuşta kısa devre oluşurdu.",
           "widget": { "type": "atomFlow" },
           "terimler": ["elektron", "iletken", "yalitkan"]
+        },
+        {
+          "id": "d0-k-2",
+          "baslik": "Su borusu benzetmesi ve Ohm kanunu",
+          "metin": "Elektron akışını bir su tesisatına benzetmek işimizi çok kolaylaştırır. Yüksekteki bir su deposunun oluşturduğu basınç farkı, devredeki gerilim gibidir ve birimi volttur. Borunun daralması ise suyun geçişini zorlaştıran direnç gibidir ve birimi ohmdur. Saniyede borudan geçen su miktarı da elektrikteki akım karşılığıdır, birimi amperdir. Küçük devrelerde miliamper kullanırız. Depo yüksekliğini artırır ya da boruyu genişletirsen akış hızlanır. Bu ilişkiyi Ohm kanunu özetler: akım, gerilimin dirence bölünmesiyle bulunur. Aşağıdaki kaydırıcılarla basıncı ve darlığı değiştirip debinin nasıl tepki verdiğini görebilirsin.",
+          "widget": { "type": "waterOhm" },
+          "terimler": ["gerilim", "akim", "direnc"]
+        },
+        {
+          "id": "d0-k-3",
+          "baslik": "Basit bir devre neden kapalı olmak zorundadır",
+          "metin": "Elektriğin işe yaraması için kaynaktan çıkıp bir elemandan geçerek tekrar aynı kaynağa dönmesi gerekir; buna kapalı devre denir. Arada küçük bir kırılma ya da açık bir anahtar varsa akım ilerleyemez. Bir LED bağladığımızda onu tek başına kaynağa takmayız; çünkü LED akımı kendi başına sınırlayamaz ve kısa sürede bozulabilir. Araya uygun bir direnç ekleyerek geçen akımı güvenli aralıkta tutarız. Tüm gerilimlerin ölçüldüğü ortak dönüş hattına da toprak denir. Anahtarı kapatıp açarak ve direnç değerini değiştirerek ışığın parlaklığının nasıl değiştiğini dene.",
+          "widget": { "type": "simpleCircuit" },
+          "terimler": ["devre", "led", "toprak", "direnc"]
+        },
+        {
+          "id": "d0-k-4",
+          "baslik": "Kısa kontrol: akımı ne belirler",
+          "metin": "Gerilim sabitken devredeki direnç artarsa akım ne yönde değişir, neden bir LED önüne seri direnç konulur gibi temel soruları hızlıca yoklayalım. Yanlış seçenek seçersen paniğe gerek yok; her cevabın altında kısa bir açıklama açılır.",
+          "widget": {
+            "type": "miniQuiz",
+            "soru": "5 V gerilimle çalışan basit bir LED devresinde direnç değerini 330 ohmdan 1000 ohma çıkarırsak ne olur",
+            "secenekler": [
+              "Akım azalır ve LED daha sönük yanar",
+              "Akım artar ve LED daha parlak yanar",
+              "Akım hiç değişmez",
+              "Gerilim kendiliğinden sıfırlanır"
+            ],
+            "dogru": 0,
+            "aciklama": "Ohm kanununa göre gerilim sabitken direnç büyüdükçe akım küçülür. Daha az akım geçtiği için LED daha sönük parlar."
+          },
+          "terimler": ["gerilim", "direnc", "akim", "led"]
         }
       ],
       "karta_bagla_adimlari": [
         {
           "id": "d0-b-usb",
-          "baslik": "Enerjinin girdiği nokta",
-          "metin": "Az önce öğrendiğin gerilim kaynağı, bu kartta Micro-USB soketinden içeri girer. Bilgisayardan ya da adaptörden gelen 5 V besleme ilk olarak buradaki kontaklardan devreye ulaşır.",
+          "baslik": "Enerjinin girdiği nokta: Micro-USB soketi",
+          "metin": "Az önce gördüğün gerilim kaynağı bu kartta Micro-USB soketinden devreye girer. Bilgisayar ya da adaptör genellikle 5 V besleme sağlar. Bu soket metal bir kılıf içinde durur; hem mekanik dayanım sunar hem de dış paraziti azaltır. Bu giriş olmasa karta kolayca güç vermek ve onu bilgisayara bağlamak için her seferinde harici kablo lehimlemek gerekirdi.",
           "parca_id": "usb_port",
           "temsili": false,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "usb_port" }]
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "focus", "partId": "usb_port" }
+          ]
         },
         {
           "id": "d0-b-pwr",
-          "baslik": "Güç göstergesi LED'i",
-          "metin": "Kırmızı güç LED'i karta besleme ulaştığını haber verir. Bu parça olmasa kartın gerçekten açık olup olmadığını ilk bakışta anlamak zorlaşırdı.",
+          "baslik": "Güç göstergesi: kırmızı PWR LED'i",
+          "metin": "Kırmızı güç LED'i karta gerçekten elektrik ulaşıp ulaşmadığını tek bakışta görmeni sağlar. Soketin yakınındaki bu küçük ışık doğrudan besleme hattına bağlıdır; yani karta yazılım yüklemesen bile enerji geldiğinde yanar. Bu gösterge olmasa bir sorunun enerjiden mi yoksa yazılımdan mı kaynaklandığını ayırt etmek daha zor olurdu.",
           "parca_id": "pwr_led",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "pwr_led" }]
         },
         {
           "id": "d0-b-gpio2",
-          "baslik": "Kullanıcı kontrolündeki LED",
-          "metin": "Mavi LED güç ışığından farklıdır; bir pin üzerinden yazılımla açılıp kapatılabilir.",
+          "baslik": "Yazılımla yönetilen mavi GPIO2 LED'i",
+          "metin": "Mavi LED güç ışığından farklı bir görev taşır. Doğrudan besleme hattına değil, kontrol edilebilen bir çıkış pinine bağlıdır. Bu yüzden yazdığın ilk test programlarında genellikle bu ışığı yakıp söndürürsün. Kartın dışına ek bir kablo ya da lamba takmadan kodun çalışıp çalışmadığını hemen görebilmek için buraya yerleştirilmiştir.",
           "parca_id": "gpio2_led",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "gpio2_led" }]
         },
         {
           "id": "d0-b-passive",
-          "baslik": "Direnç, kapasitör ve koruma (temsili)",
-          "metin": "Temsili yerleşim: LED akımını sınırlayan dirençler, güç dalgalanmalarını yumuşatan kapasitörler ve koruma diyotu bu grupta sembolik olarak gösterilir.",
+          "baslik": "Direnç, kapasitör ve koruma elemanları",
+          "metin": "Bu gruptaki minik parçalar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında LED önündeki akım sınırlama dirençleri, ani akım ihtiyacını karşılayan dekuplaj kapasitörleri ve ters beslemeyi önleyen koruma diyotu bu bölgede bulunur. Bunlar olmasa LED aşırı akımdan bozulabilir, güç hattındaki küçük dalgalanmalar ise çipin kararsız çalışmasına yol açabilirdi.",
           "parca_id": "passive_smd",
           "temsili": true,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "passive_smd" }]
+          "terimler": ["dekuplaj", "diyot"],
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "focus", "partId": "passive_smd" }
+          ]
         },
         {
           "id": "d0-b-pin",
-          "baslik": "Dış dünyaya açılan pinler",
-          "metin": "Yanlardaki pin başlıkları kart üzerindeki devre yollarını dışarıdaki sensör, düğme ve ışıklara bağlar.",
+          "baslik": "Dış dünyaya açılan pin başlıkları",
+          "metin": "Kartın iki kenarındaki metal pin sıraları devre içindeki güç, toprak ve sinyal hatlarını dışarı taşır. Düğme, sensör veya motor sürücüsü gibi parçaları deney tahtası kablolarıyla buraya bağlarsın. Kenarlara simetrik dizilmelerinin nedeni standart deney tahtalarına rahatça oturabilmektir. Bu pinler olmasa kart sadece kapalı bir kutu gibi kendi başına çalışmak zorunda kalırdı.",
           "parca_id": "pin_header_left",
           "temsili": false,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "pin_header_left" }]
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "focus", "partId": "pin_header_left" }
+          ]
         }
       ],
-      "iddialar": []
+      "iddialar": [
+        {
+          "metin": "Standart USB 2.0 besleme gerilimi yaklaşık 5 V seviyesindedir.",
+          "kaynak": "USB 2.0 Specification (USB-IF)",
+          "guven": "yuksek"
+        },
+        {
+          "metin": "Karttaki LED akım sınırlama dirençlerinin tam ohm değeri (ör. 330 ohm ile 1 kohm arası) üretici ve klon revizyonuna göre değişir.",
+          "kaynak": "DOIT ESP32 DevKit V1 klon kart şema karşılaştırmaları",
+          "guven": "orta"
+        },
+        {
+          "metin": "Bazı klon kartlarda GPIO2 LED'i ters lojik (0 yazınca yanan) veya farklı bir pinde bağlı olabilir.",
+          "kaynak": "Çeşitli üretici kart şemaları (tek standart yok)",
+          "guven": "dogrulanamadi"
+        }
+      ]
     },
     {
       "id": "ders-1",
       "no": 1,
       "baslik": "Bilgisayar küçüldü",
-      "alt_baslik": "İşlemci, bellek, saat sinyali ve çıkış pinleri",
-      "ozet": "Küçük bir kontrol çipinin nasıl çalıştığını restoran mutfağı benzetmesiyle öğrenip modül içine bakarsın.",
+      "alt_baslik": "Mutfak benzetmesi, saat sinyali, bellek ve çıkış pinleri",
+      "ozet": "Büyük bir bilgisayarın temel mantığının küçücük bir çipe nasıl sığdığını keşfeder, ardından ana modülün içine girip işlemci, bellek ve kristali yerinde incelersin.",
       "konu_adimlari": [
         {
           "id": "d1-k-1",
-          "baslik": "Bir bilgisayarın dört temel parçası",
-          "metin": "Bir bilgisayarı küçük bir restoran mutfağı gibi düşünebilirsin. Aşçı işlemcidir; tarifteki adımları okur ve uygular. Tezgah geçici bellektir; yalnızca o an pişirilen işin malzemelerini tutar. Tarif defteri ise kalıcı bellektir; elektrik kesilse bile yazılı kurallar orada kalır. Servis penceresi de dış dünyadan bilgi alıp sonuç veren giriş-çıkış bacaklarıdır.",
+          "baslik": "Bir bilgisayarı restoran mutfağı gibi düşün",
+          "metin": "Bir bilgisayarın içinde ne olduğunu anlamak için küçük bir restoran mutfağı hayal edebilirsin. Aşçı, işlemcidir; elindeki tarifin adımlarını sırayla okuyup uygular. Çalışma tezgahı RAM yani geçici bellektir; o an pişirilen yemek için gerekli malzemeler burada durur ama dükkan kapanıp elektrik kesildiğinde tezgah boşalır. Tarif defteri ise kalıcı bellektir; elektrik gitse bile yazılı talimatlar silinmez. Servis penceresi de dış dünyayla haberleşen giriş-çıkış bacaklarıdır. Mikrodenetleyici, bu dört bölümü tek bir minik çipin içine toplayarak az enerjiyle belirli görevleri kesintisiz yapar.",
           "widget": { "type": "computerKitchen" },
           "terimler": ["islemci", "bellek", "kalici_bellek", "mikrodenetleyici"]
+        },
+        {
+          "id": "d1-k-2",
+          "baslik": "Saat sinyali: her şeyi aynı tempoda tutan vuruş",
+          "metin": "Bir mutfakta aşçıların birbiriyle uyum içinde çalışması için ortak bir tempo gerekir. Elektronik devrelerde bu görevi saat sinyali üstlenir. Saat sinyali düzenli olarak sıfır ile bir arasında gidip gelen kare biçimli bir elektrik darbesidir. Saniyedeki tekrar sayısı frekans olarak ölçülür ve birimi hertzdir. Her yükselen kenar işlemciye yeni bir adım atması için işaret verir. Saat sinyali olmasa devre içindeki farklı birimler birbirinin verisini yanlış anda okuyup karmaşa yaşardı. Kaydırıcıyla tempoyu değiştirip dalganın nasıl sıklaştığını gözlemle.",
+          "widget": { "type": "squareWave" },
+          "terimler": ["saat_sinyali", "frekans"]
+        },
+        {
+          "id": "d1-k-3",
+          "baslik": "0 ve 1 nasıl ışığa dönüşür",
+          "metin": "Sayısal dünyada her bilgi en temelde bit adı verilen iki durumla ifade edilir: 0 alçak gerilim, 1 yüksek gerilim demektir. Küçük bellek hücrelerinde tutulan bu değerler dışarıya GPIO olarak adlandırılan genel amaçlı pinler üzerinden aktarılır. Bir programı çalıştırırken bellek gözündeki değeri 1 yaptığında ilgili pinin gerilimi yükselir ve bağlı küçük ışık yanar; 0 yaptığında ise söner. Aşağıdaki dört anahtara tıklayarak bellekteki değerleri değiştir ve yanındaki sanal ışıkların anında nasıl tepki verdiğini dene.",
+          "widget": { "type": "memoryGpio" },
+          "terimler": ["bit", "gpio"]
+        },
+        {
+          "id": "d1-k-4",
+          "baslik": "Kısa kontrol: elektrik kesilince ne kalır",
+          "metin": "Mikrodenetleyicinin çalışma düzenini pekiştirmek için geçici ve kalıcı bellek arasındaki temel farkı kontrol edelim. Bir kartı fişten çekip tekrar taktığında aynı programın yeniden çalışmasını sağlayan parçayı seç.",
+          "widget": {
+            "type": "miniQuiz",
+            "soru": "Kartın elektriği kesildiğinde yazdığın programın silinmeyip korunmasını sağlayan birim hangisidir",
+            "secenekler": [
+              "Kalıcı bellek (flash)",
+              "Geçici bellek (RAM)",
+              "Saat sinyali üreticisi",
+              "Durum göstergesi LED"
+            ],
+            "dogru": 0,
+            "aciklama": "Kalıcı bellek enerji kesildiğinde de veriyi saklar. Geçici bellek hızlıdır ancak elektrik gidince içeriği kaybolur."
+          },
+          "terimler": ["kalici_bellek", "bellek"]
         }
       ],
       "karta_bagla_adimlari": [
         {
           "id": "d1-b-module",
-          "baslik": "Ana radyo modülü",
-          "metin": "Az önce konuştuğumuz tüm temel bilgisayar birimleri bu kartta metal kapaklı ana modülün içinde toplanmıştır.",
+          "baslik": "Hepsinin toplandığı yer: ESP-WROOM-32 modülü",
+          "metin": "Az önce restoran mutfağına benzettiğimiz tüm birimler bu kartta üst kısımdaki metal kapaklı ana modülün içinde toplanmıştır. Ayrı bir çip olarak lehimlemek yerine hazır bir modül kullanılmasının nedeni, kablosuz devrelerin dış parazitten kolay etkilenmesi ve sertifikalı hazır bir kutuda güvenilir çalışmasıdır. Bu modül olmasa kartın asıl hesaplama ve iletişim beyni eksik kalırdı.",
           "parca_id": "main_module",
           "temsili": false,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "main_module" }]
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "focus", "partId": "main_module" }
+          ]
         },
         {
           "id": "d1-b-shield",
-          "baslik": "Metal koruma kapağı",
-          "metin": "İçerideki hassas devreleri dış parazitlerden koruyan metal kafestir.",
+          "baslik": "EMI koruma kapağı",
+          "metin": "Modülün üstünü örten bu fırçalı metal kafes bir kalkan görevi görür. İçerideki yüksek frekanslı radyo devresini dışarıdaki elektriksel gürültüden korur ve kendi ürettiği sinyalin çevreye yayılmasını sınırlar. Gerçekte bu kapak lehimlidir; burada içindekileri rahat görebilmen için ayrı bir parça olarak açılır.",
           "parca_id": "shield_can",
           "temsili": false,
+          "terimler": ["kalkan"],
           "komutlar": [{ "cmd": "focus", "partId": "shield_can" }]
         },
         {
           "id": "d1-b-soc",
-          "baslik": "İşlemci çipi",
-          "metin": "Program komutlarını yürüten asıl beyin bu küçük siyah paketin içindedir.",
+          "baslik": "Asıl işlemci: ESP32 SoC çipi",
+          "metin": "Kapağı kaldırdığımızda merkezde siyah kare işlemci paketini görürüz. Çift çekirdekli işlemci, geçici bellek ve 2.4 GHz kablosuz radyo birimi bu tek çipin içindedir. Mutfaktaki aşçı ve tezgahın birlikte bu minik pakete sığdırıldığını düşünebilirsin. Bu parça olmasa kodları okuyup karar verecek hiçbir birim kalmaz.",
           "parca_id": "esp32_soc",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "esp32_soc" }]
         },
         {
           "id": "d1-b-flash",
-          "baslik": "Kalıcı bellek çipi",
-          "metin": "Yüklediğin yazılım elektrik kesilse de bu flash bellek çipinde saklanır.",
+          "baslik": "Tarif defteri: SPI Flash bellek",
+          "metin": "İşlemcinin hemen yanındaki bu küçük çip kartın kalıcı belleğidir. Yazdığın programlar, ayarlar ve küçük dosyalar burada saklanır; elektrik kesildiğinde kaybolmaz. Tipik modüllerde genellikle 4 MB kapasiteyle gelir. Bu bellek olmasa kart her açılışta ne yapacağını unutmuş boş bir donanım gibi davranırdı.",
           "parca_id": "flash_chip",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "flash_chip" }]
         },
         {
           "id": "d1-b-crystal",
-          "baslik": "Referans saat kristali",
-          "metin": "Saat sinyalinin düzenli temposunu sağlayan metal gövdeli kristal buradadır.",
+          "baslik": "Tempoyu tutan 40 MHz kristal osilatör",
+          "metin": "Parlak metal gövdeli bu küçük eleman modülün ana saat referansını üretir. İçerideki işlemci ve radyo birimi saniyede çok yüksek hızlara ulaşmak için bu düzenli referans vuruşunu temel alır. Kristal hassas olmazsa kablosuz bağlantılar kopabilir ve seri haberleşme hızları kayabilir.",
           "parca_id": "crystal_40mhz",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "crystal_40mhz" }]
         }
       ],
-      "iddialar": []
+      "iddialar": [
+        {
+          "metin": "ESP32-D0WDQ6 çift çekirdekli işlemcisi 240 MHz saat hızına kadar çalışabilir ve dahili 2.4 GHz Wi-Fi/BLE radyosu içerir.",
+          "kaynak": "Espressif ESP32 Series Datasheet",
+          "guven": "yuksek"
+        },
+        {
+          "metin": "Standart ESP-WROOM-32 modülü 40 MHz kristal osilatör kullanır.",
+          "kaynak": "Espressif ESP32-WROOM-32 Datasheet",
+          "guven": "yuksek"
+        },
+        {
+          "metin": "ESP-WROOM-32 modülünde SPI flash bellek tipik olarak 4 MB kapasitededir (bazı sürümlerde 8 MB veya 16 MB olabilir).",
+          "kaynak": "Espressif ESP32-WROOM-32 sipariş varyantları",
+          "guven": "orta"
+        }
+      ]
     },
     {
       "id": "ders-2",
       "no": 2,
       "baslik": "Güç ve haberleşme",
-      "alt_baslik": "Gerilim düşürme, seri iletişim ve kablosuz dalga",
-      "ozet": "Yüksek gerilimin nasıl düşürüldüğünü ve cihazların kablo ya da havadan nasıl konuştuğunu öğrenirsin.",
+      "alt_baslik": "Gerilim düşürme, seri iletişim, zaman diyagramı ve kablosuz dalga",
+      "ozet": "Yüksek gerilimin ısı üreterek nasıl güvenli düzeye indirildiğini, bilgisayarın kartla nasıl konuştuğunu ve bilginin havada nasıl taşındığını öğrenirsin.",
       "konu_adimlari": [
         {
           "id": "d2-k-1",
-          "baslik": "Gerilimi güvenli düzeye indirmek",
-          "metin": "Çoğu küçük mantık devresi 5 V yerine daha düşük bir gerilimle çalışır. Doğrusal bir voltaj regülatörü, aradaki farkı bir vana gibi düşürerek çıkışta sabit bir değer tutar. Ancak düşürülen bu fark akımla çarpıldığında ısı olarak ortaya çıkar. Bu yüzden akım arttıkça regülatör gövdesinin ısındığını görmek doğaldır.",
+          "baslik": "Gerilimi düşürmek neden ısı üretir",
+          "metin": "Dışarıdan gelen besleme çoğu zaman hassas çiplerin dayanabileceğinden yüksektir. Doğrusal bir voltaj regülatörü, çıkıştaki gerilimi sabit ve güvenli bir seviyede tutan akıllı bir vana gibi çalışır. Ancak giriş ile çıkış arasındaki voltaj farkı yok olmaz; devreden geçen akımla çarpılarak ısı kaybı olarak gövdede açığa çıkar. Giriş gerilimini ya da çekilen akımı artırdığında verimin düştüğünü ve ısı çubuğunun yükseldiğini gözlemle. Bu parça olmasa yüksek gerilim doğrudan hassas devrelere ulaşıp kalıcı hasar verebilirdi.",
           "widget": { "type": "voltageRegulator" },
+          "terimler": ["regulator", "guc_kaybi"]
+        },
+        {
+          "id": "d2-k-2",
+          "baslik": "Aynı anda konuşmak yerine sırayla bit yollamak",
+          "metin": "Bilgisayarın yeni bir yazılımı karta göndermesi için iki cihazın ortak bir dilde anlaşması gerekir. UART adı verilen yöntemde her karakter sırayla tek tek bit olarak yollanır. Gönderen taraf önce bir başlangıç biti indirir, ardından 8 veri bitini en düşük anlamlı bitten başlayarak sıralar ve sonunda bir bitiş bitiyle paketi kapatır. İki taraf ayrı bir saat kablosu kullanmadığı için baud hızı konusunda baştan anlaşır. Karakteri değiştirip dalga biçiminin nasıl güncellendiğine bak.",
+          "widget": { "type": "uartTiming" },
+          "terimler": ["uart", "baud", "bit"]
+        },
+        {
+          "id": "d2-k-3",
+          "baslik": "Bilgi havadan kablosuz nasıl taşınır",
+          "metin": "Bir kablomuz olmadığında sıfırları ve birleri boşlukta taşımak için elektromanyetik dalgalardan yararlanırız. Önce sabit ve yüksek frekanslı bir taşıyıcı dalga oluşturulur; tek başına bu dalga yalnızca düzenli bir uğultu gibidir ve bilgi taşımaz. Ardından modülasyon adı verilen işlemle dalganın genliği veya frekansı veriye göre değiştirilir. Son adımda da bir anten bu elektrik değişimini havaya yayar, karşıdaki anten de yakalayıp tekrar elektrik sinyaline çevirir. Düğmeyle taşıyıcı ve modüle edilmiş dalgayı karşılaştır.",
+          "widget": { "type": "wirelessWave" },
+          "terimler": ["tasiyici", "modulasyon", "anten"]
+        },
+        {
+          "id": "d2-k-4",
+          "baslik": "Kısa kontrol: ısınmayı azaltmak için ne yapılır",
+          "metin": "Doğrusal regülatörde enerji korunumunu hatırlayalım. Giriş gerilimi yükseldiğinde oluşan fazlalığın nereye gittiğini ve iki cihazın seri iletişimde neyde anlaşması gerektiğini gözden geçir.",
+          "widget": {
+            "type": "miniQuiz",
+            "soru": "Doğrusal voltaj regülatöründe 3.3 V çıkış sabitken giriş gerilimi 5 V yerine 9 V verilirse aynı akımda ne olur",
+            "secenekler": [
+              "Giriş-çıkış farkı büyüdüğü için ısı kaybı artar",
+              "Isı kaybı tamamen sıfıra iner",
+              "Çıkış gerilimi kendiliğinden 9 V olur",
+              "Regülatör elektrik üretmeye başlar"
+            ],
+            "dogru": 0,
+            "aciklama": "Isı kaybı, giriş ile çıkış gerilimi arasındaki farkın akımla çarpımına eşittir. Fark büyüdükçe daha fazla enerji ısıya dönüşür."
+          },
           "terimler": ["regulator", "guc_kaybi"]
         }
       ],
       "karta_bagla_adimlari": [
         {
           "id": "d2-b-reg",
-          "baslik": "Voltaj regülatörü",
-          "metin": "5 V beslemeyi 3.3 V seviyesine indiren regülatör kartın alt sol bölgesindedir.",
+          "baslik": "3.3V voltaj regülatörü (AMS1117) ve güç yolu",
+          "metin": "Micro-USB soketinden giren 5 V besleme ilk olarak kartın alt solundaki bu siyah çipte 3.3 V seviyesine düşürülür. Sıcak renkte çizilen güç yolu enerjinin soketten regülatöre ve oradan ana modüle nasıl aktığını gösterir. Yüksek akım çekildiğinde metal soğutma bacağının hafifçe ısınması normaldir; bu regülatör olmasa 5 V gerilim ana modülü anında bozabilirdi.",
           "parca_id": "voltage_regulator",
           "temsili": false,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "voltage_regulator" }, { "cmd": "showPath", "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module"] }]
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "focus", "partId": "voltage_regulator" },
+            { "cmd": "showPath", "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module"] }
+          ]
         },
         {
           "id": "d2-b-uart",
-          "baslik": "USB-UART köprü çipi",
-          "metin": "Bilgisayarın konuştuğu USB sinyalini seri hatta çeviren ara çip buradadır.",
+          "baslik": "USB-UART köprü çipi ve veri yolu",
+          "metin": "Bilgisayarın kullandığı USB protokolü ile ana işlemcinin doğrudan beklediği seri hat birbirinden farklıdır. Ortadaki bu küçük köprü çipi iki dil arasında çevirmenlik yapar. Mavi veri yolu, bilgisayarın yolladığı kodun soketten köprü çipine ve oradan ana modüle ulaşma sırasını gösterir. Bu çip olmasa her yazılım yüklemesinde harici bir dönüştürücü adaptör takman gerekirdi.",
           "parca_id": "usb_uart",
           "temsili": false,
-          "komutlar": [{ "cmd": "focus", "partId": "usb_uart" }, { "cmd": "showPath", "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module"] }]
+          "komutlar": [
+            { "cmd": "focus", "partId": "usb_uart" },
+            { "cmd": "showPath", "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module"] }
+          ]
         },
         {
           "id": "d2-b-buttons",
-          "baslik": "Yeniden başlatma ve yükleme butonları",
-          "metin": "EN ve BOOT butonları kartı yeniden başlatmaya veya yükleme moduna almaya yarar.",
+          "baslik": "EN ve BOOT butonları",
+          "metin": "Soketin iki yanında duran bu iki küçük düğme kartın başlangıç davranışını kontrol eder. EN düğmesi çipi sıfırlayıp programı baştan başlatır. BOOT düğmesi ise açılış sırasında basılı tutulduğunda çipi yükleme moduna yani bootloader durumuna sokar. Normalde bu işi otomatik yapan küçük bir transistör devresi vardır; ama sorun çıktığında elle müdahale edebilmek için bu butonlar her zaman burada tutulur.",
           "parca_id": "boot_button",
           "temsili": false,
-          "komutlar": [{ "cmd": "focus", "partId": "boot_button" }]
+          "terimler": ["bootloader"],
+          "komutlar": [
+            { "cmd": "clearPath" },
+            { "cmd": "focus", "partId": "boot_button" }
+          ]
         },
         {
           "id": "d2-b-antenna",
-          "baslik": "Kart üstü anten",
-          "metin": "Modülün ucundaki zikzaklı altın yol kablosuz dalgaları gönderip alır.",
+          "baslik": "Modül ucundaki 2.4 GHz PCB anten",
+          "metin": "Ana modülün en ucundaki metal kapağın dışında kalan zikzaklı altın bakır yol, kartın kablosuz antenidir. Metal kalkanın içine gizlenmez; çünkü metal dalgaları perdeler ve menzili ciddi şekilde düşürür. Altındaki boşaltılmış alan da sinyalin rahat yayılması içindir. Bu bölüm olmasa kart yalnızca kabloyla konuşabilen sıradan bir kontrolcü olarak kalırdı.",
           "parca_id": "pcb_antenna",
           "temsili": false,
           "komutlar": [{ "cmd": "focus", "partId": "pcb_antenna" }]
         }
       ],
-      "iddialar": []
+      "iddialar": [
+        {
+          "metin": "AMS1117-3.3 doğrusal regülatörü tipik olarak yaklaşık 1.1–1.3 V dropout gerilimine sahiptir ve maksimum 800 mA–1 A sınıfında değerlendirilir.",
+          "kaynak": "AMS1117 / LM1117 üretici veri sayfaları",
+          "guven": "orta"
+        },
+        {
+          "metin": "115200 baud hızında 8N1 çerçevesinde bir bit yaklaşık 8.68 mikrosaniye sürer.",
+          "kaynak": "Standart UART zaman hesabı (1 / 115200 sn)",
+          "guven": "yuksek"
+        },
+        {
+          "metin": "Gerçek piyasada satılan ESP32 DevKit kartlarında USB-UART köprü çipi olarak CP2102 yanında CH340 veya CP2104 varyantları da bulunur.",
+          "kaynak": "Çeşitli üretici kart sürümleri",
+          "guven": "orta"
+        },
+        {
+          "metin": "Bu modeldeki AMS1117 ve CP2102 gövdeleri temsili ölçüdedir; gerçek kartta termal dağıtım bakır alanlarıyla sağlanır.",
+          "kaynak": "src/scene.js prosedürel model ve MODEL_AUDIT.md",
+          "guven": "yuksek"
+        }
+      ]
     },
     {
       "id": "ders-3",
       "no": 3,
       "baslik": "Hepsini topla",
-      "alt_baslik": "Kodun ışığı yakma yolculuğu ve kartın bütünü",
-      "ozet": "Öğrendiğin tüm parçaları tek bir akışta birleştirir ve bir satır kodun ışığı nasıl yaktığını izlersin.",
+      "alt_baslik": "Kodun ışığı yakma yolculuğu, tam sistem akışı ve kartın toplanması",
+      "ozet": "Önceki üç derste öğrendiğin tüm parçaları tek bir hikâyede birleştirir, bir satır kodun ışığı nasıl yaktığını sahne üzerinde canlı olarak izlersin.",
       "konu_adimlari": [
         {
           "id": "d3-k-1",
-          "baslik": "Büyük resmi görmek",
-          "metin": "Artık güç, işlemci, bellek, saat, seri iletişim ve kablosuz dalga kavramlarının her birini ayrı ayrı tanıyorsun. Gerçek bir sistemde bu birimler tek başına çalışmaz; önce kararlı güç dağıtılır, sonra kalıcı bellekten okunan komutlar saat vuruşuyla yürütülür ve en sonunda bir çıkış pini üzerinden dış dünyaya etki edilir.",
+          "baslik": "Ayrı parçalar değil, tek bir çalışan sistem",
+          "metin": "Şimdiye kadar elektriğin akışını, küçük bir bilgisayarın bölümlerini, saat sinyalini, gerilim düşürmeyi, seri iletişimi ve kablosuz dalgayı ayrı ayrı gördün. Gerçek bir sistemde bu parçaların hepsi belirli bir sırayla birlikte çalışır. Önce dış kaynaktan güvenli güç üretilir ve kart boyunca dağıtılır. Ardından kalıcı bellekte saklanan komutlar saat vuruşuyla tek tek yürütülür. En sonunda bir çıkış pini değişir ve ışık yanar ya da bir veri havadan gönderilir. Aşağıdaki şemada üç yolu da seçip akışı incele.",
           "widget": { "type": "signalPath", "kind": "gpio" },
-          "terimler": ["gpio", "bit", "kalici_bellek"]
+          "terimler": ["gpio", "kalici_bellek", "saat_sinyali"]
+        },
+        {
+          "id": "d3-k-2",
+          "baslik": "Genel tekrar: doğru sırayı bul",
+          "metin": "Şimdi kartın üzerinde yürüyüşe çıkmadan önce tek bir küçük kontrol sorusuyla tüm zinciri zihnimizde sabitleyelim. Bilgisayardan gelen kodun bir ışığı yakana kadar izlediği sırayı düşün.",
+          "widget": {
+            "type": "miniQuiz",
+            "soru": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakması için en doğru sıra hangisidir",
+            "secenekler": [
+              "Köprü çipi -> kalıcı bellek -> işlemci -> çıkış pini",
+              "Çıkış pini -> anten -> regülatör -> köprü çipi",
+              "Anten -> saat kristali -> güç ışığı -> soket",
+              "Toprak hattı -> buton -> kalıcı bellek -> soket"
+            ],
+            "dogru": 0,
+            "aciklama": "Kod önce köprü çipinden seri veriye çevrilir, kalıcı belleğe yazılır; işlemci komutu okuyup çıkış pinini sürerek ışığı yakar."
+          },
+          "terimler": ["uart", "kalici_bellek", "gpio"]
         }
       ],
       "karta_bagla_adimlari": [
         {
-          "id": "d3-b-all",
-          "baslik": "Tüm kartı aç ve yolu izle",
-          "metin": "Patlatılmış görünümde enerjinin USB portundan regülatöre, oradan modüle ve mavi LED'e gidişini birlikte izleyelim.",
-          "parca_id": "main_module",
+          "id": "d3-b-power",
+          "baslik": "1. Adım: Güç yolu uyanıyor",
+          "metin": "Her şey enerjinin gelişiyle başlar. 5 V besleme Micro-USB soketinden girer, AMS1117 regülatöründe 3.3 V seviyesine iner ve hem ana modülü hem de kırmızı güç LED'ini besler. Bu hat oturmadan diğer adımların hiçbiri başlamaz.",
+          "parca_id": "voltage_regulator",
           "temsili": false,
-          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "showPath", "kind": "gpio", "partIds": ["usb_port", "usb_uart", "main_module", "gpio2_led"] }]
+          "komutlar": [
+            { "cmd": "setExplode", "mode": "exploded" },
+            { "cmd": "showPath", "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module", "pwr_led"] }
+          ]
+        },
+        {
+          "id": "d3-b-data",
+          "baslik": "2. Adım: Kod karta ulaşıyor",
+          "metin": "Güç kararlı hale geldiğinde bilgisayar USB üzerinden yazılımı yollar. CP2102 köprü çipi bu veriyi seri sinyale dönüştürerek ana modüle ulaştırır; modül içindeki kalıcı bellek yeni programı kaydeder. Düğmelere tıklayıp aynı yolu üst şemayla senkron görebilirsin.",
+          "parca_id": "usb_uart",
+          "temsili": false,
+          "widget": { "type": "signalPath", "kind": "data" },
+          "komutlar": [
+            { "cmd": "showPath", "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module", "flash_chip"] }
+          ]
+        },
+        {
+          "id": "d3-b-led",
+          "baslik": "3. Adım: Kod mavi ışığı yakıyor",
+          "metin": "Artık işlemci kalıcı bellekten okuduğu komutu 40 MHz kristalden türetilen saat temposuyla çalıştırır. İlgili GPIO çıkışını 1 yaptığında mavi GPIO2 LED'i parlar. İşte ekranda gördüğün tek bir satır kodun fiziksel dünyaya dönüşme yolculuğu budur.",
+          "parca_id": "gpio2_led",
+          "temsili": false,
+          "widget": { "type": "signalPath", "kind": "gpio" },
+          "komutlar": [
+            { "cmd": "showPath", "kind": "gpio", "partIds": ["flash_chip", "esp32_soc", "main_module", "gpio2_led"] }
+          ]
         },
         {
           "id": "d3-b-reassemble",
-          "baslik": "Parçaları yerine topla",
-          "metin": "Tüm parçalar yerine oturduğunda kompakt bir geliştirme kartı elde edersin. Öğrendiğin her bloğun tam olarak nereye ait olduğunu artık görebilirsin.",
+          "baslik": "4. Adım: Kartı yeniden topla ve özeti gör",
+          "metin": "Parçalar sırayla yerine oturduğunda elindeki kompakt ESP32 DevKit V1 kartına bakışın artık tamamen farklıdır. Güç, beyin, bellek, saat, çevirici, koruma, butonlar, ışıklar ve anten bir arada çalışan sade bir bütün oluşturur. İstersen sağdaki sahneye dönüp istediğin parçayı kendi hızında yeniden patlatıp inceleyebilirsin.",
           "parca_id": "pcb_board",
           "temsili": false,
           "komutlar": [{ "cmd": "reassemble" }]
         }
       ],
-      "iddialar": []
+      "iddialar": [
+        {
+          "metin": "ESP32 DevKit üzerindeki 3.3 V mantık seviyesi 5 V girişlere doğrudan bağlanmamalıdır.",
+          "kaynak": "Espressif ESP32 Series Datasheet (mutlak maksimum gerilim değerleri)",
+          "guven": "yuksek"
+        },
+        {
+          "metin": "Bu 3B sahnedeki pasif SMD bileşenleri (direnç, kapasitör, transistör, diyot) bire bir PCB şema yerleşimi değil, eğitim amaçlı temsili yerleşimdir.",
+          "kaynak": "src/scene.js ve docs/MODEL_AUDIT.md",
+          "guven": "yuksek"
+        }
+      ]
     }
   ]
 }
