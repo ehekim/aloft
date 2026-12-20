@@ -259,9 +259,10 @@ function buildOkuBeni(version) {
 
 function buildLicensesTxt() {
   return [
-    'Aloft — Üçüncü Taraf Lisans Özeti',
-    '=================================',
+    'Aloft — Lisans ve Üçüncü Taraf Atıf Özeti',
+    '=========================================',
     '',
+    '- Aloft kaynak kodu: MIT (Copyright (c) 2026 ehekim, tam metin: LICENSE)',
     '- Node.js (node/node.exe): MIT (tam metin: node/LICENSE)',
     '- Three.js: MIT',
     '- @mediapipe/tasks-vision (WASM ve hand_landmarker.task): Apache-2.0',
@@ -325,6 +326,7 @@ async function main() {
   fs.writeFileSync(path.join(stageDir, 'Stop-Aloft.bat'), buildStopBat(), 'utf8');
   fs.writeFileSync(path.join(stageDir, 'OKU-BENI.txt'), buildOkuBeni(version), 'utf8');
   fs.copyFileSync(path.join(ROOT, 'public', 'audio', 'CREDITS.md'), path.join(stageDir, 'CREDITS.md'));
+  fs.copyFileSync(path.join(ROOT, 'LICENSE'), path.join(stageDir, 'LICENSE'));
   fs.writeFileSync(path.join(stageDir, 'LICENSES.txt'), buildLicensesTxt(), 'utf8');
   fs.writeFileSync(
     path.join(stageDir, 'VERSION.txt'),

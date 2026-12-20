@@ -1,7 +1,12 @@
 {
   "name": "aloft",
-  "version": "1.1.1",
+  "version": "1.1.2",
   "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, kamera el takibi ve Meta Quest 3 WebXR desteğiyle.",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ehekim/aloft.git"
+  },
   "private": true,
   "type": "module",
   "scripts": {
