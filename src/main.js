@@ -21,7 +21,8 @@ import {
   APP_CONFIG,
   HOVER_CONFIG,
   isDebugEnabled,
-  parseBenchmarkUrlParams
+  parseBenchmarkUrlParams,
+  parseEnvVariant
 } from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
 import { createAudioController } from './app/audioController.js';
@@ -40,6 +41,7 @@ function isWebGLAvailable() {
 async function init() {
   const debugEnabled = isDebugEnabled();
   const benchParams = parseBenchmarkUrlParams(window.location.search);
+  const envVariant = parseEnvVariant(window.location.search);
   const hud = createHudController({ debugEnabled });
   const container = document.getElementById('app');
 
@@ -54,7 +56,10 @@ async function init() {
 
   let sceneCtx;
   try {
-    sceneCtx = createScene(container, { framebufferScale: benchParams.framebufferScale });
+    sceneCtx = createScene(container, {
+      framebufferScale: benchParams.framebufferScale,
+      envVariant
+    });
   } catch {
     hud.showFatalError('3B sahne başlatılamadı. Lütfen tarayıcınızı güncelleyip tekrar deneyin.');
     return;
@@ -733,6 +738,14 @@ async function init() {
     }
 
     sceneCtx.update(dt);
+    const expMetrics = explodeController.getExpansionMetrics();
+    sceneCtx.updateEnvironment(dt, {
+      expansionRatio: expMetrics.ratio,
+      maxRadius: expMetrics.maxRadius,
+      avgElevation: expMetrics.avgElevation,
+      modelWorldPos: rootGroup.position,
+      modelScale: rootGroup.scale.x
+    });
 
     const aT0 = isBench ? performance.now() : 0;
     const zoomTarget = activeInput?.isXR ? rootGroup.position : sceneCtx.controls.target;
@@ -745,7 +758,14 @@ async function init() {
     const audioMs = isBench ? performance.now() - aT0 : 0;
 
     const rT0 = isBench ? performance.now() : 0;
-    sceneCtx.render();
+    sceneCtx.render(
+      {
+        pointerNdc: activeInput?.pointer || null,
+        active: Boolean(activeInput?.isPointerActive && !activeInput?.isXR),
+        dragging: Boolean(activeInput?.isDragging)
+      },
+      dt
+    );
     const renderMs = isBench ? performance.now() - rT0 : 0;
 
     labels.update(sceneCtx.camera, dt);

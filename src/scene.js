@@ -8,6 +8,7 @@ import { GTAOPass } from 'three/examples/jsm/postprocessing/GTAOPass.js';
 import { UnrealBloomPass } from 'three/examples/jsm/postprocessing/UnrealBloomPass.js';
 import { OutputPass } from 'three/examples/jsm/postprocessing/OutputPass.js';
 import { QUALITY_CONFIG, FpsQualityMonitor } from './quality.js';
+import { EnvironmentManager } from './environment.js';
 
 const DEFAULT_VIEW_DIR = new THREE.Vector3(0.58, 0.52, 0.63).normalize();
 const DEFAULT_CAMERA_POS = DEFAULT_VIEW_DIR.clone().multiplyScalar(8.5);
@@ -327,7 +328,7 @@ function createShieldStampTexture() {
  * otomatik FPS korumalı post-processing (GTAO + Bloom) hattını kurar.
  * @param {HTMLElement} container
  */
-export function createScene(container, { framebufferScale = 0.85 } = {}) {
+export function createScene(container, { framebufferScale = 0.85, envVariant = 'b' } = {}) {
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
@@ -337,7 +338,6 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
   let lastWidth = width;
   let lastHeight = height;
   let currentPixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_CONFIG.maxPixelRatio);
-  let currentShadowSize = QUALITY_CONFIG.shadowMapSize;
   let currentFoveation = 1.0;
 
   const renderer = new THREE.WebGLRenderer({
@@ -346,8 +346,8 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
   });
   renderer.setPixelRatio(currentPixelRatio);
   renderer.setSize(width, height);
-  renderer.shadowMap.enabled = true;
-  renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+  // Gerçek gölge yok: modelin altında EnvironmentManager'ın yumuşak radyal temas gölgesi kullanılır
+  renderer.shadowMap.enabled = false;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
   // WebXR (Meta Quest 3) kurulumu: local-floor, foveation ve oturum öncesi framebuffer ölçeği
@@ -376,17 +376,7 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
 
   const keyLight = new THREE.DirectionalLight(0xfffaf0, 1.45);
   keyLight.position.set(4.8, 7.6, 5.2);
-  keyLight.castShadow = true;
-  keyLight.shadow.mapSize.set(2048, 2048);
-  keyLight.shadow.camera.left = -4.4;
-  keyLight.shadow.camera.right = 4.4;
-  keyLight.shadow.camera.top = 4.4;
-  keyLight.shadow.camera.bottom = -4.4;
-  keyLight.shadow.camera.near = 1;
-  keyLight.shadow.camera.far = 22;
-  keyLight.shadow.radius = 6;
-  keyLight.shadow.bias = -0.0003;
-  keyLight.shadow.normalBias = 0.015;
+  keyLight.castShadow = false;
   scene.add(keyLight);
 
   const fillLight = new THREE.DirectionalLight(0xf0f4fa, 0.55);
@@ -397,19 +387,12 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
   rimLight.position.set(-4.5, 4.8, -5.0);
   scene.add(rimLight);
 
-  // Görünür zemin yok; sadece yumuşak kontakt gölge yakalayan şeffaf düzlem
-  const shadowGeo = new THREE.PlaneGeometry(18, 18);
-  const shadowMat = new THREE.ShadowMaterial({ opacity: 0.15, transparent: true });
-  const shadowCatcher = new THREE.Mesh(shadowGeo, shadowMat);
-  shadowCatcher.rotation.x = -Math.PI / 2;
-  shadowCatcher.position.y = -1.05;
-  shadowCatcher.receiveShadow = true;
-  shadowCatcher.name = '__shadow_catcher__';
-  scene.add(shadowCatcher);
-
-  // Kamera ve kontroller
-  const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 100);
+  // Kamera ve kontroller (far=140, ufuksuz zemin ve gradyan kubbesi için)
+  const camera = new THREE.PerspectiveCamera(38, width / height, 0.05, 140);
   camera.position.copy(DEFAULT_CAMERA_POS);
+
+  // Ortam derinliği (ufuksuz zemin + sis + radyal temas gölgesi + ışık gradyanı + toz + varyant halkaları)
+  const environment = new EnvironmentManager(scene, camera, { variant: envVariant });
 
   const controls = new OrbitControls(camera, renderer.domElement);
   controls.enabled = true;
@@ -487,27 +470,27 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
       if (bloomPass) bloomPass.setSize(lastWidth, lastHeight);
     }
 
-    const targetShadow = Number(qState.shadowMapSize) || QUALITY_CONFIG.shadowMapSize;
-    if (currentShadowSize !== targetShadow) {
-      currentShadowSize = targetShadow;
-      keyLight.shadow.mapSize.set(targetShadow, targetShadow);
-      if (keyLight.shadow.map) {
-        keyLight.shadow.map.dispose();
-        keyLight.shadow.map = null;
-      }
-      renderer.shadowMap.needsUpdate = true;
-    }
+    const isLowQ = qState.tier >= 2 || qState.pixelRatioCap <= 1.0 || Boolean(qState.handMode);
+    environment.setLowQuality(isLowQ);
   }
 
   let xrModeActive = false;
 
   function setXRMode(active) {
     xrModeActive = Boolean(active);
+    environment.setXRMode(xrModeActive);
     if (xrModeActive) {
       cameraTransition = null;
       controls.enabled = false;
+      // XR'da yansıma ve gerçek gölge tamamen kapalı
+      scene.environment = null;
+      hemiLight.intensity = 0.95;
+      renderer.shadowMap.enabled = false;
+      keyLight.castShadow = false;
       applyQuality(qualityMonitor.setXRMode(true));
     } else {
+      scene.environment = envTarget.texture;
+      hemiLight.intensity = 0.65;
       applyQuality(qualityMonitor.setXRMode(false));
       controls.enabled = true;
     }
@@ -789,15 +772,24 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     }
   }
 
-  function render() {
+  function updateEnvironment(dt, ctx = {}) {
+    environment.update(dt, { ...ctx, pixelRatio: currentPixelRatio });
+  }
+
+  function render(parallaxCtx = null, dt = 0) {
     if (renderer.xr.isPresenting || xrModeActive) {
       renderer.render(scene, camera);
       return;
     }
-    if (composer && qualityMonitor.state.postProcessing) {
-      composer.render();
-    } else {
-      renderer.render(scene, camera);
+    environment.beginParallax(controls, dt, parallaxCtx || {});
+    try {
+      if (composer && qualityMonitor.state.postProcessing) {
+        composer.render();
+      } else {
+        renderer.render(scene, camera);
+      }
+    } finally {
+      environment.endParallax(controls);
     }
   }
 
@@ -806,6 +798,7 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     renderer.domElement.removeEventListener('pointerdown', cancelTransition);
     renderer.domElement.removeEventListener('wheel', cancelTransition);
     controls.dispose();
+    environment.dispose();
     gtaoPass?.dispose?.();
     bloomPass?.dispose?.();
     composer?.dispose?.();
@@ -834,8 +827,6 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
         m.dispose?.();
       }
     });
-    shadowGeo.dispose();
-    shadowMat.dispose();
     envTarget.dispose();
     renderer.dispose();
     if (renderer.domElement.parentNode === container) {
@@ -848,6 +839,10 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     camera,
     renderer,
     controls,
+    environment,
+    getEnvVariant: () => environment.getVariant(),
+    setEnvVariant: (v) => environment.setVariant(v),
+    updateEnvironment,
     frameBoundingBox,
     focusOnObject,
     resetCamera,
