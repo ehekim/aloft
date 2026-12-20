@@ -23,7 +23,8 @@ const ALLOWED_STATIC_URL_PATTERNS = [
   /http:\/\/www\.w3\.org\/2000\/svg/, // SVG XML namespace
   /http:\/\/www\.w3\.org\/1999\/xhtml/, // XHTML XML namespace (Three.js)
   /https:\/\/immersiveweb\.dev\//, // VRButton "WEBXR NOT AVAILABLE" düz metin linki
-  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/ // Three.js XR*ModelFactory çağrılmayan varsayılan dize
+  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/, // Three.js XR*ModelFactory çağrılmayan varsayılan dize
+  /https:\/\/ehekim\.github\.io\/aloft\/icons\/og-image\.png/ // OpenGraph / Twitter meta paylaşım görseli (tarayıcı çalışma zamanında yüklemez)
 ];
 
 function findChrome() {

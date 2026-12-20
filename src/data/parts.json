@@ -123,7 +123,7 @@
     {
       "id": "pin_header_right",
       "ad": "Sağ Pin Header Satırı",
-      "aciklama": "SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli başlık.",
+      "aciklama": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli başlık.",
       "cocuklar": []
     }
   ]

@@ -1,7 +1,7 @@
 {
   "name": "Aloft",
   "short_name": "Aloft",
-  "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, kamera el takibi ve WebXR desteğiyle.",
+  "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, klavye, dersler ve Meta Quest 3 WebXR desteğiyle.",
   "start_url": "./",
   "display": "standalone",
   "background_color": "#F2F0EB",

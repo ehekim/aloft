@@ -35,6 +35,9 @@ export function createAudioController({ debugEnabled = false, showToast = () => 
   if (btnOpenSoundPanel) {
     btnOpenSoundPanel.hidden = !debugEnabled;
   }
+  if (btnSound && debugEnabled) {
+    btnSound.title = 'Ses (M: Sessiz · T: Ayarlar)';
+  }
 
   let soundConfig = loadSoundConfig();
   const audioEngine = new AudioEngine(soundConfig);
