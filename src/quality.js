@@ -57,6 +57,7 @@ export class FpsQualityMonitor {
     this.config = config;
     this.tierIndex = 0;
     this.handMode = false;
+    this.xrMode = false;
     this.benchmarkOverride = null;
 
     this._frameCount = 0;
@@ -89,6 +90,24 @@ export class FpsQualityMonitor {
   }
 
   /**
+   * WebXR oturumu aktifken kaliteyi `benchmarkOverride`'dan bağımsız kilitler.
+   * Böylece XR benchmark `finally` bloğundaki `setBenchmarkOverride(null)`
+   * VR kalite kilidini oturum bitmeden kaldırmaz.
+   * @param {boolean} active
+   */
+  setXRMode(active) {
+    const next = Boolean(active);
+    if (this.xrMode === next) return this.state;
+    this.xrMode = next;
+    this._frameCount = 0;
+    this._elapsedSec = 0;
+    this._stableUpgradeSec = 0;
+    this.state = this.getEffectiveState();
+    this._publishGlobal();
+    return this.state;
+  }
+
+  /**
    * Yerleşik performans testi (P tuşu) sırasında adaptif mantığı duraklatıp
    * belirtilen kesin kalite ayarını uygular. `null` verilince normale döner.
    * @param {object | null} override
@@ -109,6 +128,21 @@ export class FpsQualityMonitor {
   getEffectiveState() {
     const cfg = this.config;
 
+    if (this.xrMode) {
+      return {
+        tier: -2,
+        tierName: 'WebXR',
+        handMode: this.handMode,
+        xrMode: true,
+        postProcessing: false,
+        gtao: false,
+        bloom: false,
+        pixelRatioCap: 1.0,
+        pixelRatioExact: 1.0,
+        shadowMapSize: 1024
+      };
+    }
+
     if (this.benchmarkOverride) {
       const ov = this.benchmarkOverride;
       const pp = Boolean(ov.postProcessing);
@@ -116,6 +150,7 @@ export class FpsQualityMonitor {
         tier: -1,
         tierName: 'Benchmark',
         handMode: this.handMode,
+        xrMode: false,
         postProcessing: pp,
         gtao: pp && Boolean(ov.gtao),
         bloom: pp && Boolean(ov.bloom),
@@ -144,6 +179,7 @@ export class FpsQualityMonitor {
       tier: this.tierIndex,
       tierName: this.handMode && cfg.handModeAutoOptimize ? `El+${tier.name}` : tier.name,
       handMode: this.handMode,
+      xrMode: false,
       postProcessing,
       gtao,
       bloom,
@@ -158,7 +194,7 @@ export class FpsQualityMonitor {
    * @param {number} dtSec
    */
   tick(dtSec) {
-    if (this.benchmarkOverride) {
+    if (this.xrMode || this.benchmarkOverride) {
       return this.state;
     }
 

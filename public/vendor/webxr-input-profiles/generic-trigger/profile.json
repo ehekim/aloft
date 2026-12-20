@@ -1,0 +1,54 @@
+{
+  "profileId": "generic-trigger",
+  "fallbackProfileIds": [],
+  "layouts": {
+    "left": {
+      "selectComponentId": "xr-standard-trigger",
+      "components": {
+        "xr-standard-trigger": {
+          "type": "trigger",
+          "gamepadIndices": {
+            "button": 0
+          },
+          "rootNodeName": "controller_body",
+          "visualResponses": {}
+        }
+      },
+      "gamepadMapping": "xr-standard",
+      "rootNodeName": "controller_body",
+      "assetPath": "left.glb"
+    },
+    "right": {
+      "selectComponentId": "xr-standard-trigger",
+      "components": {
+        "xr-standard-trigger": {
+          "type": "trigger",
+          "gamepadIndices": {
+            "button": 0
+          },
+          "rootNodeName": "controller_body",
+          "visualResponses": {}
+        }
+      },
+      "gamepadMapping": "xr-standard",
+      "rootNodeName": "controller_body",
+      "assetPath": "right.glb"
+    },
+    "none": {
+      "selectComponentId": "xr-standard-trigger",
+      "components": {
+        "xr-standard-trigger": {
+          "type": "trigger",
+          "gamepadIndices": {
+            "button": 0
+          },
+          "rootNodeName": "controller_body",
+          "visualResponses": {}
+        }
+      },
+      "gamepadMapping": "xr-standard",
+      "rootNodeName": "controller_body",
+      "assetPath": "none.glb"
+    }
+  }
+}

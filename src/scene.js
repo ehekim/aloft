@@ -495,17 +495,9 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     if (xrModeActive) {
       cameraTransition = null;
       controls.enabled = false;
-      applyQuality(
-        qualityMonitor.setBenchmarkOverride({
-          postProcessing: false,
-          gtao: false,
-          bloom: false,
-          pixelRatio: 1.0,
-          shadowMapSize: 1024
-        })
-      );
+      applyQuality(qualityMonitor.setXRMode(true));
     } else {
-      applyQuality(qualityMonitor.setBenchmarkOverride(null));
+      applyQuality(qualityMonitor.setXRMode(false));
       controls.enabled = true;
     }
   }

@@ -203,15 +203,19 @@ export function classifyXRHandPose(joints, cfg = XR_HAND_CONFIG) {
 }
 
 /**
- * İşaret parmağı distal -> tip doğrultusunda hedefleme ışını üretir.
+ * İşaret parmağı ışını üretir. Kısa `distal -> tip` (~1.8 cm) eklem gürültüsünü
+ * büyüttüğü için öncelikle `index-finger-phalanx-proximal -> index-finger-tip` (~6-7 cm)
+ * doğrultusu kullanılır; yoksa `distal` eklemine düşülür.
  */
 export function computeIndexRay(joints) {
-  const distal = getJointPos(joints, 'index-finger-phalanx-distal');
+  const base =
+    getJointPos(joints, 'index-finger-phalanx-proximal') ||
+    getJointPos(joints, 'index-finger-phalanx-distal');
   const tip = getJointPos(joints, 'index-finger-tip');
-  if (!distal || !tip) return null;
+  if (!base || !tip) return null;
 
   const origin = new THREE.Vector3(tip.x, tip.y, tip.z);
-  const dir = new THREE.Vector3(tip.x - distal.x, tip.y - distal.y, tip.z - distal.z);
+  const dir = new THREE.Vector3(tip.x - base.x, tip.y - base.y, tip.z - base.z);
   if (dir.lengthSq() < 1e-8) return null;
   dir.normalize();
   return new THREE.Ray(origin, dir);
@@ -345,6 +349,10 @@ export class XRHandInput {
     this._handsVisible = true;
 
     this._activeRay = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
+    this._smoothRayDir = new THREE.Vector3(0, 0, -1);
+    this._hasSmoothRay = false;
+    this._handRayLine = null;
+    this._sharedTemplates = [];
     this._gestureTracker = new XRTwoHandGestureTracker(config);
     this._disposed = false;
 
@@ -381,6 +389,7 @@ export class XRHandInput {
 
     this._handFactory = new XRHandModelFactory();
     this._ctrlFactory = new XRControllerModelFactory();
+    this._ctrlFactory.setPath('/vendor/webxr-input-profiles');
 
     this._listeners = [];
     this._initRig();
@@ -408,6 +417,9 @@ export class XRHandInput {
     }
     for (let i = 0; i < this._handLines.length; i++) {
       if (!this._handsVisible) this._handLines[i].visible = false;
+    }
+    if (!this._handsVisible && this._handRayLine) {
+      this._handRayLine.visible = false;
     }
   }
 
@@ -461,6 +473,23 @@ export class XRHandInput {
       transparent: true,
       opacity: 0.35
     });
+    this._sharedTemplates.push(rayGeo, rayMat, boneMat);
+
+    // El takibi için ince, nötr hedefleme ışını (varsayılan açık)
+    const handRayGeo = new THREE.BufferGeometry().setFromPoints([
+      new THREE.Vector3(0, 0, 0),
+      new THREE.Vector3(0, 0, -1.2)
+    ]);
+    const handRayMat = new THREE.LineBasicMaterial({
+      color: 0x4b5563,
+      transparent: true,
+      opacity: 0.32
+    });
+    this._handRayLine = new THREE.Line(handRayGeo, handRayMat);
+    this._handRayLine.name = 'xr_hand_aim_ray';
+    this._handRayLine.frustumCulled = false;
+    this._handRayLine.visible = false;
+    this.scene.add(this._handRayLine);
 
     for (let i = 0; i < 2; i++) {
       const state = this._handState[i];
@@ -524,9 +553,13 @@ export class XRHandInput {
         () => ctrl.removeEventListener('squeezeend', onSqueezeEnd)
       );
 
-      // Kontrolcü 3B modeli (grip)
+      // Kontrolcü 3B modeli (grip) — oturumlar arası tek örnek (birikme önleme)
       const grip = this.renderer.xr.getControllerGrip(i);
-      grip.add(this._ctrlFactory.createControllerModel(grip));
+      if (!grip.userData._aloftCtrlModel) {
+        const ctrlModel = this._ctrlFactory.createControllerModel(grip);
+        grip.add(ctrlModel);
+        grip.userData._aloftCtrlModel = ctrlModel;
+      }
       this.scene.add(grip);
       this._controllerGrips.push(grip);
 
@@ -715,11 +748,44 @@ export class XRHandInput {
     }
 
     // İmleç ışını (sağ/ilk aktif el)
-    const ray = this._getPointerRayForIndex(1) || this._getPointerRayForIndex(0);
+    const handRay = this._hands[1]?.joints
+      ? computeIndexRay(this._hands[1].joints)
+      : this._hands[0]?.joints
+        ? computeIndexRay(this._hands[0].joints)
+        : null;
+    const ray = handRay || this._getPointerRayForIndex(1) || this._getPointerRayForIndex(0);
     if (ray) {
-      this._activeRay.copy(ray);
+      if (handRay) {
+        if (!this._hasSmoothRay) {
+          this._smoothRayDir.copy(ray.direction);
+          this._hasSmoothRay = true;
+        } else {
+          this._smoothRayDir.lerp(ray.direction, 0.45).normalize();
+        }
+        this._activeRay.origin.copy(ray.origin);
+        this._activeRay.direction.copy(this._smoothRayDir);
+      } else {
+        this._hasSmoothRay = false;
+        this._activeRay.copy(ray);
+      }
       this.isPointerActive = true;
-      // Işın çizgisini el için de görünür tut
+
+      // El takibi görünür hedef ışını
+      if (this._handRayLine) {
+        if (handRay && this._handsVisible) {
+          const posAttr = this._handRayLine.geometry.getAttribute('position');
+          const o = this._activeRay.origin;
+          const d = this._activeRay.direction;
+          const len = 1.2;
+          posAttr.setXYZ(0, o.x, o.y, o.z);
+          posAttr.setXYZ(1, o.x + d.x * len, o.y + d.y * len, o.z + d.z * len);
+          posAttr.needsUpdate = true;
+          this._handRayLine.visible = true;
+        } else {
+          this._handRayLine.visible = false;
+        }
+      }
+
       this._rayLines[1].visible = Boolean(
         this._handState[1].connected && !this._handState[1].inputSource?.hand
       );
@@ -728,6 +794,8 @@ export class XRHandInput {
       );
     } else {
       this.isPointerActive = false;
+      this._hasSmoothRay = false;
+      if (this._handRayLine) this._handRayLine.visible = false;
     }
 
     // İki el pinch -> ölçek (0.5x..2.0x) + taşıma
@@ -790,7 +858,8 @@ export class XRHandInput {
 
         if (
           !this.isDragging &&
-          (nowMs - this._singleGrabStartMs > 160 || moved > this.config.shortPinchMaxMoveMeters)
+          (moved > this.config.shortPinchMaxMoveMeters ||
+            nowMs - this._singleGrabStartMs > this.config.shortPinchMaxMs)
         ) {
           this.isDragging = true;
           emitSound('grab:start', { eller: 1 });
@@ -894,6 +963,16 @@ export class XRHandInput {
     }
     this._listeners = [];
 
+    if (this._handRayLine) {
+      this._handRayLine.geometry?.dispose?.();
+      this._handRayLine.material?.dispose?.();
+      this.scene.remove(this._handRayLine);
+      this._handRayLine = null;
+    }
+    for (const tpl of this._sharedTemplates) {
+      tpl?.dispose?.();
+    }
+    this._sharedTemplates = [];
     for (const line of this._rayLines) {
       line.geometry?.dispose?.();
       line.material?.dispose?.();
@@ -918,6 +997,7 @@ export class XRHandInput {
     this._controllers = [];
     this._controllerGrips = [];
     this._hands = [];
+    this._handModels = [];
     this.isPointerActive = false;
     this.isDragging = false;
   }

@@ -183,6 +183,8 @@ async function init() {
 
   let inputMode = 'mouse';
   let isSwitchingInput = false;
+  let handSwitchSeq = 0;
+  let xrSessionSeq = 0;
   let emptyPinchBackEnabled = true;
 
   const bindInputCallbacks = (adapter) => {
@@ -248,7 +250,7 @@ async function init() {
       if (toastMessage) hud.showToast(toastMessage);
       return;
     }
-    activeInput.dispose();
+    activeInput?.dispose?.();
     inputMode = 'mouse';
     activeInput = createMouseAdapter();
     clearHoverState();
@@ -309,8 +311,10 @@ async function init() {
 
   const switchToHandMode = async ({ rethrow = false } = {}) => {
     if (inputMode === 'hand') return true;
+    if (inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) return false;
     if (isSwitchingInput) return false;
     isSwitchingInput = true;
+    const mySeq = ++handSwitchSeq;
     hud.setInputModeBusy();
 
     let handInput = null;
@@ -319,6 +323,9 @@ async function init() {
         import('./input/HandInput.js'),
         import('./input/handConfig.js')
       ]);
+      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
+        return false;
+      }
       emptyPinchBackEnabled = Boolean(HAND_CONFIG.emptyPinchBack);
 
       handInput = new HandInput(sceneCtx.renderer.domElement, {
@@ -332,7 +339,12 @@ async function init() {
       });
 
       await handInput.start();
-      activeInput.dispose();
+      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
+        handInput.dispose();
+        handInput = null;
+        return false;
+      }
+      activeInput?.dispose?.();
       inputMode = 'hand';
       activeInput = handInput;
       bindInputCallbacks(activeInput);
@@ -343,6 +355,9 @@ async function init() {
       return true;
     } catch (error) {
       handInput?.dispose();
+      if (mySeq !== handSwitchSeq || inputMode === 'xr' || sceneCtx.renderer.xr.isPresenting) {
+        return false;
+      }
       inputMode = 'mouse';
       sceneCtx.setHandModeQuality(false);
       hud.updateInputModeButton('mouse');
@@ -350,7 +365,9 @@ async function init() {
       if (rethrow) throw error;
       return false;
     } finally {
-      isSwitchingInput = false;
+      if (mySeq === handSwitchSeq) {
+        isSwitchingInput = false;
+      }
     }
   };
 
@@ -399,12 +416,21 @@ async function init() {
   let xrModuleRef = null;
 
   const handleXRSessionStart = async () => {
+    const mySeq = ++xrSessionSeq;
+    handSwitchSeq += 1;
+    isSwitchingInput = false;
+
+    // Geri sayım aşamasında running henüz false olabileceğinden koşulsuz iptal et
+    autoBenchmark?.cancel();
     if (perfBenchmark?.running) perfBenchmark.cancel();
     audio.closePopovers();
     hud.setHudHidden(true);
 
     preXRInputMode = inputMode;
-    activeInput.dispose();
+    sceneCtx.setHandModeQuality(false);
+    activeInput?.dispose?.();
+    activeInput = null;
+    inputMode = 'xr';
 
     savedDesktopTransform = {
       position: rootGroup.position.clone(),
@@ -413,6 +439,7 @@ async function init() {
     };
 
     const { XRHandInput, XR_HAND_CONFIG } = xrModuleRef || (await import('./input/XRHandInput.js'));
+    if (mySeq !== xrSessionSeq || !sceneCtx.renderer.xr.isPresenting) return;
     xrModuleRef = { XRHandInput, XR_HAND_CONFIG };
 
     const box = explodeController.getTargetBoundingBox(explodeController.rootId, false);
@@ -432,6 +459,7 @@ async function init() {
     labels.setXRMode(true);
 
     const ab = await ensureAutoBenchmark({ withVRUI: true });
+    if (mySeq !== xrSessionSeq || !sceneCtx.renderer.xr.isPresenting) return;
     vrBenchUI?.setSessionActive(true);
 
     const xrInput = new XRHandInput(sceneCtx.renderer, sceneCtx.scene, {
@@ -464,13 +492,18 @@ async function init() {
   };
 
   const handleXRSessionEnd = () => {
+    xrSessionSeq += 1;
+    handSwitchSeq += 1;
+    isSwitchingInput = false;
+
     const hadXRReport = Boolean(
       autoBenchmark?.lastReport && autoBenchmark.lastReport.mode === 'xr'
     );
-    if (autoBenchmark?.running) autoBenchmark.cancel();
+    autoBenchmark?.cancel();
     vrBenchUI?.setSessionActive(false);
     labels.clearAllXRLabels();
-    activeInput.dispose();
+    activeInput?.dispose?.();
+    activeInput = null;
 
     if (savedDesktopTransform) {
       rootGroup.position.copy(savedDesktopTransform.position);
@@ -479,6 +512,7 @@ async function init() {
       savedDesktopTransform = null;
     }
 
+    sceneCtx.setHandModeQuality(false);
     sceneCtx.setXRMode(false);
     labels.setXRMode(false);
     hud.setHudHidden(false);
@@ -569,12 +603,12 @@ async function init() {
 
     explodeController.update(dt);
 
-    if (activeInput.isXR) {
+    if (activeInput?.isXR) {
       activeInput.update(dt, xrFrame);
     }
 
     let hoveredId;
-    if (activeInput.isOverUI || activeInput.isDragging) {
+    if (!activeInput || activeInput.isOverUI || activeInput.isDragging) {
       hoveredId = null;
     } else if (activeInput.isXR) {
       const xrRay = activeInput.getActiveRay?.();
@@ -596,7 +630,7 @@ async function init() {
 
         sceneCtx.setHoveredPart(partObj || null);
         labels.show(partInfo, partObj, hasChildren);
-        if (activeInput.isXR) {
+        if (activeInput?.isXR) {
           activeInput.pulseHaptic?.(0.22, 22);
         } else {
           sceneCtx.renderer.domElement.style.cursor = hasChildren ? 'pointer' : 'default';
@@ -604,7 +638,7 @@ async function init() {
       } else {
         sceneCtx.setHoveredPart(null);
         labels.hide();
-        if (!activeInput.isXR) {
+        if (!activeInput?.isXR) {
           sceneCtx.renderer.domElement.style.cursor = 'grab';
         }
       }
@@ -668,7 +702,7 @@ async function init() {
     vrBenchUI?.dispose();
     audio.dispose();
     hud.dispose();
-    activeInput.dispose();
+    activeInput?.dispose?.();
     labels.dispose();
     sceneCtx.dispose();
   });
