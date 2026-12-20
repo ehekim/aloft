@@ -1,0 +1,209 @@
+{
+  "versiyon": "1.0.0",
+  "dersler": [
+    {
+      "id": "ders-0",
+      "no": 0,
+      "baslik": "Elektriğin temeli",
+      "alt_baslik": "Yük hareketi, direnç ve basit devre",
+      "ozet": "Elektriğin ne olduğunu gündelik benzetmelerle kavrar, ardından karttaki güç ve ışık karşılıklarını görürsün.",
+      "konu_adimlari": [
+        {
+          "id": "d0-k-1",
+          "baslik": "Akım nasıl oluşur",
+          "metin": "Elektrik, maddenin içindeki elektron adı verilen eksi yüklü minik parçacıkların düzenli hareketidir. Bakır gibi iletken maddelerde bu parçacıklar gevşek bağlıdır ve küçük bir itme ile aynı yöne doğru sürüklenebilir. Plastik veya cam gibi yalıtkan maddelerde ise sıkıca tutundukları için yerlerinden kolayca kıpırdamazlar. Bu yüzden kabloların içi metalden, dış kaplaması ise bizi ve devreyi korumak için plastikten yapılır.",
+          "widget": { "type": "atomFlow" },
+          "terimler": ["elektron", "iletken", "yalitkan"]
+        }
+      ],
+      "karta_bagla_adimlari": [
+        {
+          "id": "d0-b-usb",
+          "baslik": "Enerjinin girdiği nokta",
+          "metin": "Az önce öğrendiğin gerilim kaynağı, bu kartta Micro-USB soketinden içeri girer. Bilgisayardan ya da adaptörden gelen 5 V besleme ilk olarak buradaki kontaklardan devreye ulaşır.",
+          "parca_id": "usb_port",
+          "temsili": false,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "usb_port" }]
+        },
+        {
+          "id": "d0-b-pwr",
+          "baslik": "Güç göstergesi LED'i",
+          "metin": "Kırmızı güç LED'i karta besleme ulaştığını haber verir. Bu parça olmasa kartın gerçekten açık olup olmadığını ilk bakışta anlamak zorlaşırdı.",
+          "parca_id": "pwr_led",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "pwr_led" }]
+        },
+        {
+          "id": "d0-b-gpio2",
+          "baslik": "Kullanıcı kontrolündeki LED",
+          "metin": "Mavi LED güç ışığından farklıdır; bir pin üzerinden yazılımla açılıp kapatılabilir.",
+          "parca_id": "gpio2_led",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "gpio2_led" }]
+        },
+        {
+          "id": "d0-b-passive",
+          "baslik": "Direnç, kapasitör ve koruma (temsili)",
+          "metin": "Temsili yerleşim: LED akımını sınırlayan dirençler, güç dalgalanmalarını yumuşatan kapasitörler ve koruma diyotu bu grupta sembolik olarak gösterilir.",
+          "parca_id": "passive_smd",
+          "temsili": true,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "passive_smd" }]
+        },
+        {
+          "id": "d0-b-pin",
+          "baslik": "Dış dünyaya açılan pinler",
+          "metin": "Yanlardaki pin başlıkları kart üzerindeki devre yollarını dışarıdaki sensör, düğme ve ışıklara bağlar.",
+          "parca_id": "pin_header_left",
+          "temsili": false,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "pin_header_left" }]
+        }
+      ],
+      "iddialar": []
+    },
+    {
+      "id": "ders-1",
+      "no": 1,
+      "baslik": "Bilgisayar küçüldü",
+      "alt_baslik": "İşlemci, bellek, saat sinyali ve çıkış pinleri",
+      "ozet": "Küçük bir kontrol çipinin nasıl çalıştığını restoran mutfağı benzetmesiyle öğrenip modül içine bakarsın.",
+      "konu_adimlari": [
+        {
+          "id": "d1-k-1",
+          "baslik": "Bir bilgisayarın dört temel parçası",
+          "metin": "Bir bilgisayarı küçük bir restoran mutfağı gibi düşünebilirsin. Aşçı işlemcidir; tarifteki adımları okur ve uygular. Tezgah geçici bellektir; yalnızca o an pişirilen işin malzemelerini tutar. Tarif defteri ise kalıcı bellektir; elektrik kesilse bile yazılı kurallar orada kalır. Servis penceresi de dış dünyadan bilgi alıp sonuç veren giriş-çıkış bacaklarıdır.",
+          "widget": { "type": "computerKitchen" },
+          "terimler": ["islemci", "bellek", "kalici_bellek", "mikrodenetleyici"]
+        }
+      ],
+      "karta_bagla_adimlari": [
+        {
+          "id": "d1-b-module",
+          "baslik": "Ana radyo modülü",
+          "metin": "Az önce konuştuğumuz tüm temel bilgisayar birimleri bu kartta metal kapaklı ana modülün içinde toplanmıştır.",
+          "parca_id": "main_module",
+          "temsili": false,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "main_module" }]
+        },
+        {
+          "id": "d1-b-shield",
+          "baslik": "Metal koruma kapağı",
+          "metin": "İçerideki hassas devreleri dış parazitlerden koruyan metal kafestir.",
+          "parca_id": "shield_can",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "shield_can" }]
+        },
+        {
+          "id": "d1-b-soc",
+          "baslik": "İşlemci çipi",
+          "metin": "Program komutlarını yürüten asıl beyin bu küçük siyah paketin içindedir.",
+          "parca_id": "esp32_soc",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "esp32_soc" }]
+        },
+        {
+          "id": "d1-b-flash",
+          "baslik": "Kalıcı bellek çipi",
+          "metin": "Yüklediğin yazılım elektrik kesilse de bu flash bellek çipinde saklanır.",
+          "parca_id": "flash_chip",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "flash_chip" }]
+        },
+        {
+          "id": "d1-b-crystal",
+          "baslik": "Referans saat kristali",
+          "metin": "Saat sinyalinin düzenli temposunu sağlayan metal gövdeli kristal buradadır.",
+          "parca_id": "crystal_40mhz",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "crystal_40mhz" }]
+        }
+      ],
+      "iddialar": []
+    },
+    {
+      "id": "ders-2",
+      "no": 2,
+      "baslik": "Güç ve haberleşme",
+      "alt_baslik": "Gerilim düşürme, seri iletişim ve kablosuz dalga",
+      "ozet": "Yüksek gerilimin nasıl düşürüldüğünü ve cihazların kablo ya da havadan nasıl konuştuğunu öğrenirsin.",
+      "konu_adimlari": [
+        {
+          "id": "d2-k-1",
+          "baslik": "Gerilimi güvenli düzeye indirmek",
+          "metin": "Çoğu küçük mantık devresi 5 V yerine daha düşük bir gerilimle çalışır. Doğrusal bir voltaj regülatörü, aradaki farkı bir vana gibi düşürerek çıkışta sabit bir değer tutar. Ancak düşürülen bu fark akımla çarpıldığında ısı olarak ortaya çıkar. Bu yüzden akım arttıkça regülatör gövdesinin ısındığını görmek doğaldır.",
+          "widget": { "type": "voltageRegulator" },
+          "terimler": ["regulator", "guc_kaybi"]
+        }
+      ],
+      "karta_bagla_adimlari": [
+        {
+          "id": "d2-b-reg",
+          "baslik": "Voltaj regülatörü",
+          "metin": "5 V beslemeyi 3.3 V seviyesine indiren regülatör kartın alt sol bölgesindedir.",
+          "parca_id": "voltage_regulator",
+          "temsili": false,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "focus", "partId": "voltage_regulator" }, { "cmd": "showPath", "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module"] }]
+        },
+        {
+          "id": "d2-b-uart",
+          "baslik": "USB-UART köprü çipi",
+          "metin": "Bilgisayarın konuştuğu USB sinyalini seri hatta çeviren ara çip buradadır.",
+          "parca_id": "usb_uart",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "usb_uart" }, { "cmd": "showPath", "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module"] }]
+        },
+        {
+          "id": "d2-b-buttons",
+          "baslik": "Yeniden başlatma ve yükleme butonları",
+          "metin": "EN ve BOOT butonları kartı yeniden başlatmaya veya yükleme moduna almaya yarar.",
+          "parca_id": "boot_button",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "boot_button" }]
+        },
+        {
+          "id": "d2-b-antenna",
+          "baslik": "Kart üstü anten",
+          "metin": "Modülün ucundaki zikzaklı altın yol kablosuz dalgaları gönderip alır.",
+          "parca_id": "pcb_antenna",
+          "temsili": false,
+          "komutlar": [{ "cmd": "focus", "partId": "pcb_antenna" }]
+        }
+      ],
+      "iddialar": []
+    },
+    {
+      "id": "ders-3",
+      "no": 3,
+      "baslik": "Hepsini topla",
+      "alt_baslik": "Kodun ışığı yakma yolculuğu ve kartın bütünü",
+      "ozet": "Öğrendiğin tüm parçaları tek bir akışta birleştirir ve bir satır kodun ışığı nasıl yaktığını izlersin.",
+      "konu_adimlari": [
+        {
+          "id": "d3-k-1",
+          "baslik": "Büyük resmi görmek",
+          "metin": "Artık güç, işlemci, bellek, saat, seri iletişim ve kablosuz dalga kavramlarının her birini ayrı ayrı tanıyorsun. Gerçek bir sistemde bu birimler tek başına çalışmaz; önce kararlı güç dağıtılır, sonra kalıcı bellekten okunan komutlar saat vuruşuyla yürütülür ve en sonunda bir çıkış pini üzerinden dış dünyaya etki edilir.",
+          "widget": { "type": "signalPath", "kind": "gpio" },
+          "terimler": ["gpio", "bit", "kalici_bellek"]
+        }
+      ],
+      "karta_bagla_adimlari": [
+        {
+          "id": "d3-b-all",
+          "baslik": "Tüm kartı aç ve yolu izle",
+          "metin": "Patlatılmış görünümde enerjinin USB portundan regülatöre, oradan modüle ve mavi LED'e gidişini birlikte izleyelim.",
+          "parca_id": "main_module",
+          "temsili": false,
+          "komutlar": [{ "cmd": "setExplode", "mode": "exploded" }, { "cmd": "showPath", "kind": "gpio", "partIds": ["usb_port", "usb_uart", "main_module", "gpio2_led"] }]
+        },
+        {
+          "id": "d3-b-reassemble",
+          "baslik": "Parçaları yerine topla",
+          "metin": "Tüm parçalar yerine oturduğunda kompakt bir geliştirme kartı elde edersin. Öğrendiğin her bloğun tam olarak nereye ait olduğunu artık görebilirsin.",
+          "parca_id": "pcb_board",
+          "temsili": false,
+          "komutlar": [{ "cmd": "reassemble" }]
+        }
+      ],
+      "iddialar": []
+    }
+  ]
+}

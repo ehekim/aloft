@@ -1506,6 +1506,40 @@ body,
   display: none;
 }
 
+/* Ters yön: sahneden ilgili derse bağlantı (lessons.css yüklenmeden önce de düzgün görünür) */
+.part-lesson-link {
+  position: fixed;
+  bottom: 84px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 26;
+  pointer-events: auto;
+  appearance: none;
+  border: 1px solid rgba(44, 100, 130, 0.25);
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #1f536e;
+  font-size: 12px;
+  font-weight: 500;
+  padding: 6px 14px;
+  border-radius: 999px;
+  cursor: pointer;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.06);
+}
+
+.part-lesson-link[hidden] {
+  display: none;
+}
+
+.hud-btn-lessons {
+  font-size: 12.5px;
+  font-weight: 500;
+  padding: 7px 14px;
+  color: #1f536e;
+  border-color: rgba(44, 100, 130, 0.24);
+}
+
 /* Sağ kenara yakın etiketlerde kartı sola çevir */
 .part-label.flip-left .part-label-leader {
   left: auto;

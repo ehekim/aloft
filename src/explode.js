@@ -28,7 +28,12 @@ const EXPLODE_PRESETS = {
   en_button: { dir: [-0.65, 0.7, 0.35], distance: 1.15, collapseOrder: 6 },
   boot_button: { dir: [0.65, 0.7, 0.35], distance: 1.15, collapseOrder: 7 },
   status_led: { dir: [0.7, 0.72, 0.05], distance: 0.95, collapseOrder: 8 },
+  passive_smd: { dir: [-0.45, 0.85, 0.25], distance: 0.88, collapseOrder: 8 },
   main_module: { dir: [0, 0.85, -0.52], distance: 1.55, collapseOrder: 9 },
+
+  // Durum LED'leri alt seviyesi (status_led)
+  pwr_led: { dir: [-0.85, 0.52, 0], distance: 0.36, collapseOrder: 0 },
+  gpio2_led: { dir: [0.85, 0.52, 0], distance: 0.36, collapseOrder: 1 },
 
   // Ana modül alt seviyesi (main_module)
   esp32_soc: { dir: [0, 0.9, 0.42], distance: 0.56, collapseOrder: 0 },

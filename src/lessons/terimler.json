@@ -1,0 +1,170 @@
+[
+  {
+    "id": "elektron",
+    "terim": "elektron",
+    "kisa": "Atomun çekirdeği çevresinde bulunan, eksi yüklü çok küçük parçacık. İletken içinde topluca sürüklenmesi elektrik akımını oluşturur.",
+    "ornek": "Bakır telde ilerleyen elektronlar lambanın yanmasını sağlar."
+  },
+  {
+    "id": "iletken",
+    "terim": "iletken",
+    "kisa": "Elektronların serbestçe hareket edebildiği madde. Metaller bu gruba girer.",
+    "ornek": "Bakır tel ve altın kaplı bacaklar iyi birer iletkendir."
+  },
+  {
+    "id": "yalitkan",
+    "terim": "yalıtkan",
+    "kisa": "Elektronların kolayca hareket edemediği madde. Akımın istenmeyen yerlere kaçmasını önler.",
+    "ornek": "Kabloların dışındaki plastik kılıf yalıtkandır."
+  },
+  {
+    "id": "gerilim",
+    "terim": "gerilim",
+    "kisa": "Yükleri devrede iten elektriksel basınç farkı. Birimi volttur (V).",
+    "ornek": "Bir kalem pil yaklaşık 1.5 V, USB çıkışı yaklaşık 5 V gerilim sağlar."
+  },
+  {
+    "id": "akim",
+    "terim": "akım",
+    "kisa": "Bir noktadan saniyede geçen elektrik yükü miktarı. Birimi amperdir (A), küçük devrelerde miliamper (mA) kullanılır.",
+    "ornek": "Küçük bir LED genellikle birkaç miliamper akımla parlar."
+  },
+  {
+    "id": "direnc",
+    "terim": "direnç",
+    "kisa": "Akımın geçişine karşı konulan zorluk. Birimi ohmdur.",
+    "ornek": "Boru ne kadar daralırsa suyun geçişi o kadar zorlaşır."
+  },
+  {
+    "id": "devre",
+    "terim": "kapalı devre",
+    "kisa": "Kaynaktan çıkıp yük üzerinden tekrar kaynağa kesintisiz dönen elektrik yolu.",
+    "ornek": "Anahtar kapatıldığında yol tamamlanır ve akım dolaşmaya başlar."
+  },
+  {
+    "id": "led",
+    "terim": "LED",
+    "kisa": "Üzerinden doğru yönde akım geçtiğinde ışık yayan yarı iletken diyot.",
+    "ornek": "Ters bağlanırsa akımı engeller ve ışık vermez."
+  },
+  {
+    "id": "toprak",
+    "terim": "toprak (GND)",
+    "kisa": "Devredeki tüm gerilimlerin ölçüldüğü ortak sıfır noktası ve akımın dönüş hattı.",
+    "ornek": "Haritadaki deniz seviyesi gibi ortak bir referans noktasıdır."
+  },
+  {
+    "id": "islemci",
+    "terim": "işlemci",
+    "kisa": "Komutları sırayla okuyup hesaplama ve karar verme işini yapan merkez birim.",
+    "ornek": "Mutfaktaki aşçı gibi tarifi adım adım uygular."
+  },
+  {
+    "id": "bellek",
+    "terim": "RAM (geçici bellek)",
+    "kisa": "Çalışan işin o an ihtiyaç duyduğu bilgileri tutan hızlı ama elektrik kesilince silinen bellek.",
+    "ornek": "Mutfak tezgahında yalnızca o yemek için çıkarılan malzemeler gibidir."
+  },
+  {
+    "id": "kalici_bellek",
+    "terim": "kalıcı bellek (flash)",
+    "kisa": "Elektrik kesildiğinde bile programı ve veriyi saklamaya devam eden bellek.",
+    "ornek": "Rafa kaldırılan tarif defteri gibi her açılışta yeniden okunur."
+  },
+  {
+    "id": "mikrodenetleyici",
+    "terim": "mikrodenetleyici",
+    "kisa": "İşlemci, geçici bellek, kalıcı bellek ve giriş-çıkış bacaklarını tek bir küçük çipte toplayan bilgisayar.",
+    "ornek": "Çamaşır makinesi veya akıllı termostat içindeki beyin gibi tek bir göreve odaklanır."
+  },
+  {
+    "id": "saat_sinyali",
+    "terim": "saat sinyali",
+    "kisa": "İşlemcinin adımlarını aynı tempoda atmasını sağlayan düzenli yüksek-alçak elektrik darbesi.",
+    "ornek": "Orkestra şefinin vuruşu gibi her işlemi senkron tutar."
+  },
+  {
+    "id": "frekans",
+    "terim": "frekans",
+    "kisa": "Bir olayın saniyede kaç kez tekrarlandığını gösteren ölçü. Birimi hertzdir (Hz).",
+    "ornek": "1 MHz saniyede bir milyon tekrar anlamına gelir."
+  },
+  {
+    "id": "bit",
+    "terim": "bit",
+    "kisa": "Sayısal dünyadaki en küçük bilgi birimi. Yalnızca 0 (alçak) ya da 1 (yüksek) değerini alır.",
+    "ornek": "Bir anahtarın açık ya da kapalı olması tek bir bit bilgi taşır."
+  },
+  {
+    "id": "gpio",
+    "terim": "GPIO",
+    "kisa": "Programla giriş ya da çıkış olarak ayarlanabilen genel amaçlı bağlantı pini.",
+    "ornek": "Bir pini çıkış yapıp 1 yazarsanız bağlı LED yanar."
+  },
+  {
+    "id": "regulator",
+    "terim": "voltaj regülatörü",
+    "kisa": "Girişteki daha yüksek veya dalgalı gerilimi sabit ve güvenli bir çıkış gerilimine düşüren devre.",
+    "ornek": "5 V kaynağı hassas elektronik için sabit 3.3 V düzeyine indirir."
+  },
+  {
+    "id": "guc_kaybi",
+    "terim": "ısı kaybı",
+    "kisa": "Doğrusal regülatörde giriş ve çıkış gerilimi arasındaki farkın akımla çarpılarak ısıya dönüşmesi.",
+    "ornek": "Fark büyüdükçe ya da akım arttıkça gövde daha fazla ısınır."
+  },
+  {
+    "id": "uart",
+    "terim": "UART",
+    "kisa": "İki cihazın tek bir gönderim ve tek bir alım hattı üzerinden sırayla bit yollayarak haberleşme yöntemi.",
+    "ornek": "Ayrı bir saat kablosu yerine iki taraf önceden aynı hızda anlaşır."
+  },
+  {
+    "id": "baud",
+    "terim": "baud hızı",
+    "kisa": "Seri haberleşmede saniyede gönderilen sembol ya da bit sayısını belirten tempo.",
+    "ornek": "115200 baud değerinde her bir bit yaklaşık 8.7 mikrosaniye sürer."
+  },
+  {
+    "id": "tasiyici",
+    "terim": "taşıyıcı dalga",
+    "kisa": "Bilgiyi havadan uzaklara götürmek için üzerine veri bindirilen yüksek frekanslı düzenli dalga.",
+    "ornek": "Sesin radyo dalgası üzerine bindirilerek şehre yayılması gibidir."
+  },
+  {
+    "id": "modulasyon",
+    "terim": "modülasyon",
+    "kisa": "Taşıyıcı dalganın genliğini, frekansını ya da fazını veriye göre değiştirme işlemi.",
+    "ornek": "0 ve 1 değerleri dalganın küçük değişimleri olarak kodlanır."
+  },
+  {
+    "id": "anten",
+    "terim": "anten",
+    "kisa": "Elektrik sinyallerini elektromanyetik dalgaya, gelen dalgaları da tekrar elektrik sinyaline çeviren yapı.",
+    "ornek": "Devre kartı üzerindeki zikzaklı bakır iz kablosuz iletişim için anten görevi görür."
+  },
+  {
+    "id": "kalkan",
+    "terim": "EMI kalkanı",
+    "kisa": "Hassas yüksek frekanslı devreyi dışarıdaki elektriksel gürültüden koruyan metal kapak.",
+    "ornek": "Dış parazitin radyo sinyaline karışmasını büyük ölçüde azaltır."
+  },
+  {
+    "id": "diyot",
+    "terim": "koruma diyotu",
+    "kisa": "Akımın yalnızca tek yönde geçmesine izin vererek ters besleme veya çakışmayı önleyen eleman.",
+    "ornek": "Tek yönlü vana gibi davranıp akımın geri kaçmasını engeller."
+  },
+  {
+    "id": "dekuplaj",
+    "terim": "dekuplaj kapasitörü",
+    "kisa": "Çiplerin ani akım ihtiyacını karşılayan ve güç hattındaki küçük dalgalanmaları sönümleyen minik depo.",
+    "ornek": "Su tesisatındaki denge tankı gibi anlık basınç düşüşlerini yumuşatır."
+  },
+  {
+    "id": "bootloader",
+    "terim": "yükleme modu (bootloader)",
+    "kisa": "Çipin yeni bir yazılımı dışarıdan kabul etmek için açıldığı özel başlangıç durumu.",
+    "ornek": "Belirli bir pin açılışta sıfıra çekildiğinde bu moda girilir."
+  }
+]

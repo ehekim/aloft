@@ -93,6 +93,25 @@
       "id": "status_led",
       "ad": "Durum LED'leri (PWR / GPIO2)",
       "aciklama": "Güç durumunu ve GPIO2 üzerinden kullanıcı tanımlı sinyal çıkışını gösteren SMD LED göstergeleri.",
+      "cocuklar": [
+        {
+          "id": "pwr_led",
+          "ad": "Güç LED'i (PWR)",
+          "aciklama": "Karta 3.3V güç geldiğinde sürekli yanan kırmızı güç göstergesi.",
+          "cocuklar": []
+        },
+        {
+          "id": "gpio2_led",
+          "ad": "Kullanıcı LED'i (GPIO2)",
+          "aciklama": "Program koduyla GPIO2 pininden açılıp kapatılabilen mavi durum göstergesi.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "passive_smd",
+      "ad": "Temsili SMD Pasif Elemanlar (Sembolik)",
+      "aciklama": "Temsili / sembolik yerleşim: otomatik programlama transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
       "cocuklar": []
     },
     {

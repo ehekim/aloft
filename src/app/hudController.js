@@ -22,6 +22,8 @@ export function createHudController({ debugEnabled = false } = {}) {
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnInputMode = document.getElementById('btn-input-mode');
+  const btnLessons = document.getElementById('btn-lessons');
+  const partLessonLinkEl = document.getElementById('part-lesson-link');
   const toastEl = document.getElementById('toast');
   const hudHintEl = document.getElementById('hud-hint');
   const splashEl = document.getElementById('splash-screen');
@@ -153,6 +155,20 @@ export function createHudController({ debugEnabled = false } = {}) {
     clearTimeout(toastHideTimer);
   };
 
+  const updatePartLessonLink = (entry) => {
+    if (!partLessonLinkEl) return;
+    if (!entry) {
+      partLessonLinkEl.hidden = true;
+      partLessonLinkEl.dataset.lessonId = '';
+      partLessonLinkEl.dataset.bridgeStepId = '';
+      return;
+    }
+    partLessonLinkEl.textContent = `Bu parça Ders ${entry.lessonNo}'te anlatılıyor (${entry.title})`;
+    partLessonLinkEl.dataset.lessonId = entry.lessonId;
+    partLessonLinkEl.dataset.bridgeStepId = entry.bridgeStepId || '';
+    partLessonLinkEl.hidden = false;
+  };
+
   return {
     elements: {
       btnExplode,
@@ -160,7 +176,9 @@ export function createHudController({ debugEnabled = false } = {}) {
       btnBack,
       btnZoomIn,
       btnZoomOut,
-      btnInputMode
+      btnInputMode,
+      btnLessons,
+      partLessonLinkEl
     },
     showToast,
     setSplashProgress,
@@ -170,6 +188,7 @@ export function createHudController({ debugEnabled = false } = {}) {
     updateInputModeButton,
     setInputModeBusy,
     setHudHidden,
+    updatePartLessonLink,
     dispose
   };
 }

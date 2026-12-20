@@ -26,6 +26,7 @@ import {
 } from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
 import { createAudioController } from './app/audioController.js';
+import { PART_LESSON_MAP } from './config/partLessonMap.js';
 
 function isWebGLAvailable() {
   try {
@@ -81,7 +82,16 @@ async function init() {
   const labels = new LabelManager(container, sceneCtx.scene);
   const hoverStabilizer = new HoverStabilizer(HOVER_CONFIG);
   const hoverDebugOverlay = debugEnabled ? new HoverDebugOverlay(container) : null;
-  const { btnExplode, btnCollapse, btnBack, btnZoomIn, btnZoomOut, btnInputMode } = hud.elements;
+  const {
+    btnExplode,
+    btnCollapse,
+    btnBack,
+    btnZoomIn,
+    btnZoomOut,
+    btnInputMode,
+    btnLessons,
+    partLessonLinkEl
+  } = hud.elements;
 
   const _zoomOffset = new THREE.Vector3();
   const zoomCameraBy = (factor) => {
@@ -297,6 +307,79 @@ async function init() {
   let autoBenchmark = null;
   let vrBenchUI = null;
   let vrButton = null;
+  let lessonController = null;
+  let suspendedByLessons = false;
+  let frameCount = 0;
+
+  const publishLoopState = () => {
+    window.__aloftLoopState = {
+      running: loopRunning,
+      suspendedByLessons,
+      frameCount
+    };
+  };
+
+  const setSceneSuspended = (suspended) => {
+    if (sceneCtx.renderer.xr.isPresenting) return;
+    suspendedByLessons = Boolean(suspended);
+    if (suspendedByLessons) {
+      stopLoop();
+      if (container) container.style.visibility = 'hidden';
+      hud.updatePartLessonLink(null);
+    } else {
+      if (container) container.style.visibility = '';
+      startLoop();
+    }
+    publishLoopState();
+  };
+
+  const ensureLessonController = async () => {
+    if (lessonController) return lessonController;
+    const [{ LessonController }, widgetsMod] = await Promise.all([
+      import('./lessons/lessonController.js'),
+      import('./lessons/widgets/index.js').catch(() => ({ LESSON_WIDGETS: null }))
+    ]);
+    lessonController = new LessonController({
+      scene: sceneCtx.scene,
+      partNodes,
+      explodeController,
+      sceneCtx,
+      frameCurrentLevel,
+      setSceneSuspended,
+      onRequestResize: () => handleResize(),
+      onClose: () => {
+        if (!sceneCtx.renderer.xr.isPresenting) {
+          hud.setHudHidden(false);
+        }
+      },
+      widgetRegistry: widgetsMod?.LESSON_WIDGETS || null
+    });
+    return lessonController;
+  };
+
+  const openLessons = async (opts = {}) => {
+    if (sceneCtx.renderer.xr.isPresenting) return;
+    audio.handleFirstGesture();
+    audio.closePopovers();
+    hud.updatePartLessonLink(null);
+    const lc = await ensureLessonController();
+    hud.setHudHidden(true);
+    lc.open(opts);
+  };
+
+  const handleLessonsBtnClick = () => {
+    openLessons({ mode: 'konu' });
+  };
+
+  const handlePartLessonLinkClick = () => {
+    const lessonId = partLessonLinkEl?.dataset?.lessonId;
+    const bridgeStepId = partLessonLinkEl?.dataset?.bridgeStepId || null;
+    if (!lessonId) return;
+    openLessons({ lessonId, mode: 'kopru', bridgeStepId });
+  };
+
+  btnLessons?.addEventListener('click', handleLessonsBtnClick);
+  partLessonLinkEl?.addEventListener('click', handlePartLessonLinkClick);
 
   const ensurePerfBenchmark = async () => {
     if (!debugEnabled) return null;
@@ -456,6 +539,7 @@ async function init() {
     isSwitchingInput = false;
 
     // Geri sayım aşamasında running henüz false olabileceğinden koşulsuz iptal et
+    lessonController?.close();
     autoBenchmark?.cancel();
     if (perfBenchmark?.running) perfBenchmark.cancel();
     audio.closePopovers();
@@ -617,21 +701,29 @@ async function init() {
     if (!loopRunning) return;
     loopRunning = false;
     sceneCtx.renderer.setAnimationLoop(null);
+    publishLoopState();
   };
 
   const startLoop = () => {
     if (loopRunning) return;
+    if (suspendedByLessons && !sceneCtx.renderer.xr.isPresenting) return;
     loopRunning = true;
     clock.getDelta();
     lastFrameWallMs = performance.now();
     sceneCtx.renderer.setAnimationLoop(animate);
+    publishLoopState();
   };
 
   function animate(_time, xrFrame) {
-    if (document.hidden && !sceneCtx.renderer.xr.isPresenting) {
+    if (
+      (document.hidden || suspendedByLessons) &&
+      !sceneCtx.renderer.xr.isPresenting
+    ) {
       stopLoop();
       return;
     }
+    frameCount += 1;
+    if (window.__aloftLoopState) window.__aloftLoopState.frameCount = frameCount;
 
     const frameNowMs = performance.now();
     const frameWallDtMs = frameNowMs - lastFrameWallMs;
@@ -723,6 +815,11 @@ async function init() {
 
         sceneCtx.setHoveredPart(partObj || null);
         labels.show(partInfo, partObj, hasChildren);
+        if (!activeInput?.isXR && !lessonController?.isOpen) {
+          hud.updatePartLessonLink(PART_LESSON_MAP[hoveredId] || null);
+        } else {
+          hud.updatePartLessonLink(null);
+        }
         if (activeInput?.isXR) {
           activeInput.pulseHaptic?.(0.22, 22);
         } else {
@@ -731,12 +828,14 @@ async function init() {
       } else {
         sceneCtx.setHoveredPart(null);
         labels.hide();
+        hud.updatePartLessonLink(null);
         if (!activeInput?.isXR) {
           sceneCtx.renderer.domElement.style.cursor = 'grab';
         }
       }
     }
 
+    lessonController?.update(dt);
     sceneCtx.update(dt);
     const expMetrics = explodeController.getExpansionMetrics();
     sceneCtx.updateEnvironment(dt, {
@@ -810,7 +909,10 @@ async function init() {
     btnExplode?.removeEventListener('click', handleExplodeBtnSound);
     btnCollapse?.removeEventListener('click', handleCollapseBtnSound);
     btnInputMode?.removeEventListener('click', handleModeBtnClick);
+    btnLessons?.removeEventListener('click', handleLessonsBtnClick);
+    partLessonLinkEl?.removeEventListener('click', handlePartLessonLinkClick);
     resizeObserver.disconnect();
+    lessonController?.dispose();
     perfBenchmark?.dispose();
     autoBenchmark?.dispose();
     vrBenchUI?.dispose();

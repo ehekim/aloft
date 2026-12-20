@@ -1158,13 +1158,13 @@ function buildPlaceholderESP32(partsData) {
   buildButton('boot_button', 0.68);
   buildButton('en_button', -0.68);
 
-  // 8. Durum LED'leri (ince bloom alacak şekilde dengeli emissive)
+  // 8. Durum LED'leri (PWR ve GPIO2 ayrı alt node'lar + ince bloom alacak dengeli emissive)
   const ledGroup = registerGroup('status_led', rootGroup, [0.58, 0.115, 1.52]);
   const ledBaseGeo = rbox(0.16, 0.05, 0.1, 0.008, 2);
   const ledLensGeo = rbox(0.1, 0.04, 0.085, 0.008, 2);
 
+  const pwrLedGroup = registerGroup('pwr_led', ledGroup, [-0.11, 0, 0]);
   const pwrBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.45, metalness: 0.04 });
-  pwrBase.position.set(-0.11, 0, 0);
   const pwrLens = makeMesh(
     ledLensGeo,
     {
@@ -1178,10 +1178,11 @@ function buildPlaceholderESP32(partsData) {
     '',
     true
   );
-  pwrLens.position.set(-0.11, 0.035, 0);
+  pwrLens.position.set(0, 0.035, 0);
+  pwrLedGroup.add(pwrBase, pwrLens);
 
+  const gpio2LedGroup = registerGroup('gpio2_led', ledGroup, [0.11, 0, 0]);
   const gpioBase = makeMesh(ledBaseGeo, { color: 0xf4f3ee, roughness: 0.45, metalness: 0.04 });
-  gpioBase.position.set(0.11, 0, 0);
   const gpioLens = makeMesh(
     ledLensGeo,
     {
@@ -1195,8 +1196,52 @@ function buildPlaceholderESP32(partsData) {
     '',
     true
   );
-  gpioLens.position.set(0.11, 0.035, 0);
-  ledGroup.add(pwrBase, pwrLens, gpioBase, gpioLens);
+  gpioLens.position.set(0, 0.035, 0);
+  gpio2LedGroup.add(gpioBase, gpioLens);
+
+  // 8b. Temsili SMD pasif ve koruma elemanları (sembolik grup düğümü)
+  const passiveGroup = registerGroup('passive_smd', rootGroup, [0, 0.105, 1.56]);
+  const smdResMat = { color: 0x2b313a, roughness: 0.55, metalness: 0.15 };
+  const smdCapMat = { color: 0xb88b5a, roughness: 0.42, metalness: 0.1 };
+  const smdDiodeMat = { color: 0x1d2024, roughness: 0.38, metalness: 0.12 };
+  const smdTransMat = { color: 0x17191d, roughness: 0.42, metalness: 0.12 };
+
+  // 2x SOT-23 otomatik programlama transistörü (sembolik)
+  const sotGeo = rbox(0.14, 0.055, 0.09, 0.008, 1);
+  for (const [tx, tz] of [
+    [-0.52, -0.34],
+    [-0.52, -0.14]
+  ]) {
+    const tr = makeMesh(sotGeo, smdTransMat);
+    tr.position.set(tx, 0.005, tz);
+    passiveGroup.add(tr);
+  }
+  // 3x dekuplaj kapasitörü (sembolik)
+  const capGeo = rbox(0.12, 0.045, 0.07, 0.006, 1);
+  for (const [cx, cz] of [
+    [-0.68, -0.1],
+    [-0.24, 0.28],
+    [0.32, -0.45]
+  ]) {
+    const cap = makeMesh(capGeo, smdCapMat);
+    cap.position.set(cx, 0, cz);
+    passiveGroup.add(cap);
+  }
+  // 3x direnç (sembolik)
+  const resGeo = rbox(0.11, 0.04, 0.06, 0.005, 1);
+  for (const [rx, rz] of [
+    [0.48, 0.22],
+    [0.68, 0.22],
+    [0.48, -0.26]
+  ]) {
+    const res = makeMesh(resGeo, smdResMat);
+    res.position.set(rx, 0, rz);
+    passiveGroup.add(res);
+  }
+  // 1x Schottky koruma diyotu (USB yakını, sembolik)
+  const diodeMesh = makeMesh(rbox(0.19, 0.06, 0.11, 0.008, 1), smdDiodeMat);
+  diodeMesh.position.set(0.32, 0.006, 0.62);
+  passiveGroup.add(diodeMesh);
 
   // 9 & 10. Sol ve Sağ 15 Pinli Header Satırları (pahlı plastik + 16 segment altın pinler)
   const buildPinHeader = (id, xPos) => {
