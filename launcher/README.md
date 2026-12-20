@@ -16,9 +16,9 @@ Her açılışta (`Aloft` kısayoluna çift tıkladığınızda) [aloft-launch.p
 - `dist/` klasörü hiç yoksa hata penceresi gösterilir ve başlatma durur.
 
 ## İkonu Değiştirme
-- Kaynak görsel: `assets/branding/aloft_icon_source.jpeg`
-- Kısayolda kullanılan çoklu boyutlu ikon (`16 / 24 / 32 / 48 / 64 / 128 / 256`): `launcher/aloft.ico`
-- İkonu değiştirmek için `assets/branding/aloft_icon_source.jpeg` dosyasını güncelleyip `node scripts/generate-icons.mjs` çalıştırın, ardından `install-shortcut.ps1` script'ini tekrar çalıştırın (gerekirse Explorer ikon önbelleğini yenilemek için `ie4uinit.exe -show` çalıştırın).
+- Kaynak görsel: `assets/branding/aloft_icon.jpeg` (etiketli sürüm: `assets/branding/aloft_labeled_icon.jpeg`)
+- Kısayolda kullanılan çoklu boyutlu ikon (`16 / 24 / 32 / 48 / 64 / 128 / 256`): `assets/branding/aloft.ico`
+- İkonu değiştirmek için `assets/branding/aloft_icon.jpeg` dosyasını güncelleyip `node scripts/generate-icons.mjs` çalıştırın, ardından `install-shortcut.ps1` script'ini tekrar çalıştırın (gerekirse Explorer ikon önbelleğini yenilemek için `ie4uinit.exe -show` çalıştırın).
 
 ## Sorun Giderme
 - **Günlük dosyası**: Tüm açılış, derleme, sunucu ve kapatma adımları `launcher/launcher.log` dosyasına tarih/saatle yazılır. (Bu dosya `.gitignore`'dadır.)

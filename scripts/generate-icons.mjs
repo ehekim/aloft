@@ -1,7 +1,7 @@
 /**
  * Aloft — Marka İkon Üreteci (sharp)
  *
- * `assets/branding/aloft_icon_source.jpeg` (orijinaline dokunulmadan saklanan kopya)
+ * `assets/branding/aloft_icon.jpeg` (yoksa `assets/branding/aloft_icon_source.jpeg`)
  * dosyasından:
  *  - Kenar boşluklarını akıllıca kırpıp kareleştirir (esnetme yok)
  *  - Standart ikonlar için yumuşak yuvarlak köşe maskesi uygular
@@ -17,7 +17,9 @@ import path from 'node:path';
 import sharp from 'sharp';
 
 const ROOT = process.cwd();
-const SOURCE = path.join(ROOT, 'assets', 'branding', 'aloft_icon_source.jpeg');
+const PRIMARY_SOURCE = path.join(ROOT, 'assets', 'branding', 'aloft_icon.jpeg');
+const LEGACY_SOURCE = path.join(ROOT, 'assets', 'branding', 'aloft_icon_source.jpeg');
+const SOURCE = fs.existsSync(PRIMARY_SOURCE) ? PRIMARY_SOURCE : LEGACY_SOURCE;
 const BRANDING_DIR = path.join(ROOT, 'assets', 'branding');
 const PUBLIC_ICONS_DIR = path.join(ROOT, 'public', 'icons');
 const BG_COLOR = { r: 242, g: 240, b: 235, alpha: 1 }; // #F2F0EB
