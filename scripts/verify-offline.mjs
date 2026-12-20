@@ -303,6 +303,68 @@ async function main() {
       throw new Error('Uygulama canvas ve HUD düğmeleri yüklenmedi.');
     }
 
+    // Dersler (Konu) modunda 3B render döngüsünün durduğunu ve Köprü modunda yeniden başladığını kanıtla
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.getElementById('btn-lessons')?.click()`,
+      returnByValue: true
+    });
+    let lessonsOpened = false;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const res = await cdp.send('Runtime.evaluate', {
+        expression: `Boolean(document.querySelector('.lessons-root:not([hidden])') && window.__aloftLoopState?.running === false)`,
+        returnByValue: true
+      });
+      if (res?.result?.value === true) {
+        lessonsOpened = true;
+        break;
+      }
+    }
+    if (!lessonsOpened) {
+      throw new Error('Dersler Konu modunda açılmadı veya 3B render döngüsü durmadı.');
+    }
+    const loopSnap1 = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLoopState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    await new Promise((r) => setTimeout(r, 450));
+    const loopSnap2 = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLoopState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (loopSnap2?.running !== false || loopSnap2?.frameCount !== loopSnap1?.frameCount) {
+      throw new Error(
+        `Konu modunda 3B döngü askıya alınmadı: before=${JSON.stringify(loopSnap1)} after=${JSON.stringify(loopSnap2)}`
+      );
+    }
+    // Kartta göster -> döngü yeniden başlamalı
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-bridge')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 350));
+    const loopBridge = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLoopState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (loopBridge?.running !== true || !(loopBridge?.frameCount > loopSnap2.frameCount)) {
+      throw new Error(
+        `Kartta Bul modunda 3B döngü yeniden başlamadı: ${JSON.stringify(loopBridge)}`
+      );
+    }
+    // Dersleri kapat
+    await cdp.send('Runtime.evaluate', {
+      expression: `Array.from(document.querySelectorAll('.lessons-topbar-actions .lsn-btn')).find(b => b.textContent.includes('Sahneye'))?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 200));
+
     // Sahte kamera ile El Takibi modunu başlat (MediaPipe WASM + model + ilk tespit)
     await cdp.send('Runtime.evaluate', {
       expression: `document.getElementById('btn-input-mode').click()`,
@@ -355,6 +417,13 @@ async function main() {
       failedRequests: failedRequests.length,
       runtimeExceptions: exceptions.length,
       consoleErrors: consoleErrors.length,
+      lessonsLoopCheck: {
+        konuRunning: loopSnap2.running,
+        konuFramesBefore: loopSnap1.frameCount,
+        konuFramesAfter: loopSnap2.frameCount,
+        bridgeRunning: loopBridge.running,
+        bridgeFramesAfter: loopBridge.frameCount
+      },
       handTracking: telemetry
     });
   } finally {

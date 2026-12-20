@@ -9,6 +9,7 @@ Three.js + Vite tabanlı, fare, kamera el takibi (MediaPipe) ve **WebXR (Meta Qu
 - **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput`, `HandInput` (MediaPipe, ihtiyaç anında yüklenir) ve `XRHandInput` (Meta Quest 3).
 - **Web Audio ses sistemi:** Streaming `ambient.ogg` drone + prosedürel mekanik efektler (ducking, reverb, sahneye göre filtre nefes alışı).
 - **Adaptif kalite & yerleşik benchmark:** Histerezisli FPS koruması, `?bench=1` / `?scale=` otomatik benchmark, QR kodlu rapor paylaşımı ve IWER emülasyon testleri.
+- **Dersler sekmesi (v1.3.0):** İki bölümlü öğrenme akışı — *Konu* (3B sahne kapalı, 11 interaktif SVG/Canvas widget ve tıklanabilir sözlük) ve *Kartta Bul* (bölünmüş ekranda 3B odaklama ve sinyal yolu animasyonları). Sahnedeki parçalardan ilgili derse ters bağlantı bulunur.
 
 ## Kurulum ve Çalıştırma
 

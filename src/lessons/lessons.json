@@ -149,7 +149,7 @@
         {
           "id": "d1-k-4",
           "baslik": "Kısa kontrol: elektrik kesilince ne kalır",
-          "metin": "Mikrodenetleyicinin çalışma düzenini pekiştirmek için geçici ve kalıcı bellek arasındaki temel farkı kontrol edelim. Bir kartı fişten çekip tekrar taktığında aynı programın yeniden çalışmasını sağlayan parçayı seç.",
+          "metin": "Mikrodenetleyicinin çalışma düzenini pekiştirmek için geçici ve kalıcı bellek arasındaki temel farkı kontrol edelim. Bir kartı fişten çekip tekrar taktığında aynı programın yeniden çalışmasını sağlayan parçayı düşün ve en uygun seçeneği işaretle. Her cevaptan sonra kısa bir gerekçe gösterilir.",
           "widget": {
             "type": "miniQuiz",
             "soru": "Kartın elektriği kesildiğinde yazdığın programın silinmeyip korunmasını sağlayan birim hangisidir",
@@ -260,7 +260,7 @@
         {
           "id": "d2-k-4",
           "baslik": "Kısa kontrol: ısınmayı azaltmak için ne yapılır",
-          "metin": "Doğrusal regülatörde enerji korunumunu hatırlayalım. Giriş gerilimi yükseldiğinde oluşan fazlalığın nereye gittiğini ve iki cihazın seri iletişimde neyde anlaşması gerektiğini gözden geçir.",
+          "metin": "Doğrusal regülatörde enerji korunumunu hatırlayalım. Giriş gerilimi yükseldiğinde oluşan fazlalığın nereye gittiğini ve iki cihazın seri iletişimde neyde anlaşması gerektiğini kısaca gözden geçir. En uygun cevabı seçtiğinde hemen altında neden doğru ya da yanlış olduğunu okuyabilirsin.",
           "widget": {
             "type": "miniQuiz",
             "soru": "Doğrusal voltaj regülatöründe 3.3 V çıkış sabitken giriş gerilimi 5 V yerine 9 V verilirse aynı akımda ne olur",
@@ -361,7 +361,7 @@
         {
           "id": "d3-k-2",
           "baslik": "Genel tekrar: doğru sırayı bul",
-          "metin": "Şimdi kartın üzerinde yürüyüşe çıkmadan önce tek bir küçük kontrol sorusuyla tüm zinciri zihnimizde sabitleyelim. Bilgisayardan gelen kodun bir ışığı yakana kadar izlediği sırayı düşün.",
+          "metin": "Şimdi kartın üzerinde yürüyüşe çıkmadan önce tek bir küçük kontrol sorusuyla tüm zinciri zihnimizde sabitleyelim. Bilgisayardan gelen kodun bir ışığı yakana kadar izlediği doğru sırayı düşün ve aşağıdaki dört seçenekten sana en mantıklı geleni işaretle.",
           "widget": {
             "type": "miniQuiz",
             "soru": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakması için en doğru sıra hangisidir",
