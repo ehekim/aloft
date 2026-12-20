@@ -234,7 +234,8 @@ try {
         "--user-data-dir=`"$ProfileDir`"",
         '--start-maximized',
         '--no-first-run',
-        '--no-default-browser-check'
+        '--no-default-browser-check',
+        '--autoplay-policy=no-user-gesture-required'
     )
 
     if ($SmokeTest) {

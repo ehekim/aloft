@@ -1,6 +1,7 @@
 import * as THREE from 'three';
 import { FilesetResolver, HandLandmarker } from '@mediapipe/tasks-vision';
 import { HAND_CONFIG } from './handConfig.js';
+import { emitSound } from '../audio/events.js';
 
 // MediaPipe 21 el eklemi bağlantı çizgileri (iskelet çizimi için)
 const HAND_CONNECTIONS = [
@@ -575,6 +576,7 @@ export class HandInput {
       left: createHandSlot('left', config)
     };
     this._pointerHandSide = config.dominantHand;
+    this._hadAnyHand = false;
 
     // Tek kademeli yumuşatma: OneEuro hedefi + sınırlı doğrusal ekstrapolasyon
     this._filteredTarget = { x: 0, y: 0 };
@@ -1209,6 +1211,11 @@ export class HandInput {
       return;
     }
 
+    if (!this._hadAnyHand) {
+      this._hadAnyHand = true;
+      emitSound('hand:found', { count: activeSides.length });
+    }
+
     // İki el yakınlaştırma (PINCH veya FIST) + hafif pan
     const rightSlot = this._hands.right;
     const leftSlot = this._hands.left;
@@ -1236,10 +1243,12 @@ export class HandInput {
       this._cursorVisible = false;
       this._clearButtonHover();
       this.controls?.dispatchEvent({ type: 'start' });
+      emitSound('grab:start', { eller: 2 });
     }
 
     if (zoomRes.active) {
       this._applyTwoHandZoomAndPan(zoomRes.targetCamDist, zoomRes.panDelta);
+      if (Math.abs(zoomRes.targetCamDist - camDist) > 0.004) emitSound('zoom:delta', { hiz: Math.min(1, Math.abs(zoomRes.targetCamDist - camDist) / Math.max(0.5, camDist * 0.12)) });
       this._renderSkeletonOverlay();
       if (this._debugVisible) this._renderDebug(arrivalMs);
       this._updateTelemetryGlobal();
@@ -1250,6 +1259,7 @@ export class HandInput {
       this._zoomReleaseUntilMs = arrivalMs + this.config.zoomReleaseCooldownMs;
       this._singlePinching = false;
       this.isDragging = false;
+      emitSound('grab:end', { eller: 2 });
     }
 
     // İmleç elini seç
@@ -1459,6 +1469,7 @@ export class HandInput {
       ) {
         this.isDragging = true;
         this.controls?.dispatchEvent({ type: 'start' });
+        emitSound('grab:start', { eller: 1 });
       }
 
       if (this.isDragging) {
@@ -1526,6 +1537,7 @@ export class HandInput {
         }
       }
 
+      if (this.isDragging) emitSound('grab:end', { eller: 1 });
       this.isDragging = false;
       this._pinchMaxMove = 0;
     }
@@ -1582,6 +1594,7 @@ export class HandInput {
     }
 
     slot.holdProgress = clamp01((nowMs - slot.holdStartMs) / this.config.holdDurationMs);
+    emitSound('hold:progress', { jest: gesture, progress: slot.holdProgress });
 
     if (slot.holdProgress >= 1) {
       slot.cooldownUntilMs = nowMs + this.config.gestureCooldownMs;
@@ -2043,6 +2056,10 @@ export class HandInput {
   }
 
   _onAllHandsLost() {
+    if (this._hadAnyHand) {
+      this._hadAnyHand = false;
+      emitSound('hand:lost');
+    }
     this.isPointerActive = false;
     this._cursorVisible = false;
     this._singlePinching = false;

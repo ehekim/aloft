@@ -7,6 +7,17 @@ import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { HandInput } from './input/HandInput.js';
 import { HAND_CONFIG } from './input/handConfig.js';
+import { emitSound } from './audio/events.js';
+import {
+  ATTRIBUTION_TEXT,
+  loadSoundConfig,
+  saveSoundConfig,
+  resetSoundConfig
+} from './audio/soundConfig.js';
+import { AudioEngine } from './audio/audioEngine.js';
+import { AmbientMusic } from './audio/music.js';
+import { SoundEffects } from './audio/sfx.js';
+import { SoundPanel } from './audio/soundPanel.js';
 
 const STATE_LABELS_TR = {
   [ExplodeState.COLLAPSED]: 'Toplanmış',
@@ -26,6 +37,160 @@ async function init() {
   const btnZoomOut = document.getElementById('btn-zoom-out');
   const btnInputMode = document.getElementById('btn-input-mode');
   const toastEl = document.getElementById('toast');
+  const btnAudioUnlock = document.getElementById('btn-audio-unlock');
+  const btnSound = document.getElementById('btn-sound');
+  const soundPopover = document.getElementById('sound-popover');
+  const btnSoundMute = document.getElementById('btn-sound-mute');
+  const popMusicGain = document.getElementById('pop-music-gain');
+  const popMusicVal = document.getElementById('pop-music-val');
+  const popSfxGain = document.getElementById('pop-sfx-gain');
+  const popSfxVal = document.getElementById('pop-sfx-val');
+  const btnOpenSoundPanel = document.getElementById('btn-open-sound-panel');
+  const btnCredits = document.getElementById('btn-credits');
+  const creditsPopover = document.getElementById('credits-popover');
+  const creditsTextEl = document.getElementById('credits-text');
+
+  if (creditsTextEl) {
+    creditsTextEl.textContent = ATTRIBUTION_TEXT;
+  }
+
+  // Ses sistemi (Web Audio API — streaming müzik + mekanik efektler)
+  let soundConfig = loadSoundConfig();
+  const audioEngine = new AudioEngine(soundConfig);
+  const ambientMusic = new AmbientMusic(audioEngine, soundConfig);
+  const soundEffects = new SoundEffects(audioEngine, soundConfig);
+  soundEffects.bind();
+
+  const syncSoundUI = () => {
+    const running = audioEngine.isRunning();
+    if (btnAudioUnlock) {
+      btnAudioUnlock.hidden = running;
+    }
+    if (btnSound) {
+      btnSound.textContent = soundConfig.muted ? '🔇' : '🔊';
+      btnSound.classList.toggle('is-active', Boolean(soundConfig.muted));
+    }
+    if (btnSoundMute) {
+      btnSoundMute.textContent = soundConfig.muted ? 'Sesi aç (M)' : 'Sessize al (M)';
+      btnSoundMute.classList.toggle('is-muted', Boolean(soundConfig.muted));
+    }
+    if (popMusicGain && popMusicVal) {
+      popMusicGain.value = String(soundConfig.musicGain);
+      popMusicVal.textContent = `${Math.round(soundConfig.musicGain * 100)}%`;
+    }
+    if (popSfxGain && popSfxVal) {
+      popSfxGain.value = String(soundConfig.sfxGain);
+      popSfxVal.textContent = `${Math.round(soundConfig.sfxGain * 100)}%`;
+    }
+  };
+
+  const applySoundConfig = (nextConfig, rebuildIr = false) => {
+    soundConfig = nextConfig;
+    audioEngine.applyConfig(soundConfig, rebuildIr);
+    ambientMusic.applyConfig(soundConfig);
+    soundEffects.applyConfig(soundConfig);
+    saveSoundConfig(soundConfig);
+    syncSoundUI();
+  };
+
+  const unlockAudio = async () => {
+    const ok = await audioEngine.resume();
+    if (ok && !soundConfig.muted) {
+      await ambientMusic.start();
+    }
+    syncSoundUI();
+    return ok;
+  };
+
+  const soundPanel = new SoundPanel({
+    config: soundConfig,
+    engine: audioEngine,
+    sfx: soundEffects,
+    onChange: (cfg, rebuildIr) => applySoundConfig(cfg, rebuildIr),
+    onReset: () => {
+      const fresh = resetSoundConfig();
+      applySoundConfig(fresh, true);
+      return fresh;
+    },
+    onUnlock: unlockAudio
+  });
+
+  audioEngine.onStateChange(() => syncSoundUI());
+  syncSoundUI();
+
+  // Launcher autoplay flag'i varsa etkileşimsiz başlat; yoksa kullanıcı ilk dokunuşta açar
+  unlockAudio().catch(() => {});
+
+  const toggleMute = () => {
+    soundConfig.muted = !soundConfig.muted;
+    applySoundConfig(soundConfig, false);
+    if (!soundConfig.muted) {
+      unlockAudio();
+      showToast('Ses açıldı');
+    } else {
+      showToast('Ses kapatıldı');
+    }
+  };
+
+  const handleFirstGesture = () => {
+    if (!audioEngine.isRunning()) {
+      unlockAudio();
+    }
+  };
+  window.addEventListener('pointerdown', handleFirstGesture, { passive: true });
+  btnAudioUnlock?.addEventListener('click', () => {
+    unlockAudio().then(() => emitSound('ui:click', { id: 'audio-unlock' }));
+  });
+
+  const handleSoundBtnClick = (e) => {
+    e.stopPropagation();
+    unlockAudio();
+    emitSound('ui:click', { id: 'sound-btn' });
+    if (creditsPopover) creditsPopover.hidden = true;
+    if (soundPopover) soundPopover.hidden = !soundPopover.hidden;
+  };
+  const handleCreditsBtnClick = (e) => {
+    e.stopPropagation();
+    emitSound('ui:click', { id: 'credits-btn' });
+    if (soundPopover) soundPopover.hidden = true;
+    if (creditsPopover) creditsPopover.hidden = !creditsPopover.hidden;
+  };
+  const handleOutsidePopoverClick = (e) => {
+    if (soundPopover && !soundPopover.hidden && !soundPopover.contains(e.target) && e.target !== btnSound) {
+      soundPopover.hidden = true;
+    }
+    if (creditsPopover && !creditsPopover.hidden && !creditsPopover.contains(e.target) && e.target !== btnCredits) {
+      creditsPopover.hidden = true;
+    }
+  };
+  const handlePopMusicInput = () => {
+    soundConfig.musicGain = Number(popMusicGain.value);
+    applySoundConfig(soundConfig, false);
+    soundPanel.syncConfig(soundConfig);
+  };
+  const handlePopSfxInput = () => {
+    soundConfig.sfxGain = Number(popSfxGain.value);
+    applySoundConfig(soundConfig, false);
+    soundPanel.syncConfig(soundConfig);
+  };
+  const handlePopMuteClick = () => {
+    toggleMute();
+    emitSound('ui:click', { id: 'mute' });
+  };
+  const handleOpenPanelClick = () => {
+    if (soundPopover) soundPopover.hidden = true;
+    unlockAudio();
+    soundPanel.open();
+    emitSound('ui:click', { id: 'open-sound-panel' });
+  };
+
+  btnSound?.addEventListener('click', handleSoundBtnClick);
+  btnCredits?.addEventListener('click', handleCreditsBtnClick);
+  window.addEventListener('click', handleOutsidePopoverClick);
+  popMusicGain?.addEventListener('input', handlePopMusicInput);
+  popSfxGain?.addEventListener('input', handlePopSfxInput);
+  btnSoundMute?.addEventListener('click', handlePopMuteClick);
+  btnOpenSoundPanel?.addEventListener('click', handleOpenPanelClick);
 
   // HUD + / - yakınlaştırma butonları (fare tekerleğini bozmaz)
   const _zoomOffset = new THREE.Vector3();
@@ -46,8 +211,16 @@ async function init() {
     camera.lookAt(controls.target);
     controls.update();
   };
-  const handleZoomIn = () => zoomCameraBy(0.8);
-  const handleZoomOut = () => zoomCameraBy(1.25);
+  const handleZoomIn = () => {
+    emitSound('ui:click', { id: 'zoom-in' });
+    emitSound('zoom:delta', { hiz: 0.45 });
+    zoomCameraBy(0.8);
+  };
+  const handleZoomOut = () => {
+    emitSound('ui:click', { id: 'zoom-out' });
+    emitSound('zoom:delta', { hiz: 0.45 });
+    zoomCameraBy(1.25);
+  };
   btnZoomIn?.addEventListener('click', handleZoomIn);
   btnZoomOut?.addEventListener('click', handleZoomOut);
 
@@ -70,6 +243,14 @@ async function init() {
 
   // 1. Stüdyo sahnesini oluştur
   const sceneCtx = createScene(container);
+
+  const handleWheelSound = (event) => {
+    const speed = Math.min(1, Math.abs(event.deltaY) / 180);
+    if (speed > 0.01) {
+      emitSound('zoom:delta', { hiz: speed });
+    }
+  };
+  sceneCtx.renderer.domElement.addEventListener('wheel', handleWheelSound, { passive: true });
 
   // 2. ESP32 modelini yükle
   // Gerçek .glb modeli hazır olduğunda şu satırı kullanın:
@@ -151,7 +332,10 @@ async function init() {
   let lastHoveredId = null;
 
   explodeController = new ExplodeController(partsData, partNodes, {
-    onStateChange: () => updateHUD(),
+    onStateChange: (state) => {
+      updateHUD();
+      ambientMusic.setSceneState(state);
+    },
     onLevelChange: () => {
       lastHoveredId = null;
       labels.hide();
@@ -215,15 +399,18 @@ async function init() {
   // 6. Ayrıştırılmış girdi katmanı (MouseInput ve HandInput aynı arayüzü uygular)
   const bindInputCallbacks = (adapter) => {
     adapter.onExplode = () => {
+      emitSound('ui:click', { id: 'explode' });
       explodeController.explode();
       frameCurrentLevel();
     };
     adapter.onCollapse = () => {
+      emitSound('ui:click', { id: 'collapse' });
       explodeController.collapse();
       frameCurrentLevel();
     };
     adapter.onBack = () => {
       if (explodeController.exitSubLevel()) {
+        emitSound('back');
         frameCurrentLevel();
       }
     };
@@ -231,12 +418,17 @@ async function init() {
       const hitId = resolveRaycastPart(pointer, 'select');
       if (inputMode === 'hand' && hitId === null) {
         if (HAND_CONFIG.emptyPinchBack && explodeController.exitSubLevel()) {
+          emitSound('back');
           frameCurrentLevel();
         }
         return;
       }
       const action = explodeController.handleSelect(hitId);
-      if (action !== 'none') {
+      if (action === 'entered') {
+        emitSound('select', { id: hitId });
+        frameCurrentLevel();
+      } else if (action === 'exited') {
+        emitSound('back');
         frameCurrentLevel();
       }
     };
@@ -338,12 +530,20 @@ async function init() {
   const handleModeKeyDown = (event) => {
     const tag = event.target?.tagName?.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || event.target?.isContentEditable) return;
+    handleFirstGesture();
     if (event.key === 'h' || event.key === 'H') {
       toggleInputMode();
+    } else if (event.key === 'm' || event.key === 'M') {
+      toggleMute();
+    } else if (event.key === 't' || event.key === 'T') {
+      soundPanel.toggle();
     }
   };
 
-  btnInputMode?.addEventListener('click', toggleInputMode);
+  btnInputMode?.addEventListener('click', () => {
+    unlockAudio().then(() => emitSound('ui:click', { id: 'input-mode' }));
+    toggleInputMode();
+  });
   window.addEventListener('keydown', handleModeKeyDown);
 
   // 7. Pencere ve kapsayıcı boyutu güncellemesi
@@ -379,6 +579,7 @@ async function init() {
     if (hoveredId !== lastHoveredId) {
       lastHoveredId = hoveredId;
       console.log('[Hover]', hoveredId);
+      emitSound('hover:part', { id: hoveredId });
 
       if (hoveredId) {
         const partObj = partNodes.get(hoveredId);
@@ -396,6 +597,9 @@ async function init() {
     }
 
     sceneCtx.update(dt);
+    const camDist = sceneCtx.camera.position.distanceTo(sceneCtx.controls.target);
+    const distSpan = Math.max(0.01, sceneCtx.controls.maxDistance - sceneCtx.controls.minDistance);
+    ambientMusic.setZoomNormalized((camDist - sceneCtx.controls.minDistance) / distSpan);
     sceneCtx.render();
     labels.update(sceneCtx.camera);
   }
@@ -406,10 +610,22 @@ async function init() {
   window.addEventListener('beforeunload', () => {
     window.removeEventListener('resize', handleResize);
     window.removeEventListener('keydown', handleModeKeyDown);
-    btnInputMode?.removeEventListener('click', toggleInputMode);
+    window.removeEventListener('pointerdown', handleFirstGesture);
+    window.removeEventListener('click', handleOutsidePopoverClick);
+    sceneCtx.renderer.domElement.removeEventListener('wheel', handleWheelSound);
     btnZoomIn?.removeEventListener('click', handleZoomIn);
     btnZoomOut?.removeEventListener('click', handleZoomOut);
+    btnSound?.removeEventListener('click', handleSoundBtnClick);
+    btnCredits?.removeEventListener('click', handleCreditsBtnClick);
+    popMusicGain?.removeEventListener('input', handlePopMusicInput);
+    popSfxGain?.removeEventListener('input', handlePopSfxInput);
+    btnSoundMute?.removeEventListener('click', handlePopMuteClick);
+    btnOpenSoundPanel?.removeEventListener('click', handleOpenPanelClick);
     resizeObserver.disconnect();
+    soundPanel.dispose();
+    soundEffects.dispose();
+    ambientMusic.dispose();
+    audioEngine.dispose();
     activeInput.dispose();
     labels.dispose();
     sceneCtx.dispose();

@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import { emitSound } from './audio/events.js';
 
 /**
  * Patlatma durum makinesi sabitleri.
@@ -264,6 +265,7 @@ export class ExplodeController {
 
     if (levelId === this.getCurrentLevelId()) {
       this.onStateChange?.(level.state, levelId);
+      emitSound('state', { state: level.state });
     }
   }
 
@@ -284,6 +286,7 @@ export class ExplodeController {
 
     if (levelId === this.getCurrentLevelId()) {
       this.onStateChange?.(level.state, levelId);
+      emitSound('state', { state: level.state });
     }
   }
 
@@ -301,6 +304,7 @@ export class ExplodeController {
     this.explode(partId);
     this.onLevelChange?.(this.getLevelStack());
     this.onStateChange?.(this.getCurrentState(), partId);
+    emitSound('state', { state: this.getCurrentState() });
     return true;
   }
 
@@ -317,6 +321,7 @@ export class ExplodeController {
     const newLevelId = this.getCurrentLevelId();
     this.onLevelChange?.(this.getLevelStack());
     this.onStateChange?.(this.getCurrentState(), newLevelId);
+    emitSound('state', { state: this.getCurrentState() });
     return true;
   }
 
@@ -336,6 +341,7 @@ export class ExplodeController {
 
     this.onLevelChange?.(this.getLevelStack());
     this.onStateChange?.(this.getCurrentState(), this.getCurrentLevelId());
+    emitSound('state', { state: this.getCurrentState() });
     return true;
   }
 
@@ -382,8 +388,10 @@ export class ExplodeController {
             allDone = false;
             continue;
           }
+          const prevProgress = item.progress;
           const t = Math.min(localTime / EXPLODE_ITEM_DURATION, 1);
           item.progress = item.animStartProgress + (1 - item.animStartProgress) * easeOutCubic(t);
+          if (prevProgress <= 0.02 && item.progress > 0.02) emitSound('part:detach', { id: item.id, ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25)) });
           if (t < 1) allDone = false;
         }
 
@@ -401,8 +409,10 @@ export class ExplodeController {
             allDone = false;
             continue;
           }
+          const prevProgress = item.progress;
           const t = Math.min(localTime / COLLAPSE_ITEM_DURATION, 1);
           item.progress = item.animStartProgress * (1 - easeInOutCubic(t));
+          if (prevProgress > 0 && item.progress <= 0) emitSound('part:snap', { id: item.id, ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25)) });
           if (t < 1) allDone = false;
         }
 
@@ -413,6 +423,7 @@ export class ExplodeController {
 
       if (level.state !== prevState && levelId === currentLevelId) {
         this.onStateChange?.(level.state, levelId);
+        emitSound('state', { state: level.state });
       }
 
       // Pozisyon ve sinüsoidal havada süzülme uygulaması

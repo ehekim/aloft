@@ -11,10 +11,46 @@
     <!-- Minimal stüdyo arayüzü -->
     <div class="hud">
       <header class="hud-header">
-        <h1 class="hud-title">Anatome</h1>
-        <div class="hud-meta">
-          <nav id="breadcrumb" class="breadcrumb" aria-label="Seviye yolu"></nav>
-          <span id="state-badge" class="state-badge">Toplanmış</span>
+        <div class="hud-header-left">
+          <h1 class="hud-title">Anatome</h1>
+          <div class="hud-meta">
+            <nav id="breadcrumb" class="breadcrumb" aria-label="Seviye yolu"></nav>
+            <span id="state-badge" class="state-badge">Toplanmış</span>
+          </div>
+        </div>
+
+        <div class="hud-top-right">
+          <button id="btn-audio-unlock" type="button" class="hud-btn hud-unlock-chip">🔊 Sesi aç</button>
+
+          <div class="hud-popover-anchor">
+            <button id="btn-sound" type="button" class="hud-btn hud-btn-icon" aria-label="Ses kontrolleri" title="Ses (M: Sessiz · T: Ayarlar)">🔊</button>
+            <div id="sound-popover" class="hud-popover sound-popover" hidden>
+              <div class="sp-pop-head">
+                <span>Ses</span>
+                <button id="btn-sound-mute" type="button" class="sp-pop-pill">Sessize al (M)</button>
+              </div>
+              <label class="sp-pop-row">
+                <span>Müzik</span>
+                <input id="pop-music-gain" type="range" min="0" max="1" step="0.01" value="0.25" />
+                <span id="pop-music-val" class="sp-val">25%</span>
+              </label>
+              <label class="sp-pop-row">
+                <span>Efekt</span>
+                <input id="pop-sfx-gain" type="range" min="0" max="1.4" step="0.01" value="0.82" />
+                <span id="pop-sfx-val" class="sp-val">82%</span>
+              </label>
+              <button id="btn-open-sound-panel" type="button" class="sp-pop-link">Ayar Paneli (T)</button>
+            </div>
+          </div>
+
+          <div class="hud-popover-anchor">
+            <button id="btn-credits" type="button" class="hud-btn hud-btn-icon" aria-label="Krediler" title="Ses Kredileri">i</button>
+            <div id="credits-popover" class="hud-popover credits-popover" hidden>
+              <div class="credits-title">Ses Kredileri</div>
+              <p id="credits-text" class="credits-text">[PARÇA ADI] — [SANATÇI] — [LİNK] — [LİSANS ADI]</p>
+              <p class="credits-note">Müzik dosyası yerel olarak <code>public/audio/ambient.ogg</code> konumundan akıtılır.</p>
+            </div>
+          </div>
         </div>
       </header>
 
@@ -30,7 +66,7 @@
       </div>
 
       <p class="hud-hint">
-        Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · H: El/Fare · K: İskelet · R: 5s Kayıt · D: Debug
+        Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · H: El/Fare · K: İskelet · R: 5s Kayıt · D: Debug · M: Sessiz · T: Ses Ayarları
       </p>
     </div>
 
