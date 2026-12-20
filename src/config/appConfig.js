@@ -158,3 +158,12 @@ export function parseBenchmarkUrlParams(search = '') {
 
   return { autoBench, framebufferScale, scaleExplicit };
 }
+
+export {
+  TUNE_DEFAULTS,
+  TUNE_BOUNDS,
+  parseTuneParams,
+  toXRHandOverrides,
+  formatActiveTuneSummary,
+  buildTuneUrl
+} from './tuneConfig.js';
