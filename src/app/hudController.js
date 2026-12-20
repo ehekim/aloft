@@ -72,7 +72,14 @@ export function createHudController({ debugEnabled = false } = {}) {
     if (splashEl) splashEl.hidden = true;
     const errBox = document.createElement('div');
     errBox.className = 'fatal-fallback';
-    errBox.innerHTML = `<div class="fatal-card"><h2>Aloft</h2><p>${message}</p></div>`;
+    const card = document.createElement('div');
+    card.className = 'fatal-card';
+    const heading = document.createElement('h2');
+    heading.textContent = 'Aloft';
+    const para = document.createElement('p');
+    para.textContent = message;
+    card.append(heading, para);
+    errBox.appendChild(card);
     document.body.appendChild(errBox);
   };
 

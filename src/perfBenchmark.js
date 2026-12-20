@@ -9,6 +9,15 @@
  *  (e) Gölge çözünürlüğü yarıya (1024)
  */
 
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 const PHASE_DURATION_MS = 2850;
 const PHASE_WARMUP_MS = 350;
 
@@ -372,24 +381,24 @@ export class PerfBenchmark {
   _renderResults(report) {
     const sys = report.system;
     this._metaEl.innerHTML =
-      `<div><b>GPU:</b> ${sys.gpuRenderer}</div>` +
-      `<div><b>DPR:</b> ${sys.devicePixelRatio} · <b>Ekran:</b> ${sys.screen} (viewport ${sys.viewport}) · <b>CPU Çekirdek:</b> ${sys.hardwareConcurrency ?? '—'}</div>`;
+      `<div><b>GPU:</b> ${escapeHtml(sys.gpuRenderer)}</div>` +
+      `<div><b>DPR:</b> ${escapeHtml(sys.devicePixelRatio)} · <b>Ekran:</b> ${escapeHtml(sys.screen)} (viewport ${escapeHtml(sys.viewport)}) · <b>CPU Çekirdek:</b> ${escapeHtml(sys.hardwareConcurrency ?? '—')}</div>`;
 
     const rows = report.phases
       .map((r) => {
         if (r.skippedReason) {
-          return `<tr><td>${r.label}</td><td colspan="9" class="perf-skip">Atlandı: ${r.skippedReason}</td></tr>`;
+          return `<tr><td>${escapeHtml(r.label)}</td><td colspan="9" class="perf-skip">Atlandı: ${escapeHtml(r.skippedReason)}</td></tr>`;
         }
         return `<tr>
-          <td>${r.label}</td>
-          <td>${r.fpsAvg}</td>
-          <td>${r.fpsP5}</td>
-          <td>${r.frameTimeP95Ms}</td>
-          <td>${r.detectAvgMs}</td>
-          <td>${r.cameraFps}</td>
-          <td>${r.longTasks}</td>
-          <td class="perf-num">${r.rendererMs} / ${r.skeletonMs} / ${r.handProcessMs} / ${r.audioMs}</td>
-          <td class="perf-dom">${r.dominant}</td>
+          <td>${escapeHtml(r.label)}</td>
+          <td>${escapeHtml(r.fpsAvg)}</td>
+          <td>${escapeHtml(r.fpsP5)}</td>
+          <td>${escapeHtml(r.frameTimeP95Ms)}</td>
+          <td>${escapeHtml(r.detectAvgMs)}</td>
+          <td>${escapeHtml(r.cameraFps)}</td>
+          <td>${escapeHtml(r.longTasks)}</td>
+          <td class="perf-num">${escapeHtml(r.rendererMs)} / ${escapeHtml(r.skeletonMs)} / ${escapeHtml(r.handProcessMs)} / ${escapeHtml(r.audioMs)}</td>
+          <td class="perf-dom">${escapeHtml(r.dominant)}</td>
         </tr>`;
       })
       .join('');

@@ -38,7 +38,17 @@ export function mountComputerKitchenWidget(container) {
     card.style.borderRadius = '10px';
     card.style.background = '#ffffff';
     card.style.border = '1px solid rgba(30,30,28,0.1)';
-    card.innerHTML = `<div style="font-size:12px;color:#2c6482;font-weight:600">${it.role} → ${it.tech}</div><div style="font-size:12.5px;color:#4a4a45;margin-top:4px">${it.desc}</div>`;
+    const titleEl = document.createElement('div');
+    titleEl.style.fontSize = '12px';
+    titleEl.style.color = '#2c6482';
+    titleEl.style.fontWeight = '600';
+    titleEl.textContent = `${it.role} → ${it.tech}`;
+    const descEl = document.createElement('div');
+    descEl.style.fontSize = '12.5px';
+    descEl.style.color = '#4a4a45';
+    descEl.style.marginTop = '4px';
+    descEl.textContent = it.desc;
+    card.append(titleEl, descEl);
     grid.appendChild(card);
   }
 

@@ -20,6 +20,15 @@ import {
   saveBenchHistory
 } from './metrics.js';
 
+function escapeHtml(val) {
+  return String(val ?? '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
 function getDefaultTimings() {
   return {
     stdDurationMs: 10000,
@@ -781,24 +790,24 @@ export class AutoBenchmark {
     const ev = report.evaluation || {};
     const rec = ev.recommended || {};
     this._verdictEl.innerHTML =
-      `<div class="bench-verdict-main">${ev.verdict || '—'} · Baskın darboğaz: <b>${ev.dominantBottleneck || '—'}</b></div>` +
-      `<div class="bench-verdict-rec">Önerilen ayar: foveation=${rec.foveation ?? '—'}, scale=${rec.scale ?? '—'}, hedef=${rec.targetHz ?? '—'} Hz — ${rec.reason || ''}</div>`;
+      `<div class="bench-verdict-main">${escapeHtml(ev.verdict || '—')} · Baskın darboğaz: <b>${escapeHtml(ev.dominantBottleneck || '—')}</b></div>` +
+      `<div class="bench-verdict-rec">Önerilen ayar: foveation=${escapeHtml(rec.foveation ?? '—')}, scale=${escapeHtml(rec.scale ?? '—')}, hedef=${escapeHtml(rec.targetHz ?? '—')} Hz — ${escapeHtml(rec.reason || '')}</div>`;
 
     const phaseRows = (report.phases || [])
       .map((p) => {
         if (p.skippedReason) {
-          return `<tr><td>${p.label}</td><td colspan="9" class="perf-skip">Atlandı: ${p.skippedReason}</td></tr>`;
+          return `<tr><td>${escapeHtml(p.label)}</td><td colspan="9" class="perf-skip">Atlandı: ${escapeHtml(p.skippedReason)}</td></tr>`;
         }
         return `<tr>
-          <td>${p.label}</td>
-          <td>${p.fpsAvg}</td>
-          <td>${p.fpsLow1Pct}</td>
-          <td>${p.avgMs}/${p.p50Ms}/${p.p95Ms}/${p.p99Ms}/${p.maxMs}</td>
-          <td>${p.droppedFrames}/${p.jankCount}</td>
-          <td>${p.jsAvgMs}</td>
-          <td>${p.bottleneck}</td>
-          <td>${p.calls}/${p.triangles}</td>
-          <td>${p.longTasks}</td>
+          <td>${escapeHtml(p.label)}</td>
+          <td>${escapeHtml(p.fpsAvg)}</td>
+          <td>${escapeHtml(p.fpsLow1Pct)}</td>
+          <td>${escapeHtml(p.avgMs)}/${escapeHtml(p.p50Ms)}/${escapeHtml(p.p95Ms)}/${escapeHtml(p.p99Ms)}/${escapeHtml(p.maxMs)}</td>
+          <td>${escapeHtml(p.droppedFrames)}/${escapeHtml(p.jankCount)}</td>
+          <td>${escapeHtml(p.jsAvgMs)}</td>
+          <td>${escapeHtml(p.bottleneck)}</td>
+          <td>${escapeHtml(p.calls)}/${escapeHtml(p.triangles)}</td>
+          <td>${escapeHtml(p.longTasks)}</td>
         </tr>`;
       })
       .join('');
@@ -806,14 +815,14 @@ export class AutoBenchmark {
     const sys = report.system || {};
     const envCostHtml = ev.envCost
       ? `<div class="bench-section"><h3>Ortam Derinliği Maliyeti (a/b/c)</h3>
-          <p>env=a: ${ev.envCost.envAMs} ms · env=b: ${ev.envCost.envBMs} ms (Δ ${ev.envCost.bDeltaMs >= 0 ? '+' : ''}${ev.envCost.bDeltaMs} ms) · env=c: ${ev.envCost.envCMs} ms (Δ ${ev.envCost.cDeltaMs >= 0 ? '+' : ''}${ev.envCost.cDeltaMs} ms)</p>
+          <p>env=a: ${escapeHtml(ev.envCost.envAMs)} ms · env=b: ${escapeHtml(ev.envCost.envBMs)} ms (Δ ${ev.envCost.bDeltaMs >= 0 ? '+' : ''}${escapeHtml(ev.envCost.bDeltaMs)} ms) · env=c: ${escapeHtml(ev.envCost.envCMs)} ms (Δ ${ev.envCost.cDeltaMs >= 0 ? '+' : ''}${escapeHtml(ev.envCost.cDeltaMs)} ms)</p>
         </div>`
       : '';
     const precisionHtml = report.handPrecision
       ? `<div class="bench-section"><h3>El Hassasiyet Testi (15 sn)</h3>
-          <p>Özel (1.5/3 cm): ${report.handPrecision.custom.pinchCount}/5 (kaçırılan ${report.handPrecision.custom.missedCount}, bırakma ${report.handPrecision.custom.unintendedReleases}, titreme ${report.handPrecision.custom.holdJitterMm} mm, ort. aralık ${report.handPrecision.custom.pinchIntervalMs ?? report.handPrecision.custom.avgLatencyMs} ms)</p>
-          <p>Yerel XR select: ${report.handPrecision.native.pinchCount}/5 (kaçırılan ${report.handPrecision.native.missedCount}, bırakma ${report.handPrecision.native.unintendedReleases}, ort. aralık ${report.handPrecision.native.pinchIntervalMs ?? report.handPrecision.native.avgLatencyMs} ms)</p>
-          <p>Işın kararlılığı: indexTip=${report.handPrecision.rays.indexTipJitterDeg}° · targetRay=${report.handPrecision.rays.targetRayJitterDeg}° → <b>${report.handPrecision.rays.moreStableRay}</b></p>
+          <p>Özel (1.5/3 cm): ${escapeHtml(report.handPrecision.custom.pinchCount)}/5 (kaçırılan ${escapeHtml(report.handPrecision.custom.missedCount)}, bırakma ${escapeHtml(report.handPrecision.custom.unintendedReleases)}, titreme ${escapeHtml(report.handPrecision.custom.holdJitterMm)} mm, ort. aralık ${escapeHtml(report.handPrecision.custom.pinchIntervalMs ?? report.handPrecision.custom.avgLatencyMs)} ms)</p>
+          <p>Yerel XR select: ${escapeHtml(report.handPrecision.native.pinchCount)}/5 (kaçırılan ${escapeHtml(report.handPrecision.native.missedCount)}, bırakma ${escapeHtml(report.handPrecision.native.unintendedReleases)}, ort. aralık ${escapeHtml(report.handPrecision.native.pinchIntervalMs ?? report.handPrecision.native.avgLatencyMs)} ms)</p>
+          <p>Işın kararlılığı: indexTip=${escapeHtml(report.handPrecision.rays.indexTipJitterDeg)}° · targetRay=${escapeHtml(report.handPrecision.rays.targetRayJitterDeg)}° → <b>${escapeHtml(report.handPrecision.rays.moreStableRay)}</b></p>
         </div>`
       : '';
 
@@ -822,21 +831,21 @@ export class AutoBenchmark {
       .reverse()
       .map(
         (h) => `<tr>
-          <td>${(h.timestamp || '').slice(11, 19)}</td>
-          <td>${h.mode}</td>
-          <td>${h.framebufferScale ?? '—'}</td>
-          <td>${h.verdict}</td>
-          <td>${h.avgFps}</td>
-          <td>${h.worstP95Ms} ms</td>
-          <td>${h.dominantBottleneck}</td>
+          <td>${escapeHtml((h.timestamp || '').slice(11, 19))}</td>
+          <td>${escapeHtml(h.mode)}</td>
+          <td>${escapeHtml(h.framebufferScale ?? '—')}</td>
+          <td>${escapeHtml(h.verdict)}</td>
+          <td>${escapeHtml(h.avgFps)}</td>
+          <td>${escapeHtml(h.worstP95Ms)} ms</td>
+          <td>${escapeHtml(h.dominantBottleneck)}</td>
         </tr>`
       )
       .join('');
 
     this._bodyEl.innerHTML = `
       <div class="perf-meta">
-        <div><b>GPU:</b> ${sys.gpuRenderer} · <b>DPR:</b> ${sys.devicePixelRatio} · <b>CPU:</b> ${sys.hardwareConcurrency ?? '—'} · <b>Ortam:</b> ?env=${sys.envVariant ?? 'b'}</div>
-        <div><b>XR Scale:</b> ${sys.framebufferScale ?? '—'} · <b>Foveation:</b> ${sys.foveation ?? '—'} · <b>Hz:</b> ${sys.frameRate ?? '—'} (desteklenen: ${sys.supportedFrameRates ? sys.supportedFrameRates.join(', ') : '—'})</div>
+        <div><b>GPU:</b> ${escapeHtml(sys.gpuRenderer)} · <b>DPR:</b> ${escapeHtml(sys.devicePixelRatio)} · <b>CPU:</b> ${escapeHtml(sys.hardwareConcurrency ?? '—')} · <b>Ortam:</b> ?env=${escapeHtml(sys.envVariant ?? 'b')}</div>
+        <div><b>XR Scale:</b> ${escapeHtml(sys.framebufferScale ?? '—')} · <b>Foveation:</b> ${escapeHtml(sys.foveation ?? '—')} · <b>Hz:</b> ${escapeHtml(sys.frameRate ?? '—')} (desteklenen: ${escapeHtml(sys.supportedFrameRates ? sys.supportedFrameRates.join(', ') : '—')})</div>
       </div>
       <div class="perf-table-wrap">
         <table class="perf-table">
@@ -854,8 +863,8 @@ export class AutoBenchmark {
       <div class="bench-share">
         <canvas id="bench-qr-canvas" width="160" height="160"></canvas>
         <div class="bench-code-box">
-          <div class="bench-code-label">Sıkıştırılmış Rapor Kodu (${reportCode.length} karakter)</div>
-          <textarea readonly rows="4">${reportCode}</textarea>
+          <div class="bench-code-label">Sıkıştırılmış Rapor Kodu (${escapeHtml(reportCode.length)} karakter)</div>
+          <textarea readonly rows="4">${escapeHtml(reportCode)}</textarea>
         </div>
       </div>
       ${
