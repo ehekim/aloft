@@ -1,9 +1,11 @@
 /**
- * Aloft — HUD, Toast Bildirimleri ve Açılış Ekranı Yöneticisi
+ * Aloft — HUD, Toast Bildirimleri, Yardım, İlk Ziyaret Daveti ve Açılış Ekranı Yöneticisi
  */
 
 import { ExplodeState } from '../explode.js';
 import { APP_CONFIG } from '../config/appConfig.js';
+
+const ONBOARDING_KEY = 'aloft.onboardingSeen.v1';
 
 const STATE_LABELS_TR = {
   [ExplodeState.COLLAPSED]: 'Toplanmış',
@@ -12,26 +14,123 @@ const STATE_LABELS_TR = {
   [ExplodeState.COLLAPSING]: 'Toplanıyor'
 };
 
+function hasSeenOnboarding() {
+  try {
+    return typeof localStorage !== 'undefined' && localStorage.getItem(ONBOARDING_KEY) === '1';
+  } catch {
+    return false;
+  }
+}
+
+function markOnboardingSeen() {
+  try {
+    if (typeof localStorage !== 'undefined') {
+      localStorage.setItem(ONBOARDING_KEY, '1');
+    }
+  } catch {
+    // localStorage kapalıysa sessizce devam et
+  }
+}
+
+function formatBreadcrumbLabel(partId, data) {
+  if (partId === 'esp32_devkit') return 'ESP32';
+  return data ? data.ad : partId;
+}
+
 export function createHudController({ debugEnabled = false } = {}) {
   const hudRootEl = document.querySelector('.hud');
   const breadcrumbEl = document.getElementById('breadcrumb');
   const stateBadgeEl = document.getElementById('state-badge');
+  const btnTabExplore = document.getElementById('btn-tab-explore');
+  const btnLessons = document.getElementById('btn-lessons');
+  const btnPartsToggle = document.getElementById('btn-parts-toggle');
+  const btnPartsClose = document.getElementById('btn-parts-close');
+  const partsDrawerEl = document.getElementById('parts-drawer');
+  const partsTreeEl = document.getElementById('parts-tree');
+  const partsCountEl = document.getElementById('parts-count');
   const btnExplode = document.getElementById('btn-explode');
-  const btnCollapse = document.getElementById('btn-collapse');
+  const btnResetView = document.getElementById('btn-reset-view');
   const btnBack = document.getElementById('btn-back');
   const btnZoomIn = document.getElementById('btn-zoom-in');
   const btnZoomOut = document.getElementById('btn-zoom-out');
-  const btnLessons = document.getElementById('btn-lessons');
+  const btnHelp = document.getElementById('btn-help');
+  const helpPopoverEl = document.getElementById('help-popover');
+  const helpDebugRowEl = document.getElementById('help-debug-row');
+  const soundPopoverEl = document.getElementById('sound-popover');
+  const creditsPopoverEl = document.getElementById('credits-popover');
+  const inviteEl = document.getElementById('first-visit-invite');
   const partLessonLinkEl = document.getElementById('part-lesson-link');
   const toastEl = document.getElementById('toast');
-  const hudHintEl = document.getElementById('hud-hint');
   const splashEl = document.getElementById('splash-screen');
   const splashBarEl = document.getElementById('splash-bar');
 
-  if (hudHintEl && debugEnabled) {
-    hudHintEl.textContent =
-      'Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · M: Sessiz · B: Bench · T/P: Debug';
+  if (helpDebugRowEl && debugEnabled) {
+    helpDebugRowEl.hidden = false;
   }
+
+  let inviteDismissed = hasSeenOnboarding();
+  if (inviteEl && !inviteDismissed) {
+    inviteEl.hidden = false;
+  }
+
+  const dismissInvite = () => {
+    if (inviteDismissed) return;
+    inviteDismissed = true;
+    markOnboardingSeen();
+    if (inviteEl) inviteEl.hidden = true;
+  };
+
+  const setHelpOpen = (open) => {
+    if (!helpPopoverEl) return;
+    const next = Boolean(open);
+    helpPopoverEl.hidden = !next;
+    btnHelp?.setAttribute('aria-expanded', next ? 'true' : 'false');
+    if (next) {
+      if (soundPopoverEl) soundPopoverEl.hidden = true;
+      if (creditsPopoverEl) creditsPopoverEl.hidden = true;
+    }
+  };
+
+  const handleHelpClick = (e) => {
+    e.stopPropagation();
+    dismissInvite();
+    setHelpOpen(Boolean(helpPopoverEl?.hidden));
+  };
+
+  const handleOutsideClick = (e) => {
+    if (
+      helpPopoverEl &&
+      !helpPopoverEl.hidden &&
+      !helpPopoverEl.contains(e.target) &&
+      e.target !== btnHelp
+    ) {
+      setHelpOpen(false);
+    }
+  };
+
+  btnHelp?.addEventListener('click', handleHelpClick);
+  window.addEventListener('click', handleOutsideClick);
+
+  const hasOpenPopover = () =>
+    Boolean(
+      (helpPopoverEl && !helpPopoverEl.hidden) ||
+        (soundPopoverEl && !soundPopoverEl.hidden) ||
+        (creditsPopoverEl && !creditsPopoverEl.hidden)
+    );
+
+  const closeAllPopovers = () => {
+    setHelpOpen(false);
+    if (soundPopoverEl) soundPopoverEl.hidden = true;
+    if (creditsPopoverEl) creditsPopoverEl.hidden = true;
+  };
+
+  const setActiveTab = (tab) => {
+    const isLessons = tab === 'lessons';
+    btnTabExplore?.setAttribute('aria-selected', isLessons ? 'false' : 'true');
+    btnTabExplore?.classList.toggle('is-active', !isLessons);
+    btnLessons?.setAttribute('aria-selected', isLessons ? 'true' : 'false');
+    btnLessons?.classList.toggle('is-active', isLessons);
+  };
 
   let toastTimer = null;
   let toastHideTimer = null;
@@ -83,7 +182,11 @@ export function createHudController({ debugEnabled = false } = {}) {
     document.body.appendChild(errBox);
   };
 
-  const updateExplodeHUD = (explodeController, onJumpLevel) => {
+  const updateExplodeHUD = (
+    explodeController,
+    onJumpLevel,
+    { focusedPartId = null, onClearFocus = null } = {}
+  ) => {
     if (!explodeController) return;
     const levelStack = explodeController.getLevelStack();
     const state = explodeController.getCurrentState();
@@ -93,41 +196,51 @@ export function createHudController({ debugEnabled = false } = {}) {
     }
 
     const isExplodedOrGoing = state === ExplodeState.EXPLODED || state === ExplodeState.EXPLODING;
-    const isCollapsedOrGoing =
-      state === ExplodeState.COLLAPSED || state === ExplodeState.COLLAPSING;
     if (btnExplode) {
-      btnExplode.disabled = isExplodedOrGoing;
+      btnExplode.disabled = false;
+      btnExplode.textContent = isExplodedOrGoing ? 'Topla' : 'Patlat';
+      btnExplode.setAttribute('aria-pressed', isExplodedOrGoing ? 'true' : 'false');
       btnExplode.classList.toggle('is-active', isExplodedOrGoing);
     }
-    if (btnCollapse) {
-      btnCollapse.disabled = isCollapsedOrGoing;
-      btnCollapse.classList.toggle('is-active', isCollapsedOrGoing);
-    }
+
+    const hasValidFocus =
+      Boolean(focusedPartId) && focusedPartId !== levelStack[levelStack.length - 1];
     if (btnBack) {
-      btnBack.hidden = levelStack.length <= 1;
+      btnBack.hidden = levelStack.length <= 1 && !hasValidFocus;
     }
 
     if (!breadcrumbEl) return;
     breadcrumbEl.innerHTML = '';
-    levelStack.forEach((levelId, idx) => {
+
+    const fullPath = hasValidFocus ? [...levelStack, focusedPartId] : levelStack;
+    fullPath.forEach((partId, idx) => {
       if (idx > 0) {
         const sep = document.createElement('span');
         sep.className = 'breadcrumb-sep';
+        sep.setAttribute('aria-hidden', 'true');
         sep.textContent = '›';
         breadcrumbEl.appendChild(sep);
       }
 
-      const data = explodeController.getPartData(levelId);
+      const data = explodeController.getPartData(partId);
       const itemBtn = document.createElement('button');
       itemBtn.type = 'button';
       itemBtn.className = 'breadcrumb-item';
-      itemBtn.textContent = data ? data.ad : levelId;
+      itemBtn.textContent = formatBreadcrumbLabel(partId, data);
 
-      if (idx === levelStack.length - 1) {
+      const isLast = idx === fullPath.length - 1;
+      if (isLast) {
         itemBtn.classList.add('is-current');
+        itemBtn.setAttribute('aria-current', 'location');
         itemBtn.disabled = true;
       } else {
-        itemBtn.addEventListener('click', () => onJumpLevel?.(levelId));
+        itemBtn.addEventListener('click', () => {
+          if (hasValidFocus && idx === levelStack.length - 1) {
+            onClearFocus?.();
+          } else {
+            onJumpLevel?.(partId);
+          }
+        });
       }
 
       breadcrumbEl.appendChild(itemBtn);
@@ -139,6 +252,8 @@ export function createHudController({ debugEnabled = false } = {}) {
   };
 
   const dispose = () => {
+    btnHelp?.removeEventListener('click', handleHelpClick);
+    window.removeEventListener('click', handleOutsideClick);
     clearTimeout(toastTimer);
     clearTimeout(toastHideTimer);
   };
@@ -159,12 +274,18 @@ export function createHudController({ debugEnabled = false } = {}) {
 
   return {
     elements: {
+      btnTabExplore,
+      btnLessons,
+      btnPartsToggle,
+      btnPartsClose,
+      partsDrawerEl,
+      partsTreeEl,
+      partsCountEl,
       btnExplode,
-      btnCollapse,
+      btnResetView,
       btnBack,
       btnZoomIn,
       btnZoomOut,
-      btnLessons,
       partLessonLinkEl
     },
     showToast,
@@ -173,6 +294,10 @@ export function createHudController({ debugEnabled = false } = {}) {
     showFatalError,
     updateExplodeHUD,
     setHudHidden,
+    setActiveTab,
+    dismissInvite,
+    hasOpenPopover,
+    closeAllPopovers,
     updatePartLessonLink,
     dispose
   };

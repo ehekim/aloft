@@ -35,71 +35,102 @@
 
     <!-- Minimal stüdyo arayüzü -->
     <div class="hud">
-      <header class="hud-header">
-        <div class="hud-header-left">
+      <div class="hud-top-stack">
+        <!-- Tek net üst çubuk: Aloft | Keşfet / Dersler | Ses, ?, Hakkında -->
+        <header class="hud-topbar">
           <div class="hud-brand">
-            <div class="hud-brand-row">
-              <img src="./icons/favicon-32.png" alt="" class="hud-brand-icon" width="20" height="20" />
-              <h1 class="hud-title">Aloft</h1>
-            </div>
-            <span class="hud-subtitle">ESP32 exploded view</span>
+            <img src="./icons/favicon-32.png" alt="" class="hud-brand-icon" width="22" height="22" />
+            <h1 class="hud-title">Aloft</h1>
           </div>
-          <div class="hud-meta">
-            <nav id="breadcrumb" class="breadcrumb" aria-label="Seviye yolu"></nav>
-            <span id="state-badge" class="state-badge">Toplanmış</span>
+
+          <div class="hud-tabs" role="tablist" aria-label="Ana gezinme">
+            <button id="btn-tab-explore" type="button" role="tab" aria-selected="true" class="hud-tab is-active">Keşfet</button>
+            <button id="btn-lessons" type="button" role="tab" aria-selected="false" class="hud-tab">Dersler</button>
           </div>
-        </div>
 
-        <div class="hud-top-right">
-          <button id="btn-lessons" type="button" class="hud-btn hud-btn-lessons">Dersler</button>
-          <button id="btn-audio-unlock" type="button" class="hud-btn hud-unlock-chip">🔊 Sesi aç</button>
+          <div class="hud-top-right">
+            <button id="btn-audio-unlock" type="button" class="hud-btn hud-unlock-chip">Sesi aç</button>
 
-          <div class="hud-popover-anchor">
-            <button id="btn-sound" type="button" class="hud-btn hud-btn-icon" aria-label="Ses kontrolleri" title="Ses (M: Sessiz)">🔊</button>
-            <div id="sound-popover" class="hud-popover sound-popover" hidden>
-              <div class="sp-pop-head">
-                <span>Ses</span>
-                <button id="btn-sound-mute" type="button" class="sp-pop-pill">Sessize al (M)</button>
+            <div class="hud-popover-anchor">
+              <button id="btn-sound" type="button" class="hud-btn hud-btn-icon" aria-label="Ses kontrolleri" title="Ses (M: Sessiz)">🔊</button>
+              <div id="sound-popover" class="hud-popover sound-popover" hidden>
+                <div class="sp-pop-head">
+                  <span>Ses</span>
+                  <button id="btn-sound-mute" type="button" class="sp-pop-pill">Sessize al (M)</button>
+                </div>
+                <label class="sp-pop-row">
+                  <span>Müzik</span>
+                  <input id="pop-music-gain" type="range" min="0" max="1" step="0.01" value="0.25" />
+                  <span id="pop-music-val" class="sp-val">25%</span>
+                </label>
+                <label class="sp-pop-row">
+                  <span>Efekt</span>
+                  <input id="pop-sfx-gain" type="range" min="0" max="1.4" step="0.01" value="0.82" />
+                  <span id="pop-sfx-val" class="sp-val">82%</span>
+                </label>
+                <button id="btn-open-sound-panel" type="button" class="sp-pop-link" hidden>Ayar Paneli (T)</button>
               </div>
-              <label class="sp-pop-row">
-                <span>Müzik</span>
-                <input id="pop-music-gain" type="range" min="0" max="1" step="0.01" value="0.25" />
-                <span id="pop-music-val" class="sp-val">25%</span>
-              </label>
-              <label class="sp-pop-row">
-                <span>Efekt</span>
-                <input id="pop-sfx-gain" type="range" min="0" max="1.4" step="0.01" value="0.82" />
-                <span id="pop-sfx-val" class="sp-val">82%</span>
-              </label>
-              <button id="btn-open-sound-panel" type="button" class="sp-pop-link" hidden>Ayar Paneli (T)</button>
             </div>
-          </div>
 
-          <div class="hud-popover-anchor">
-            <button id="btn-credits" type="button" class="hud-btn hud-btn-icon" aria-label="Hakkında ve Atıflar" title="Hakkında / Atıflar">i</button>
-            <div id="credits-popover" class="hud-popover credits-popover" hidden>
-              <div class="credits-title">Hakkında / Atıflar</div>
-              <p id="credits-text" class="credits-text">1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)</p>
-              <p class="credits-note">Müzik dosyası yerel olarak <code>public/audio/ambient.ogg</code> konumundan akıtılır.</p>
+            <div class="hud-popover-anchor">
+              <button id="btn-help" type="button" class="hud-btn hud-btn-icon" aria-label="Yardım ve kısayollar" aria-expanded="false" aria-controls="help-popover" title="Yardım (?)">?</button>
+              <div id="help-popover" class="hud-popover help-popover" hidden role="dialog" aria-label="Kısayollar ve kullanım">
+                <div class="help-title">Nasıl kullanılır</div>
+                <ul class="help-list">
+                  <li><kbd>Sürükle</kbd><span>Modeli döndür</span></li>
+                  <li><kbd>Tekerlek</kbd><span>Yakınlaş / uzaklaş</span></li>
+                  <li><kbd>Tıkla</kbd><span>Alt seviyeye gir</span></li>
+                  <li><kbd>E</kbd> / <kbd>C</kbd><span>Patlat / Topla</span></li>
+                  <li><kbd>R</kbd><span>Görünümü sıfırla</span></li>
+                  <li><kbd>Esc</kbd><span>Geri dön / kapat</span></li>
+                  <li><kbd>M</kbd><span>Sesi kapat / aç</span></li>
+                  <li id="help-debug-row" hidden><kbd>T</kbd> / <kbd>P</kbd><span>Ses paneli / Perf. testi</span></li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="hud-popover-anchor">
+              <button id="btn-credits" type="button" class="hud-btn hud-btn-text" aria-label="Hakkında ve Atıflar" title="Hakkında / Atıflar">Hakkında</button>
+              <div id="credits-popover" class="hud-popover credits-popover" hidden>
+                <div class="credits-title">Hakkında / Atıflar</div>
+                <p id="credits-text" class="credits-text">1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)</p>
+                <p class="credits-note">Müzik dosyası yerel olarak <code>public/audio/ambient.ogg</code> konumundan akıtılır.</p>
+              </div>
             </div>
           </div>
+        </header>
+
+        <!-- Alt konum satırı: Parçalar çekmecesi, Geri, Konum yolu, Durum -->
+        <div class="hud-subbar">
+          <button id="btn-parts-toggle" type="button" class="hud-btn hud-btn-compact" aria-expanded="false" aria-controls="parts-drawer">Parçalar</button>
+          <button id="btn-back" type="button" class="hud-btn hud-btn-secondary hud-btn-back" hidden>← Geri</button>
+          <nav id="breadcrumb" class="breadcrumb" aria-label="Konum yolu"></nav>
+          <span id="state-badge" class="state-badge">Toplanmış</span>
         </div>
-      </header>
-
-      <div id="toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
-      <button id="part-lesson-link" type="button" class="part-lesson-link" hidden></button>
-
-      <div class="hud-controls">
-        <button id="btn-back" class="hud-btn hud-btn-secondary hud-btn-back" hidden>← Geri</button>
-        <button id="btn-explode" class="hud-btn">Patlat</button>
-        <button id="btn-collapse" class="hud-btn">Topla</button>
-        <button id="btn-zoom-in" class="hud-btn hud-btn-icon" data-zoom-dir="in" aria-label="Yakınlaş" title="Yakınlaş">+</button>
-        <button id="btn-zoom-out" class="hud-btn hud-btn-icon" data-zoom-dir="out" aria-label="Uzaklaş" title="Uzaklaş">−</button>
       </div>
 
-      <p id="hud-hint" class="hud-hint">
-        Sürükle: Döndür · +−: Yakınlaş · E/C: Patlat/Topla · Esc: Geri · M: Sessiz
-      </p>
+      <!-- Katlanır sol parça listesi paneli (dar ekranda alt çekmece) -->
+      <aside id="parts-drawer" class="parts-drawer" hidden aria-label="Parça listesi">
+        <div class="parts-drawer-head">
+          <span class="parts-drawer-title">Parçalar <span id="parts-count" class="parts-count">(21)</span></span>
+          <button id="btn-parts-close" type="button" class="parts-drawer-close" aria-label="Parça listesini kapat">×</button>
+        </div>
+        <div id="parts-tree" class="parts-tree" role="tree" aria-label="ESP32 parça ağacı"></div>
+      </aside>
+
+      <div id="toast" class="hud-toast" role="status" aria-live="polite" hidden></div>
+      <div id="first-visit-invite" class="first-visit-invite" hidden>Parçaya gel, ya da Patlat'a bas</div>
+      <button id="part-lesson-link" type="button" class="part-lesson-link" hidden></button>
+
+      <!-- Alt merkez: Tek ana eylem + Görünümü sıfırla + ikincil +/− -->
+      <div class="hud-controls">
+        <button id="btn-explode" type="button" class="hud-btn hud-btn-primary">Patlat</button>
+        <button id="btn-reset-view" type="button" class="hud-btn">Görünümü sıfırla</button>
+        <div class="hud-zoom-group" role="group" aria-label="Yakınlaştırma">
+          <button id="btn-zoom-in" type="button" class="hud-btn hud-btn-zoom" data-zoom-dir="in" aria-label="Yakınlaş" title="Yakınlaş">+</button>
+          <button id="btn-zoom-out" type="button" class="hud-btn hud-btn-zoom" data-zoom-dir="out" aria-label="Uzaklaş" title="Uzaklaş">−</button>
+        </div>
+      </div>
     </div>
 
     <script type="module" src="/src/main.js"></script>

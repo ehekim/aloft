@@ -150,11 +150,16 @@ export function createAudioController({ debugEnabled = false, showToast = () => 
     unlock({ notifyOnFail: true }).then(() => emitSound('ui:click', { id: 'audio-unlock' }));
   };
 
+  const helpPopover = document.getElementById('help-popover');
+  const btnHelp = document.getElementById('btn-help');
+
   const handleSoundBtnClick = (e) => {
     e.stopPropagation();
     unlock();
     emitSound('ui:click', { id: 'sound-btn' });
     if (creditsPopover) creditsPopover.hidden = true;
+    if (helpPopover) helpPopover.hidden = true;
+    btnHelp?.setAttribute('aria-expanded', 'false');
     if (soundPopover) soundPopover.hidden = !soundPopover.hidden;
   };
 
@@ -162,6 +167,8 @@ export function createAudioController({ debugEnabled = false, showToast = () => 
     e.stopPropagation();
     emitSound('ui:click', { id: 'credits-btn' });
     if (soundPopover) soundPopover.hidden = true;
+    if (helpPopover) helpPopover.hidden = true;
+    btnHelp?.setAttribute('aria-expanded', 'false');
     if (creditsPopover) creditsPopover.hidden = !creditsPopover.hidden;
   };
 

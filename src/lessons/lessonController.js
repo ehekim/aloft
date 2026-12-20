@@ -127,7 +127,7 @@ export class LessonController {
     const closeBtn = document.createElement('button');
     closeBtn.type = 'button';
     closeBtn.className = 'lsn-btn';
-    closeBtn.textContent = 'Sahneye dön';
+    closeBtn.textContent = '← Keşfet · Sahneye dön';
     closeBtn.addEventListener('click', () => this.close());
     topActions.appendChild(closeBtn);
     topbar.append(brand, this.tabsEl, topActions);

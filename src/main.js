@@ -27,6 +27,7 @@ import {
   formatActiveTuneSummary
 } from './config/appConfig.js';
 import { createHudController } from './app/hudController.js';
+import { createPartsDrawer } from './app/partsDrawer.js';
 import { createAudioController } from './app/audioController.js';
 import { PART_LESSON_MAP } from './config/partLessonMap.js';
 
@@ -97,12 +98,18 @@ async function init() {
   hoverStabilizer.setXRMinAngleMultiplier(liveTuneValues.hover);
   const hoverDebugOverlay = debugEnabled ? new HoverDebugOverlay(container) : null;
   const {
+    btnTabExplore,
+    btnLessons,
+    btnPartsToggle,
+    btnPartsClose,
+    partsDrawerEl,
+    partsTreeEl,
+    partsCountEl,
     btnExplode,
-    btnCollapse,
+    btnResetView,
     btnBack,
     btnZoomIn,
     btnZoomOut,
-    btnLessons,
     partLessonLinkEl
   } = hud.elements;
 
@@ -138,14 +145,47 @@ async function init() {
   btnZoomIn?.addEventListener('click', handleZoomIn);
   btnZoomOut?.addEventListener('click', handleZoomOut);
 
+  // Hiyerarşik ebeveyn haritası (parça ağacından iç parçalara doğrudan erişim için)
+  const parentById = new Map();
+  const buildParentMap = (node, parentId = null) => {
+    if (parentId) parentById.set(node.id, parentId);
+    for (const child of node.cocuklar || []) {
+      buildParentMap(child, node.id);
+    }
+  };
+  buildParentMap(partsData);
+
   let explodeController;
   let lastHoveredId = null;
+  let focusedPartId = null;
+  let treeHoveredId = null;
+  let partsDrawer = null;
 
-  const refreshHUD = () =>
-    hud.updateExplodeHUD(explodeController, (levelId) => {
-      explodeController.jumpToLevel(levelId);
-      frameCurrentLevel();
-    });
+  const refreshHUD = () => {
+    hud.updateExplodeHUD(
+      explodeController,
+      (levelId) => {
+        focusedPartId = null;
+        explodeController.jumpToLevel(levelId);
+        frameCurrentLevel();
+      },
+      {
+        focusedPartId,
+        onClearFocus: () => {
+          focusedPartId = null;
+          lastHoveredId = null;
+          labels.hide();
+          sceneCtx.setHoveredPart(null);
+          frameCurrentLevel();
+          refreshHUD();
+        }
+      }
+    );
+    partsDrawer?.setActivePart(
+      focusedPartId || treeHoveredId || lastHoveredId,
+      explodeController.getCurrentLevelId()
+    );
+  };
 
   const frameCurrentLevel = ({ immediate = false, useDefaultAngle = false } = {}) => {
     if (sceneCtx.renderer.xr.isPresenting) return;
@@ -232,27 +272,137 @@ async function init() {
   let inputMode = 'mouse';
   let xrSessionSeq = 0;
 
-  const handleExplodeBtnSound = () => emitSound('ui:click', { id: 'explode' });
-  const handleCollapseBtnSound = () => emitSound('ui:click', { id: 'collapse' });
-  btnExplode?.addEventListener('click', handleExplodeBtnSound);
-  btnCollapse?.addEventListener('click', handleCollapseBtnSound);
+  const handleBackAction = () => {
+    if (hud.hasOpenPopover()) {
+      hud.closeAllPopovers();
+      return;
+    }
+    if (focusedPartId) {
+      focusedPartId = null;
+      lastHoveredId = null;
+      labels.hide();
+      sceneCtx.setHoveredPart(null);
+      emitSound('back');
+      frameCurrentLevel();
+      refreshHUD();
+      return;
+    }
+    if (explodeController.exitSubLevel()) {
+      emitSound('back');
+      frameCurrentLevel();
+    }
+  };
+
+  const handleExplodeToggle = () => {
+    hud.dismissInvite();
+    emitSound('ui:click', { id: 'explode-toggle' });
+    if (explodeController.isLevelExpanded(explodeController.getCurrentLevelId())) {
+      explodeController.collapse();
+    } else {
+      explodeController.explode();
+    }
+    frameCurrentLevel();
+  };
+
+  const handleResetView = () => {
+    hud.dismissInvite();
+    focusedPartId = null;
+    treeHoveredId = null;
+    clearHoverState();
+    emitSound('ui:click', { id: 'reset-view' });
+    frameCurrentLevel({ useDefaultAngle: true });
+    refreshHUD();
+  };
+
+  btnExplode?.addEventListener('click', handleExplodeToggle);
+  btnResetView?.addEventListener('click', handleResetView);
+
+  const navigateToPartLevel = (levelId) => {
+    if (explodeController.getCurrentLevelId() === levelId) return;
+    const stack = explodeController.getLevelStack();
+    if (stack.includes(levelId)) {
+      explodeController.jumpToLevel(levelId);
+      return;
+    }
+    explodeController.jumpToLevel(partsData.id);
+    const chain = [];
+    let cur = levelId;
+    while (cur && cur !== partsData.id) {
+      chain.unshift(cur);
+      cur = parentById.get(cur);
+    }
+    for (const stepId of chain) {
+      explodeController.enterSubLevel(stepId);
+    }
+  };
+
+  const selectPartFromTree = (partId) => {
+    hud.dismissInvite();
+    if (partId === partsData.id) {
+      focusedPartId = null;
+      explodeController.jumpToLevel(partsData.id);
+      frameCurrentLevel({ useDefaultAngle: true });
+      refreshHUD();
+      return;
+    }
+    if (explodeController.hasChildren(partId)) {
+      focusedPartId = null;
+      navigateToPartLevel(partId);
+      emitSound('select', { id: partId });
+      frameCurrentLevel();
+      const obj = partNodes.get(partId);
+      const info = explodeController.getPartData(partId);
+      if (obj && info) {
+        sceneCtx.setHoveredPart(obj);
+        labels.show(info, obj, true);
+      }
+      refreshHUD();
+      return;
+    }
+    const parentId = parentById.get(partId) || partsData.id;
+    navigateToPartLevel(parentId);
+    focusedPartId = partId;
+    const obj = partNodes.get(partId);
+    const info = explodeController.getPartData(partId);
+    if (obj && info) {
+      sceneCtx.setHoveredPart(obj);
+      labels.show(info, obj, false);
+      sceneCtx.focusOnObject(obj);
+      hud.updatePartLessonLink(PART_LESSON_MAP[partId] || null);
+    }
+    emitSound('select', { id: partId });
+    refreshHUD();
+  };
+
+  partsDrawer = createPartsDrawer({
+    drawerEl: partsDrawerEl,
+    treeEl: partsTreeEl,
+    countEl: partsCountEl,
+    toggleBtn: btnPartsToggle,
+    closeBtn: btnPartsClose,
+    partsData,
+    onHoverPart: (partId) => {
+      treeHoveredId = partId;
+      if (partId) hud.dismissInvite();
+    },
+    onSelectPart: selectPartFromTree
+  });
 
   const bindInputCallbacks = (adapter) => {
     adapter.onExplode = () => {
+      hud.dismissInvite();
       explodeController.explode();
       frameCurrentLevel();
     };
     adapter.onCollapse = () => {
+      hud.dismissInvite();
       explodeController.collapse();
       frameCurrentLevel();
     };
-    adapter.onBack = () => {
-      if (explodeController.exitSubLevel()) {
-        emitSound('back');
-        frameCurrentLevel();
-      }
-    };
+    adapter.onBack = handleBackAction;
     adapter.onSelect = (pointer) => {
+      hud.dismissInvite();
+      focusedPartId = null;
       const hitId =
         lastHoveredId && activePartIdSet.has(lastHoveredId)
           ? lastHoveredId
@@ -277,8 +427,8 @@ async function init() {
 
   const createMouseAdapter = () => {
     const adapter = new MouseInput(sceneCtx.renderer.domElement, {
-      explodeButton: btnExplode,
-      collapseButton: btnCollapse,
+      explodeButton: null,
+      collapseButton: null,
       backButton: btnBack
     });
     bindInputCallbacks(adapter);
@@ -340,6 +490,7 @@ async function init() {
       frameCurrentLevel,
       onRequestResize: () => handleResize(),
       onClose: () => {
+        hud.setActiveTab('explore');
         if (!sceneCtx.renderer.xr.isPresenting) {
           hud.setHudHidden(false);
         }
@@ -351,14 +502,25 @@ async function init() {
 
   const openLessons = async (opts = {}) => {
     if (sceneCtx.renderer.xr.isPresenting) return;
+    hud.dismissInvite();
     audio.handleFirstGesture();
     audio.closePopovers();
+    hud.closeAllPopovers();
+    partsDrawer?.close({ restoreFocus: false });
     hud.updatePartLessonLink(null);
     labels.hide();
     sceneCtx.setHoveredPart(null);
     const lc = await ensureLessonController();
+    hud.setActiveTab('lessons');
     hud.setHudHidden(true);
     await lc.open(opts);
+  };
+
+  const handleExploreTabClick = () => {
+    if (lessonController?.isOpen) {
+      lessonController.close();
+    }
+    hud.setActiveTab('explore');
   };
 
   const handleLessonsBtnClick = () => {
@@ -372,6 +534,7 @@ async function init() {
     openLessons({ lessonId, stepId: bridgeStepId });
   };
 
+  btnTabExplore?.addEventListener('click', handleExploreTabClick);
   btnLessons?.addEventListener('click', handleLessonsBtnClick);
   partLessonLinkEl?.addEventListener('click', handlePartLessonLinkClick);
 
@@ -421,6 +584,10 @@ async function init() {
 
     if (event.key === 'm' || event.key === 'M') {
       audio.toggleMute();
+    } else if (event.key === 'r' || event.key === 'R') {
+      if (inputMode !== 'xr' && !lessonController?.isOpen) {
+        handleResetView();
+      }
     } else if (debugEnabled && (event.key === 't' || event.key === 'T')) {
       audio.toggleSoundPanel();
     } else if (event.key === 'b' || event.key === 'B') {
@@ -740,6 +907,11 @@ async function init() {
       hoveredId = hRes.hoveredId;
       hoverNeighbors = hRes.neighborIds;
       hoverDebugOverlay?.draw(hRes, ptrActive ? activeInput.pointer : null, ptrActive);
+      if (treeHoveredId && partNodes.has(treeHoveredId)) {
+        hoveredId = treeHoveredId;
+      } else if (!hoveredId && focusedPartId && partNodes.has(focusedPartId)) {
+        hoveredId = focusedPartId;
+      }
     }
 
     explodeController.setHoverCalm(hoveredId, hoverNeighbors);
@@ -749,12 +921,17 @@ async function init() {
       emitSound('hover:part', { id: hoveredId });
 
       if (hoveredId) {
+        if (!activeInput?.isXR) hud.dismissInvite();
         const partObj = partNodes.get(hoveredId);
         const partInfo = explodeController.getPartData(hoveredId);
         const hasChildren = explodeController.hasChildren(hoveredId);
 
         sceneCtx.setHoveredPart(partObj || null);
         labels.show(partInfo, partObj, hasChildren);
+        partsDrawer?.setActivePart(
+          focusedPartId || hoveredId,
+          explodeController.getCurrentLevelId()
+        );
         if (!activeInput?.isXR && !lessonController?.isOpen) {
           hud.updatePartLessonLink(PART_LESSON_MAP[hoveredId] || null);
         } else {
@@ -858,11 +1035,13 @@ async function init() {
     sceneCtx.renderer.domElement.removeEventListener('wheel', handleWheelSound);
     btnZoomIn?.removeEventListener('click', handleZoomIn);
     btnZoomOut?.removeEventListener('click', handleZoomOut);
-    btnExplode?.removeEventListener('click', handleExplodeBtnSound);
-    btnCollapse?.removeEventListener('click', handleCollapseBtnSound);
+    btnExplode?.removeEventListener('click', handleExplodeToggle);
+    btnResetView?.removeEventListener('click', handleResetView);
+    btnTabExplore?.removeEventListener('click', handleExploreTabClick);
     btnLessons?.removeEventListener('click', handleLessonsBtnClick);
     partLessonLinkEl?.removeEventListener('click', handlePartLessonLinkClick);
     resizeObserver.disconnect();
+    partsDrawer?.dispose();
     lessonController?.dispose();
     perfBenchmark?.dispose();
     autoBenchmark?.dispose();
