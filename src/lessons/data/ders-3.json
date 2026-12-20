@@ -1,0 +1,109 @@
+{
+  "id": "ders-3",
+  "no": 3,
+  "baslik": "Hepsini topla",
+  "alt_baslik": "Kodun ışığı yakma yolculuğu, üç sinyal yolu ve tam kartın toplanması",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "d3-s-1",
+      "blok": "sezgi",
+      "sure_dk": 3,
+      "baslik": "Ayrı parçalar yerine tek çalışan zincir",
+      "metin": "Şimdiye kadar yük hareketini, küçük bir bilgisayarın bölümlerini, saat sinyalini, gerilim düşürmeyi, seri iletişimi ve kablosuz dalgayı ayrı ayrı gördün. Gerçek bir sistemde bu yapıların hepsi tek bir sırayla birlikte çalışır. Önce dış kaynaktan güvenli güç üretilir ve dağıtılır. Ardından kalıcı bellekteki komutlar saat vuruşuyla yürütülür. En sonunda bir çıkış pini değişir ve ışık yanar.",
+      "stage3d": { "kind": "signalPath", "kindParam": "power" },
+      "terimler": ["gerilim", "kalici_bellek", "saat_sinyali"]
+    },
+    {
+      "id": "d3-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 4,
+      "baslik": "Üç yolu karşılaştır ve kopuk halkayı bul",
+      "metin": "Aşağıdaki şemada güç yolu, veri yolu ve koddan ışığa giden yolu sırayla seç. Her yolun bir önceki halkaya nasıl dayandığına dikkat et. Güç hattı kesilirse veri hattı anlamını yitirir; saat vuruşu yoksa bellekten komut okunamaz. Her bir bağlantının 3B stüdyodaki akış çizgisini nasıl değiştirdiğini izleyebilirsin.",
+      "stage3d": { "kind": "signalPath", "kindParam": "gpio" },
+      "widget": { "type": "signalPath", "kind": "gpio" },
+      "terimler": ["gpio", "uart", "kalici_bellek"]
+    },
+    {
+      "id": "d3-o-power",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 2,
+      "baslik": "Örnekleme: Güç yolu uyanıyor",
+      "metin": "Her şey enerjinin gelişiyle başlar. 5 V besleme Micro-USB soketinden girer, AMS1117 regülatöründe 3.3 V seviyesine iner ve hem ana modülü hem kırmızı güç LED'ini besler. Bu hat kararlı hale gelmeden diğer adımların hiçbiri başlamaz.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["usb_port", "voltage_regulator", "main_module", "status_led", "pwr_led"],
+        "focusId": "voltage_regulator",
+        "explode": false,
+        "showPath": { "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module", "pwr_led"] },
+        "temsili": false
+      }
+    },
+    {
+      "id": "d3-o-data",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 2,
+      "baslik": "Örnekleme: Kod karta ulaşıyor",
+      "metin": "Güç kararlı olduğunda bilgisayar USB üzerinden yazılımı yollar. CP2102 köprü çipi veriyi seri sinyale dönüştürerek ana modüle ulaştırır; içerideki kalıcı bellek yeni programı kaydeder. Ardından işlemci komutu okuyup çıkış pinini sürer.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["usb_port", "usb_uart", "main_module", "flash_chip"],
+        "focusId": "usb_uart",
+        "explode": false,
+        "showPath": { "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module", "flash_chip"] },
+        "temsili": false
+      }
+    },
+    {
+      "id": "d3-o-reassemble",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 2,
+      "baslik": "Örnekleme: Tüm kartı yeniden topla",
+      "metin": "Parçalar sırayla yerine oturduğunda elindeki kompakt ESP32 DevKit V1 kartına bakışın artık farklıdır. Güç, beyin, bellek, saat, çevirici, koruma, butonlar, ışıklar ve anten bir arada çalışan sade bir bütün oluşturur. İstersen derslerden çıkıp tüm kartı kendi hızında inceleyebilirsin.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "board",
+        "partIds": ["pcb_board"],
+        "focusId": "pcb_board",
+        "explode": false,
+        "reassemble": true,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d3-k-1",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Kontrol: Koddan ışığa doğru sıra",
+      "metin": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakana kadar izlediği sırayı tek bir soruyla doğrulayalım. Dört seçenekten zinciri doğru sırayla veren cevabı işaretle.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakması için en doğru sıra hangisidir",
+        "secenekler": [
+          "Köprü çipi -> kalıcı bellek -> işlemci -> çıkış pini",
+          "Çıkış pini -> anten -> regülatör -> köprü çipi",
+          "Anten -> saat kristali -> güç ışığı -> soket",
+          "Toprak hattı -> buton -> kalıcı bellek -> soket"
+        ],
+        "dogru": 0,
+        "aciklama": "Kod önce köprü çipinden seri veriye çevrilir, kalıcı belleğe yazılır; işlemci komutu okuyup çıkış pinini sürerek ışığı yakar."
+      },
+      "terimler": ["uart", "kalici_bellek", "gpio"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "ESP32 DevKit üzerindeki 3.3 V mantık seviyesi 5 V girişlere doğrudan bağlanmamalıdır.",
+      "kaynak": "Espressif ESP32 Series Datasheet (mutlak maksimum gerilim değerleri)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Bu 3B sahnedeki pasif SMD bileşenleri (direnç, kapasitör, transistör, diyot) bire bir PCB şema yerleşimi değil, eğitim amaçlı temsili yerleşimdir.",
+      "kaynak": "src/scene.js ve docs/MODEL_AUDIT.md",
+      "guven": "yuksek"
+    }
+  ]
+}

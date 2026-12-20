@@ -1,0 +1,145 @@
+{
+  "id": "ders-2",
+  "no": 2,
+  "baslik": "Güç ve haberleşme",
+  "alt_baslik": "Gerilim düşürme, seri zamanlama, kablosuz dalga ve bağlantı örnekleri",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "d2-s-1",
+      "blok": "sezgi",
+      "sure_dk": 3,
+      "baslik": "Gerilimi düşürmek neden ısı üretir",
+      "metin": "Dışarıdan gelen besleme çoğu zaman hassas çiplerin dayanabileceğinden yüksektir. Doğrusal bir voltaj regülatörü çıkıştaki gerilimi sabit tutan akıllı bir vana gibi çalışır. Giriş ile çıkış arasındaki fark yok olmaz; devreden geçen akımla çarpılarak ısı olarak gövdede açığa çıkar. Giriş gerilimini yükselterek verimin nasıl düştüğünü ve ısı çubuğunun nasıl büyüdüğünü gözlemle.",
+      "stage3d": { "kind": "voltageRegulator" },
+      "widget": { "type": "voltageRegulator" },
+      "terimler": ["regulator", "guc_kaybi"]
+    },
+    {
+      "id": "d2-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Seri iletişim ve hız uyuşmazlığı",
+      "metin": "İki cihaz aynı anda paralel kablolar kullanmak yerine UART yöntemiyle bitleri sırayla tek hattan yollar. Önce bir başlangıç biti iner, ardından 8 veri biti sıralanır ve bir bitiş bitiyle paket kapanır. Ayrı bir saat kablosu olmadığı için iki taraf baud hızında baştan anlaşır. Hızlar uyuşmazsa gelen karakterler bozulur ve okunamaz hale gelir.",
+      "stage3d": { "kind": "uartTiming" },
+      "widget": { "type": "uartTiming" },
+      "terimler": ["uart", "baud", "bit"]
+    },
+    {
+      "id": "d2-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Taşıyıcı dalga ve modülasyon",
+      "metin": "Kablo olmadığında sıfırları ve birleri boşlukta taşımak için elektromanyetik dalgalardan yararlanırız. Sabit yüksek frekanslı bir taşıyıcı dalga tek başına düzenli bir uğultu gibidir ve bilgi taşımaz. Modülasyon işlemiyle dalganın genliği veya frekansı veriye göre değiştirilir. Anten bu değişimi havaya yayar, karşıdaki anten de yakalayıp elektrik sinyaline geri çevirir.",
+      "stage3d": { "kind": "wirelessWave" },
+      "widget": { "type": "wirelessWave" },
+      "terimler": ["tasiyici", "modulasyon", "anten"]
+    },
+    {
+      "id": "d2-o-reg",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: 3.3V regülatör ve güç yolu",
+      "metin": "Soketten giren 5 V besleme ilk olarak AMS1117 regülatöründe 3.3 V seviyesine düşürülür. Sıcak renkte çizilen güç yolu enerjinin soketten regülatöre ve oradan ana modüle nasıl aktığını gösterir. Yüksek akımda hafif ısınma normaldir; bu parça olmasa yüksek gerilim hassas devreye zarar verebilirdi.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["usb_port", "voltage_regulator", "main_module"],
+        "focusId": "voltage_regulator",
+        "explode": false,
+        "showPath": { "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module"] },
+        "temsili": false
+      }
+    },
+    {
+      "id": "d2-o-uart",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: USB-UART köprü çipi",
+      "metin": "Bilgisayarın kullandığı USB dili ile işlemcinin doğrudan beklediği seri hat birbirinden farklıdır. Bu küçük köprü çipi iki protokol arasında çevirmenlik yapar. Mavi veri yolu kodun soketten köprü çipine ve oradan ana modüle ulaşma sırasını gösterir.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["usb_port", "usb_uart", "main_module"],
+        "focusId": "usb_uart",
+        "explode": false,
+        "showPath": { "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module"] },
+        "temsili": false
+      }
+    },
+    {
+      "id": "d2-o-buttons",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: EN ve BOOT butonları",
+      "metin": "Soketin iki yanındaki iki küçük düğme kartın başlangıç davranışını yönetir. EN çipi sıfırlayıp programı baştan başlatır. BOOT ise açılışta basılı tutulduğunda çipi yükleme yani bootloader moduna sokar. Otomatik devre aksadığında elle müdahale imkânı sunarlar.",
+      "temsili": false,
+      "terimler": ["bootloader"],
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["boot_button", "en_button"],
+        "focusId": "boot_button",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d2-o-antenna",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: 2.4 GHz PCB anten",
+      "metin": "Ana modülün ucundaki metal kapağın dışında kalan zikzaklı bakır yol kartın kablosuz antenidir. Metal kalkanın içine alınmaz; çünkü metal dalgaları perdeler ve menzili ciddi şekilde düşürür. Altındaki boşaltılmış alan da sinyalin rahat yayılması içindir.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["main_module", "pcb_antenna"],
+        "focusId": "pcb_antenna",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d2-k-1",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Kontrol: Isınma neden büyür",
+      "metin": "Doğrusal regülatörde enerji korunumunu hızlıca kontrol edelim. Giriş gerilimi yükseldiğinde oluşan voltaj fazlalığının nereye gittiğini düşün ve en uygun seçeneği işaretle.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Doğrusal voltaj regülatöründe 3.3 V çıkış sabitken giriş gerilimi 5 V yerine 9 V verilirse aynı akımda ne olur",
+        "secenekler": [
+          "Giriş-çıkış farkı büyüdüğü için ısı kaybı artar",
+          "Isı kaybı tamamen sıfıra iner",
+          "Çıkış gerilimi kendiliğinden 9 V olur",
+          "Regülatör elektrik üretmeye başlar"
+        ],
+        "dogru": 0,
+        "aciklama": "Isı kaybı, giriş ile çıkış gerilimi arasındaki farkın akımla çarpımına eşittir. Fark büyüdükçe daha fazla enerji ısıya dönüşür."
+      },
+      "terimler": ["regulator", "guc_kaybi"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "AMS1117-3.3 doğrusal regülatörü tipik olarak yaklaşık 1.1–1.3 V dropout gerilimine sahiptir ve maksimum 800 mA–1 A sınıfında değerlendirilir.",
+      "kaynak": "AMS1117 / LM1117 üretici veri sayfaları",
+      "guven": "orta"
+    },
+    {
+      "metin": "115200 baud hızında 8N1 çerçevesinde bir bit yaklaşık 8.68 mikrosaniye sürer.",
+      "kaynak": "Standart UART zaman hesabı (1 / 115200 sn)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Gerçek piyasada satılan ESP32 DevKit kartlarında USB-UART köprü çipi olarak CP2102 yanında CH340 veya CP2104 varyantları da bulunur.",
+      "kaynak": "Çeşitli üretici kart sürümleri",
+      "guven": "orta"
+    },
+    {
+      "metin": "Bu modeldeki AMS1117 ve CP2102 gövdeleri temsili ölçüdedir; gerçek kartta termal dağıtım bakır alanlarıyla sağlanır.",
+      "kaynak": "src/scene.js prosedürel model ve docs/MODEL_AUDIT.md",
+      "guven": "yuksek"
+    }
+  ]
+}

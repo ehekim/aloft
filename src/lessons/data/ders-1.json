@@ -1,0 +1,153 @@
+{
+  "id": "ders-1",
+  "no": 1,
+  "baslik": "Bilgisayar küçüldü",
+  "alt_baslik": "Mutfak benzetmesi, saat sinyali, bellek bitleri ve ana modül örnekleri",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "d1-s-1",
+      "blok": "sezgi",
+      "sure_dk": 3,
+      "baslik": "Bir bilgisayarı restoran mutfağı gibi düşün",
+      "metin": "Bir bilgisayarın iç yapısını anlamak için küçük bir restoran mutfağı hayal edebilirsin. Aşçı işlemcidir; tarifin adımlarını sırayla okuyup uygular. Çalışma tezgahı geçici bellektir; o an pişirilen işin malzemeleri buradadır ama elektrik kesilince boşalır. Tarif defteri ise kalıcı bellektir; elektrik gitse bile yazılı komutlar silinmez. Servis penceresi de dış dünyaya açılan giriş-çıkış bacaklarıdır. Mikrodenetleyici bu dört bölümü tek küçük çipte toplar.",
+      "stage3d": { "kind": "computerKitchen" },
+      "widget": { "type": "computerKitchen" },
+      "terimler": ["islemci", "bellek", "kalici_bellek", "mikrodenetleyici"]
+    },
+    {
+      "id": "d1-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Saat sinyali ve tempo kayması",
+      "metin": "Mutfakta çalışanların uyum içinde hareket etmesi için ortak bir tempo gerekir. Devrelerde bu görevi saat sinyali üstlenir. Düzenli olarak sıfır ve bir arasında gidip gelen kare biçimli bir darbedir. Saniyedeki tekrar sayısı frekans olarak ölçülür ve birimi hertzdir. Saat sinyali kararsızlaşırsa farklı birimler birbirinin verisini yanlış anda okur ve işlem zinciri bozulur.",
+      "stage3d": { "kind": "squareWave" },
+      "widget": { "type": "squareWave" },
+      "terimler": ["saat_sinyali", "frekans"]
+    },
+    {
+      "id": "d1-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "0 ve 1 nasıl ışığa dönüşür",
+      "metin": "Sayısal dünyada bilgi en temelde bit adı verilen iki durumla ifade edilir: 0 alçak gerilim, 1 yüksek gerilim demektir. Küçük bellek hücrelerindeki bu değerler genel amaçlı pinler olan GPIO üzerinden dışarı aktarılır. Bir hücreyi 1 yaptığında ilgili pinin gerilimi yükselir ve bağlı ışık yanar; 0 yaptığında söner. Dört anahtara sırayla tıklayıp ışıkların tepkisini dene.",
+      "stage3d": { "kind": "memoryGpio" },
+      "widget": { "type": "memoryGpio" },
+      "terimler": ["bit", "gpio"]
+    },
+    {
+      "id": "d1-o-module",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: ESP-WROOM-32 ana modülü",
+      "metin": "Mutfak benzetmesinde gördüğün tüm birimler bu kartta metal kapaklı ana modülün içinde toplanmıştır. Ayrı çipler yerine hazır modül kullanılmasının nedeni yüksek frekanslı radyo devrelerinin dış parazitten kolay etkilenmesidir. Bu modül olmasa kartın hesaplama ve kablosuz iletişim beyni eksik kalırdı.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["main_module", "shield_can", "esp32_soc", "flash_chip", "crystal_40mhz", "pcb_antenna"],
+        "focusId": "main_module",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d1-o-shield",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: EMI koruma kapağı",
+      "metin": "Modülün üstünü örten fırçalı metal kafes elektromanyetik bir kalkan görevi görür. İçerideki radyo devresini dış gürültüden korur ve kendi sinyalinin çevreye yayılmasını sınırlar. Gerçekte karta lehimlidir; burada içini rahat görebilmen için tek başına çıkarılıp gösterilir.",
+      "temsili": false,
+      "terimler": ["kalkan"],
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["main_module", "shield_can"],
+        "focusId": "shield_can",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d1-o-soc",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: ESP32 işlemci çipi",
+      "metin": "Kapağın altındaki siyah kare paket kartın asıl hesaplama merkezidir. Çift çekirdekli işlemci, geçici bellek ve 2.4 GHz kablosuz radyo birimi bu tek çipin içine sığdırılmıştır. Mutfaktaki aşçı ile çalışma tezgahının birlikte bu minik pakete yerleştiğini düşünebilirsin.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["main_module", "esp32_soc"],
+        "focusId": "esp32_soc",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d1-o-flash",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: SPI Flash kalıcı bellek",
+      "metin": "İşlemcinin hemen yanındaki bu küçük çip kartın kalıcı belleğidir. Yazdığın programlar ve ayarlar burada saklanır; elektrik kesildiğinde silinmez. Standart modüllerde tipik olarak 4 MB kapasiteyle gelir. Bu bellek olmasa kart her açılışta boş bir donanım gibi davranırdı.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["main_module", "flash_chip"],
+        "focusId": "flash_chip",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d1-o-crystal",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: 40 MHz kristal osilatör",
+      "metin": "Parlak metal gövdeli bu küçük parça modülün ana saat referansını üretir. İşlemci ve radyo birimi saniyede çok yüksek hızlarda düzenli çalışmak için bu vuruşu temel alır. Referans hassas olmazsa kablosuz bağlantılar kopabilir ve seri hızlar kayabilir.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["main_module", "crystal_40mhz"],
+        "focusId": "crystal_40mhz",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d1-k-1",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Kontrol: Elektrik kesilince ne kalır",
+      "metin": "Geçici ve kalıcı bellek arasındaki temel farkı tek soruyla pekiştirelim. Kartın enerjisini kesip yeniden verdiğinde aynı programın çalışmasını sağlayan birimi seç. Yanıtladığında altta kısa açıklama açılır.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Kartın elektriği kesildiğinde yazdığın programın silinmeyip korunmasını sağlayan birim hangisidir",
+        "secenekler": [
+          "Kalıcı bellek (flash)",
+          "Geçici bellek (RAM)",
+          "Saat sinyali üreticisi",
+          "Durum göstergesi LED"
+        ],
+        "dogru": 0,
+        "aciklama": "Kalıcı bellek enerji kesildiğinde de veriyi saklar. Geçici bellek hızlıdır ancak elektrik gidince içeriği kaybolur."
+      },
+      "terimler": ["kalici_bellek", "bellek"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "ESP32-D0WDQ6 çift çekirdekli işlemcisi 240 MHz saat hızına kadar çalışabilir ve dahili 2.4 GHz Wi-Fi/BLE radyosu içerir.",
+      "kaynak": "Espressif ESP32 Series Datasheet",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Standart ESP-WROOM-32 modülü 40 MHz kristal osilatör kullanır.",
+      "kaynak": "Espressif ESP32-WROOM-32 Datasheet",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "ESP-WROOM-32 modülünde SPI flash bellek tipik olarak 4 MB kapasitededir (bazı sürümlerde 8 MB veya 16 MB olabilir).",
+      "kaynak": "Espressif ESP32-WROOM-32 sipariş varyantları",
+      "guven": "orta"
+    }
+  ]
+}

@@ -1,0 +1,37 @@
+{
+  "versiyon": "2.0.0",
+  "dersler": [
+    {
+      "id": "ders-0",
+      "no": 0,
+      "baslik": "Elektriğin temeli",
+      "alt_baslik": "Yük hareketi, Ohm kanunu, basit devre ve karttaki güç-ışık örnekleri",
+      "sure_dk": 15,
+      "ozet": "Aloft stüdyosunda 3B grafiklerle elektron akışını, gerilim ve direnç ilişkisini, ardından kapalı devre mantığını kavrarsın. Kısa örnekleme adımında yalnızca ilgili parçalar sahneye gelir."
+    },
+    {
+      "id": "ders-1",
+      "no": 1,
+      "baslik": "Bilgisayar küçüldü",
+      "alt_baslik": "Mutfak benzetmesi, saat sinyali, bellek bitleri ve ana modül örnekleri",
+      "sure_dk": 15,
+      "ozet": "Bir bilgisayarın temel birimlerinin tek çipe nasıl sığdığını soyut 3B sahnede izlersin. Örnekleme adımında ana modül, kalkan, işlemci, flash bellek ve kristal tek tek gösterilir."
+    },
+    {
+      "id": "ders-2",
+      "no": 2,
+      "baslik": "Güç ve haberleşme",
+      "alt_baslik": "Gerilim düşürme, seri zamanlama, kablosuz dalga ve bağlantı örnekleri",
+      "sure_dk": 15,
+      "ozet": "Doğrusal regülasyonda ısı kaybını, seri haberleşmede zamanlamayı ve taşıyıcı dalgayı etkileşimli olarak incelersin. Örneklemede regülatör, köprü çipi, butonlar ve anten kısa süreliğine sahneye gelir."
+    },
+    {
+      "id": "ders-3",
+      "no": 3,
+      "baslik": "Hepsini topla",
+      "alt_baslik": "Kodun ışığı yakma yolculuğu, üç sinyal yolu ve tam kartın toplanması",
+      "sure_dk": 15,
+      "ozet": "Önceki üç dersteki kavramları tek zincirde birleştirirsin. Örneklemede güç ve veri yollarını izledikten sonra tüm kart yumuşakça toplanır."
+    }
+  ]
+}

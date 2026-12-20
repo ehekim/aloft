@@ -1,0 +1,153 @@
+{
+  "id": "ders-0",
+  "no": 0,
+  "baslik": "Elektriğin temeli",
+  "alt_baslik": "Yük hareketi, Ohm kanunu, basit devre ve karttaki güç-ışık örnekleri",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "d0-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Elektrik aslında ne hareketidir",
+      "metin": "Elektriği anlamak için karmaşık formüllerle başlamaya gerek yok. Her madde atomlardan oluşur ve çevresinde elektron adı verilen eksi yüklü minik parçacıklar bulunur. Bakır gibi bir iletken maddede dış elektronlar atomlarına gevşek tutunur; bir uçtan itildiğinde düzenli bir akış oluştururlar. Plastik veya cam gibi bir yalıtkan maddede ise elektronlar sıkıca bağlıdır ve yerlerinden pek kıpırdamazlar. Bu yüzden kabloların içi metalden, dışı ise akımın istenmeyen yere kaçmasını önlemek için plastikten yapılır.",
+      "stage3d": { "kind": "atomFlow" },
+      "widget": { "type": "atomFlow" },
+      "terimler": ["elektron", "iletken", "yalitkan"]
+    },
+    {
+      "id": "d0-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Su borusu benzetmesi ve Ohm kanunu",
+      "metin": "Elektron akışını bir su tesisatına benzetmek işimizi kolaylaştırır. Yüksekteki deponun oluşturduğu basınç farkı devredeki gerilim gibidir ve birimi volttur. Borunun daralması geçişi zorlaştıran direnç gibidir, birimi ohmdur. Saniyede geçen su miktarı akım karşılığıdır ve küçük devrelerde miliamper kullanırız. Basıncı artırıp boruyu daralttığında debinin nasıl davrandığını dene. Boruyu aşırı genişletirsen akım gereğinden fazla büyüyüp devreyi zorlar.",
+      "stage3d": { "kind": "waterOhm" },
+      "widget": { "type": "waterOhm" },
+      "terimler": ["gerilim", "akim", "direnc"]
+    },
+    {
+      "id": "d0-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Kapalı devre ve dirençsiz LED arızası",
+      "metin": "Elektriğin işe yaraması için kaynaktan çıkıp bir elemandan geçerek aynı kaynağa dönmesi gerekir; buna kapalı devre denir. Arada açık bir anahtar varsa akım ilerleyemez. Bir LED tek başına kaynağa bağlanırsa akımı kendi başına sınırlayamaz ve kısa sürede bozulabilir. Araya uygun bir direnç ekleyerek akımı güvenli aralıkta tutarız. Ortak dönüş hattına ise toprak denir. Anahtarı ve direnç değerini değiştirerek parlaklık tepkisini gözlemle.",
+      "stage3d": { "kind": "simpleCircuit" },
+      "widget": { "type": "simpleCircuit" },
+      "terimler": ["devre", "led", "toprak", "direnc"]
+    },
+    {
+      "id": "d0-o-usb",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: Enerji giriş soketi",
+      "metin": "Az önce soyut olarak gördüğün gerilim kaynağı bu kartta Micro-USB soketinden devreye girer. Bilgisayar ya da adaptör genellikle 5 V besleme sağlar. Dış metal kılıf hem mekanik dayanım sunar hem de dış paraziti azaltır. Bu soket olmasa karta kolayca güç vermek için her seferinde harici kablo lehimlemek gerekirdi.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["usb_port", "usb_shell", "usb_tongue"],
+        "focusId": "usb_port",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d0-o-pwr",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: Kırmızı güç göstergesi",
+      "metin": "Kırmızı güç LED'i karta elektrik ulaşıp ulaşmadığını tek bakışta görmeni sağlar. Doğrudan besleme hattına bağlıdır; yani karta yazılım yüklemesen bile enerji geldiğinde yanar. Bu küçük gösterge olmasa bir sorunun enerjiden mi yoksa yazılımdan mı kaynaklandığını ayırt etmek daha zor olurdu.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["status_led", "pwr_led"],
+        "focusId": "pwr_led",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d0-o-gpio2",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: Kullanıcı GPIO2 LED'i",
+      "metin": "Mavi LED güç ışığından farklı olarak kontrol edilebilen bir çıkış pinine bağlıdır. Yazdığın ilk deneme programlarında genellikle bu ışığı yakıp söndürürsün. Kartın dışına ek kablo veya lamba bağlamadan kodun çalışıp çalışmadığını hemen görebilmek için yerleştirilmiştir.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["status_led", "gpio2_led"],
+        "focusId": "gpio2_led",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d0-o-passive",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: Temsili pasif elemanlar",
+      "metin": "Bu gruptaki minik parçalar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında LED önündeki akım sınırlama dirençleri, ani akım ihtiyacını karşılayan dekuplaj kapasitörleri ve koruma diyotu bu bölgede yer alır. Bunlar olmasa LED aşırı akımdan bozulabilir ve besleme dalgalanmaları kararsızlık yaratabilirdi.",
+      "temsili": true,
+      "terimler": ["dekuplaj", "diyot"],
+      "ornekleme": {
+        "mod": "single",
+        "partIds": ["passive_smd"],
+        "focusId": "passive_smd",
+        "explode": false,
+        "temsili": true
+      }
+    },
+    {
+      "id": "d0-o-pin",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Örnekleme: Pin başlık satırları",
+      "metin": "Taşıyıcı kartın iki kenarındaki metal pin sıraları güç, toprak ve sinyal hatlarını dışarı taşır. Düğme, sensör veya motor sürücüsü gibi parçaları deney tahtası kablolarıyla buraya bağlarsın. Kenarlara simetrik dizilmelerinin nedeni standart deney tahtalarına rahatça oturabilmektir.",
+      "temsili": false,
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["pcb_board", "pin_header_left", "pin_header_right"],
+        "focusId": "pin_header_left",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "d0-k-1",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Kontrol: Akımı ne sınırlar",
+      "metin": "Gerilim sabitken devredeki direnç büyüdüğünde akımın hangi yönde değiştiğini kısaca yoklayalım. Bu tek soru ilk dersin temel mantığını pekiştirmek için yeterli. Bir seçenek işaretlediğinde hemen altında kısa gerekçesi görünür.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "5 V gerilimle çalışan basit bir LED devresinde direnç değerini 330 ohmdan 1000 ohma çıkarırsak ne olur",
+        "secenekler": [
+          "Akım azalır ve LED daha sönük yanar",
+          "Akım artar ve LED daha parlak yanar",
+          "Akım hiç değişmez",
+          "Gerilim kendiliğinden sıfırlanır"
+        ],
+        "dogru": 0,
+        "aciklama": "Ohm kanununa göre gerilim sabitken direnç büyüdükçe akım küçülür. Daha az akım geçtiği için LED daha sönük parlar."
+      },
+      "terimler": ["gerilim", "direnc", "akim", "led"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Standart USB 2.0 besleme gerilimi yaklaşık 5 V seviyesindedir.",
+      "kaynak": "USB 2.0 Specification (USB-IF)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Karttaki LED akım sınırlama dirençlerinin tam ohm değeri (ör. 330 ohm ile 1 kohm arası) üretici ve klon revizyonuna göre değişir.",
+      "kaynak": "DOIT ESP32 DevKit V1 klon kart şema karşılaştırmaları",
+      "guven": "orta"
+    },
+    {
+      "metin": "Bazı klon kartlarda GPIO2 LED'i ters lojik (0 yazınca yanan) veya farklı bir pinde bağlı olabilir.",
+      "kaynak": "Çeşitli üretici kart şemaları (tek standart yok)",
+      "guven": "dogrulanamadi"
+    }
+  ]
+}
