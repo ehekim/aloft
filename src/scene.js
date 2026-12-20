@@ -263,7 +263,7 @@ function createShieldStampTexture() {
  * otomatik FPS korumalı post-processing (GTAO + Bloom) hattını kurar.
  * @param {HTMLElement} container
  */
-export function createScene(container) {
+export function createScene(container, { framebufferScale = 0.85 } = {}) {
   const width = container.clientWidth || window.innerWidth;
   const height = container.clientHeight || window.innerHeight;
 
@@ -274,6 +274,7 @@ export function createScene(container) {
   let lastHeight = height;
   let currentPixelRatio = Math.min(window.devicePixelRatio || 1, QUALITY_CONFIG.maxPixelRatio);
   let currentShadowSize = QUALITY_CONFIG.shadowMapSize;
+  let currentFoveation = 1.0;
 
   const renderer = new THREE.WebGLRenderer({
     antialias: true,
@@ -285,14 +286,14 @@ export function createScene(container) {
   renderer.shadowMap.type = THREE.PCFSoftShadowMap;
   renderer.toneMapping = THREE.ACESFilmicToneMapping;
   renderer.toneMappingExposure = 1.04;
-  // WebXR (Meta Quest 3) kurulumu: local-floor, foveation ve 72 fps ölçeği
+  // WebXR (Meta Quest 3) kurulumu: local-floor, foveation ve oturum öncesi framebuffer ölçeği
   renderer.xr.enabled = true;
   renderer.xr.setReferenceSpaceType('local-floor');
   if (typeof renderer.xr.setFoveation === 'function') {
-    renderer.xr.setFoveation(1.0);
+    renderer.xr.setFoveation(currentFoveation);
   }
   if (typeof renderer.xr.setFramebufferScaleFactor === 'function') {
-    renderer.xr.setFramebufferScaleFactor(0.85);
+    renderer.xr.setFramebufferScaleFactor(framebufferScale);
   }
   container.appendChild(renderer.domElement);
 
@@ -765,6 +766,22 @@ export function createScene(container) {
     setHandModeQuality,
     setBenchmarkQuality,
     setXRMode,
+    framebufferScale,
+    getFoveation: () => currentFoveation,
+    setFoveation: (val) => {
+      const clamped = THREE.MathUtils.clamp(Number(val) || 0, 0, 1);
+      currentFoveation = clamped;
+      if (typeof renderer.xr.setFoveation === 'function') {
+        renderer.xr.setFoveation(clamped);
+      }
+      return currentFoveation;
+    },
+    getRendererStats: () => ({
+      calls: renderer.info.render?.calls || 0,
+      triangles: renderer.info.render?.triangles || 0,
+      geometries: renderer.info.memory?.geometries || 0,
+      textures: renderer.info.memory?.textures || 0
+    }),
     getGpuInfo,
     getQualityState: () => qualityMonitor.getEffectiveState(),
     resize,

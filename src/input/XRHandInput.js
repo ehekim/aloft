@@ -310,6 +310,9 @@ export class XRHandInput {
     this.onExplode = null;
     this.onCollapse = null;
     this.onBack = null;
+    this.onNativeSelectEvent = null;
+    this.onBenchmarkUiRayCheck = null;
+    this._handsVisible = true;
 
     this._activeRay = new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1));
     this._gestureTracker = new XRTwoHandGestureTracker(config);
@@ -361,6 +364,54 @@ export class XRHandInput {
     return this.isPointerActive ? this._activeRay : null;
   }
 
+  /**
+   * Benchmark Faz 1/4 için el küreleri ve kemik çizgilerinin görünürlüğünü kontrol eder.
+   */
+  setHandsVisible(visible) {
+    this._handsVisible = Boolean(visible);
+    for (let i = 0; i < this._hands.length; i++) {
+      this._hands[i].visible = this._handsVisible;
+    }
+    for (let i = 0; i < this._handLines.length; i++) {
+      if (!this._handsVisible) this._handLines[i].visible = false;
+    }
+  }
+
+  isHandsVisible() {
+    return this._handsVisible;
+  }
+
+  getControllerTargetRay(index = 1) {
+    const ctrl = this._controllers[index];
+    if (!ctrl) return null;
+    const origin = new THREE.Vector3();
+    const dir = new THREE.Vector3(0, 0, -1);
+    ctrl.getWorldPosition(origin);
+    const q = new THREE.Quaternion();
+    ctrl.getWorldQuaternion(q);
+    dir.applyQuaternion(q).normalize();
+    return new THREE.Ray(origin, dir);
+  }
+
+  /**
+   * 15 sn el hassasiyet testi için anlık özel pinch ve iki ışın örneği döndürür.
+   */
+  getPrecisionFrameSample() {
+    const hand = this._hands[1]?.joints ? this._hands[1] : this._hands[0];
+    const handIdx = hand === this._hands[1] ? 1 : 0;
+    const pinchRes = hand?.joints
+      ? measureXRPinch(hand.joints, this._handState[handIdx].pinching, this.config)
+      : { isPinching: false, distanceMeters: Infinity, midpoint: null };
+    const indexRay = hand?.joints ? computeIndexRay(hand.joints) : null;
+    const targetRay = this.getControllerTargetRay(handIdx);
+    return {
+      customPinching: pinchRes.isPinching,
+      pinchDistMeters: Number.isFinite(pinchRes.distanceMeters) ? pinchRes.distanceMeters : null,
+      indexRay,
+      targetRay
+    };
+  }
+
   _initRig() {
     const rayGeo = new THREE.BufferGeometry().setFromPoints([
       new THREE.Vector3(0, 0, 0),
@@ -406,9 +457,14 @@ export class XRHandInput {
       const onSelectStart = () => {
         state.selecting = true;
         this.pulseHaptic(0.25, 22, i);
+        this.onNativeSelectEvent?.('selectstart', i);
       };
       const onSelectEnd = () => {
         state.selecting = false;
+        this.onNativeSelectEvent?.('selectend', i);
+      };
+      const onSelect = () => {
+        this.onNativeSelectEvent?.('select', i);
       };
       const onSqueezeStart = () => {
         state.squeezing = true;
@@ -421,6 +477,7 @@ export class XRHandInput {
       ctrl.addEventListener('disconnected', onDisconnected);
       ctrl.addEventListener('selectstart', onSelectStart);
       ctrl.addEventListener('selectend', onSelectEnd);
+      ctrl.addEventListener('select', onSelect);
       ctrl.addEventListener('squeezestart', onSqueezeStart);
       ctrl.addEventListener('squeezeend', onSqueezeEnd);
       this._listeners.push(
@@ -428,6 +485,7 @@ export class XRHandInput {
         () => ctrl.removeEventListener('disconnected', onDisconnected),
         () => ctrl.removeEventListener('selectstart', onSelectStart),
         () => ctrl.removeEventListener('selectend', onSelectEnd),
+        () => ctrl.removeEventListener('select', onSelect),
         () => ctrl.removeEventListener('squeezestart', onSqueezeStart),
         () => ctrl.removeEventListener('squeezeend', onSqueezeEnd)
       );
@@ -597,8 +655,13 @@ export class XRHandInput {
     this._handState[1].pinching = g1.pinching;
 
     // Kemik çizgilerini güncelle
-    this._updateBoneLines(0);
-    this._updateBoneLines(1);
+    if (this._handsVisible) {
+      this._updateBoneLines(0);
+      this._updateBoneLines(1);
+    } else {
+      this._handLines[0].visible = false;
+      this._handLines[1].visible = false;
+    }
 
     // İmleç ışını (sağ/ilk aktif el)
     const ray = this._getPointerRayForIndex(1) || this._getPointerRayForIndex(0);
@@ -720,6 +783,9 @@ export class XRHandInput {
         this._angVelRadPerSec = 0;
         const clickRay = this._getPointerRayForIndex(releasedIdx) || this._activeRay;
         this.pulseHaptic(0.3, 28, releasedIdx);
+        if (this.onBenchmarkUiRayCheck?.(clickRay.clone())) {
+          return;
+        }
         this.onSelect?.(clickRay.clone());
       }
     }

@@ -24,6 +24,14 @@ import {
   XRTwoHandGestureTracker
 } from '../src/input/XRHandInput.js';
 import { computeVRLabelMetrics } from '../src/labels.js';
+import {
+  parseBenchmarkUrlParams,
+  decodeReportCode,
+  generateQrMatrix,
+  loadBenchHistory
+} from '../src/benchmark/metrics.js';
+import { computeVRBenchPanelMetrics } from '../src/benchmark/vrBenchUI.js';
+import { AutoBenchmark } from '../src/benchmark/autoBenchmark.js';
 
 function createMinimalDomShim() {
   const makeEl = (tag) => ({
@@ -236,15 +244,23 @@ async function main() {
   xrInput.update(0.014);
   assert.equal(selectCount, 1, 'Kısa pinch onSelect tetiklemeli');
 
-  // İki el pinch -> ölçekleme (0.5x..2.0x sınırı) ve orta nokta taşıma
+  // İki el pinch -> ölçekleme (baseScale=0.06 için 0.5x=0.03 .. 2.0x=0.12) ve orta nokta taşıma
   fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.1, -0.5], pinchDist: 0.01 });
   fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01 });
   xrInput.update(0.014);
+  // Üst sınır (2.0x = 0.12)
   fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.01 });
   fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.01 });
   xrInput.update(0.014);
-  assert.ok(Math.abs(modelRoot.scale.x - baseScale * XR_HAND_CONFIG.maxScaleFactor) < 1e-4, 'Ölçek 2.0x ile sınırlanmalı');
+  const maxScaleClamped = modelRoot.scale.x;
+  assert.ok(Math.abs(maxScaleClamped - baseScale * XR_HAND_CONFIG.maxScaleFactor) < 1e-4, 'Ölçek 2.0x ile sınırlanmalı');
   assert.ok(modelRoot.position.y > 1.2, 'Orta nokta hareketi modeli taşımalı');
+  // Alt sınır (0.5x = 0.03)
+  fakeHands[0].joints = makeJoints({ wrist: [-0.01, 1.2, -0.5], pinchDist: 0.01 });
+  fakeHands[1].joints = makeJoints({ wrist: [0.01, 1.2, -0.5], pinchDist: 0.01 });
+  xrInput.update(0.014);
+  const minScaleClamped = modelRoot.scale.x;
+  assert.ok(Math.abs(minScaleClamped - baseScale * XR_HAND_CONFIG.minScaleFactor) < 1e-4, 'Ölçek 0.5x ile sınırlanmalı');
   // İki eli bırak
   fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.06 });
   fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.06 });
@@ -292,17 +308,134 @@ async function main() {
 
   xrInput.dispose();
 
-  // 4. World-space VR etiket okunabilirlik kontrolü (0.70 m'de >= 2 cm)
+  // 4. World-space VR etiket ve benchmark panel okunabilirlik kontrolü (>= 2 cm)
   const labelMetrics = computeVRLabelMetrics(0.7);
   assert.ok(labelMetrics.titleHeightM >= 0.02, 'Başlık yazı yüksekliği >= 2 cm olmalı');
+  const benchPanelMetrics = computeVRBenchPanelMetrics(0.75);
+  assert.ok(benchPanelMetrics.titleHeightM >= 0.02, 'Benchmark panel başlığı >= 2 cm olmalı');
+
+  // 5. URL param ayrıştırma + Otomatik XR Benchmark akış testi
+  const parsedParams = parseBenchmarkUrlParams('?bench=1&scale=0.7');
+  assert.equal(parsedParams.autoBench, true);
+  assert.equal(parsedParams.framebufferScale, 0.7);
+
+  let mockExploded = false;
+  let mockFov = 1.0;
+  let mockHandsVis = true;
+  let mockLabelsCleared = false;
+  let mockQualityOverride = 'initial';
+  let mockTargetHz = 72;
+  let mockResultShown = false;
+
+  const mockBenchScene = {
+    framebufferScale: 0.7,
+    camera: new THREE.PerspectiveCamera(),
+    getFoveation: () => mockFov,
+    setFoveation: (v) => { mockFov = v; return v; },
+    setBenchmarkQuality: (ov) => { mockQualityOverride = ov; },
+    getRendererStats: () => ({ calls: 18, triangles: 12000, geometries: 12, textures: 4 }),
+    getGpuInfo: () => ({ renderer: 'IWER Mock GPU', vendor: 'Meta' })
+  };
+  const mockExplodeCtrl = {
+    isLevelExpanded: () => mockExploded,
+    explode: () => { mockExploded = true; },
+    collapse: () => { mockExploded = false; }
+  };
+  const mockLabels = {
+    showAllXRLabels: () => { mockLabelsCleared = false; },
+    clearAllXRLabels: () => { mockLabelsCleared = true; }
+  };
+  const mockVRUI = {
+    showStatus: () => {},
+    hideStatus: () => {},
+    showResult: () => { mockResultShown = true; }
+  };
+  let precisionToggle = false;
+  const mockXRInput = {
+    isHandsVisible: () => mockHandsVis,
+    setHandsVisible: (v) => { mockHandsVis = v; },
+    onNativeSelectEvent: null,
+    config: { pinchAutoCalibrateOnFirstHand: true },
+    getPrecisionFrameSample: () => {
+      precisionToggle = !precisionToggle;
+      return {
+        customPinching: precisionToggle,
+        pinchDistMeters: precisionToggle ? 0.011 : 0.048,
+        indexRay: new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0, 0, -1).normalize()),
+        targetRay: new THREE.Ray(new THREE.Vector3(), new THREE.Vector3(0.01, 0, -1).normalize())
+      };
+    }
+  };
+  const mockSession = {
+    frameRate: 72,
+    supportedFrameRates: new Float32Array([72, 90]),
+    updateTargetFrameRate: async (hz) => { mockTargetHz = hz; mockSession.frameRate = hz; }
+  };
+
+  const bench = new AutoBenchmark({
+    sceneCtx: mockBenchScene,
+    explodeController: mockExplodeCtrl,
+    labels: mockLabels,
+    vrBenchUI: mockVRUI,
+    getInputMode: () => 'xr',
+    getActiveInput: () => mockXRInput,
+    getXRSession: () => mockSession,
+    getActiveLabelEntries: () => [{ partData: { ad: 'Test', aciklama: 'Açıklama' }, object3D: modelRoot }],
+    timings: { stdDurationMs: 45, stdWarmupMs: 10, fovDurationMs: 35, fovWarmupMs: 10, precisionDurationMs: 80 },
+    enableDom: false
+  });
+
+  const feeder = setInterval(() => {
+    if (!bench.running) return;
+    bench.recordFrame(13.8, 5.2);
+    mockXRInput.onNativeSelectEvent?.('selectstart');
+    mockXRInput.onNativeSelectEvent?.('selectend');
+  }, 12);
+
+  const benchOut = await bench.start('xr');
+  clearInterval(feeder);
+
+  assert.ok(benchOut?.report && benchOut?.reportCode, 'Rapor ve rapor kodu üretilmeli');
+  assert.equal(benchOut.report.phases.length, 9, 'Tüm 9 XR alt fazı tamamlanmalı');
+  assert.ok(benchOut.report.handPrecision, '15s el hassasiyet özeti olmalı');
+  assert.equal(mockResultShown, true, 'VR sonuç paneli gösterilmeli');
+
+  // Rapor kodu çözme & QR üretme kontrolü
+  const decoded = await decodeReportCode(benchOut.reportCode);
+  assert.equal(decoded.m, 'xr');
+  assert.equal(decoded.p.length, 9);
+  const qr = generateQrMatrix(benchOut.reportCode);
+  assert.ok(qr.size >= 21, 'QR matrisi üretilmeli');
+
+  // localStorage geçmişi kontrolü
+  const hist = loadBenchHistory();
+  assert.ok(hist.length >= 1, 'Benchmark geçmişi localStorage içine yazılmalı');
+
+  // Tüm ayarların geri yüklendiğini doğrula
+  assert.equal(mockExploded, false, 'Patlatma durumu geri yüklenmeli');
+  assert.equal(mockFov, 1.0, 'Foveation geri yüklenmeli');
+  assert.equal(mockHandsVis, true, 'El görünürlüğü geri yüklenmeli');
+  assert.equal(mockLabelsCleared, true, 'Toplu etiketler temizlenmeli');
+  assert.equal(mockQualityOverride, null, 'Kalite override sıfırlanmalı');
+  assert.equal(mockXRInput.config.pinchAutoCalibrateOnFirstHand, true, 'Otomatik kalibrasyon bayrağı geri yüklenmeli');
 
   console.log('IWER_XR_TEST_PASSED', {
     iwerSessionOpened: true,
     jointsPerHand: { left: leftHandJointsCount, right: rightHandJointsCount },
     pinchHysteresis: { closeM: XR_HAND_CONFIG.pinchCloseMeters, openM: XR_HAND_CONFIG.pinchOpenMeters },
     events: { selectCount, explodeCount, collapseCount },
-    scaleClampedTo: Number(modelRoot.scale.x.toFixed(4)),
-    vrLabelTitleCmAt70cm: Number((labelMetrics.titleHeightM * 100).toFixed(2))
+    scaleCheck: { baseScale, minScaleClamped: Number(minScaleClamped.toFixed(4)), maxScaleClamped: Number(maxScaleClamped.toFixed(4)), minFactor: 0.5, maxFactor: 2.0 },
+    vrLabelTitleCmAt70cm: Number((labelMetrics.titleHeightM * 100).toFixed(2)),
+    vrBenchTitleCmAt75cm: Number((benchPanelMetrics.titleHeightM * 100).toFixed(2)),
+    benchmark: {
+      phases: benchOut.report.phases.length,
+      reportCodeLen: benchOut.reportCode.length,
+      reportCodePrefix: benchOut.reportCode.slice(0, 4),
+      qrModules: qr.size,
+      historyEntries: hist.length,
+      settingsRestored: true,
+      note: 'IWER sentetik kare süreleri gerçek Quest 3 FPS değerlerini temsil ETMEZ'
+    }
   });
 }
 

@@ -89,3 +89,18 @@ Ardından Quest Browser'da `http://localhost:5190` adresini açın.
 - **İki el pinch (veya iki Controller Squeeze):** Eller arası mesafe ile ölçekleme (`0.5×` – `2.0×`) ve orta nokta ile taşıma
 - **İki el açık avuç uzaklaştırma:** Patlat
 - **İki el açık avuç birleştirme veya yumruk tutma (~600 ms):** Topla
+
+---
+
+## Otomatik Benchmark (Masaüstü + Quest 3 XR)
+
+Uygulama kendi kendine çalışan fazlı benchmark ve el hassasiyet testi içerir:
+
+- **Masaüstünde başlatma:** `B` tuşuna basın veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar).
+- **Quest 3 XR'da başlatma:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine ışın/pinch ile tıklayın veya **`?bench=1`** eklenmiş adresten `ENTER VR` ile girin (kullanıcı jestiyle ses/XR izni otomatik alınır).
+- **Framebuffer ölçek karşılaştırması:** XR oturumu açıkken değişmediği için oturum öncesi **`?scale=0.7`**, **`?scale=0.85`** veya **`?scale=1.0`** parametresiyle ayrı oturumlar açın (ör. `?bench=1&scale=0.7`). Sonuçlar `localStorage` geçmişinde saklanır ve yan yana karşılaştırma tablosunda gösterilir.
+- **Sonucu okuma:** En üstteki karne (`72 fps stabil / sınırda / zayıf`), baskın darboğaz (`CPU / GPU / Etiketler / Eller`), önerilen ayar kombinasyonu ve 15 sn el testi (`1.5/3 cm` özel pinch vs yerel `selectstart/end`, `indexTipRay` vs `targetRaySpace` ışın titremesi) otomatik özetlenir. VR panelinde çıkan **QR kodu** telefonunuzla okutup sıkıştırılmış `base64url` rapor kodunu kopyalayabilir, masaüstünde ise **`JSON Kopyala`** veya **`JSON İndir`** düğmelerini kullanabilirsiniz.
+
+### İsteğe Bağlı Otomatik Rapor Gönderimi (`VITE_BENCH_ENDPOINT`)
+
+Varsayılan olarak kapalıdır. Build öncesinde `.env` dosyanıza `VITE_BENCH_ENDPOINT=https://sunucunuz/bench` eklerseniz (veya ortam değişkeni olarak verirseniz) benchmark bittiğinde `{ reportCode, report }` JSON gövdesi bu adrese HTTP `POST` ile gönderilir; gönderim hatası arayüzü kesintiye uğratmaz.

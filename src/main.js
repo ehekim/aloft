@@ -10,6 +10,9 @@ import { HAND_CONFIG } from './input/handConfig.js';
 import { XRHandInput, XR_HAND_CONFIG } from './input/XRHandInput.js';
 import { VRButton } from 'three/examples/jsm/webxr/VRButton.js';
 import { PerfBenchmark } from './perfBenchmark.js';
+import { parseBenchmarkUrlParams } from './benchmark/metrics.js';
+import { VRBenchUI } from './benchmark/vrBenchUI.js';
+import { AutoBenchmark } from './benchmark/autoBenchmark.js';
 import { emitSound } from './audio/events.js';
 import {
   ATTRIBUTION_TEXT,
@@ -244,8 +247,11 @@ async function init() {
     }, durationMs);
   };
 
-  // 1. Stüdyo sahnesini oluştur
-  const sceneCtx = createScene(container);
+  // URL parametreleri: ?bench=1 ve ?scale=0.7|0.85|1.0
+  const benchParams = parseBenchmarkUrlParams(window.location.search);
+
+  // 1. Stüdyo sahnesini oluştur (oturum öncesi framebuffer scale uygulanır)
+  const sceneCtx = createScene(container, { framebufferScale: benchParams.framebufferScale });
 
   const handleWheelSound = (event) => {
     const speed = Math.min(1, Math.abs(event.deltaY) / 180);
@@ -554,6 +560,25 @@ async function init() {
     }
   };
 
+  const vrBenchUI = new VRBenchUI(sceneCtx.scene);
+  const autoBenchmark = new AutoBenchmark({
+    sceneCtx,
+    explodeController,
+    labels,
+    vrBenchUI,
+    getInputMode: () => inputMode,
+    getActiveInput: () => activeInput,
+    ensureHandMode: () => switchToHandMode({ rethrow: true }),
+    switchToMouseMode: () => switchToMouseMode(),
+    getXRSession: () => sceneCtx.renderer.xr.getSession(),
+    getActiveLabelEntries: () =>
+      explodeController.getActivePartIds().map((id) => ({
+        partData: explodeController.getPartData(id),
+        object3D: partNodes.get(id),
+        hasChildren: explodeController.hasChildren(id)
+      }))
+  });
+
   const handleModeKeyDown = (event) => {
     const tag = event.target?.tagName?.toLowerCase();
     if (tag === 'input' || tag === 'textarea' || event.target?.isContentEditable) return;
@@ -564,10 +589,15 @@ async function init() {
       toggleMute();
     } else if (event.key === 't' || event.key === 'T') {
       soundPanel.toggle();
+    } else if (event.key === 'b' || event.key === 'B') {
+      if (!autoBenchmark.running && inputMode !== 'xr') {
+        autoBenchmark.start('desktop');
+      }
     } else if (event.key === 'p' || event.key === 'P') {
       if (!perfBenchmark.running) perfBenchmark.start();
-    } else if (event.key === 'Escape' && perfBenchmark.running) {
-      perfBenchmark.cancel();
+    } else if (event.key === 'Escape') {
+      if (autoBenchmark.running) autoBenchmark.cancel();
+      else if (perfBenchmark.running) perfBenchmark.cancel();
     }
   };
 
@@ -628,15 +658,35 @@ async function init() {
       modelRoot: rootGroup,
       baseScale
     });
+    xrInput.onBenchmarkUiRayCheck = (ray) => {
+      const action = vrBenchUI.hitTestRay(ray);
+      if (action === 'start' && !autoBenchmark.running) {
+        autoBenchmark.start('xr');
+        return true;
+      }
+      if (action === 'close') {
+        vrBenchUI.hideResult();
+        return true;
+      }
+      return false;
+    };
     inputMode = 'xr';
     activeInput = xrInput;
     bindInputCallbacks(activeInput);
     clearHoverState();
     unlockAudio();
+    vrBenchUI.setSessionActive(true);
     sceneCtx.renderer.setAnimationLoop(animate);
+    if (benchParams.autoBench) {
+      autoBenchmark.start('xr');
+    }
   };
 
   const handleXRSessionEnd = () => {
+    const hadXRReport = Boolean(autoBenchmark.lastReport && autoBenchmark.lastReport.mode === 'xr');
+    if (autoBenchmark.running) autoBenchmark.cancel();
+    vrBenchUI.setSessionActive(false);
+    labels.clearAllXRLabels();
     activeInput.dispose();
 
     if (savedDesktopTransform) {
@@ -655,7 +705,9 @@ async function init() {
     clearHoverState();
     updateInputModeButton();
     frameCurrentLevel({ immediate: true });
-    if (preXRInputMode === 'hand') {
+    if (hadXRReport) {
+      autoBenchmark.showDesktopResults();
+    } else if (preXRInputMode === 'hand') {
       showToast('VR oturumu kapandı — fare moduna dönüldü.');
     }
   };
@@ -688,6 +740,8 @@ async function init() {
     lastFrameWallMs = frameNowMs;
     const dt = Math.min(clock.getDelta(), 0.05);
     const isBench = perfBenchmark.running;
+    const isAutoBench = autoBenchmark.running;
+    const jsT0 = isAutoBench ? performance.now() : 0;
 
     explodeController.update(dt);
 
@@ -751,6 +805,9 @@ async function init() {
     if (isBench) {
       perfBenchmark.recordFrame(frameWallDtMs, renderMs, audioMs);
     }
+    if (isAutoBench) {
+      autoBenchmark.recordFrame(frameWallDtMs, performance.now() - jsT0);
+    }
   }
 
   const handleVisibilityChange = () => {
@@ -766,9 +823,16 @@ async function init() {
 
   sceneCtx.renderer.setAnimationLoop(animate);
 
+  // Masaüstünde ?bench=1 ise geri sayımla otomatik benchmark başlat
+  if (benchParams.autoBench && !sceneCtx.renderer.xr.isPresenting) {
+    autoBenchmark.startWithCountdown('desktop', 3);
+  }
+
   // Sayfadan çıkarken kaynakları temizle
   window.addEventListener('beforeunload', () => {
     sceneCtx.renderer.setAnimationLoop(null);
+    autoBenchmark.dispose();
+    vrBenchUI.dispose();
     sceneCtx.renderer.xr.removeEventListener('sessionstart', handleXRSessionStart);
     sceneCtx.renderer.xr.removeEventListener('sessionend', handleXRSessionEnd);
     vrButton?.remove();

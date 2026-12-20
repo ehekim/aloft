@@ -145,6 +145,83 @@ export class LabelManager {
 
     this.vrGroup.add(this._vrLine, this._vrSprite);
     this.scene.add(this.vrGroup);
+
+    // Faz 3 (en kötü senaryo) için toplu world-space etiket grubu
+    this.vrBulkGroup = new THREE.Group();
+    this.vrBulkGroup.name = '__vr_bulk_labels__';
+    this.vrBulkGroup.visible = false;
+    this._vrBulkItems = [];
+    this.scene.add(this.vrBulkGroup);
+  }
+
+  /**
+   * XR benchmark Faz 3 için aktif tüm parçaların world-space kartlarını aynı anda gösterir.
+   * @param {Array<{ partData: object, object3D: THREE.Object3D, hasChildren?: boolean }>} entries
+   * @param {THREE.Camera} camera
+   */
+  showAllXRLabels(entries, camera) {
+    this.clearAllXRLabels();
+    if (!Array.isArray(entries) || entries.length === 0) return;
+
+    camera?.getWorldPosition?.(this._camWorldPos);
+    const box = new THREE.Box3();
+    const center = new THREE.Vector3();
+
+    for (const entry of entries) {
+      if (!entry?.partData || !entry?.object3D) continue;
+      entry.object3D.updateWorldMatrix(true, true);
+      box.setFromObject(entry.object3D);
+      if (box.isEmpty()) continue;
+      box.getCenter(center);
+
+      const canvas = document.createElement('canvas');
+      canvas.width = VR_CANVAS_W;
+      canvas.height = VR_CANVAS_H;
+      const ctx = canvas.getContext('2d');
+      if (ctx) {
+        const prevCtx = this._vrCtx;
+        const prevTex = this._vrTexture;
+        this._vrCtx = ctx;
+        this._vrTexture = { needsUpdate: false };
+        this._drawVRCard(entry.partData, Boolean(entry.hasChildren));
+        this._vrCtx = prevCtx;
+        this._vrTexture = prevTex;
+      }
+
+      const tex = new THREE.CanvasTexture(canvas);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      const mat = new THREE.SpriteMaterial({
+        map: tex,
+        transparent: true,
+        depthTest: false,
+        depthWrite: false
+      });
+      const sprite = new THREE.Sprite(mat);
+      const anchor = new THREE.Vector3(center.x, box.max.y, center.z);
+      const dist = camera ? this._camWorldPos.distanceTo(anchor) : VR_REF_DIST_M;
+      const metrics = computeVRLabelMetrics(dist);
+      sprite.position.set(anchor.x, anchor.y + 0.045 + metrics.cardHeightM * 0.45, anchor.z);
+      sprite.scale.set(metrics.cardWidthM * 0.85, metrics.cardHeightM * 0.85, 1);
+      sprite.renderOrder = 995;
+
+      this.vrBulkGroup.add(sprite);
+      this._vrBulkItems.push({ sprite, tex, mat });
+    }
+
+    this.vrBulkGroup.visible = true;
+  }
+
+  /**
+   * Toplu world-space etiketleri ve GPU dokularını temizler.
+   */
+  clearAllXRLabels() {
+    for (const item of this._vrBulkItems) {
+      this.vrBulkGroup.remove(item.sprite);
+      item.tex?.dispose?.();
+      item.mat?.dispose?.();
+    }
+    this._vrBulkItems = [];
+    if (this.vrBulkGroup) this.vrBulkGroup.visible = false;
   }
 
   /**
@@ -300,6 +377,8 @@ export class LabelManager {
   }
 
   dispose() {
+    this.clearAllXRLabels();
+    this.scene.remove(this.vrBulkGroup);
     this.scene.remove(this.cssObject);
     this.scene.remove(this.vrGroup);
     this._vrTexture?.dispose?.();
