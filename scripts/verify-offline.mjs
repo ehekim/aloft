@@ -21,7 +21,11 @@ import { spawn, execFileSync } from 'node:child_process';
 const ALLOWED_STATIC_URL_PATTERNS = [
   /https:\/\/forgottendawn-main\.bandcamp\.com/, // CC BY 4.0 düz metin atıf
   /http:\/\/www\.w3\.org\/2000\/svg/, // SVG XML namespace
-  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/ // Three.js XR*ModelFactory çağrılmayan varsayılan dize
+  /http:\/\/www\.w3\.org\/1999\/xhtml/, // XHTML XML namespace (Three.js)
+  /https:\/\/immersiveweb\.dev\//, // VRButton "WEBXR NOT AVAILABLE" düz metin linki
+  /https:\/\/cdn\.jsdelivr\.net\/npm\/@webxr-input-profiles\/assets@1\.0\/dist\/profiles/, // Three.js XR*ModelFactory çağrılmayan varsayılan dize
+  /https:\/\/www\.gstatic\.com\/mediapipe\/tasks-\{task\}\/1\.5\.0/, // MediaPipe varsayılan şablon (yerel wasmPath ile geçersiz kılınır)
+  /https:\/\/odml\.pa\.googleapis\.com\/v1\/log/ // MediaPipe dahili telemetry sabiti (canlı Chrome testi 0 ağ isteği doğrular)
 ];
 
 function findChrome() {
@@ -270,6 +274,9 @@ async function main() {
       } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
         const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
         consoleErrors.push(text);
+      } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'warning') {
+        const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
+        console.warn('[CHROME WARN]', text);
       }
     });
 
@@ -304,6 +311,7 @@ async function main() {
 
     let telemetry = null;
     let handStarted = false;
+    let lastState = null;
     for (let i = 0; i < 120; i++) {
       await new Promise((r) => setTimeout(r, 250));
       const res = await cdp.send('Runtime.evaluate', {
@@ -315,6 +323,7 @@ async function main() {
         returnByValue: true
       });
       const val = res?.result?.value;
+      lastState = val;
       if (val?.btnText?.includes('Fare')) handStarted = true;
       if (val?.telemetry && (val.telemetry.camFps > 0 || val.telemetry.detectMs >= 0)) {
         telemetry = val.telemetry;
@@ -335,7 +344,9 @@ async function main() {
       throw new Error(`Konsol hatası tespit edildi: ${consoleErrors.join(' | ')}`);
     }
     if (!handStarted || !telemetry) {
-      throw new Error(`El takibi sahte kamerayla ilk sonuca ulaşamadı (handStarted=${handStarted}, telemetry=${JSON.stringify(telemetry)})`);
+      throw new Error(
+        `El takibi sahte kamerayla ilk sonuca ulaşamadı (handStarted=${handStarted}, lastState=${JSON.stringify(lastState)})`
+      );
     }
 
     console.log('OFFLINE_CHROME_VERIFIED', {

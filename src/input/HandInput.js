@@ -907,13 +907,27 @@ export class HandInput {
         audio: false
       });
     } catch (err) {
-      if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
+      if (err && err.name === 'OverconstrainedError') {
+        try {
+          this.stream = await navigator.mediaDevices.getUserMedia({
+            video: {
+              width: { ideal: this.config.cameraWidth },
+              height: { ideal: this.config.cameraHeight },
+              frameRate: { ideal: this.config.cameraFpsIdeal },
+              facingMode: 'user'
+            },
+            audio: false
+          });
+        } catch (fallbackErr) {
+          throw new Error('Kamera başlatılamadı — fare moduna dönüldü.', { cause: fallbackErr });
+        }
+      } else if (err && (err.name === 'NotAllowedError' || err.name === 'PermissionDeniedError')) {
         throw new Error('Kamera izni reddedildi — fare moduna dönüldü.', { cause: err });
-      }
-      if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
+      } else if (err && (err.name === 'NotFoundError' || err.name === 'DevicesNotFoundError')) {
         throw new Error('Kamera bulunamadı — fare moduna dönüldü.', { cause: err });
+      } else {
+        throw new Error('Kamera başlatılamadı — fare moduna dönüldü.', { cause: err });
       }
-      throw new Error('Kamera başlatılamadı — fare moduna dönüldü.', { cause: err });
     }
 
     if (this._disposed) {
