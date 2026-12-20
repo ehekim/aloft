@@ -1,6 +1,6 @@
 {
   "name": "aloft",
-  "version": "1.1.0",
+  "version": "1.1.1",
   "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, kamera el takibi ve Meta Quest 3 WebXR desteğiyle.",
   "private": true,
   "type": "module",

@@ -1,13 +1,12 @@
 # Aloft — Ses Kredileri / Audio Credits
 
-Bu projedeki arka plan ambient müzik dosyası lisans ve repo boyutu nedeniyle Git deposuna dahil edilmemiştir.
+Bu projedeki arka plan ambient müzik dosyası CC BY 4.0 lisansı altında yeniden kodlanarak (sıkıştırılarak) repoya dahil edilmiştir.
 
 ## Atıf (Attribution)
 
-1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0
+1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: Ogg Opus ~48 kbps olarak yeniden kodlandı (sıkıştırıldı)
 
-## Kurulum Notu
+## Dosya ve Kaynak Notu
 
-- Dosya kullanıcı tarafından ayrı olarak indirildi ve repoda yer almamaktadır (`.gitignore`: `public/audio/*.ogg`).
-- Çalıştırmak için indirilen Ogg Vorbis dosyasını şu konuma yerleştirin:
-  `public/audio/ambient.ogg`
+- Repodaki sıkıştırılmış dosya: `public/audio/ambient.ogg` (Ogg Opus ~48 kbps, süre aynı: ~60 dk 3 sn).
+- Orijinal kaynak (Ogg Vorbis ~133 kbps, ~57.5 MB) yalnızca yerel `assets/source-audio/ambient.ogg` altında saklanır ve Git deposuna dahil edilmez (`.gitignore`).

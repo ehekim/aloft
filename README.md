@@ -25,7 +25,7 @@ npm run check
 
 (`npm run check` = `lint` + `build` + `test:core` + `test:hand` + `test:xr`)
 
-> **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`) repoya dahil değildir. Kurulum ve atıf bilgisi için `public/audio/CREDITS.md` dosyasına bakın.
+> **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`, Ogg Opus ~48 kbps) CC BY 4.0 kapsamında yeniden kodlanarak repoya dahil edilmiştir; ayrıntılar için `public/audio/CREDITS.md` dosyasına bakın. Orijinal kaynak yerel `assets/source-audio/` altında tutulur (`.gitignore`).
 
 ## Kontroller
 
@@ -96,10 +96,10 @@ WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalış
 - **WASM paketi:** `public/mediapipe/wasm/mask_tracker_wasm_*` dosyaları MediaPipe paketinin dahili bütünlüğü korunarak bırakılmıştır; canlı test olmadan silinmemiştir.
 - **Yerel varlıklar ve CDN:** MediaPipe WASM/model (`public/mediapipe/`), ambient ses (`public/audio/ambient.ogg`) ve WebXR kontrolcü profilleri/modelleri (`public/vendor/webxr-input-profiles/`) yerel olarak sunulur; çalışma zamanında harici CDN isteği yapılmaz. (Three.js `three-addons` paketi içinde kullanılmayan varsayılan `cdn.jsdelivr.net` sabit dizeleri bulunur ancak çağrılmaz.)
 - **Dinamik yükleme:** `HandInput`, `XRHandInput`, `AutoBenchmark`, `qr`, `PerfBenchmark`, `SoundPanel` ve `GLTFLoader` ihtiyaç anında dinamik yüklenir. `manualChunks` tüm `three/examples/jsm` eklentilerini tek `three-addons` chunk'ında topladığı için `GLTFLoader` bu chunk içinde yer alır.
-- **Müzik dosyası:** `public/audio/ambient.ogg` (`.gitignore`'da) bu ortamda `ffmpeg` bulunmadığı için yeniden kodlanmamıştır.
+- **Müzik dosyası:** `public/audio/ambient.ogg` (60 dk 3 sn), süre korunarak Ogg Opus ~48 kbps olarak yeniden kodlanmıştır (sıkıştırıldı). Orijinal dosya yerel `assets/source-audio/` altında tutulur (`.gitignore`). Ses dosyası bulunamazsa uygulama sessizce müziksiz çalışmaya devam eder.
 
 ## Lisans ve Atıflar
 
 - **Müzik (CC BY 4.0):**
-  `1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0`
+  `1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)`
 - **3B / Takip / Araçlar:** Three.js (MIT), MediaPipe Tasks Vision (Apache-2.0), qrcode-generator (MIT), IWER (MIT, yalnızca `devDependencies`).

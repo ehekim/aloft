@@ -267,7 +267,7 @@ function buildLicensesTxt() {
     '- @mediapipe/tasks-vision (WASM ve hand_landmarker.task): Apache-2.0',
     '- qrcode-generator: MIT',
     '- Arka plan müziği (app/audio/ambient.ogg): CC BY 4.0 (bkz. CREDITS.md)',
-    '  1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0',
+    '  1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0 — Değişiklik: yeniden kodlandı (sıkıştırıldı, Ogg Opus ~48 kbps)',
     ''
   ].join('\r\n');
 }
