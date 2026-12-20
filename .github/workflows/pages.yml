@@ -33,6 +33,23 @@ jobs:
       - name: Build
         run: npm run build
 
+      - name: Checkout v1.5.0 fallback
+        uses: actions/checkout@v4
+        with:
+          ref: v1.5.0
+          path: _v150
+
+      - name: Build v1.5.0 fallback into dist/v1.5.0
+        working-directory: _v150
+        run: |
+          npm ci
+          npm run build
+          mkdir -p ../dist/v1.5.0
+          cp -r dist/. ../dist/v1.5.0/
+
+      - name: Cleanup v1.5.0 checkout
+        run: rm -rf _v150
+
       - name: Configure Pages
         uses: actions/configure-pages@v5
 
