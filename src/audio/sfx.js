@@ -14,16 +14,10 @@
  */
 
 import { onSound } from './events.js';
-import {
-  MATERIAL_PROFILES,
-  PART_MATERIAL_MAP,
-  PART_SIZE_PITCH,
-} from './soundConfig.js';
+import { MATERIAL_PROFILES, PART_MATERIAL_MAP, PART_SIZE_PITCH } from './soundConfig.js';
 
 const NOW_MS = () =>
-  typeof performance !== 'undefined' && performance.now
-    ? performance.now()
-    : Date.now();
+  typeof performance !== 'undefined' && performance.now ? performance.now() : Date.now();
 
 function clamp(v, min, max) {
   return Math.max(min, Math.min(max, v));
@@ -127,7 +121,8 @@ export class SoundEffects {
   }
 
   _jitter() {
-    const j = Math.max(0, Math.min(0.15, Number(this.config.pitchJitter) ?? 0.03));
+    const raw = Number(this.config.pitchJitter);
+    const j = Math.max(0, Math.min(0.15, Number.isFinite(raw) ? raw : 0.03));
     return 1 + (Math.random() * 2 - 1) * j;
   }
 
@@ -137,7 +132,7 @@ export class SoundEffects {
         gain: 0.25,
         pitch: 1.0,
         decay: 1.0,
-        brightness: 1.0,
+        brightness: 1.0
       }
     );
   }
@@ -185,7 +180,7 @@ export class SoundEffects {
     bodyEndFreqOverride = null,
     reverbMix = 1.0,
     priority = false,
-    skipDuck = false,
+    skipDuck = false
   }) {
     if (!this._canPlay()) return false;
 
@@ -270,7 +265,8 @@ export class SoundEffects {
     // Katman 3: Metal halka (2–3 harmonik olmayan kısmi ton)
     if (profile.ringGain > 0.01 && Array.isArray(profile.ringFreqs)) {
       const ringDur = clamp(profile.ringDur * decay, 0.012, 0.3);
-      const perPartialGain = (profile.ringGain / profile.ringFreqs.length) * clamp(bright, 0.6, 1.5);
+      const perPartialGain =
+        (profile.ringGain / profile.ringFreqs.length) * clamp(bright, 0.6, 1.5);
       for (let i = 0; i < profile.ringFreqs.length; i++) {
         const osc = ctx.createOscillator();
         osc.type = 'sine';
@@ -351,7 +347,7 @@ export class SoundEffects {
       gainScale: 0.72,
       decayScale: 0.58,
       reverbMix: 0.25,
-      skipDuck: true,
+      skipDuck: true
     });
   }
 
@@ -370,7 +366,7 @@ export class SoundEffects {
       bodyFreqOverride: 245,
       bodyEndFreqOverride: 180,
       reverbMix: 0.55,
-      priority: true,
+      priority: true
     });
     this._play3Layer({
       material: 'metal_pin',
@@ -382,7 +378,7 @@ export class SoundEffects {
       decayScale: 1.05,
       reverbMix: 0.7,
       priority: true,
-      skipDuck: true,
+      skipDuck: true
     });
     return first;
   }
@@ -395,7 +391,7 @@ export class SoundEffects {
       bodyEndFreqOverride: 130,
       decayScale: 0.8,
       reverbMix: 0.45,
-      priority: true,
+      priority: true
     });
   }
 
@@ -416,7 +412,7 @@ export class SoundEffects {
         bodyEndFreqOverride: 68,
         decayScale: 1.35,
         reverbMix: 0.8,
-        priority: true,
+        priority: true
       });
     } else if (state === 'EXPLODED') {
       this._pinRakeFiredForWave.clear();
@@ -430,7 +426,7 @@ export class SoundEffects {
       bodyFreqOverride: 210,
       bodyEndFreqOverride: 118,
       reverbMix: 0.7,
-      priority: true,
+      priority: true
     });
     this._playAirSwell('explodeUnlock');
     return ok;
@@ -450,7 +446,7 @@ export class SoundEffects {
       fxName: 'partDetach',
       pan: screenXToPan(ekranX),
       pitchScale: sizePitch,
-      reverbMix: 0.65,
+      reverbMix: 0.65
     });
   }
 
@@ -535,7 +531,7 @@ export class SoundEffects {
       bodyFreqOverride: bodyFreq,
       bodyEndFreqOverride: bodyFreq * 0.68,
       decayScale: 1.0,
-      reverbMix: 0.5,
+      reverbMix: 0.5
     });
   }
 
@@ -555,7 +551,7 @@ export class SoundEffects {
       gainScale: 0.6 + clamp(abs, 0, 1) * 0.35,
       decayScale: 0.45,
       reverbMix: 0.15,
-      skipDuck: true,
+      skipDuck: true
     });
   }
 
@@ -570,7 +566,7 @@ export class SoundEffects {
       bodyFreqOverride: isStart ? 235 : 165,
       bodyEndFreqOverride: isStart ? 155 : 110,
       decayScale: 0.72,
-      reverbMix: 0.35,
+      reverbMix: 0.35
     });
     if (handCount >= 2) {
       // İki el zoom kilidinde çift tık
@@ -582,7 +578,7 @@ export class SoundEffects {
         bodyEndFreqOverride: isStart ? 210 : 130,
         decayScale: 0.65,
         reverbMix: 0.45,
-        skipDuck: true,
+        skipDuck: true
       });
     }
     return first;
@@ -605,7 +601,7 @@ export class SoundEffects {
           pitchScale: 1.22,
           decayScale: 1.0,
           reverbMix: 0.5,
-          priority: true,
+          priority: true
         });
       }
       return false;
@@ -628,7 +624,7 @@ export class SoundEffects {
       gainScale: 0.58 + p * 0.42,
       decayScale: 0.42,
       reverbMix: 0.15,
-      skipDuck: true,
+      skipDuck: true
     });
   }
 
@@ -644,7 +640,7 @@ export class SoundEffects {
       bodyEndFreqOverride: 360,
       decayScale: 0.7,
       reverbMix: 0.35,
-      skipDuck: true,
+      skipDuck: true
     });
     this._play3Layer({
       material: 'led',
@@ -654,7 +650,7 @@ export class SoundEffects {
       bodyEndFreqOverride: 510,
       decayScale: 0.85,
       reverbMix: 0.45,
-      skipDuck: true,
+      skipDuck: true
     });
     return ok;
   }
@@ -671,7 +667,7 @@ export class SoundEffects {
       bodyEndFreqOverride: 220,
       decayScale: 0.7,
       reverbMix: 0.3,
-      skipDuck: true,
+      skipDuck: true
     });
     this._play3Layer({
       material: 'plastik',
@@ -681,7 +677,7 @@ export class SoundEffects {
       bodyEndFreqOverride: 140,
       decayScale: 0.8,
       reverbMix: 0.35,
-      skipDuck: true,
+      skipDuck: true
     });
     return ok;
   }
@@ -692,7 +688,7 @@ export class SoundEffects {
       fxName: 'uiClick',
       decayScale: 0.72,
       reverbMix: 0.25,
-      skipDuck: true,
+      skipDuck: true
     });
   }
 

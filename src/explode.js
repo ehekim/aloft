@@ -391,7 +391,11 @@ export class ExplodeController {
           const prevProgress = item.progress;
           const t = Math.min(localTime / EXPLODE_ITEM_DURATION, 1);
           item.progress = item.animStartProgress + (1 - item.animStartProgress) * easeOutCubic(t);
-          if (prevProgress <= 0.02 && item.progress > 0.02) emitSound('part:detach', { id: item.id, ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25)) });
+          if (prevProgress <= 0.02 && item.progress > 0.02)
+            emitSound('part:detach', {
+              id: item.id,
+              ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25))
+            });
           if (t < 1) allDone = false;
         }
 
@@ -412,7 +416,11 @@ export class ExplodeController {
           const prevProgress = item.progress;
           const t = Math.min(localTime / COLLAPSE_ITEM_DURATION, 1);
           item.progress = item.animStartProgress * (1 - easeInOutCubic(t));
-          if (prevProgress > 0 && item.progress <= 0) emitSound('part:snap', { id: item.id, ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25)) });
+          if (prevProgress > 0 && item.progress <= 0)
+            emitSound('part:snap', {
+              id: item.id,
+              ekranX: Math.max(0, Math.min(1, 0.5 + item.object3D.position.x * 0.25))
+            });
           if (t < 1) allDone = false;
         }
 
@@ -444,9 +452,7 @@ export class ExplodeController {
         const rotX = Math.sin(this.floatTime * 0.9 + item.phase) * 0.045 * floatWeight;
         const rotZ = Math.cos(this.floatTime * 0.8 + item.phase * 1.3) * 0.038 * floatWeight;
 
-        item.object3D.position
-          .copy(item.restPosition)
-          .addScaledVector(item.dir, item.distance * p);
+        item.object3D.position.copy(item.restPosition).addScaledVector(item.dir, item.distance * p);
         item.object3D.position.y += bobY;
 
         item.object3D.rotation.set(

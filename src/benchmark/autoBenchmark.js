@@ -60,7 +60,10 @@ export class AutoBenchmark {
     this.getXRSession = getXRSession;
     this.getActiveLabelEntries = getActiveLabelEntries;
     this.timings = { ...getDefaultTimings(), ...(timings || {}) };
-    this.endpoint = endpoint ?? (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_BENCH_ENDPOINT : '') ?? '';
+    this.endpoint =
+      endpoint ??
+      (typeof import.meta !== 'undefined' ? import.meta.env?.VITE_BENCH_ENDPOINT : '') ??
+      '';
 
     this.running = false;
     this.mode = 'desktop';
@@ -81,9 +84,7 @@ export class AutoBenchmark {
     this.lastReportCode = '';
 
     this._hasDom =
-      enableDom &&
-      typeof document !== 'undefined' &&
-      typeof document.createElement === 'function';
+      enableDom && typeof document !== 'undefined' && typeof document.createElement === 'function';
     if (this._hasDom) {
       this._buildDesktopUI();
     }
@@ -149,7 +150,9 @@ export class AutoBenchmark {
     this._copyBtn.type = 'button';
     this._copyBtn.className = 'sp-action-btn sp-action-primary';
     this._copyBtn.textContent = 'JSON Kopyala';
-    this._copyBtn.addEventListener('click', () => this._copyText(JSON.stringify(this.lastReport, null, 2), this._copyBtn, 'JSON Kopyala'));
+    this._copyBtn.addEventListener('click', () =>
+      this._copyText(JSON.stringify(this.lastReport, null, 2), this._copyBtn, 'JSON Kopyala')
+    );
 
     this._dlBtn = document.createElement('button');
     this._dlBtn.type = 'button';
@@ -161,7 +164,9 @@ export class AutoBenchmark {
     this._copyCodeBtn.type = 'button';
     this._copyCodeBtn.className = 'sp-action-btn';
     this._copyCodeBtn.textContent = 'Rapor Kodu Kopyala';
-    this._copyCodeBtn.addEventListener('click', () => this._copyText(this.lastReportCode, this._copyCodeBtn, 'Rapor Kodu Kopyala'));
+    this._copyCodeBtn.addEventListener('click', () =>
+      this._copyText(this.lastReportCode, this._copyCodeBtn, 'Rapor Kodu Kopyala')
+    );
 
     footer.append(this._copyBtn, this._dlBtn, this._copyCodeBtn);
     card.append(head, this._verdictEl, this._bodyEl, footer);
@@ -260,7 +265,8 @@ export class AutoBenchmark {
     if (frameDtMs > 0 && frameDtMs < 500) {
       this._samples.frameDts.push(frameDtMs);
       this._samples.jsTimes.push(Math.max(0, jsFrameMs));
-      this._samples.rendererInfo = this.sceneCtx?.getRendererStats?.() || this._samples.rendererInfo;
+      this._samples.rendererInfo =
+        this.sceneCtx?.getRendererStats?.() || this._samples.rendererInfo;
     }
   }
 
@@ -323,7 +329,9 @@ export class AutoBenchmark {
         const elapsed = performance.now() - start;
         const remainingSec = Math.max(0, (durationMs - elapsed) / 1000);
         const progress = Math.min(1, elapsed / Math.max(1, durationMs));
-        const sub = subtitleFn ? subtitleFn(elapsed, remainingSec) : `Kalan: ${remainingSec.toFixed(1)} sn`;
+        const sub = subtitleFn
+          ? subtitleFn(elapsed, remainingSec)
+          : `Kalan: ${remainingSec.toFixed(1)} sn`;
         if (this.mode === 'xr') {
           this.vrBenchUI?.showStatus(label, sub, progress);
         } else if (this._hasDom) {
@@ -347,7 +355,8 @@ export class AutoBenchmark {
       gpuRenderer: gpu.renderer,
       gpuVendor: gpu.vendor,
       userAgent: typeof navigator !== 'undefined' ? navigator.userAgent : 'Node',
-      hardwareConcurrency: typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || null : null,
+      hardwareConcurrency:
+        typeof navigator !== 'undefined' ? navigator.hardwareConcurrency || null : null,
       devicePixelRatio: typeof window !== 'undefined' ? window.devicePixelRatio || 1 : 1,
       xrSessionMode: mode === 'xr' ? 'immersive-vr' : null,
       framebufferScale: mode === 'xr' ? (this.sceneCtx?.framebufferScale ?? 0.85) : 1.0,
@@ -391,7 +400,15 @@ export class AutoBenchmark {
           xrInput.onNativeSelectEvent = (type) => this._onNativeSelect(type);
         }
 
-        const runXRPhase = async (id, label, shortLabel, durationMs, warmupMs, targetHz, setupFn) => {
+        const runXRPhase = async (
+          id,
+          label,
+          shortLabel,
+          durationMs,
+          warmupMs,
+          targetHz,
+          setupFn
+        ) => {
           if (this._cancelled) return;
           await setupFn?.();
           this._warmupMs = warmupMs;
@@ -410,63 +427,118 @@ export class AutoBenchmark {
         };
 
         // 1. Sakin, eller gizli
-        await runXRPhase('xr_idle', '1. Sahne sakin (eller gizli)', 'Sakin', this.timings.stdDurationMs, this.timings.stdWarmupMs, 72, () => {
-          this.labels?.clearAllXRLabels?.();
-          this.explodeController.collapse();
-          xrInput?.setHandsVisible?.(false);
-        });
+        await runXRPhase(
+          'xr_idle',
+          '1. Sahne sakin (eller gizli)',
+          'Sakin',
+          this.timings.stdDurationMs,
+          this.timings.stdWarmupMs,
+          72,
+          () => {
+            this.labels?.clearAllXRLabels?.();
+            this.explodeController.collapse();
+            xrInput?.setHandsVisible?.(false);
+          }
+        );
 
         // 2. Patlamış + süzülme
-        await runXRPhase('xr_exploded', '2. Patlamış + süzülme', 'Patlamış', this.timings.stdDurationMs, this.timings.stdWarmupMs, 72, () => {
-          this.labels?.clearAllXRLabels?.();
-          this.explodeController.explode();
-          xrInput?.setHandsVisible?.(false);
-        });
+        await runXRPhase(
+          'xr_exploded',
+          '2. Patlamış + süzülme',
+          'Patlamış',
+          this.timings.stdDurationMs,
+          this.timings.stdWarmupMs,
+          72,
+          () => {
+            this.labels?.clearAllXRLabels?.();
+            this.explodeController.explode();
+            xrInput?.setHandsVisible?.(false);
+          }
+        );
 
         // 3. Patlamış + tüm etiketler world-space
-        await runXRPhase('xr_labels', '3. Patlamış + tüm etiketler', 'Etiketler', this.timings.stdDurationMs, this.timings.stdWarmupMs, 72, () => {
-          this.explodeController.explode();
-          xrInput?.setHandsVisible?.(false);
-          const entries = this.getActiveLabelEntries?.() || [];
-          this.labels?.showAllXRLabels?.(entries, this.sceneCtx?.camera);
-        });
+        await runXRPhase(
+          'xr_labels',
+          '3. Patlamış + tüm etiketler',
+          'Etiketler',
+          this.timings.stdDurationMs,
+          this.timings.stdWarmupMs,
+          72,
+          () => {
+            this.explodeController.explode();
+            xrInput?.setHandsVisible?.(false);
+            const entries = this.getActiveLabelEntries?.() || [];
+            this.labels?.showAllXRLabels?.(entries, this.sceneCtx?.camera);
+          }
+        );
 
         // 4. Eller aktif
-        await runXRPhase('xr_hands', '4. İki el + eklem küreleri', 'Eller', this.timings.stdDurationMs, this.timings.stdWarmupMs, 72, () => {
-          this.labels?.clearAllXRLabels?.();
-          this.explodeController.explode();
-          xrInput?.setHandsVisible?.(true);
-        });
+        await runXRPhase(
+          'xr_hands',
+          '4. İki el + eklem küreleri',
+          'Eller',
+          this.timings.stdDurationMs,
+          this.timings.stdWarmupMs,
+          72,
+          () => {
+            this.labels?.clearAllXRLabels?.();
+            this.explodeController.explode();
+            xrInput?.setHandsVisible?.(true);
+          }
+        );
 
         // 5. Foveation karşılaştırma: 0, 0.5, 1.0 (her biri 6 sn)
         for (const fov of [0, 0.5, 1.0]) {
-          await runXRPhase(`xr_fov_${fov}`, `5. Foveation ${fov}`, `Fov ${fov}`, this.timings.fovDurationMs, this.timings.fovWarmupMs, 72, () => {
-            this.sceneCtx?.setFoveation?.(fov);
-          });
+          await runXRPhase(
+            `xr_fov_${fov}`,
+            `5. Foveation ${fov}`,
+            `Fov ${fov}`,
+            this.timings.fovDurationMs,
+            this.timings.fovWarmupMs,
+            72,
+            () => {
+              this.sceneCtx?.setFoveation?.(fov);
+            }
+          );
         }
         this.sceneCtx?.setFoveation?.(prevFoveation);
 
         // 6. Hedef kare hızı: 72 / 90 Hz
-        const supported = session?.supportedFrameRates ? Array.from(session.supportedFrameRates) : [];
+        const supported = session?.supportedFrameRates
+          ? Array.from(session.supportedFrameRates)
+          : [];
         for (const hz of [72, 90]) {
           if (this._cancelled) break;
-          if (!session || typeof session.updateTargetFrameRate !== 'function' || !supported.includes(hz)) {
+          if (
+            !session ||
+            typeof session.updateTargetFrameRate !== 'function' ||
+            !supported.includes(hz)
+          ) {
             phases.push({
               id: `xr_hz_${hz}`,
               label: `6. Hedef ${hz} Hz`,
               shortLabel: `${hz} Hz`,
               frames: 0,
-              skippedReason: supported.length === 0 ? 'supportedFrameRates yok' : `${hz} Hz desteklenmiyor`
+              skippedReason:
+                supported.length === 0 ? 'supportedFrameRates yok' : `${hz} Hz desteklenmiyor`
             });
             continue;
           }
-          await runXRPhase(`xr_hz_${hz}`, `6. Hedef ${hz} Hz`, `${hz} Hz`, this.timings.stdDurationMs, this.timings.stdWarmupMs, hz, async () => {
-            try {
-              await session.updateTargetFrameRate(hz);
-            } catch {
-              // runtime reddettiyse mevcut hızda ölç
+          await runXRPhase(
+            `xr_hz_${hz}`,
+            `6. Hedef ${hz} Hz`,
+            `${hz} Hz`,
+            this.timings.stdDurationMs,
+            this.timings.stdWarmupMs,
+            hz,
+            async () => {
+              try {
+                await session.updateTargetFrameRate(hz);
+              } catch {
+                // runtime reddettiyse mevcut hızda ölç
+              }
             }
-          });
+          );
         }
 
         // 7. El hassasiyet testi (15 sn: 7.5s tap + 7.5s tutma)
@@ -491,13 +563,19 @@ export class AutoBenchmark {
           const half = this.timings.precisionDurationMs * 0.5;
 
           this._precisionPhase = 'tap';
-          await this._waitWithProgress(half, '7. El Testi (1/2): 5 kez pinch yap', (_e, rem) =>
-            `Özel: ${this._precisionRecord.customTapCount}/5 · Yerel: ${this._precisionRecord.nativeTapCount}/5 · ${rem.toFixed(1)}s`
+          await this._waitWithProgress(
+            half,
+            '7. El Testi (1/2): 5 kez pinch yap',
+            (_e, rem) =>
+              `Özel: ${this._precisionRecord.customTapCount}/5 · Yerel: ${this._precisionRecord.nativeTapCount}/5 · ${rem.toFixed(1)}s`
           );
 
           this._precisionPhase = 'hold';
-          await this._waitWithProgress(half, '7. El Testi (2/2): Pinch\'i 5 sn tut', (_e, rem) =>
-            `Bırakma (Özel/Yerel): ${this._precisionRecord.customHoldDrops}/${this._precisionRecord.nativeHoldDrops} · ${rem.toFixed(1)}s`
+          await this._waitWithProgress(
+            half,
+            "7. El Testi (2/2): Pinch'i 5 sn tut",
+            (_e, rem) =>
+              `Bırakma (Özel/Yerel): ${this._precisionRecord.customHoldDrops}/${this._precisionRecord.nativeHoldDrops} · ${rem.toFixed(1)}s`
           );
 
           this._precisionActive = false;
@@ -511,7 +589,13 @@ export class AutoBenchmark {
           if (this._cancelled) return null;
           const setupOk = (await setupFn?.()) !== false;
           if (!setupOk) {
-            phases.push({ id, label, shortLabel, frames: 0, skippedReason: 'Kamera yok / izin verilmedi' });
+            phases.push({
+              id,
+              label,
+              shortLabel,
+              frames: 0,
+              skippedReason: 'Kamera yok / izin verilmedi'
+            });
             return false;
           }
           this._warmupMs = this.timings.stdWarmupMs;
@@ -527,7 +611,13 @@ export class AutoBenchmark {
 
         await runDTPhase('dt_idle', '1. Sahne sakin', 'Sakin', () => {
           this.switchToMouseMode?.();
-          this.sceneCtx?.setBenchmarkQuality?.({ postProcessing: true, gtao: true, bloom: true, pixelRatioCap: 2, shadowMapSize: 2048 });
+          this.sceneCtx?.setBenchmarkQuality?.({
+            postProcessing: true,
+            gtao: true,
+            bloom: true,
+            pixelRatioCap: 2,
+            shadowMapSize: 2048
+          });
           this.explodeController.collapse();
         });
 
@@ -539,7 +629,13 @@ export class AutoBenchmark {
         await runDTPhase('dt_hand', '3. El takibi açık (PP açık)', 'El+PP', async () => {
           try {
             camOk = Boolean(await this.ensureHandMode?.());
-            this.sceneCtx?.setBenchmarkQuality?.({ postProcessing: true, gtao: true, bloom: true, pixelRatioCap: 2, shadowMapSize: 2048 });
+            this.sceneCtx?.setBenchmarkQuality?.({
+              postProcessing: true,
+              gtao: true,
+              bloom: true,
+              pixelRatioCap: 2,
+              shadowMapSize: 2048
+            });
             return camOk;
           } catch {
             return false;
@@ -548,16 +644,34 @@ export class AutoBenchmark {
 
         await runDTPhase('dt_hand_nopp', '4. El takibi + PP kapalı', 'El PP Yok', () => {
           if (!camOk) return false;
-          this.sceneCtx?.setBenchmarkQuality?.({ postProcessing: false, gtao: false, bloom: false, pixelRatioCap: 2, shadowMapSize: 2048 });
+          this.sceneCtx?.setBenchmarkQuality?.({
+            postProcessing: false,
+            gtao: false,
+            bloom: false,
+            pixelRatioCap: 2,
+            shadowMapSize: 2048
+          });
           return true;
         });
 
         await runDTPhase('dt_dpr_1', '5. pixelRatio 1.0', 'DPR 1.0', () => {
-          this.sceneCtx?.setBenchmarkQuality?.({ postProcessing: false, gtao: false, bloom: false, pixelRatio: 1.0, shadowMapSize: 2048 });
+          this.sceneCtx?.setBenchmarkQuality?.({
+            postProcessing: false,
+            gtao: false,
+            bloom: false,
+            pixelRatio: 1.0,
+            shadowMapSize: 2048
+          });
         });
 
         await runDTPhase('dt_dpr_075', '6. pixelRatio 0.75', 'DPR 0.75', () => {
-          this.sceneCtx?.setBenchmarkQuality?.({ postProcessing: false, gtao: false, bloom: false, pixelRatio: 0.75, shadowMapSize: 2048 });
+          this.sceneCtx?.setBenchmarkQuality?.({
+            postProcessing: false,
+            gtao: false,
+            bloom: false,
+            pixelRatio: 0.75,
+            shadowMapSize: 2048
+          });
         });
       }
 
@@ -640,7 +754,11 @@ export class AutoBenchmark {
     }
   }
 
-  showDesktopResults(report = this.lastReport, reportCode = this.lastReportCode, history = loadBenchHistory()) {
+  showDesktopResults(
+    report = this.lastReport,
+    reportCode = this.lastReportCode,
+    history = loadBenchHistory()
+  ) {
     if (!this._hasDom || !report) return;
     const ev = report.evaluation || {};
     const rec = ev.recommended || {};
@@ -716,8 +834,12 @@ export class AutoBenchmark {
           <textarea readonly rows="4">${reportCode}</textarea>
         </div>
       </div>
-      ${histRows ? `<div class="bench-section"><h3>Geçmiş Oturumlar (Scale Karşılaştırma)</h3>
-        <table class="perf-table"><thead><tr><th>Saat</th><th>Mod</th><th>Scale</th><th>Karne</th><th>Ort FPS</th><th>En Kötü p95</th><th>Darboğaz</th></tr></thead><tbody>${histRows}</tbody></table></div>` : ''}
+      ${
+        histRows
+          ? `<div class="bench-section"><h3>Geçmiş Oturumlar (Scale Karşılaştırma)</h3>
+        <table class="perf-table"><thead><tr><th>Saat</th><th>Mod</th><th>Scale</th><th>Karne</th><th>Ort FPS</th><th>En Kötü p95</th><th>Darboğaz</th></tr></thead><tbody>${histRows}</tbody></table></div>`
+          : ''
+      }
     `;
 
     const qrCanvas = this._bodyEl.querySelector('#bench-qr-canvas');

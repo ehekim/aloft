@@ -38,7 +38,9 @@ export const APP_CONFIG = {
  * URL sorgusunda `?debug=1` olup olmadığını kontrol eder.
  * Varsayılan olarak geliştirici/debug panelleri ve kısayolları (D, T, P, K, R) kapalıdır.
  */
-export function isDebugEnabled(search = typeof window !== 'undefined' ? window.location.search : '') {
+export function isDebugEnabled(
+  search = typeof window !== 'undefined' ? window.location.search : ''
+) {
   try {
     const params = new URLSearchParams(search || '');
     return params.get('debug') === '1' || params.get('debug') === 'true';

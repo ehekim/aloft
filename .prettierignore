@@ -1,0 +1,6 @@
+dist
+node_modules
+public
+assets
+launcher
+package-lock.json

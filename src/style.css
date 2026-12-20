@@ -14,7 +14,12 @@ body,
   overflow: hidden;
   background: #f2f0eb;
   color: #1e1e1c;
-  font-family: 'Inter', 'Segoe UI', system-ui, -apple-system, sans-serif;
+  font-family:
+    'Inter',
+    'Segoe UI',
+    system-ui,
+    -apple-system,
+    sans-serif;
   -webkit-font-smoothing: antialiased;
 }
 
@@ -532,7 +537,11 @@ body,
   font-weight: 500;
   color: #1e1e1c;
   cursor: pointer;
-  transition: background 0.18s ease, border-color 0.18s ease, transform 0.15s ease, opacity 0.18s ease;
+  transition:
+    background 0.18s ease,
+    border-color 0.18s ease,
+    transform 0.15s ease,
+    opacity 0.18s ease;
 }
 
 .hud-btn:hover:not(:disabled) {
@@ -589,7 +598,9 @@ body,
 .breadcrumb-item.is-hand-hover {
   background: rgba(59, 126, 161, 0.18);
   border-color: rgba(59, 126, 161, 0.72);
-  box-shadow: 0 0 0 3px rgba(59, 126, 161, 0.2), 0 6px 22px rgba(0, 0, 0, 0.08);
+  box-shadow:
+    0 0 0 3px rgba(59, 126, 161, 0.2),
+    0 6px 22px rgba(0, 0, 0, 0.08);
   transform: translateY(-1px) scale(1.03);
 }
 
@@ -670,7 +681,9 @@ body,
   border: 2px solid #2c3e50;
   background: rgba(255, 255, 255, 0.28);
   box-shadow: 0 0 0 1px rgba(255, 255, 255, 0.65);
-  transition: border-color 0.1s ease, background 0.1s ease;
+  transition:
+    border-color 0.1s ease,
+    background 0.1s ease;
 }
 
 .hand-cursor.is-pinching .hand-cursor-ring {
@@ -719,7 +732,9 @@ body,
   stroke: rgba(59, 126, 161, 0.85);
   stroke-width: 2.4;
   stroke-linecap: round;
-  transition: stroke-dashoffset 0.04s linear, stroke 0.1s ease;
+  transition:
+    stroke-dashoffset 0.04s linear,
+    stroke 0.1s ease;
 }
 
 .hand-cursor-progress circle.hand-cursor-pinch-arc.is-closed {

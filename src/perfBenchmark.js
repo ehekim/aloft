@@ -21,7 +21,13 @@ export const BENCHMARK_PHASES = [
     hand: false,
     skeleton: false,
     debug: false,
-    quality: { postProcessing: true, gtao: true, bloom: true, pixelRatioCap: 2, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: true,
+      gtao: true,
+      bloom: true,
+      pixelRatioCap: 2,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'b',
@@ -29,7 +35,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: true,
     debug: true,
-    quality: { postProcessing: true, gtao: true, bloom: true, pixelRatioCap: 2, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: true,
+      gtao: true,
+      bloom: true,
+      pixelRatioCap: 2,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'c',
@@ -37,7 +49,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: true,
     debug: true,
-    quality: { postProcessing: false, gtao: false, bloom: false, pixelRatioCap: 2, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
+      pixelRatioCap: 2,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'd',
@@ -45,7 +63,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: false,
     debug: false,
-    quality: { postProcessing: false, gtao: false, bloom: false, pixelRatioCap: 2, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
+      pixelRatioCap: 2,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'e1',
@@ -53,7 +77,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: false,
     debug: false,
-    quality: { postProcessing: false, gtao: false, bloom: false, pixelRatio: 1.0, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
+      pixelRatio: 1.0,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'e2',
@@ -61,7 +91,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: false,
     debug: false,
-    quality: { postProcessing: false, gtao: false, bloom: false, pixelRatio: 0.75, shadowMapSize: 2048 }
+    quality: {
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
+      pixelRatio: 0.75,
+      shadowMapSize: 2048
+    }
   },
   {
     id: 'f',
@@ -69,7 +105,13 @@ export const BENCHMARK_PHASES = [
     hand: true,
     skeleton: false,
     debug: false,
-    quality: { postProcessing: false, gtao: false, bloom: false, pixelRatio: 1.0, shadowMapSize: 1024 }
+    quality: {
+      postProcessing: false,
+      gtao: false,
+      bloom: false,
+      pixelRatio: 1.0,
+      shadowMapSize: 1024
+    }
   }
 ];
 
@@ -313,7 +355,8 @@ export class PerfBenchmark {
     if (Number.isFinite(detectMs)) this._currentSamples.detectMs.push(detectMs);
     if (Number.isFinite(camFps)) this._currentSamples.camFpsSamples.push(camFps);
     if (Number.isFinite(processMs)) this._currentSamples.handProcessMs.push(processMs);
-    if (Number.isFinite(skeletonMs) && skeletonMs > 0) this._currentSamples.skeletonMs.push(skeletonMs);
+    if (Number.isFinite(skeletonMs) && skeletonMs > 0)
+      this._currentSamples.skeletonMs.push(skeletonMs);
   }
 
   _wait(ms) {
@@ -469,7 +512,9 @@ export class PerfBenchmark {
       `<div><b>GPU:</b> ${sys.gpuRenderer}</div>` +
       `<div><b>El Takibi:</b> ${sys.delegate} / ${sys.executionMode} · <b>Kamera:</b> ${sys.videoResolution} → ${sys.workerInputResolution}</div>` +
       `<div><b>DPR:</b> ${sys.devicePixelRatio} · <b>Ekran:</b> ${sys.screen} (viewport ${sys.viewport}) · <b>CPU Çekirdek:</b> ${sys.hardwareConcurrency ?? '—'}</div>` +
-      (report.cameraError ? `<div class="perf-warn">⚠ Kamera hatası: ${report.cameraError}</div>` : '');
+      (report.cameraError
+        ? `<div class="perf-warn">⚠ Kamera hatası: ${report.cameraError}</div>`
+        : '');
 
     const rows = report.phases
       .map((r) => {

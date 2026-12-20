@@ -187,7 +187,12 @@ export class VRBenchUI {
     ctx.textBaseline = 'top';
     ctx.fillStyle = '#1e1e1c';
     ctx.font = `700 ${RESULT_TITLE_PX}px "Segoe UI", system-ui, sans-serif`;
-    ctx.fillText(`${ev.verdict || 'Benchmark'}  ·  Darboğaz: ${ev.dominantBottleneck || '—'}`, 36, 30, 680);
+    ctx.fillText(
+      `${ev.verdict || 'Benchmark'}  ·  Darboğaz: ${ev.dominantBottleneck || '—'}`,
+      36,
+      30,
+      680
+    );
 
     ctx.fillStyle = '#3f3f3b';
     ctx.font = '400 20px "Segoe UI", system-ui, sans-serif';

@@ -41,7 +41,7 @@ function createSliderRow({ label, min, max, step, value, format, onInput }) {
     setValue(v) {
       input.value = String(v);
       valEl.textContent = format ? format(v) : String(v);
-    },
+    }
   };
 }
 
@@ -179,7 +179,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.masterGain = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Müzik',
@@ -191,7 +191,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.musicGain = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Efektler',
@@ -203,7 +203,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.sfxGain = v;
           notify();
-        },
+        }
       }).el
     );
     this._bodyEl.appendChild(secGlobal);
@@ -235,7 +235,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.music.collapsedCutoffHz = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Açık LPF',
@@ -247,7 +247,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.music.explodedCutoffHz = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Kapalı Rev',
@@ -259,7 +259,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.music.collapsedReverbSend = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Açık Rev',
@@ -271,7 +271,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.music.explodedReverbSend = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Geçiş',
@@ -283,7 +283,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.music.transitionSec = v;
           notify();
-        },
+        }
       }).el
     );
     this._bodyEl.appendChild(secMusic);
@@ -301,7 +301,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.reverb.decaySec = v;
           notify(true);
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Rev Damping',
@@ -313,7 +313,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.reverb.dampingHz = v;
           notify(true);
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Rev Dönüş',
@@ -325,7 +325,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.reverb.returnGain = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'SFX Rev',
@@ -337,7 +337,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.reverb.sfxSend = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Ducking',
@@ -349,7 +349,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.ducking.amountDb = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Duck Atk',
@@ -361,7 +361,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.ducking.attackSec = v;
           notify();
-        },
+        }
       }).el,
       createSliderRow({
         label: 'Duck Rel',
@@ -373,7 +373,7 @@ export class SoundPanel {
         onInput: (v) => {
           cfg.ducking.releaseSec = v;
           notify();
-        },
+        }
       }).el
     );
     this._bodyEl.appendChild(secRev);
@@ -416,7 +416,7 @@ export class SoundPanel {
           onInput: (v) => {
             fx.gain = v;
             notify();
-          },
+          }
         }).el,
         createSliderRow({
           label: 'Perde',
@@ -428,7 +428,7 @@ export class SoundPanel {
           onInput: (v) => {
             fx.pitch = v;
             notify();
-          },
+          }
         }).el,
         createSliderRow({
           label: 'Sönüm',
@@ -440,7 +440,7 @@ export class SoundPanel {
           onInput: (v) => {
             fx.decay = v;
             notify();
-          },
+          }
         }).el,
         createSliderRow({
           label: 'Parlaklık',
@@ -452,7 +452,7 @@ export class SoundPanel {
           onInput: (v) => {
             fx.brightness = v;
             notify();
-          },
+          }
         }).el
       );
 

@@ -282,7 +282,9 @@ export function evaluateBenchmarkReport(report, history = []) {
   if (isXR) {
     const fovPhases = activePhases.filter((p) => p.id.startsWith('xr_fov_'));
     if (fovPhases.length > 0) {
-      const bestFov = [...fovPhases].sort((a, b) => b.fpsLow1Pct - a.fpsLow1Pct || a.p95Ms - b.p95Ms)[0];
+      const bestFov = [...fovPhases].sort(
+        (a, b) => b.fpsLow1Pct - a.fpsLow1Pct || a.p95Ms - b.p95Ms
+      )[0];
       const fVal = Number(bestFov.id.replace('xr_fov_', ''));
       if (Number.isFinite(fVal)) {
         recFoveation = fVal;
@@ -331,7 +333,8 @@ export function evaluateBenchmarkReport(report, history = []) {
       foveation: recFoveation,
       scale: recScale,
       targetHz: recHz,
-      reason: reasons.length > 0 ? reasons.join('; ') : `${dominantBottleneck} odaklı varsayılan profil.`
+      reason:
+        reasons.length > 0 ? reasons.join('; ') : `${dominantBottleneck} odaklı varsayılan profil.`
     }
   };
 }
@@ -377,10 +380,7 @@ function bytesToBase64Url(bytes) {
   for (let i = 0; i < bytes.length; i++) {
     binary += String.fromCharCode(bytes[i]);
   }
-  const b64 =
-    typeof btoa === 'function'
-      ? btoa(binary)
-      : Buffer.from(bytes).toString('base64');
+  const b64 = typeof btoa === 'function' ? btoa(binary) : Buffer.from(bytes).toString('base64');
   return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 }
 
@@ -481,9 +481,7 @@ export function saveBenchHistory(report) {
       dominantBottleneck: report.evaluation?.dominantBottleneck ?? '',
       avgFps: round(
         avg(
-          (report.phases || [])
-            .filter((p) => !p.skippedReason && p.frames > 0)
-            .map((p) => p.fpsAvg)
+          (report.phases || []).filter((p) => !p.skippedReason && p.frames > 0).map((p) => p.fpsAvg)
         ),
         1
       ),

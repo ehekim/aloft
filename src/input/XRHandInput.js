@@ -14,7 +14,7 @@ import { emitSound } from '../audio/events.js';
 export const XR_HAND_CONFIG = {
   // Pinch histerezis eşikleri (metre)
   pinchCloseMeters: 0.015, // 1.5 cm
-  pinchOpenMeters: 0.030, // 3.0 cm
+  pinchOpenMeters: 0.03, // 3.0 cm
   shortPinchMaxMs: 450,
   shortPinchMaxMoveMeters: 0.025,
 
@@ -41,7 +41,7 @@ export const XR_HAND_CONFIG = {
 
   // Masa üstü yerleştirme (~35 cm model, ~70 cm önde, göz hizasının biraz altında)
   tabletopSizeMeters: 0.35,
-  tabletopPos: [0, 1.15, -0.70]
+  tabletopPos: [0, 1.15, -0.7]
 };
 
 const XR_HAND_BONES = [
@@ -114,7 +114,7 @@ export function measureXRPinch(joints, wasPinching = false, cfg = XR_HAND_CONFIG
 
   const distanceMeters = vecDist(thumb, index);
   const closeTh = Number(cfg.pinchCloseMeters ?? 0.015);
-  const openTh = Number(cfg.pinchOpenMeters ?? 0.030);
+  const openTh = Number(cfg.pinchOpenMeters ?? 0.03);
   const isPinching = wasPinching ? distanceMeters <= openTh : distanceMeters < closeTh;
 
   return {
@@ -577,8 +577,12 @@ export class XRHandInput {
         arr[ptr++] = pb.z;
         anyVisible = true;
       } else {
-        arr[ptr++] = 0; arr[ptr++] = 0; arr[ptr++] = 0;
-        arr[ptr++] = 0; arr[ptr++] = 0; arr[ptr++] = 0;
+        arr[ptr++] = 0;
+        arr[ptr++] = 0;
+        arr[ptr++] = 0;
+        arr[ptr++] = 0;
+        arr[ptr++] = 0;
+        arr[ptr++] = 0;
       }
     }
 
@@ -617,7 +621,9 @@ export class XRHandInput {
       return {
         grabbing: pinchRes.isPinching,
         pinching: pinchRes.isPinching,
-        pos: pinchRes.midpoint ? pinchRes.midpoint.clone() : new THREE.Vector3(wristPos.x, wristPos.y, wristPos.z),
+        pos: pinchRes.midpoint
+          ? pinchRes.midpoint.clone()
+          : new THREE.Vector3(wristPos.x, wristPos.y, wristPos.z),
         quat: new THREE.Quaternion(wristQuat.x, wristQuat.y, wristQuat.z, wristQuat.w),
         isHand: true
       };
@@ -669,8 +675,12 @@ export class XRHandInput {
       this._activeRay.copy(ray);
       this.isPointerActive = true;
       // Işın çizgisini el için de görünür tut
-      this._rayLines[1].visible = Boolean(this._handState[1].connected && !this._handState[1].inputSource?.hand);
-      this._rayLines[0].visible = Boolean(this._handState[0].connected && !this._handState[0].inputSource?.hand);
+      this._rayLines[1].visible = Boolean(
+        this._handState[1].connected && !this._handState[1].inputSource?.hand
+      );
+      this._rayLines[0].visible = Boolean(
+        this._handState[0].connected && !this._handState[0].inputSource?.hand
+      );
     } else {
       this.isPointerActive = false;
     }
@@ -751,11 +761,13 @@ export class XRHandInput {
           if (angle > 1e-4 && dtSec > 1e-4) {
             const s = Math.sqrt(Math.max(1 - this._deltaQuat.w * this._deltaQuat.w, 1e-8));
             const sign = this._deltaQuat.w >= 0 ? 1 : -1;
-            this._angVelAxis.set(
-              (this._deltaQuat.x / s) * sign,
-              (this._deltaQuat.y / s) * sign,
-              (this._deltaQuat.z / s) * sign
-            ).normalize();
+            this._angVelAxis
+              .set(
+                (this._deltaQuat.x / s) * sign,
+                (this._deltaQuat.y / s) * sign,
+                (this._deltaQuat.z / s) * sign
+              )
+              .normalize();
             this._angVelRadPerSec = Math.min(angle / dtSec, this.config.maxAngularVel);
           }
         }

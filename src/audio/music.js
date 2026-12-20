@@ -153,15 +153,18 @@ export class AmbientMusic {
       const fadeOut = Math.max(0.08, Number(this.config.music.fadeOutSec) || 0.45);
       this.fadeGain.gain.cancelScheduledValues(now);
       this.fadeGain.gain.setTargetAtTime(0.0001, now, fadeOut / 3);
-      this._fadeOutTimer = setTimeout(() => {
-        try {
-          if (this.config.muted && this.audioEl && !this.audioEl.paused) {
-            this.audioEl.pause();
+      this._fadeOutTimer = setTimeout(
+        () => {
+          try {
+            if (this.config.muted && this.audioEl && !this.audioEl.paused) {
+              this.audioEl.pause();
+            }
+          } catch {
+            // Yok say
           }
-        } catch {
-          // Yok say
-        }
-      }, Math.round(fadeOut * 1000) + 120);
+        },
+        Math.round(fadeOut * 1000) + 120
+      );
     } else if (this.engine.isRunning()) {
       this.start();
     }
@@ -220,9 +223,7 @@ export class AmbientMusic {
     this._lastReverb = targetReverb;
 
     const now = this.engine.ctx.currentTime;
-    const tc = immediate
-      ? 0.02
-      : Math.max(0.15, (Number(m.transitionSec) || 1.7) / 3.2);
+    const tc = immediate ? 0.02 : Math.max(0.15, (Number(m.transitionSec) || 1.7) / 3.2);
 
     this.lowpass.frequency.setTargetAtTime(targetCutoff, now, tc);
     this.engine.musicReverbSend.gain.setTargetAtTime(targetReverb, now, tc);

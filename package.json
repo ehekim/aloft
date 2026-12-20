@@ -15,7 +15,11 @@
     "three": "^0.172.0"
   },
   "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "eslint": "^10.17.0",
+    "globals": "^17.15.0",
     "iwer": "^2.9.2",
+    "prettier": "^3.10.3",
     "vite": "^6.0.0"
   }
 }

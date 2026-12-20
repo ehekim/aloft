@@ -32,7 +32,7 @@ export const PART_MATERIAL_MAP = {
   en_button: 'buton',
   status_led: 'led',
   pin_header_left: 'metal_pin',
-  pin_header_right: 'metal_pin',
+  pin_header_right: 'metal_pin'
 };
 
 /**
@@ -56,7 +56,7 @@ export const PART_SIZE_PITCH = {
   en_button: 1.28,
   status_led: 1.38,
   pin_header_left: 1.0,
-  pin_header_right: 1.0,
+  pin_header_right: 1.0
 };
 
 /**
@@ -80,7 +80,7 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [2480, 3910, 5630],
     ringDur: 0.045,
     ringGain: 0.22,
-    doubleTransient: false,
+    doubleTransient: false
   },
   pcb: {
     transientFreq: 1650,
@@ -95,7 +95,7 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [720, 1185],
     ringDur: 0.022,
     ringGain: 0.04,
-    doubleTransient: false,
+    doubleTransient: false
   },
   usb_shell: {
     transientFreq: 3600,
@@ -110,7 +110,7 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [1480, 2390, 3670],
     ringDur: 0.085,
     ringGain: 0.26,
-    doubleTransient: false,
+    doubleTransient: false
   },
   shield_can: {
     transientFreq: 2900,
@@ -125,7 +125,7 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [985, 1690, 2610],
     ringDur: 0.11,
     ringGain: 0.3,
-    doubleTransient: false,
+    doubleTransient: false
   },
   plastik: {
     transientFreq: 2300,
@@ -140,7 +140,7 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [1340, 2110],
     ringDur: 0.02,
     ringGain: 0.05,
-    doubleTransient: false,
+    doubleTransient: false
   },
   buton: {
     transientFreq: 4200,
@@ -156,7 +156,7 @@ export const MATERIAL_PROFILES = {
     ringDur: 0.028,
     ringGain: 0.14,
     doubleTransient: true,
-    doubleGapSec: 0.019,
+    doubleGapSec: 0.019
   },
   led: {
     transientFreq: 5600,
@@ -171,8 +171,8 @@ export const MATERIAL_PROFILES = {
     ringFreqs: [3180, 4910, 6720],
     ringDur: 0.055,
     ringGain: 0.24,
-    doubleTransient: false,
-  },
+    doubleTransient: false
+  }
 };
 
 export const EFFECT_META = {
@@ -188,7 +188,7 @@ export const EFFECT_META = {
   holdTick: { label: 'Jest Dolum Çıtırtısı' },
   handFound: { label: 'El Bulundu' },
   handLost: { label: 'El Kayboldu' },
-  uiClick: { label: 'Arayüz Tık' },
+  uiClick: { label: 'Arayüz Tık' }
 };
 
 export const DEFAULT_SOUND_CONFIG = {
@@ -209,18 +209,18 @@ export const DEFAULT_SOUND_CONFIG = {
     explodedReverbSend: 0.42,
     transitionSec: 1.7,
     zoomCutoffOffsetHz: 1200,
-    zoomReverbOffset: 0.08,
+    zoomReverbOffset: 0.08
   },
   reverb: {
     decaySec: 4.0,
     dampingHz: 3200,
     returnGain: 0.55,
-    sfxSend: 0.2,
+    sfxSend: 0.2
   },
   ducking: {
     amountDb: 2.5,
     attackSec: 0.15,
-    releaseSec: 0.6,
+    releaseSec: 0.6
   },
   effects: {
     hover: { gain: 0.14, pitch: 1.0, decay: 0.7, brightness: 1.05 },
@@ -235,8 +235,8 @@ export const DEFAULT_SOUND_CONFIG = {
     holdTick: { gain: 0.15, pitch: 1.0, decay: 0.6, brightness: 1.0 },
     handFound: { gain: 0.2, pitch: 1.0, decay: 0.9, brightness: 1.05 },
     handLost: { gain: 0.18, pitch: 0.92, decay: 0.9, brightness: 0.85 },
-    uiClick: { gain: 0.24, pitch: 1.02, decay: 0.75, brightness: 1.0 },
-  },
+    uiClick: { gain: 0.24, pitch: 1.02, decay: 0.75, brightness: 1.0 }
+  }
 };
 
 function isPlainObject(v) {

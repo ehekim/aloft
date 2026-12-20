@@ -352,7 +352,12 @@ export class LabelManager {
 
           const posAttr = this._vrLine.geometry.getAttribute('position');
           posAttr.setXYZ(0, this._anchor.x, this._anchor.y, this._anchor.z);
-          posAttr.setXYZ(1, this._cardPos.x, this._cardPos.y - metrics.cardHeightM * 0.45, this._cardPos.z);
+          posAttr.setXYZ(
+            1,
+            this._cardPos.x,
+            this._cardPos.y - metrics.cardHeightM * 0.45,
+            this._cardPos.z
+          );
           posAttr.needsUpdate = true;
           this.vrGroup.visible = true;
           return;

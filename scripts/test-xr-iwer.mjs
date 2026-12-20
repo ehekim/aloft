@@ -197,19 +197,55 @@ async function main() {
 
   // İki el jest takipçisi: açma -> explode, birleştirme -> collapse, yumruk -> collapse
   const tracker = new XRTwoHandGestureTracker();
-  let r1 = tracker.update({ poseA: 'OPEN_PALM', posA: new THREE.Vector3(-0.1, 1.2, -0.5), poseB: 'OPEN_PALM', posB: new THREE.Vector3(0.1, 1.2, -0.5), nowMs: 100 });
+  let r1 = tracker.update({
+    poseA: 'OPEN_PALM',
+    posA: new THREE.Vector3(-0.1, 1.2, -0.5),
+    poseB: 'OPEN_PALM',
+    posB: new THREE.Vector3(0.1, 1.2, -0.5),
+    nowMs: 100
+  });
   assert.equal(r1.action, null);
-  r1 = tracker.update({ poseA: 'OPEN_PALM', posA: new THREE.Vector3(-0.25, 1.2, -0.5), poseB: 'OPEN_PALM', posB: new THREE.Vector3(0.25, 1.2, -0.5), nowMs: 350 });
+  r1 = tracker.update({
+    poseA: 'OPEN_PALM',
+    posA: new THREE.Vector3(-0.25, 1.2, -0.5),
+    poseB: 'OPEN_PALM',
+    posB: new THREE.Vector3(0.25, 1.2, -0.5),
+    nowMs: 350
+  });
   assert.equal(r1.action, 'explode');
 
   // Cooldown sonrası birleştirme -> collapse
-  tracker.update({ poseA: 'OPEN_PALM', posA: new THREE.Vector3(-0.25, 1.2, -0.5), poseB: 'OPEN_PALM', posB: new THREE.Vector3(0.25, 1.2, -0.5), nowMs: 1400 });
-  const r2 = tracker.update({ poseA: 'OPEN_PALM', posA: new THREE.Vector3(-0.08, 1.2, -0.5), poseB: 'OPEN_PALM', posB: new THREE.Vector3(0.08, 1.2, -0.5), nowMs: 1650 });
+  tracker.update({
+    poseA: 'OPEN_PALM',
+    posA: new THREE.Vector3(-0.25, 1.2, -0.5),
+    poseB: 'OPEN_PALM',
+    posB: new THREE.Vector3(0.25, 1.2, -0.5),
+    nowMs: 1400
+  });
+  const r2 = tracker.update({
+    poseA: 'OPEN_PALM',
+    posA: new THREE.Vector3(-0.08, 1.2, -0.5),
+    poseB: 'OPEN_PALM',
+    posB: new THREE.Vector3(0.08, 1.2, -0.5),
+    nowMs: 1650
+  });
   assert.equal(r2.action, 'collapse');
 
   // Cooldown sonrası yumruk 600ms -> collapse
-  tracker.update({ poseA: 'FIST', posA: new THREE.Vector3(-0.1, 1.2, -0.5), poseB: 'FIST', posB: new THREE.Vector3(0.1, 1.2, -0.5), nowMs: 2800 });
-  const r3 = tracker.update({ poseA: 'FIST', posA: new THREE.Vector3(-0.1, 1.2, -0.5), poseB: 'FIST', posB: new THREE.Vector3(0.1, 1.2, -0.5), nowMs: 3500 });
+  tracker.update({
+    poseA: 'FIST',
+    posA: new THREE.Vector3(-0.1, 1.2, -0.5),
+    poseB: 'FIST',
+    posB: new THREE.Vector3(0.1, 1.2, -0.5),
+    nowMs: 2800
+  });
+  const r3 = tracker.update({
+    poseA: 'FIST',
+    posA: new THREE.Vector3(-0.1, 1.2, -0.5),
+    poseB: 'FIST',
+    posB: new THREE.Vector3(0.1, 1.2, -0.5),
+    nowMs: 3500
+  });
   assert.equal(r3.action, 'collapse');
 
   // 3. XRHandInput adaptör entegrasyon testi (kısa pinch, tut-çevir+atalet, iki el ölçek+taşıma, patlatma)
@@ -227,15 +263,21 @@ async function main() {
   const modelRoot = new THREE.Group();
   const baseScale = 0.06;
   modelRoot.scale.setScalar(baseScale);
-  modelRoot.position.set(0, 1.15, -0.70);
+  modelRoot.position.set(0, 1.15, -0.7);
 
   const xrInput = new XRHandInput(fakeRenderer, scene, { modelRoot, baseScale });
   let selectCount = 0;
   let explodeCount = 0;
   let collapseCount = 0;
-  xrInput.onSelect = () => { selectCount += 1; };
-  xrInput.onExplode = () => { explodeCount += 1; };
-  xrInput.onCollapse = () => { collapseCount += 1; };
+  xrInput.onSelect = () => {
+    selectCount += 1;
+  };
+  xrInput.onExplode = () => {
+    explodeCount += 1;
+  };
+  xrInput.onCollapse = () => {
+    collapseCount += 1;
+  };
 
   // Kısa pinch -> onSelect
   fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.1, -0.5], pinchDist: 0.01 });
@@ -253,14 +295,20 @@ async function main() {
   fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.01 });
   xrInput.update(0.014);
   const maxScaleClamped = modelRoot.scale.x;
-  assert.ok(Math.abs(maxScaleClamped - baseScale * XR_HAND_CONFIG.maxScaleFactor) < 1e-4, 'Ölçek 2.0x ile sınırlanmalı');
+  assert.ok(
+    Math.abs(maxScaleClamped - baseScale * XR_HAND_CONFIG.maxScaleFactor) < 1e-4,
+    'Ölçek 2.0x ile sınırlanmalı'
+  );
   assert.ok(modelRoot.position.y > 1.2, 'Orta nokta hareketi modeli taşımalı');
   // Alt sınır (0.5x = 0.03)
   fakeHands[0].joints = makeJoints({ wrist: [-0.01, 1.2, -0.5], pinchDist: 0.01 });
   fakeHands[1].joints = makeJoints({ wrist: [0.01, 1.2, -0.5], pinchDist: 0.01 });
   xrInput.update(0.014);
   const minScaleClamped = modelRoot.scale.x;
-  assert.ok(Math.abs(minScaleClamped - baseScale * XR_HAND_CONFIG.minScaleFactor) < 1e-4, 'Ölçek 0.5x ile sınırlanmalı');
+  assert.ok(
+    Math.abs(minScaleClamped - baseScale * XR_HAND_CONFIG.minScaleFactor) < 1e-4,
+    'Ölçek 0.5x ile sınırlanmalı'
+  );
   // İki eli bırak
   fakeHands[0].joints = makeJoints({ wrist: [-0.4, 1.2, -0.5], pinchDist: 0.06 });
   fakeHands[1].joints = makeJoints({ wrist: [0.4, 1.2, -0.5], pinchDist: 0.06 });
@@ -269,40 +317,79 @@ async function main() {
   // Tut-çevir + bırakınca atalet
   const startQuat = modelRoot.quaternion.clone();
   const qRot = new THREE.Quaternion().setFromAxisAngle(new THREE.Vector3(0, 1, 0), 0.4);
-  fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.1, -0.5], pinchDist: 0.01, wristQuat: [0, 0, 0, 1] });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.1, 1.1, -0.5],
+    pinchDist: 0.01,
+    wristQuat: [0, 0, 0, 1]
+  });
   xrInput.update(0.014);
-  fakeHands[0].joints = makeJoints({ wrist: [-0.2, 1.1, -0.5], pinchDist: 0.01, wristQuat: [qRot.x, qRot.y, qRot.z, qRot.w] });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.2, 1.1, -0.5],
+    pinchDist: 0.01,
+    wristQuat: [qRot.x, qRot.y, qRot.z, qRot.w]
+  });
   xrInput.update(0.014);
   assert.ok(modelRoot.quaternion.angleTo(startQuat) > 0.2, 'Tut-çevir model dönüşünü güncellemeli');
   const releaseQuat = modelRoot.quaternion.clone();
   fakeHands[0].joints = makeJoints({ wrist: [-0.2, 1.1, -0.5], pinchDist: 0.06 });
   xrInput.update(0.014);
   xrInput.update(0.014);
-  assert.ok(modelRoot.quaternion.angleTo(releaseQuat) > 0.01, 'Bırakma sonrası atalet dönüşü sürmeli');
+  assert.ok(
+    modelRoot.quaternion.angleTo(releaseQuat) > 0.01,
+    'Bırakma sonrası atalet dönüşü sürmeli'
+  );
 
   // İki el açık avuç uzaklaştırma -> onExplode
   explodeCount = 0;
   collapseCount = 0;
   xrInput._gestureTracker.reset();
   xrInput._gestureTracker.cooldownUntilMs = 0;
-  fakeHands[0].joints = makeJoints({ wrist: [-0.1, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.1, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
   fakeHands[1].joints = makeJoints({ wrist: [0.1, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
   xrInput.update(0.014);
   await new Promise((r) => setTimeout(r, 120));
-  fakeHands[0].joints = makeJoints({ wrist: [-0.25, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
-  fakeHands[1].joints = makeJoints({ wrist: [0.25, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.25, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
+  fakeHands[1].joints = makeJoints({
+    wrist: [0.25, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
   xrInput.update(0.014);
   assert.equal(explodeCount, 1, 'İki el açık avuç uzaklaştırma onExplode tetiklemeli');
 
   // İki el açık avuç birleştirme -> onCollapse
   xrInput._gestureTracker.reset();
   xrInput._gestureTracker.cooldownUntilMs = 0;
-  fakeHands[0].joints = makeJoints({ wrist: [-0.25, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
-  fakeHands[1].joints = makeJoints({ wrist: [0.25, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.25, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
+  fakeHands[1].joints = makeJoints({
+    wrist: [0.25, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
   xrInput.update(0.014);
   await new Promise((r) => setTimeout(r, 120));
-  fakeHands[0].joints = makeJoints({ wrist: [-0.08, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
-  fakeHands[1].joints = makeJoints({ wrist: [0.08, 1.2, -0.5], pinchDist: 0.06, pose: 'OPEN_PALM' });
+  fakeHands[0].joints = makeJoints({
+    wrist: [-0.08, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
+  fakeHands[1].joints = makeJoints({
+    wrist: [0.08, 1.2, -0.5],
+    pinchDist: 0.06,
+    pose: 'OPEN_PALM'
+  });
   xrInput.update(0.014);
   assert.equal(collapseCount, 1, 'İki el açık avuç birleştirme onCollapse tetiklemeli');
 
@@ -324,36 +411,53 @@ async function main() {
   let mockHandsVis = true;
   let mockLabelsCleared = false;
   let mockQualityOverride = 'initial';
-  let mockTargetHz = 72;
+  let _mockTargetHz = 72;
   let mockResultShown = false;
 
   const mockBenchScene = {
     framebufferScale: 0.7,
     camera: new THREE.PerspectiveCamera(),
     getFoveation: () => mockFov,
-    setFoveation: (v) => { mockFov = v; return v; },
-    setBenchmarkQuality: (ov) => { mockQualityOverride = ov; },
+    setFoveation: (v) => {
+      mockFov = v;
+      return v;
+    },
+    setBenchmarkQuality: (ov) => {
+      mockQualityOverride = ov;
+    },
     getRendererStats: () => ({ calls: 18, triangles: 12000, geometries: 12, textures: 4 }),
     getGpuInfo: () => ({ renderer: 'IWER Mock GPU', vendor: 'Meta' })
   };
   const mockExplodeCtrl = {
     isLevelExpanded: () => mockExploded,
-    explode: () => { mockExploded = true; },
-    collapse: () => { mockExploded = false; }
+    explode: () => {
+      mockExploded = true;
+    },
+    collapse: () => {
+      mockExploded = false;
+    }
   };
   const mockLabels = {
-    showAllXRLabels: () => { mockLabelsCleared = false; },
-    clearAllXRLabels: () => { mockLabelsCleared = true; }
+    showAllXRLabels: () => {
+      mockLabelsCleared = false;
+    },
+    clearAllXRLabels: () => {
+      mockLabelsCleared = true;
+    }
   };
   const mockVRUI = {
     showStatus: () => {},
     hideStatus: () => {},
-    showResult: () => { mockResultShown = true; }
+    showResult: () => {
+      mockResultShown = true;
+    }
   };
   let precisionToggle = false;
   const mockXRInput = {
     isHandsVisible: () => mockHandsVis,
-    setHandsVisible: (v) => { mockHandsVis = v; },
+    setHandsVisible: (v) => {
+      mockHandsVis = v;
+    },
     onNativeSelectEvent: null,
     config: { pinchAutoCalibrateOnFirstHand: true },
     getPrecisionFrameSample: () => {
@@ -369,7 +473,10 @@ async function main() {
   const mockSession = {
     frameRate: 72,
     supportedFrameRates: new Float32Array([72, 90]),
-    updateTargetFrameRate: async (hz) => { mockTargetHz = hz; mockSession.frameRate = hz; }
+    updateTargetFrameRate: async (hz) => {
+      _mockTargetHz = hz;
+      mockSession.frameRate = hz;
+    }
   };
 
   const bench = new AutoBenchmark({
@@ -380,8 +487,16 @@ async function main() {
     getInputMode: () => 'xr',
     getActiveInput: () => mockXRInput,
     getXRSession: () => mockSession,
-    getActiveLabelEntries: () => [{ partData: { ad: 'Test', aciklama: 'Açıklama' }, object3D: modelRoot }],
-    timings: { stdDurationMs: 45, stdWarmupMs: 10, fovDurationMs: 35, fovWarmupMs: 10, precisionDurationMs: 80 },
+    getActiveLabelEntries: () => [
+      { partData: { ad: 'Test', aciklama: 'Açıklama' }, object3D: modelRoot }
+    ],
+    timings: {
+      stdDurationMs: 45,
+      stdWarmupMs: 10,
+      fovDurationMs: 35,
+      fovWarmupMs: 10,
+      precisionDurationMs: 80
+    },
     enableDom: false
   });
 
@@ -417,14 +532,27 @@ async function main() {
   assert.equal(mockHandsVis, true, 'El görünürlüğü geri yüklenmeli');
   assert.equal(mockLabelsCleared, true, 'Toplu etiketler temizlenmeli');
   assert.equal(mockQualityOverride, null, 'Kalite override sıfırlanmalı');
-  assert.equal(mockXRInput.config.pinchAutoCalibrateOnFirstHand, true, 'Otomatik kalibrasyon bayrağı geri yüklenmeli');
+  assert.equal(
+    mockXRInput.config.pinchAutoCalibrateOnFirstHand,
+    true,
+    'Otomatik kalibrasyon bayrağı geri yüklenmeli'
+  );
 
   console.log('IWER_XR_TEST_PASSED', {
     iwerSessionOpened: true,
     jointsPerHand: { left: leftHandJointsCount, right: rightHandJointsCount },
-    pinchHysteresis: { closeM: XR_HAND_CONFIG.pinchCloseMeters, openM: XR_HAND_CONFIG.pinchOpenMeters },
+    pinchHysteresis: {
+      closeM: XR_HAND_CONFIG.pinchCloseMeters,
+      openM: XR_HAND_CONFIG.pinchOpenMeters
+    },
     events: { selectCount, explodeCount, collapseCount },
-    scaleCheck: { baseScale, minScaleClamped: Number(minScaleClamped.toFixed(4)), maxScaleClamped: Number(maxScaleClamped.toFixed(4)), minFactor: 0.5, maxFactor: 2.0 },
+    scaleCheck: {
+      baseScale,
+      minScaleClamped: Number(minScaleClamped.toFixed(4)),
+      maxScaleClamped: Number(maxScaleClamped.toFixed(4)),
+      minFactor: 0.5,
+      maxFactor: 2.0
+    },
     vrLabelTitleCmAt70cm: Number((labelMetrics.titleHeightM * 100).toFixed(2)),
     vrBenchTitleCmAt75cm: Number((benchPanelMetrics.titleHeightM * 100).toFixed(2)),
     benchmark: {

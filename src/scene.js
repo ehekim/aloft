@@ -84,13 +84,42 @@ function createPCBSilkscreenTexture(maxAnisotropy = 8) {
   ctx.lineWidth = 4;
   ctx.lineCap = 'round';
   const tracePaths = [
-    [[512, 920], [512, 1340]],
-    [[470, 920], [470, 1120], [320, 1260], [320, 1400]],
-    [[554, 920], [554, 1120], [700, 1260], [700, 1400]],
-    [[260, 1080], [430, 1080], [460, 1110]],
-    [[760, 1080], [594, 1080], [564, 1110]],
-    [[200, 560], [120, 620], [120, 1450]],
-    [[824, 560], [904, 620], [904, 1450]]
+    [
+      [512, 920],
+      [512, 1340]
+    ],
+    [
+      [470, 920],
+      [470, 1120],
+      [320, 1260],
+      [320, 1400]
+    ],
+    [
+      [554, 920],
+      [554, 1120],
+      [700, 1260],
+      [700, 1400]
+    ],
+    [
+      [260, 1080],
+      [430, 1080],
+      [460, 1110]
+    ],
+    [
+      [760, 1080],
+      [594, 1080],
+      [564, 1110]
+    ],
+    [
+      [200, 560],
+      [120, 620],
+      [120, 1450]
+    ],
+    [
+      [824, 560],
+      [904, 620],
+      [904, 1450]
+    ]
   ];
   for (const path of tracePaths) {
     ctx.beginPath();
@@ -151,12 +180,38 @@ function createPCBSilkscreenTexture(maxAnisotropy = 8) {
 
   // Sol ve sağ 15 pinli GPIO etiketleri
   const leftLabels = [
-    'EN', 'VP', 'VN', 'D34', 'D35', 'D32', 'D33', 'D25',
-    'D26', 'D27', 'D14', 'D12', 'D13', 'GND', 'VIN'
+    'EN',
+    'VP',
+    'VN',
+    'D34',
+    'D35',
+    'D32',
+    'D33',
+    'D25',
+    'D26',
+    'D27',
+    'D14',
+    'D12',
+    'D13',
+    'GND',
+    'VIN'
   ];
   const rightLabels = [
-    'D23', 'D22', 'TX0', 'RX0', 'D21', 'D19', 'D18', 'D5',
-    'TX2', 'RX2', 'D4', 'D2', 'D15', 'GND', '3V3'
+    'D23',
+    'D22',
+    'TX0',
+    'RX0',
+    'D21',
+    'D19',
+    'D18',
+    'D5',
+    'TX2',
+    'RX2',
+    'D4',
+    'D2',
+    'D15',
+    'GND',
+    '3V3'
   ];
 
   // Z=0.25, 15 pin, aralık 0.254 => PCB boyu 5.5
@@ -531,7 +586,10 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     }
   }
 
-  function frameBoundingBox(box, { fillRatio = 0.6, immediate = false, useDefaultAngle = false } = {}) {
+  function frameBoundingBox(
+    box,
+    { fillRatio = 0.6, immediate = false, useDefaultAngle = false } = {}
+  ) {
     if (!box || box.isEmpty()) return;
 
     const center = box.getCenter(new THREE.Vector3());
@@ -657,7 +715,11 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
         const eased = easeOutCubic(rawT);
 
         camera.position.lerpVectors(cameraTransition.startPos, cameraTransition.endPos, eased);
-        controls.target.lerpVectors(cameraTransition.startTarget, cameraTransition.endTarget, eased);
+        controls.target.lerpVectors(
+          cameraTransition.startTarget,
+          cameraTransition.endTarget,
+          eased
+        );
         camera.lookAt(controls.target);
 
         if (rawT >= 1) {
@@ -744,6 +806,31 @@ export function createScene(container, { framebufferScale = 0.85 } = {}) {
     gtaoPass?.dispose?.();
     bloomPass?.dispose?.();
     composer?.dispose?.();
+    const disposedGeos = new Set();
+    const disposedMats = new Set();
+    const disposedTex = new Set();
+    scene.traverse((obj) => {
+      if (obj.geometry && !disposedGeos.has(obj.geometry)) {
+        disposedGeos.add(obj.geometry);
+        obj.geometry.dispose?.();
+      }
+      const mats = obj.material
+        ? Array.isArray(obj.material)
+          ? obj.material
+          : [obj.material]
+        : [];
+      for (const m of mats) {
+        if (!m || disposedMats.has(m)) continue;
+        disposedMats.add(m);
+        for (const val of Object.values(m)) {
+          if (val && val.isTexture && !disposedTex.has(val)) {
+            disposedTex.add(val);
+            val.dispose?.();
+          }
+        }
+        m.dispose?.();
+      }
+    });
     shadowGeo.dispose();
     shadowMat.dispose();
     envTarget.dispose();

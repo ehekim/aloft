@@ -75,9 +75,7 @@ export class AudioEngine {
   init() {
     if (this.initialized || this.disposed) return this.initialized;
     const AudioCtx =
-      typeof window !== 'undefined'
-        ? window.AudioContext || window.webkitAudioContext
-        : null;
+      typeof window !== 'undefined' ? window.AudioContext || window.webkitAudioContext : null;
     if (!AudioCtx) return false;
 
     try {
@@ -238,8 +236,16 @@ export class AudioEngine {
     this.masterGain.gain.setTargetAtTime(targetMaster, now, 0.04);
     this.musicBus.gain.setTargetAtTime(Math.max(0, Math.min(1.2, config.musicGain)), now, 0.05);
     this.sfxBus.gain.setTargetAtTime(Math.max(0, Math.min(1.5, config.sfxGain)), now, 0.04);
-    this.reverbReturn.gain.setTargetAtTime(Math.max(0, Math.min(1.2, config.reverb.returnGain)), now, 0.08);
-    this.sfxReverbSend.gain.setTargetAtTime(Math.max(0, Math.min(1.0, config.reverb.sfxSend)), now, 0.08);
+    this.reverbReturn.gain.setTargetAtTime(
+      Math.max(0, Math.min(1.2, config.reverb.returnGain)),
+      now,
+      0.08
+    );
+    this.sfxReverbSend.gain.setTargetAtTime(
+      Math.max(0, Math.min(1.0, config.reverb.sfxSend)),
+      now,
+      0.08
+    );
 
     if (rebuildIr) {
       this.rebuildReverb(false);
