@@ -1,5 +1,6 @@
 // Vite geliştirme, önizleme ve üretim chunk yapılandırması
 export default {
+  base: './',
   server: {
     port: 5173
   },

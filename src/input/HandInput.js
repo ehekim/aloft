@@ -692,6 +692,17 @@ function createHandSlot(side, cfg) {
 /* HandInput v3 Adaptörü (MouseInput ile birebir aynı arayüz)                 */
 /* -------------------------------------------------------------------------- */
 
+function resolveAssetUrl(relPath) {
+  if (typeof window !== 'undefined' && window.location?.href) {
+    try {
+      return new URL(relPath, window.location.href).href;
+    } catch {
+      return relPath;
+    }
+  }
+  return relPath;
+}
+
 export class HandInput {
   constructor(
     domElement,
@@ -990,8 +1001,8 @@ export class HandInput {
       worker.postMessage({
         type: 'init',
         config: {
-          wasmPath: this.config.wasmPath,
-          modelPath: this.config.modelPath,
+          wasmPath: resolveAssetUrl(this.config.wasmPath),
+          modelPath: resolveAssetUrl(this.config.modelPath),
           numHands: this.config.numHands,
           minHandDetectionConfidence: this.config.minHandDetectionConfidence,
           minHandPresenceConfidence: this.config.minHandPresenceConfidence,
@@ -1060,10 +1071,10 @@ export class HandInput {
   }
 
   async _startMainThreadDetector() {
-    const vision = await FilesetResolver.forVisionTasks(this.config.wasmPath);
+    const vision = await FilesetResolver.forVisionTasks(resolveAssetUrl(this.config.wasmPath));
     const createOptions = (delegate) => ({
       baseOptions: {
-        modelAssetPath: this.config.modelPath,
+        modelAssetPath: resolveAssetUrl(this.config.modelPath),
         delegate
       },
       runningMode: 'VIDEO',

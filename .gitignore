@@ -1,4 +1,6 @@
 node_modules
 dist
+.cache
+release
 launcher/launcher.log
 public/audio/*.ogg

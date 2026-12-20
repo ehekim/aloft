@@ -310,9 +310,9 @@ async function main() {
   modelRoot.position.set(0, 1.15, -0.7);
 
   const xrInput = new XRHandInput(fakeRenderer, scene, { modelRoot, baseScale });
-  assert.equal(
-    xrInput._ctrlFactory.path,
-    '/vendor/webxr-input-profiles',
+  assert.ok(
+    xrInput._ctrlFactory.path === './vendor/webxr-input-profiles' ||
+      String(xrInput._ctrlFactory.path).endsWith('/vendor/webxr-input-profiles'),
     'XRControllerModelFactory yerel yol kullanmalı'
   );
   assert.equal(fakeHands[0].children.length, 1, 'handModel hand düğümüne eklenmeli (#1)');

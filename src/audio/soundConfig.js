@@ -199,7 +199,7 @@ export const DEFAULT_SOUND_CONFIG = {
   maxConcurrentVoices: 6,
   pitchJitter: 0.03,
   music: {
-    url: '/audio/ambient.ogg',
+    url: './audio/ambient.ogg',
     randomStart: true,
     fadeInSec: 4.0,
     fadeOutSec: 0.45,
@@ -286,6 +286,9 @@ export function loadSoundConfig() {
       if (raw) {
         const parsed = JSON.parse(raw);
         deepMerge(cfg, parsed);
+        if (cfg.music?.url === '/audio/ambient.ogg') {
+          cfg.music.url = './audio/ambient.ogg';
+        }
         if (migratedFromLegacy) {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg));
           localStorage.removeItem(LEGACY_STORAGE_KEY);

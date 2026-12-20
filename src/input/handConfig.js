@@ -6,8 +6,9 @@
  */
 export const HAND_CONFIG = {
   // --- Yerel MediaPipe varlıkları (CDN bağımlılığı yok) ---
-  wasmPath: '/mediapipe/wasm',
-  modelPath: '/mediapipe/hand_landmarker.task',
+  // Sabit sürüm: @mediapipe/tasks-vision@1.5.0 (yerel WASM ve hand_landmarker.task)
+  wasmPath: './mediapipe/wasm',
+  modelPath: './mediapipe/hand_landmarker.task',
 
   // --- HandLandmarker ayarları ---
   numHands: 2,

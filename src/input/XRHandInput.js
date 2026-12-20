@@ -389,7 +389,11 @@ export class XRHandInput {
 
     this._handFactory = new XRHandModelFactory();
     this._ctrlFactory = new XRControllerModelFactory();
-    this._ctrlFactory.setPath('/vendor/webxr-input-profiles');
+    const vendorProfilesPath =
+      typeof window !== 'undefined' && window.location?.href
+        ? new URL('./vendor/webxr-input-profiles', window.location.href).href
+        : './vendor/webxr-input-profiles';
+    this._ctrlFactory.setPath(vendorProfilesPath);
 
     this._listeners = [];
     this._initRig();

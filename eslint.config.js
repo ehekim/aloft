@@ -3,7 +3,7 @@ import globals from 'globals';
 
 export default [
   {
-    ignores: ['dist/**', 'node_modules/**', 'public/**', 'assets/**', 'launcher/**']
+    ignores: ['dist/**', 'node_modules/**', 'public/**', 'assets/**', 'launcher/**', '.cache/**', 'release/**']
   },
   js.configs.recommended,
   {
@@ -23,7 +23,7 @@ export default [
     }
   },
   {
-    files: ['scripts/**/*.mjs'],
+    files: ['scripts/**/*.mjs', 'tools/**/*.mjs'],
     rules: {
       'no-console': 'off'
     }

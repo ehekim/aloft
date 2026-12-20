@@ -42,7 +42,7 @@ export class AmbientMusic {
     }
 
     const ctx = this.engine.ctx;
-    const url = this.config.music?.url || '/audio/ambient.ogg';
+    const url = this.config.music?.url || './audio/ambient.ogg';
 
     const el = new Audio();
     el.src = url;
