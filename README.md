@@ -1,15 +1,15 @@
 # Aloft — ESP32 exploded view
 
-Three.js + Vite tabanlı, fare, kamera el takibi (MediaPipe) ve **WebXR (Meta Quest 3 el takibi)** destekli interaktif ESP32 DevKit patlatılmış görünüm (exploded-view) uygulaması.
+Three.js + Vite tabanlı, masaüstünde **fare + klavye + dersler**, sanal gerçeklikte ise **Meta Quest 3 WebXR el takibi** destekli interaktif ESP32 DevKit patlatılmış görünüm (exploded-view) uygulaması.
 
 ## Özellikler
 
-- **Stüdyo 3B sahne:** Kırık beyaz `#F2F0EB` zemin, yumuşak kontakt gölgeler, PBR malzemeler ve prosedürel PCB serigrafisi.
-- **Hiyerarşik patlatma:** Durum makinesi (`COLLAPSED` / `EXPLODING` / `EXPLODED` / `COLLAPSING`), alt seviyelere giriş/çıkış ve hover bilgi kartları.
-- **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput`, `HandInput` (MediaPipe, ihtiyaç anında yüklenir) ve `XRHandInput` (Meta Quest 3).
+- **Stüdyo 3B sahne:** Kırık beyaz `#F2F0EB` ufuksuz zemin, radyal temas gölgesi, toz zerrecikleri, PBR malzemeler ve prosedürel PCB serigrafisi.
+- **Hiyerarşik patlatma:** Durum makinesi (`COLLAPSED` / `EXPLODING` / `EXPLODED` / `COLLAPSING`), alt seviyelere giriş/çıkış ve ekran/açısal kararlı hover bilgi kartları.
+- **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput` (masaüstü) ve `XRHandInput` (Meta Quest 3 WebXR el takibi ve kontrolcü).
 - **Web Audio ses sistemi:** Streaming `ambient.ogg` drone + prosedürel mekanik efektler (ducking, reverb, sahneye göre filtre nefes alışı).
 - **Adaptif kalite & yerleşik benchmark:** Histerezisli FPS koruması, `?bench=1` / `?scale=` otomatik benchmark, QR kodlu rapor paylaşımı ve IWER emülasyon testleri.
-- **Dersler sekmesi (v1.3.0):** İki bölümlü öğrenme akışı — *Konu* (3B sahne kapalı, 11 interaktif SVG/Canvas widget ve tıklanabilir sözlük) ve *Kartta Bul* (bölünmüş ekranda 3B odaklama ve sinyal yolu animasyonları). Sahnedeki parçalardan ilgili derse ters bağlantı bulunur.
+- **Dersler sekmesi (15 dk örnekleme modu):** Aloft Gerçekliği içinde 4 bloklu (`sezgi`, `etkilesim_ariza`, `kisa_ornekleme`, `kontrol`) ders akışı; her ders ayrı lazy chunk olarak yüklenir, 11 interaktif widget ve tıklanabilir sözlük içerir.
 
 ## Kurulum ve Çalıştırma
 
@@ -24,47 +24,37 @@ Tüm doğrulamaları tek komutla çalıştırmak için:
 npm run check
 ```
 
-(`npm run check` = `lint` + `build` + `test:core` + `test:hand` + `test:xr`)
+(`npm run check` = `lint` + `build` + `test:core` + `test:hover` + `test:lessons` + `test:xr`)
 
 > **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`, Ogg Opus ~48 kbps) CC BY 4.0 kapsamında yeniden kodlanarak repoya dahil edilmiştir; ayrıntılar için `public/audio/CREDITS.md` dosyasına bakın. Orijinal kaynak yerel `assets/source-audio/` altında tutulur (`.gitignore`).
 
 ## Kontroller
 
-### Masaüstü (Fare)
+### Masaüstü (Fare + Klavye)
 - **Sürükle / Tekerlek:** Döndür ve yakınlaş
 - **Tık:** Alt seviyeye gir / boş alana tıkla: geri
 - **`E` / `C`:** Patlat / Topla · **`Esc`:** Geri
-- **`H`:** Kamera el takibi aç/kapa (MediaPipe yalnızca açıldığında yüklenir)
 - **`M`:** Ses kapat/aç
 - **`B`:** Otomatik benchmark başlat
 
-### Kamera El Takibi (`H` ile açılır)
-- **İşaret parmağı:** İmleç + hover
-- **Kısa pinch:** Seç / alt seviyeye gir / boş alana pinch = geri
-- **Pinch tut ve sürükle:** Modeli 1:1 çevir (bırakınca atalet)
-- **İki el pinch veya yumruk:** Yakınlaş / uzaklaş
-- **Açık avuç (600 ms):** Patlat · **Yumruk (600 ms):** Topla
-- **`C`:** 5 sn pinch kalibrasyonu *(not: el modunda `C` kalibrasyon başlatır; toplamak için yumruk 600 ms veya `Topla` butonu kullanılır)*
-
 ### Meta Quest 3 (WebXR)
-- **İşaret parmağı ışını:** Hover (parça vurgusu, world-space etiket, kontrolcü varsa haptic)
-- **Kısa pinch (1.5 cm / 3.0 cm) veya Controller Select:** Seç / alt seviyeye gir
-- **Pinch tut ve çevir:** Modeli doğrudan döndür (bırakınca atalet)
-- **İki el pinch (veya iki Squeeze):** Ölçek (`0.5×–2.0×`) + taşıma
-- **İki el açık avuç uzaklaştırma:** Patlat
-- **İki el açık avuç birleştirme veya yumruk tutma (600 ms):** Topla
+- **Hedef ışını (`targetRaySpace`):** Varsayılan omuzdan türetilen kararlı ışın; hover'da ince çizgi belirginleşir, world-space etiket açılır ve kontrolcü varsa haptic tetiklenir. (`rayMode: 'index'` yedek seçenektir.)
+- **Yerel seçim (`selectstart` / `selectend`):** Sistem seviyesinde filtrelenmiş kısa pinch veya Controller Select = seç / alt seviyeye gir. (`selectionMode: 'joint'` ile 1.5 / 3.0 cm eklem mesafesi yedek veya benchmark karşılaştırması için kullanılabilir.)
+- **Pinch tut ve çevir:** Modeli doğrudan döndür (bırakınca akıcı atalet).
+- **İki el pinch (veya iki Squeeze):** Ölçek (`0.5×–2.0×`) + taşıma.
+- **İki el açık avuç uzaklaştırma:** Patlat.
+- **İki el açık avuç birleştirme veya yumruk tutma (600 ms):** Topla. *(Tut-çevir veya ölçekleme sonrası **400 ms cooldown** uygulanır; yanlış tetikleme engellenir.)*
 
 ### Geliştirici / Debug Modu (`?debug=1`)
 Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısayolları yalnızca **`?debug=1`** parametresiyle açılır:
-- **`D`:** El takibi debug paneli · **`K`:** İnce el iskeleti · **`R`:** 5 sn el zamanlama kaydı
-- **`T`:** Canlı ses ayar paneli (`Ayar Paneli (T)` düğmesi) · **`P`:** 20 sn donanım/efekt karşılaştırma testi
+- **`T`:** Canlı ses ayar paneli (`Ayar Paneli (T)` düğmesi) · **`P`:** Masaüstü donanım/efekt karşılaştırma testi
 
 ## Otomatik Benchmark (`?bench=1` ve `?scale=`)
 
-- **Masaüstünde:** `B` tuşu veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar).
-- **Quest 3 XR'da:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine tıklayın veya **`?bench=1`** ekli URL ile `ENTER VR` yapın.
+- **Masaüstünde:** `B` tuşu veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar). Fazlar: sakin, patlamış, `pixelRatio 1.0/0.75`, ortam varyantları `a/b/c`.
+- **Quest 3 XR'da:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine tıklayın veya **`?bench=1`** ekli URL ile `ENTER VR` yapın. Fazlar: sakin, patlamış, tüm etiketler, iki el + eklem küreleri, foveation `0/0.5/1.0`, `72/90 Hz`, ortam `a/b/c` ve 15 sn el hassasiyet testi (özel 1.5/3 cm vs yerel `selectstart`/`selectend`, işaret ucu vs `targetRaySpace`).
 - **Framebuffer ölçek karşılaştırması:** **`?scale=0.7`**, **`?scale=0.85`** veya **`?scale=1.0`** ile ayrı oturumlar açın (ör. `?bench=1&scale=0.7`). Geçmiş sonuçlar `localStorage`'da (`aloft.benchHistory.v1`) yan yana karşılaştırılır.
-- **Ortam derinliği varyantları (`?env=`):** **`?env=a`** (ufuksuz zemin + mesafe sisi + radyal temas gölgesi + dithering'li ışık gradyanı), **`?env=b`** (*varsayılan*, `a` + yavaş toz zerrecikleri) veya **`?env=c`** (`b` + zeminde silik halkalar, opaklık ≤ 0.06). Benchmark raporu `a/b/c` fazlarının kare süresi maliyetini ayrıca karşılaştırır.
+- **Ortam derinliği varyantları (`?env=`):** **`?env=a`** (ufuksuz zemin + mesafe sisi + radyal temas gölgesi + dithering'li ışık gradyanı), **`?env=b`** (*varsayılan*, `a` + yavaş toz zerrecikleri) veya **`?env=c`** (`b` + zeminde silik halkalar, opaklık ≤ 0.06).
 - **Rapor paylaşımı:** VR panelinde sıkıştırılmış `base64url` rapor kodu ve **QR kod** gösterilir; masaüstünde **`JSON Kopyala`** / **`JSON İndir`** bulunur.
 - **Opsiyonel POST (`VITE_BENCH_ENDPOINT`):** `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_BENCH_ENDPOINT` değerini doldurursanız sonuçlar otomatik `POST` edilir (varsayılan boş/kapalı).
 
@@ -72,7 +62,7 @@ Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısay
 
 ### Plan A — HTTPS Yayın Linki (Önerilen)
 - **Ne zaman:** Okul bilgisayarı internete çıkıyorsa ve **Meta Quest 3** kullanılacaksa.
-- **Nasıl:** GitHub Pages yayın linkini (`.github/workflows/pages.yml`) tarayıcıda açın. WebXR (`immersive-vr`) ve kamera izinleri HTTPS üzerinde doğrudan çalışır.
+- **Nasıl:** GitHub Pages yayın linkini (`.github/workflows/pages.yml`) tarayıcıda açın. WebXR (`immersive-vr`) HTTPS üzerinde doğrudan çalışır.
 - **Not:** Repo `main` dalına push edildiğinde otomatik derlenip yayınlanır; `vite.config.js` içindeki `base: './'` ayarı sayesinde alt yollarda (`/repo-adi/`) da sorunsuz çalışır.
 
 ### Plan B — Taşınabilir USB Paketi (Çevrimdışı Windows)
@@ -86,18 +76,17 @@ Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısay
 
 ## HTTPS ile Yayınlama ve Quest 3'ten Açma
 
-WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalışır:
+WebXR API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalışır:
 - **Cloudflare Pages / Netlify:** Build komutu `npm run build`, çıktı klasörü `dist`.
 - **Yerel test (USB `adb reverse`):** `npm run preview` çalıştırıp `adb reverse tcp:5190 tcp:5190` sonrası Quest Browser'da `http://localhost:5190` açın.
 - **Quest 3 el takibini açma:** **Ayarlar → Hareket Takibi → El ve Vücut Takibi** seçeneğini etkinleştirip sağ alttaki **`ENTER VR`** düğmesine tıklayın.
 
 ## Bilinen Sınırlar
 
-- **Gerçek Quest 3 doğrulaması:** Geliştirme ortamında fiziksel Meta Quest 3 olmadığı için stereoskopik 72/90 Hz performans, foveation etkisi, fiziksel el takibi gecikmesi, 1.5/3 cm pinch hissi, VR etiket okunurluğu, haptic ve Quest Browser streaming ses davranışı yalnızca IWER emülasyonuyla (mantık düzeyinde) doğrulanmıştır.
-- **Gerçek kamera / ses:** Kamera el takibi ve Web Audio çıkış kalitesi gerçek donanımda kullanıcı tarafından ayarlanmalıdır (`?debug=1` ile `T` ses paneli, `D` hassasiyet sürgüsü).
-- **WASM paketi:** `public/mediapipe/wasm/mask_tracker_wasm_*` dosyaları MediaPipe paketinin dahili bütünlüğü korunarak bırakılmıştır; canlı test olmadan silinmemiştir.
-- **Yerel varlıklar ve CDN:** MediaPipe WASM/model (`public/mediapipe/`), ambient ses (`public/audio/ambient.ogg`) ve WebXR kontrolcü profilleri/modelleri (`public/vendor/webxr-input-profiles/`) yerel olarak sunulur; çalışma zamanında harici CDN isteği yapılmaz. (Three.js `three-addons` paketi içinde kullanılmayan varsayılan `cdn.jsdelivr.net` sabit dizeleri bulunur ancak çağrılmaz.)
-- **Dinamik yükleme:** `HandInput`, `XRHandInput`, `AutoBenchmark`, `qr`, `PerfBenchmark`, `SoundPanel` ve `GLTFLoader` ihtiyaç anında dinamik yüklenir. `manualChunks` tüm `three/examples/jsm` eklentilerini tek `three-addons` chunk'ında topladığı için `GLTFLoader` bu chunk içinde yer alır.
+- **Gerçek Quest 3 doğrulaması:** Geliştirme ortamında fiziksel Meta Quest 3 olmadığı için stereoskopik 72/90 Hz performans, foveation etkisi, yerel `selectstart`/`selectend` ve `targetRaySpace` hissi, VR etiket okunurluğu, haptic ve Quest Browser streaming ses davranışı yalnızca IWER emülasyonuyla (mantık düzeyinde) doğrulanmıştır.
+- **Ses çıkışı:** Web Audio çıkış kalitesi gerçek donanımda kullanıcı tarafından ayarlanmalıdır (`?debug=1` ile `T` ses paneli).
+- **Yerel varlıklar ve CDN:** Ambient ses (`public/audio/ambient.ogg`) ve WebXR kontrolcü profilleri/modelleri (`public/vendor/webxr-input-profiles/`) yerel olarak sunulur; çalışma zamanında harici CDN isteği yapılmaz. (Three.js `three-addons` paketi içinde kullanılmayan varsayılan `cdn.jsdelivr.net` sabit dizeleri bulunur ancak çağrılmaz.)
+- **Dinamik yükleme:** `XRHandInput`, `AutoBenchmark`, `qr`, `PerfBenchmark`, `SoundPanel` ve Dersler (ders başına ayrı `lesson-0..3` chunk'ı) ihtiyaç anında dinamik yüklenir.
 - **Müzik dosyası:** `public/audio/ambient.ogg` (60 dk 3 sn), süre korunarak Ogg Opus ~48 kbps olarak yeniden kodlanmıştır (sıkıştırıldı). Orijinal dosya yerel `assets/source-audio/` altında tutulur (`.gitignore`). Ses dosyası bulunamazsa uygulama sessizce müziksiz çalışmaya devam eder.
 
 ## Lisans ve Atıflar
@@ -109,7 +98,6 @@ WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalış
   *(Aynı atıf metni `public/audio/CREDITS.md` dosyasında ve uygulama içi "i / Credits" bölümünde de yer alır.)*
 - **Üçüncü taraf kütüphaneler ve modeller:**
   - `three` (Three.js) — MIT
-  - `@mediapipe/tasks-vision` ve `hand_landmarker.task` — Apache-2.0
   - `qrcode-generator` — MIT
   - `iwer` — MIT *(yalnızca `devDependencies`)*
 - **3B modeller (`.glb`):** ESP32 DevKit modeli harici bir `.glb` dosyası değil, Three.js ile koddan (prosedürel) üretilmektedir. Repodaki `public/vendor/webxr-input-profiles/generic-trigger/{left,right,none}.glb` dosyaları ise proje içinde üretilmiş (`generator: "Aloft local WebXR profile generator"`) ~1 KB boyutunda minimal yer tutucu kontrolcü geometrileridir (PolyForm-Noncommercial-1.0.0). Harici üçüncü taraf `.glb` modeli bulunmamaktadır.
