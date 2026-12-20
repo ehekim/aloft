@@ -1,13 +1,18 @@
 {
   "name": "aloft",
   "version": "1.0.0",
+  "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, kamera el takibi ve Meta Quest 3 WebXR desteğiyle.",
   "private": true,
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "vite build",
     "preview": "vite preview",
-    "test:xr": "node scripts/test-xr-iwer.mjs"
+    "lint": "eslint src scripts",
+    "format": "prettier --write src scripts",
+    "test:core": "node scripts/test-core.mjs",
+    "test:xr": "node scripts/test-xr-iwer.mjs",
+    "check": "npm run lint && npm run build && npm run test:core && npm run test:xr"
   },
   "dependencies": {
     "@mediapipe/tasks-vision": "^1.5.0",
@@ -16,11 +21,11 @@
   },
   "devDependencies": {
     "@eslint/js": "^10.0.1",
-    "eslint": "^10.17.0",
-    "globals": "^17.15.0",
+    "eslint": "^10.2.0",
+    "globals": "^17.5.0",
     "iwer": "^2.9.2",
-    "prettier": "^3.10.3",
-    "sharp": "^0.35.6",
+    "prettier": "^3.8.3",
+    "sharp": "^0.34.5",
     "vite": "^6.0.0"
   }
 }

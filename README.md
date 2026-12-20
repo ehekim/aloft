@@ -1,6 +1,14 @@
 # Aloft — ESP32 exploded view
 
-Three.js + Vite tabanlı, fare, kamera el takibi (MediaPipe) ve **WebXR (Meta Quest 3 el takibi)** destekli ESP32 DevKit patlatma (exploded-view) uygulaması.
+Three.js + Vite tabanlı, fare, kamera el takibi (MediaPipe) ve **WebXR (Meta Quest 3 el takibi)** destekli interaktif ESP32 DevKit patlatılmış görünüm (exploded-view) uygulaması.
+
+## Özellikler
+
+- **Stüdyo 3B sahne:** Kırık beyaz `#F2F0EB` zemin, yumuşak kontakt gölgeler, PBR malzemeler ve prosedürel PCB serigrafisi.
+- **Hiyerarşik patlatma:** Durum makinesi (`COLLAPSED` / `EXPLODING` / `EXPLODED` / `COLLAPSING`), alt seviyelere giriş/çıkış ve hover bilgi kartları.
+- **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput`, `HandInput` (MediaPipe, ihtiyaç anında yüklenir) ve `XRHandInput` (Meta Quest 3).
+- **Web Audio ses sistemi:** Streaming `ambient.ogg` drone + prosedürel mekanik efektler (ducking, reverb, sahneye göre filtre nefes alışı).
+- **Adaptif kalite & yerleşik benchmark:** Histerezisli FPS koruması, `?bench=1` / `?scale=` otomatik benchmark, QR kodlu rapor paylaşımı ve IWER emülasyon testleri.
 
 ## Kurulum ve Çalıştırma
 
@@ -9,67 +17,15 @@ npm install
 npm run dev
 ```
 
-Üretim derlemesi:
+Tüm doğrulamaları tek komutla çalıştırmak için:
 
 ```bash
-npm run build
-npm run preview
+npm run check
 ```
 
-WebXR (IWER emülasyon) testi:
+(`npm run check` = `lint` + `build` + `test:core` + `test:xr`)
 
-```bash
-npm run test:xr
-```
-
-> **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`) repoya dahil değildir. Ayrıntılar için `public/audio/CREDITS.md` dosyasına bakın.
-
----
-
-## HTTPS ile Yayınlama (Quest 3 için zorunlu)
-
-WebXR ve kamera API'leri yalnızca **HTTPS** (veya `localhost`) üzerinde çalışır.
-
-### Seçenek 1 — Cloudflare Pages (önerilen)
-1. Depoyu GitHub'a yükleyin.
-2. Cloudflare Dashboard → **Pages → Create a project**.
-3. Build komutu: `npm run build`, Çıktı klasörü: `dist`.
-4. Yayınlanan `https://...pages.dev` adresini Quest 3'ten açın.
-
-### Seçenek 2 — Netlify
-1. `dist/` klasörünü [Netlify Drop](https://app.netlify.com/drop) üzerine sürükleyin veya Git deposunu bağlayın.
-2. Build komutu: `npm run build`, Publish directory: `dist`.
-
-### Seçenek 3 — GitHub Pages
-- `vite.config.js` içine `base: '/<repo-adi>/'` ekleyip `dist/` çıktısını GitHub Actions ile yayınlayın.
-
-### Seçenek 4 — Yerel geliştirme (USB ile `adb reverse`)
-Quest 3'ü USB ile bilgisayara bağlayıp port yönlendirerek `localhost` üzerinden HTTPS olmadan test edebilirsiniz:
-
-```bash
-npm run preview
-adb reverse tcp:5190 tcp:5190
-```
-
-Ardından Quest Browser'da `http://localhost:5190` adresini açın.
-
----
-
-## Meta Quest 3'ten Açma
-
-1. Quest 3'te **Meta Quest Browser** uygulamasını açın.
-2. Yukarıdaki HTTPS adresine (veya `adb reverse` ile `http://localhost:5190` adresine) gidin.
-3. Sağ alt köşedeki **`ENTER VR`** butonuna tıklayın (bu tıklama aynı zamanda Web Audio ses sistemini başlatır).
-4. Model masa üstü ölçeğinde (~35 cm), göz hizasının biraz altında ~70 cm önünüzde açılır.
-
-## Quest 3'te El Takibini Açma
-
-1. Quest menüsünden **Ayarlar (Settings)** → **Hareket Takibi (Movement Tracking)** bölümüne gidin.
-2. **El ve Vücut Takibi (Hand and Body Tracking)** seçeneğini açın.
-3. İsterseniz **Kontrolcüler ve eller arasında otomatik geçiş (Auto switch)** seçeneğini etkinleştirin.
-4. Tarayıcıda ilk kez girdiğinizde el takibi iznini onaylayın.
-
----
+> **Ses dosyası notu:** Arka plan müziği (`public/audio/ambient.ogg`) repoya dahil değildir. Kurulum ve atıf bilgisi için `public/audio/CREDITS.md` dosyasına bakın.
 
 ## Kontroller
 
@@ -77,30 +33,55 @@ Ardından Quest Browser'da `http://localhost:5190` adresini açın.
 - **Sürükle / Tekerlek:** Döndür ve yakınlaş
 - **Tık:** Alt seviyeye gir / boş alana tıkla: geri
 - **`E` / `C`:** Patlat / Topla · **`Esc`:** Geri
-- **`H`:** Kamera el takibi aç/kapa
-- **`K`:** El iskeleti · **`R`:** 5 sn el zamanlama kaydı · **`D`:** El debug paneli
-- **`M`:** Ses kapat/aç · **`T`:** Canlı ses ayar paneli
-- **`P`:** 20 sn yerleşik performans testi
+- **`H`:** Kamera el takibi aç/kapa (MediaPipe yalnızca açıldığında yüklenir)
+- **`M`:** Ses kapat/aç
+- **`B`:** Otomatik benchmark başlat
 
-### WebXR (Meta Quest 3)
-- **İşaret parmağı ışını:** Hover (parça vurgusu + world-space bilgi kartı + kontrolcü varsa kısa haptic)
-- **Kısa pinch (1.5 cm kapanış / 3.0 cm açılış) veya Controller Select:** Parçayı seç / alt seviyeye gir
-- **Pinch tut ve çevir:** Modelin dönüşünü elinizle doğrudan kontrol edin (bırakınca ataletle sönümlenir)
-- **İki el pinch (veya iki Controller Squeeze):** Eller arası mesafe ile ölçekleme (`0.5×` – `2.0×`) ve orta nokta ile taşıma
+### Kamera El Takibi (`H` ile açılır)
+- **İşaret parmağı:** İmleç + hover
+- **Kısa pinch:** Seç / alt seviyeye gir / boş alana pinch = geri
+- **Pinch tut ve sürükle:** Modeli 1:1 çevir (bırakınca atalet)
+- **İki el pinch veya yumruk:** Yakınlaş / uzaklaş
+- **Açık avuç (600 ms):** Patlat · **Yumruk (600 ms):** Topla
+- **`C`:** 5 sn pinch kalibrasyonu
+
+### Meta Quest 3 (WebXR)
+- **İşaret parmağı ışını:** Hover (parça vurgusu, world-space etiket, kontrolcü varsa haptic)
+- **Kısa pinch (1.5 cm / 3.0 cm) veya Controller Select:** Seç / alt seviyeye gir
+- **Pinch tut ve çevir:** Modeli doğrudan döndür (bırakınca atalet)
+- **İki el pinch (veya iki Squeeze):** Ölçek (`0.5×–2.0×`) + taşıma
 - **İki el açık avuç uzaklaştırma:** Patlat
-- **İki el açık avuç birleştirme veya yumruk tutma (~600 ms):** Topla
+- **İki el açık avuç birleştirme veya yumruk tutma (600 ms):** Topla
 
----
+### Geliştirici / Debug Modu (`?debug=1`)
+Varsayılan kullanıcı arayüzü sade tutulur. Geliştirici panelleri ve kısayolları yalnızca **`?debug=1`** parametresiyle açılır:
+- **`D`:** El takibi debug paneli · **`K`:** İnce el iskeleti · **`R`:** 5 sn el zamanlama kaydı
+- **`T`:** Canlı ses ayar paneli (`Ayar Paneli (T)` düğmesi) · **`P`:** 20 sn donanım/efekt karşılaştırma testi
 
-## Otomatik Benchmark (Masaüstü + Quest 3 XR)
+## Otomatik Benchmark (`?bench=1` ve `?scale=`)
 
-Uygulama kendi kendine çalışan fazlı benchmark ve el hassasiyet testi içerir:
+- **Masaüstünde:** `B` tuşu veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar).
+- **Quest 3 XR'da:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine tıklayın veya **`?bench=1`** ekli URL ile `ENTER VR` yapın.
+- **Framebuffer ölçek karşılaştırması:** **`?scale=0.7`**, **`?scale=0.85`** veya **`?scale=1.0`** ile ayrı oturumlar açın (ör. `?bench=1&scale=0.7`). Geçmiş sonuçlar `localStorage`'da (`aloft.benchHistory.v1`) yan yana karşılaştırılır.
+- **Rapor paylaşımı:** VR panelinde sıkıştırılmış `base64url` rapor kodu ve **QR kod** gösterilir; masaüstünde **`JSON Kopyala`** / **`JSON İndir`** bulunur.
+- **Opsiyonel POST (`VITE_BENCH_ENDPOINT`):** `.env.example` dosyasını `.env` olarak kopyalayıp `VITE_BENCH_ENDPOINT` değerini doldurursanız sonuçlar otomatik `POST` edilir (varsayılan boş/kapalı).
 
-- **Masaüstünde başlatma:** `B` tuşuna basın veya URL'e **`?bench=1`** ekleyin (3 sn geri sayımla başlar).
-- **Quest 3 XR'da başlatma:** VR oturumunda model yanındaki world-space **`Benchmark`** düğmesine ışın/pinch ile tıklayın veya **`?bench=1`** eklenmiş adresten `ENTER VR` ile girin (kullanıcı jestiyle ses/XR izni otomatik alınır).
-- **Framebuffer ölçek karşılaştırması:** XR oturumu açıkken değişmediği için oturum öncesi **`?scale=0.7`**, **`?scale=0.85`** veya **`?scale=1.0`** parametresiyle ayrı oturumlar açın (ör. `?bench=1&scale=0.7`). Sonuçlar `localStorage` geçmişinde saklanır ve yan yana karşılaştırma tablosunda gösterilir.
-- **Sonucu okuma:** En üstteki karne (`72 fps stabil / sınırda / zayıf`), baskın darboğaz (`CPU / GPU / Etiketler / Eller`), önerilen ayar kombinasyonu ve 15 sn el testi (`1.5/3 cm` özel pinch vs yerel `selectstart/end`, `indexTipRay` vs `targetRaySpace` ışın titremesi) otomatik özetlenir. VR panelinde çıkan **QR kodu** telefonunuzla okutup sıkıştırılmış `base64url` rapor kodunu kopyalayabilir, masaüstünde ise **`JSON Kopyala`** veya **`JSON İndir`** düğmelerini kullanabilirsiniz.
+## HTTPS ile Yayınlama ve Quest 3'ten Açma
 
-### İsteğe Bağlı Otomatik Rapor Gönderimi (`VITE_BENCH_ENDPOINT`)
+WebXR ve kamera API'leri yalnızca **HTTPS** veya `localhost` üzerinde çalışır:
+- **Cloudflare Pages / Netlify:** Build komutu `npm run build`, çıktı klasörü `dist`.
+- **Yerel test (USB `adb reverse`):** `npm run preview` çalıştırıp `adb reverse tcp:5190 tcp:5190` sonrası Quest Browser'da `http://localhost:5190` açın.
+- **Quest 3 el takibini açma:** **Ayarlar → Hareket Takibi → El ve Vücut Takibi** seçeneğini etkinleştirip sağ alttaki **`ENTER VR`** düğmesine tıklayın.
 
-Varsayılan olarak kapalıdır. Build öncesinde `.env` dosyanıza `VITE_BENCH_ENDPOINT=https://sunucunuz/bench` eklerseniz (veya ortam değişkeni olarak verirseniz) benchmark bittiğinde `{ reportCode, report }` JSON gövdesi bu adrese HTTP `POST` ile gönderilir; gönderim hatası arayüzü kesintiye uğratmaz.
+## Bilinen Sınırlar
+
+- **Gerçek Quest 3 doğrulaması:** Geliştirme ortamında fiziksel Meta Quest 3 olmadığı için stereoskopik 72/90 Hz performans, foveation etkisi, fiziksel el takibi gecikmesi, 1.5/3 cm pinch hissi, VR etiket okunurluğu, haptic ve Quest Browser streaming ses davranışı yalnızca IWER emülasyonuyla (mantık düzeyinde) doğrulanmıştır.
+- **Gerçek kamera / ses:** Kamera el takibi ve Web Audio çıkış kalitesi gerçek donanımda kullanıcı tarafından ayarlanmalıdır (`?debug=1` ile `T` ses paneli, `D` hassasiyet sürgüsü).
+- **WASM paketi:** `public/mediapipe/wasm/mask_tracker_wasm_*` dosyaları MediaPipe paketinin dahili bütünlüğü korunarak bırakılmıştır; canlı test olmadan silinmemiştir.
+- **Müzik dosyası:** `public/audio/ambient.ogg` (`.gitignore`'da) bu ortamda `ffmpeg` bulunmadığı için yeniden kodlanmamıştır.
+
+## Lisans ve Atıflar
+
+- **Müzik (CC BY 4.0):**
+  `1h-002 | Lo-Fi Space Ambient — Forgotten Dawn — https://forgottendawn-main.bandcamp.com — CC BY 4.0`
+- **3B / Takip / Araçlar:** Three.js (MIT), MediaPipe Tasks Vision (Apache-2.0), qrcode-generator (MIT), IWER (MIT, yalnızca `devDependencies`).
