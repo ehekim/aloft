@@ -1,0 +1,9 @@
+{
+  "rob_brain": { "lessonId": "ders-1", "lessonNo": 1, "title": "Mikrodenetleyici (ESP32)", "label": "İlgili ders: Mikrodenetleyici temeli" },
+  "rob_ultrasonic": { "lessonId": "el-5", "lessonNo": 5, "title": "Sensörler ve sinyal koşullandırma", "label": "İlgili ders: Ultrasonik mesafe sensörü" },
+  "rob_driver": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rob_motor_l": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rob_motor_r": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rob_battery_pack": { "lessonId": "el-4", "lessonNo": 4, "title": "Güç kaynakları", "label": "İlgili ders: Güç kaynakları" },
+  "rob_status_led": { "lessonId": "el-2", "lessonNo": 2, "title": "Diyot ve LED", "label": "İlgili ders: Diyot ve LED" }
+}

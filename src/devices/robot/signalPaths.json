@@ -1,0 +1,45 @@
+{
+  "paths": [
+    {
+      "id": "robot-obstacle-loop",
+      "ad": "Ultrasonik algılamadan tekerleğe tepki döngüsü",
+      "steps": [
+        {
+          "from": "rob_brain",
+          "to": "rob_ultrasonic",
+          "kind": "sensor",
+          "label": "1. Ultrasonik tetik (TRIG)",
+          "desc": "ESP32, sensöre kısa bir tetik darbesi (genelde en az 10 µs) gönderir."
+        },
+        {
+          "from": "rob_ultrasonic",
+          "to": "rob_brain",
+          "kind": "sensor",
+          "label": "2. Yankı süresi (ECHO)",
+          "desc": "Ses dalgası engelden sekip dönünce oluşan darbenin süresi mesafeyi verir."
+        },
+        {
+          "from": "rob_brain",
+          "to": "rob_driver",
+          "kind": "data",
+          "label": "3. Kaçış kararı",
+          "desc": "Mesafe eşiğin altındaysa işlemci durma ve yön değiştirme komutunu sürücüye yollar."
+        },
+        {
+          "from": "rob_battery_pack",
+          "to": "rob_driver",
+          "kind": "power",
+          "label": "4. Motor beslemesi",
+          "desc": "Pil grubu motorların ihtiyacı olan akımı H-köprü sürücüye sağlar."
+        },
+        {
+          "from": "rob_driver",
+          "to": "rob_wheel_l",
+          "kind": "mechanical",
+          "label": "5. Tekerlek tepkisi",
+          "desc": "İki motor farklı yönde veya hızda dönerek robotu engelden uzaklaştırır."
+        }
+      ]
+    }
+  ]
+}
