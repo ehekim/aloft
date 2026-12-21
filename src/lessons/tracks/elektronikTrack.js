@@ -1,12 +1,18 @@
 /**
- * Aloft — Elektronik Yolu Lazy Paketi (Mikrodenetleyici / ESP32)
+ * Aloft — Elektronik Yolu Lazy Paketi (M1–M7)
  *
- * Mevcut ders-0..ders-3 JSON dosyaları ve widget'ları yalnızca bu yol açıldığında yüklenir.
+ * Elektronik modülleri, mevcut Mikrodenetleyici (ESP32) serisi (ders-0..3)
+ * ve ilgili widget'lar yalnızca bu yol açıldığında yüklenir.
  */
 
 import { LESSON_WIDGETS } from '../widgets/index.js';
+import { mountCalcPracticeWidget } from '../widgets/temel/calcPracticeWidget.js';
+import { mountResistorColorWidget } from '../widgets/temel/resistorColorWidget.js';
+import { mountRcCurveWidget } from '../widgets/temel/rcCurveWidget.js';
+import { mountPassiveToleranceWidget } from '../widgets/elektronik/passiveToleranceWidget.js';
 
 const LOADERS = {
+  'el-1': () => import('../data/el-1.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -14,7 +20,13 @@ const LOADERS = {
 };
 
 export const TRACK_ID = 'elektronik';
-export const widgets = LESSON_WIDGETS;
+export const widgets = {
+  ...LESSON_WIDGETS,
+  calcPractice: mountCalcPracticeWidget,
+  resistorColor: mountResistorColorWidget,
+  rcCurve: mountRcCurveWidget,
+  passiveTolerance: mountPassiveToleranceWidget
+};
 
 export async function loadLesson(lessonId) {
   const loader = LOADERS[lessonId];

@@ -17,15 +17,25 @@ export default {
           if (lessonMatch) return `lesson-${lessonMatch[1]}`;
           const temelMatch = norm.match(/src\/lessons\/data\/temel-e(\d)\.json$/);
           if (temelMatch) return `lesson-e${temelMatch[1]}`;
+          const elkMatch = norm.match(/src\/lessons\/data\/el-(\d)\.json$/);
+          if (elkMatch) return `lesson-el-${elkMatch[1]}`;
+          if (
+            norm.includes('src/lessons/calc/') ||
+            norm.includes('src/lessons/widgets/temel/calcPracticeWidget.js') ||
+            norm.includes('src/lessons/widgets/temel/resistorColorWidget.js') ||
+            norm.includes('src/lessons/widgets/temel/rcCurveWidget.js')
+          ) {
+            return 'lessons-calc';
+          }
           if (
             norm.includes('src/lessons/tracks/temelElektrikTrack.js') ||
-            norm.includes('src/lessons/widgets/temel/') ||
-            norm.includes('src/lessons/calc/')
+            norm.includes('src/lessons/widgets/temel/')
           ) {
             return 'track-temel-elektrik';
           }
           if (
             norm.includes('src/lessons/tracks/elektronikTrack.js') ||
+            norm.includes('src/lessons/widgets/elektronik/') ||
             norm.includes('src/lessons/widgets/')
           ) {
             return 'track-elektronik';

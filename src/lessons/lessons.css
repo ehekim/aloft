@@ -68,6 +68,41 @@
   color: #8a4b04;
 }
 
+.lessons-mode-pill.is-wiring {
+  background: rgba(47, 133, 90, 0.14);
+  color: #226644;
+}
+
+.lsn-module-summary {
+  padding: 12px 14px;
+  border-radius: 12px;
+  border: 1px solid rgba(30, 30, 28, 0.08);
+  background: rgba(250, 249, 246, 0.85);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.lsn-module-summary-text {
+  margin: 0;
+  font-size: 12.8px;
+  line-height: 1.55;
+  color: #3f3f3a;
+}
+
+.lsn-crosslinks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.lsn-crosslinks-label {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: #55554f;
+}
+
 .lessons-tabs {
   display: flex;
   gap: 4px;

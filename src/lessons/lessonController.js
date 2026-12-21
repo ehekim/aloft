@@ -31,11 +31,12 @@ import { LessonSceneBridge } from './sceneBridge.js';
 
 export { LESSONS_PROGRESS_KEY };
 
-const BLOCK_ORDER = ['sezgi', 'etkilesim_ariza', 'kisa_ornekleme', 'kontrol'];
+const BLOCK_ORDER = ['sezgi', 'etkilesim_ariza', 'kisa_ornekleme', 'baglanti_semasi', 'kontrol'];
 const BLOCK_LABELS = {
   sezgi: 'Sezgi',
   etkilesim_ariza: 'Etkileşim / Arıza',
   kisa_ornekleme: 'Örnekleme',
+  baglanti_semasi: 'ESP32 bağlantısı',
   kontrol: 'Kontrol'
 };
 
@@ -510,13 +511,43 @@ export class LessonController {
         ? `${mod.alt_baslik} · Önerilen önkoşul: ${mod.onkosul}`
         : mod.alt_baslik;
       secHead.append(sh, sm);
+      sec.appendChild(secHead);
+
+      if (mod.ozet || (Array.isArray(mod.capraz_baglantilar) && mod.capraz_baglantilar.length > 0)) {
+        const modMeta = document.createElement('div');
+        modMeta.className = 'lsn-module-summary';
+        if (mod.ozet) {
+          const mp = document.createElement('p');
+          mp.className = 'lsn-module-summary-text';
+          mp.textContent = mod.ozet;
+          modMeta.appendChild(mp);
+        }
+        if (Array.isArray(mod.capraz_baglantilar) && mod.capraz_baglantilar.length > 0) {
+          const linksRow = document.createElement('div');
+          linksRow.className = 'lsn-crosslinks';
+          const lbl = document.createElement('span');
+          lbl.className = 'lsn-crosslinks-label';
+          lbl.textContent = 'İlgili modüller:';
+          linksRow.appendChild(lbl);
+          for (const lk of mod.capraz_baglantilar) {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'lsn-chip-btn';
+            btn.textContent = lk.etiket;
+            btn.addEventListener('click', () => this._selectLesson(lk.lessonId));
+            linksRow.appendChild(btn);
+          }
+          modMeta.appendChild(linksRow);
+        }
+        sec.appendChild(modMeta);
+      }
 
       const grid = document.createElement('div');
       grid.className = 'lsn-lesson-grid';
       for (const lesson of mod.dersler || []) {
         grid.appendChild(this._buildLessonCard(lesson));
       }
-      sec.append(secHead, grid);
+      sec.appendChild(grid);
       inner.appendChild(sec);
     }
 
@@ -850,9 +881,16 @@ export class LessonController {
 
     this.durationPillEl.textContent = `~${lesson.sure_dk || 15} dk`;
     const isSampleStep = step.blok === 'kisa_ornekleme';
-    this.modePillEl.textContent =
-      isSampleStep && this._sampleShowing ? 'Stüdyo örnekleme' : 'Soyut 3B sahne';
+    const isWiringStep = step.blok === 'baglanti_semasi';
+    if (isSampleStep && this._sampleShowing) {
+      this.modePillEl.textContent = 'Stüdyo örnekleme';
+    } else if (isWiringStep) {
+      this.modePillEl.textContent = 'Bağlantı şeması';
+    } else {
+      this.modePillEl.textContent = 'Soyut 3B sahne';
+    }
     this.modePillEl.classList.toggle('is-sample', isSampleStep && this._sampleShowing);
+    this.modePillEl.classList.toggle('is-wiring', isWiringStep);
 
     this._renderStepper(steps, step.blok);
 
@@ -880,6 +918,21 @@ export class LessonController {
 
     const prose = this._renderTextWithGlossary(step.metin, step.terimler || []);
     this.contentEl.append(meta, heading, prose);
+
+    if (this.stepIdx === 0 && lesson.onkosul_link?.lessonId) {
+      const preRow = document.createElement('div');
+      preRow.className = 'lsn-crosslinks';
+      const lbl = document.createElement('span');
+      lbl.className = 'lsn-crosslinks-label';
+      lbl.textContent = 'Önerilen önkoşul:';
+      const btn = document.createElement('button');
+      btn.type = 'button';
+      btn.className = 'lsn-chip-btn';
+      btn.textContent = lesson.onkosul_link.etiket;
+      btn.addEventListener('click', () => this._selectLesson(lesson.onkosul_link.lessonId));
+      preRow.append(lbl, btn);
+      this.contentEl.appendChild(preRow);
+    }
 
     if (step.uyari) {
       const warn = document.createElement('div');
@@ -913,6 +966,28 @@ export class LessonController {
         onStageParams: (params) => this.stage3D.updateParams(params)
       });
       if (typeof cleanup === 'function') this._activeWidgetCleanup = cleanup;
+    }
+
+    if (
+      this.stepIdx === steps.length - 1 &&
+      Array.isArray(lesson.daha_fazlasi) &&
+      lesson.daha_fazlasi.length > 0
+    ) {
+      const moreRow = document.createElement('div');
+      moreRow.className = 'lsn-crosslinks';
+      const lbl = document.createElement('span');
+      lbl.className = 'lsn-crosslinks-label';
+      lbl.textContent = 'Daha fazlası:';
+      moreRow.appendChild(lbl);
+      for (const lk of lesson.daha_fazlasi) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lsn-chip-btn';
+        btn.textContent = lk.etiket;
+        btn.addEventListener('click', () => this._selectLesson(lk.lessonId));
+        moreRow.appendChild(btn);
+      }
+      this.contentEl.appendChild(moreRow);
     }
 
     const isFirstInTrack = metaInfo.indexInTrack === 0 && this.stepIdx === 0;

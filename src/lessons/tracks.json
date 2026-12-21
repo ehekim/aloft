@@ -90,10 +90,22 @@
           "id": "pasif-elemanlar",
           "baslik": "Pasif elemanlar",
           "alt_baslik": "Gerçek direnç, kapasitör ve bobin paketleri, tolerans ve kullanım alanları",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Temel Elektrik (E1–E5)",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-1",
+              "kod": "M1",
+              "no": 1,
+              "baslik": "Pasif elemanlar",
+              "alt_baslik": "Direnç/kapasitör türleri, tolerans, dekuplaj, ferrit, potansiyometre ve sigorta",
+              "sure_dk": 16,
+              "onkosul": "E2 · Direnç ve Ohm kanunu",
+              "hasBridge": true,
+              "ozet": "Gerçek devrelerde direnç, kapasitör, bobin, ferrit, potansiyometre ve sigorta seçerken tolerans, güç ve polarite kurallarını incelersin."
+            }
+          ]
         },
         {
           "id": "diyot-led",

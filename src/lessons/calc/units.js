@@ -45,6 +45,8 @@ const UNIT_ALIASES = Object.freeze({
   hertz: 'Hz',
   wh: 'Wh',
   kwh: 'kWh',
+  m: 'm',
+  metre: 'm',
   deg: '°',
   '°': '°'
 });

@@ -20,7 +20,7 @@ export function estimateLessonMinutes(lesson) {
 
   for (const step of steps) {
     words += countWords(step.baslik) + countWords(step.metin) + countWords(step.uyari || '');
-    if (step.blok === 'kisa_ornekleme') {
+    if (step.blok === 'kisa_ornekleme' || step.blok === 'baglanti_semasi') {
       interactionMin += 1.0;
     }
     if (step.widget?.type === 'calcPractice') {

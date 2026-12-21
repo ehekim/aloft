@@ -466,6 +466,366 @@ const TEMPLATES = {
         { text: 'Değerleri SI birimlerinde yerleştir.', formula: `f_c = frac(1, 2 * pi * ${rK * 1e3} * ${cNf}*10^{-9}) approx ${formatSI(fc, 'Hz')}` }
       ]
     };
+  },
+
+  // --- Elektronik M1–M6 ---
+  el1_tolerance_range: (rng) => {
+    const rOhm = rng.pick([1000, 2200, 4700, 10000]);
+    const tolPct = rng.pick([1, 5, 10]);
+    const rMax = rOhm * (1 + tolPct / 100);
+    return {
+      prompt: `${formatSI(rOhm, 'Ω')} ±%${tolPct} toleranslı bir direncin kabul edilebilir en yüksek gerçek değeri kaç Ω olur?`,
+      formula: 'R_{max} = R * (1 + frac(tol, 100))',
+      expectedBaseUnit: 'Ω',
+      defaultInputUnit: 'Ω',
+      answerSI: rMax,
+      toleranceRel: 0.01,
+      toleranceAbs: 1,
+      commonMistakes: [
+        { valueSI: rOhm * (tolPct / 100), hint: 'Yalnızca sapma miktarını bulmuşsun. Üst sınır için bunu nominal değere eklemelisin.' },
+        { valueSI: rOhm * (1 - tolPct / 100), hint: 'Alt sınırı hesaplamışsın; soruda en yüksek (üst) değer isteniyor.' }
+      ],
+      steps: [
+        { text: 'Yüzde sapmayı bul.', formula: `Delta R = ${rOhm} * frac(${tolPct}, 100) = ${rOhm * (tolPct / 100)} Ω` },
+        { text: 'Nominal değere ekle.', formula: `R_{max} = ${rOhm} + ${rOhm * (tolPct / 100)} = ${formatSI(rMax, 'Ω')}` }
+      ]
+    };
+  },
+  el2_led_resistor: (rng) => {
+    const vS = rng.pick([5, 9, 12]);
+    const vF = rng.pick([1.8, 2.0, 3.0]);
+    const iMa = rng.pick([10, 15, 20]);
+    const rOhm = (vS - vF) / (iMa / 1000);
+    return {
+      prompt: `${vS} V kaynakta ileri gerilimi V_f = ${vF} V olan bir LED'i ${iMa} mA akımda çalıştırmak için gereken seri direnç kaç Ω olur?`,
+      formula: 'R = frac(V_s - V_f, I)',
+      expectedBaseUnit: 'Ω',
+      defaultInputUnit: 'Ω',
+      answerSI: rOhm,
+      toleranceRel: 0.03,
+      toleranceAbs: 1,
+      commonMistakes: [
+        { valueSI: vS / (iMa / 1000), hint: 'LED ileri gerilimi V_f değerini kaynak geriliminden çıkarmayı unutmuşsun.' },
+        { valueSI: (vS - vF) / iMa, hint: 'Akımı mA olarak bölme işlemine sokmuşsun. Önce 1000 bölüp ampere çevirmelisin.' }
+      ],
+      steps: [
+        { text: 'Direnç üzerindeki gerilimi bul.', formula: `V_R = ${vS} - ${vF} = ${(vS - vF).toFixed(1)} V` },
+        { text: 'Akımı ampere çevirip böl.', formula: `R = frac(${(vS - vF).toFixed(1)}, ${iMa / 1000}) = ${formatSI(rOhm, 'Ω')}` }
+      ]
+    };
+  },
+  el2_led_power: (rng) => {
+    const vF = rng.pick([2.0, 2.2, 3.0, 3.2]);
+    const iMa = rng.pick([10, 15, 20]);
+    const pW = vF * (iMa / 1000);
+    return {
+      prompt: `İleri gerilimi ${vF} V olan bir LED'den ${iMa} mA akım geçiyorsa LED üzerinde harcanan güç kaç mW olur?`,
+      formula: 'P_{LED} = V_f * I',
+      expectedBaseUnit: 'W',
+      defaultInputUnit: 'mW',
+      answerSI: pW,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.0005,
+      commonMistakes: [
+        { valueSI: vF * iMa, hint: 'mA ile çarpıp W yazmış olabilirsin; sonuç mW ise mW birimini belirt.' }
+      ],
+      steps: [
+        { text: 'Gerilim ile akımı çarp.', formula: `P_{LED} = ${vF} V * ${iMa} mA = ${formatSI(pW, 'W')}` }
+      ]
+    };
+  },
+  el2_zener_series: (rng) => {
+    const vIn = rng.pick([9, 12, 15]);
+    const vZ = rng.pick([3.3, 5.1]);
+    const iMa = rng.pick([10, 20]);
+    const rOhm = (vIn - vZ) / (iMa / 1000);
+    return {
+      prompt: `${vIn} V kaynaktan ${vZ} V Zener diyot üzerinden toplam ${iMa} mA geçmesi için gereken seri direnç kaç Ω olur?`,
+      formula: 'R_s = frac(V_{in} - V_Z, I)',
+      expectedBaseUnit: 'Ω',
+      defaultInputUnit: 'Ω',
+      answerSI: rOhm,
+      toleranceRel: 0.03,
+      toleranceAbs: 1,
+      commonMistakes: [
+        { valueSI: vIn / (iMa / 1000), hint: 'Zener gerilimi V_Z değerini V_in değerinden çıkarmayı unutmuşsun.' }
+      ],
+      steps: [
+        { text: 'Direnç üzerindeki farkı bul.', formula: `V_R = ${vIn} - ${vZ} = ${(vIn - vZ).toFixed(1)} V` },
+        { text: 'Akıma böl.', formula: `R_s = frac(${(vIn - vZ).toFixed(1)}, ${iMa / 1000}) = ${formatSI(rOhm, 'Ω')}` }
+      ]
+    };
+  },
+  el3_bjt_base_r: (rng) => {
+    const vGpio = 3.3;
+    const vBe = 0.7;
+    const iBaseMa = rng.pick([1, 2, 2.5, 5]);
+    const rB = (vGpio - vBe) / (iBaseMa / 1000);
+    return {
+      prompt: `3.3 V GPIO pininden NPN BJT tabanına (V_BE = 0.7 V) ${iBaseMa} mA sürmek için gereken taban direnci kaç Ω olur?`,
+      formula: 'R_B = frac(V_{GPIO} - V_{BE}, I_B)',
+      expectedBaseUnit: 'Ω',
+      defaultInputUnit: 'Ω',
+      answerSI: rB,
+      toleranceRel: 0.03,
+      toleranceAbs: 2,
+      commonMistakes: [
+        { valueSI: vGpio / (iBaseMa / 1000), hint: 'Taban-emitör diyot düşümü V_BE = 0.7 V değerini çıkarmayı unutmuşsun.' }
+      ],
+      steps: [
+        { text: 'Direnç üzerindeki gerilimi bul.', formula: 'V_R = 3.3 - 0.7 = 2.6 V' },
+        { text: 'Taban akımına böl.', formula: `R_B = frac(2.6, ${iBaseMa / 1000}) = ${formatSI(rB, 'Ω')}` }
+      ]
+    };
+  },
+  el3_mosfet_power: (rng) => {
+    const iA = rng.pick([1, 2, 3, 4]);
+    const rDs = rng.pick([0.05, 0.08, 0.1, 0.2]);
+    const pW = iA * iA * rDs;
+    return {
+      prompt: `İletim direnci R_{DS(on)} = ${rDs} Ω olan bir MOSFET üzerinden ${iA} A akım geçerken iletim ısı kaybı kaç W olur?`,
+      formula: 'P = I^2 * R_{DS(on)}',
+      expectedBaseUnit: 'W',
+      defaultInputUnit: 'W',
+      answerSI: pW,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.01,
+      commonMistakes: [
+        { valueSI: iA * rDs, hint: 'I² yerine I ile çarpmışsın; bu gerilim düşümüdür (V = I·R).' }
+      ],
+      steps: [
+        { text: 'Akımın karesini alıp R_{DS(on)} ile çarp.', formula: `P = ${iA}^2 * ${rDs} = ${formatSI(pW, 'W')}` }
+      ]
+    };
+  },
+  el3_load_current: (rng) => {
+    const vSupply = rng.pick([12, 24]);
+    const rLoad = rng.pick([24, 48, 60, 120]);
+    const iA = vSupply / rLoad;
+    return {
+      prompt: `${vSupply} V ile beslenen bir yükün bobin direnci ${rLoad} Ω ise anahtarlamada geçecek yaklaşık akım kaç mA olur?`,
+      formula: 'I = frac(V, R)',
+      expectedBaseUnit: 'A',
+      defaultInputUnit: 'mA',
+      answerSI: iA,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.001,
+      commonMistakes: [
+        { valueSI: rLoad / vSupply / 1000, hint: 'R/V hesabı yapmışsın; akım V/R ile bulunur.' }
+      ],
+      steps: [
+        { text: 'Ohm kanunu ile yük akımını hesapla.', formula: `I = frac(${vSupply}, ${rLoad}) = ${formatSI(iA, 'A')}` }
+      ]
+    };
+  },
+  el4_lin_reg_heat: (rng) => {
+    const vIn = rng.pick([5, 9, 12]);
+    const vOut = 3.3;
+    const iMa = rng.pick([200, 300, 500]);
+    const pW = (vIn - vOut) * (iMa / 1000);
+    return {
+      prompt: `Doğrusal bir regülatör ${vIn} V girişi 3.3 V çıkışa indirirken ${iMa} mA yük akımı veriyor. Isı kaybı kaç W olur?`,
+      formula: 'P_{isi} = (V_{in} - V_{out}) * I',
+      expectedBaseUnit: 'W',
+      defaultInputUnit: 'W',
+      answerSI: pW,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.01,
+      commonMistakes: [
+        { valueSI: vIn * (iMa / 1000), hint: 'Toplam giriş gücünü bulmuşsun; ısı için (V_in - V_out) farkıyla çarp.' },
+        { valueSI: vOut * (iMa / 1000), hint: 'Çıkış gücünü bulmuşsun; ısı fark geriliminde oluşur.' }
+      ],
+      steps: [
+        { text: 'Gerilim farkını hesapla.', formula: `Delta V = ${vIn} - 3.3 = ${(vIn - vOut).toFixed(1)} V` },
+        { text: 'Akımla çarp.', formula: `P_{isi} = ${(vIn - vOut).toFixed(1)} * ${iMa / 1000} = ${formatSI(pW, 'W')}` }
+      ]
+    };
+  },
+  el4_lin_reg_eff: (rng) => {
+    const vIn = rng.pick([5, 6.6, 9, 12]);
+    const vOut = 3.3;
+    const eff = (vOut / vIn) * 100;
+    return {
+      prompt: `${vIn} V girişi 3.3 V çıkışa indiren ideal bir doğrusal regülatörün verimi yaklaşık yüzde kaçtır (sadece sayı)?`,
+      formula: 'Verim approx frac(V_{out}, V_{in}) * 100',
+      expectedBaseUnit: '',
+      defaultInputUnit: '',
+      answerSI: eff,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.5,
+      commonMistakes: [
+        { valueSI: ((vIn - vOut) / vIn) * 100, hint: 'Isı olarak kaybolan yüzdeyi bulmuşsun. Verim için V_out / V_in oranını al.' }
+      ],
+      steps: [
+        { text: 'Giriş ve çıkış akımı neredeyse eşit olduğundan verim gerilim oranıdır.', formula: `Verim = frac(3.3, ${vIn}) * 100 approx ${eff.toFixed(1)}` }
+      ]
+    };
+  },
+  el4_buck_input_i: (rng) => {
+    const vIn = 12;
+    const vOut = rng.pick([3.3, 5]);
+    const iOutMa = rng.pick([500, 1000]);
+    const eff = 0.85;
+    const pOut = vOut * (iOutMa / 1000);
+    const iIn = pOut / (vIn * eff);
+    return {
+      prompt: `%85 verimli bir buck dönüştürücü 12 V girişten ${vOut} V ve ${iOutMa} mA üretiyor. Girişten çekilen akım yaklaşık kaç mA olur?`,
+      formula: 'I_{in} = frac(V_{out} * I_{out}, V_{in} * Verim)',
+      expectedBaseUnit: 'A',
+      defaultInputUnit: 'mA',
+      answerSI: iIn,
+      toleranceRel: 0.04,
+      toleranceAbs: 0.002,
+      commonMistakes: [
+        { valueSI: iOutMa / 1000, hint: 'Doğrusal regülatör gibi giriş=çıkış akımı varsaymışsın; buck dönüştürücü güç dengesiyle çalışır.' }
+      ],
+      steps: [
+        { text: 'Çıkış gücünü hesapla.', formula: `P_{out} = ${vOut} * ${iOutMa / 1000} = ${pOut.toFixed(2)} W` },
+        { text: 'Verim ve giriş gerilimine böl.', formula: `I_{in} = frac(${pOut.toFixed(2)}, 12 * 0.85) approx ${formatSI(iIn, 'A')}` }
+      ]
+    };
+  },
+  el5_adc_lsb: (rng) => {
+    const vRef = rng.pick([3.3, 5.0]);
+    const bits = rng.pick([10, 12]);
+    const stepsCount = Math.pow(2, bits);
+    const lsbV = vRef / stepsCount;
+    return {
+      prompt: `Tam ölçek aralığı ${vRef} V olan ${bits}-bit bir ADC için 1 LSB basamak genişliği yaklaşık kaç mV olur?`,
+      formula: 'V_{LSB} = frac(V_{ref}, 2^N)',
+      expectedBaseUnit: 'V',
+      defaultInputUnit: 'mV',
+      answerSI: lsbV,
+      toleranceRel: 0.04,
+      toleranceAbs: 0.0001,
+      commonMistakes: [
+        { valueSI: vRef / bits, hint: '2^N basamak yerine doğrudan bit sayısı N ile bölmüşsün.' }
+      ],
+      steps: [
+        { text: `${bits}-bit için toplam kademe sayısını bul.`, formula: `2^{${bits}} = ${stepsCount}` },
+        { text: 'Referans gerilimini böl.', formula: `V_{LSB} = frac(${vRef} V, ${stepsCount}) approx ${formatSI(lsbV, 'V')}` }
+      ]
+    };
+  },
+  el5_lm35_temp: (rng) => {
+    const tempC = rng.pick([20, 25, 32, 40, 55]);
+    const vOutV = tempC * 0.01;
+    return {
+      prompt: `Ölçeği 10 mV/°C olan LM35 sensörünün çıkışında ${formatSI(vOutV, 'V')} ölçüldüğünde sıcaklık kaç °C olur?`,
+      formula: 'T = frac(V_{out}, 10 mV/°C)',
+      expectedBaseUnit: '°',
+      defaultInputUnit: '°',
+      answerSI: tempC,
+      toleranceRel: 0.02,
+      toleranceAbs: 0.2,
+      commonMistakes: [
+        { valueSI: vOutV * 10, hint: 'mV/°C dönüşümünde bölmek yerine çarpmışsın.' }
+      ],
+      steps: [
+        { text: 'Çıkış gerilimini 0.01 V/°C (10 mV/°C) ölçeğine böl.', formula: `T = frac(${formatSI(vOutV, 'V')}, 10 mV/°C) = ${tempC}°` }
+      ]
+    };
+  },
+  el5_ultrasonic_dist: (rng) => {
+    const tUs = rng.pick([580, 1160, 1740, 2900]);
+    const distM = ((tUs * 1e-6) * 343) / 2;
+    return {
+      prompt: `Ultrasonik sensörde ECHO darbe süresi ${tUs} µs ölçüldü (ses hızı ≈ 343 m/s). Engel mesafesi yaklaşık kaç m olur?`,
+      formula: 'd = frac(t * v_{ses}, 2)',
+      expectedBaseUnit: 'm',
+      defaultInputUnit: 'm',
+      answerSI: distM,
+      toleranceRel: 0.04,
+      toleranceAbs: 0.005,
+      commonMistakes: [
+        { valueSI: (tUs * 1e-6) * 343, hint: '2 ile bölmeyi unutmuşsun; ölçülen süre gidiş ve dönüş toplamıdır.' }
+      ],
+      steps: [
+        { text: 'Süreyi saniyeye çevirip ses hızıyla çarp.', formula: `2d = (${tUs} * 10^{-6}) * 343 approx ${(tUs * 1e-6 * 343).toFixed(3)} m` },
+        { text: 'Gidiş-dönüş olduğu için 2 ile böl.', formula: `d approx ${distM.toFixed(3)} m` }
+      ]
+    };
+  },
+  el5_divider_sensor: (rng) => {
+    const vIn = 3.3;
+    const rFixed = 10000;
+    const rSensor = rng.pick([10000, 5000, 20000]);
+    const vOut = (vIn * rSensor) / (rFixed + rSensor);
+    return {
+      prompt: `3.3 V beslenen sensör bölücüsünde üst sabit direnç 10 kΩ ve alttaki NTC o an ${formatSI(rSensor, 'Ω')} ise çıkış gerilimi kaç V olur?`,
+      formula: 'V_{out} = V_{in} * frac(R_{NTC}, R_{sabit} + R_{NTC})',
+      expectedBaseUnit: 'V',
+      defaultInputUnit: 'V',
+      answerSI: vOut,
+      toleranceRel: 0.03,
+      toleranceAbs: 0.03,
+      commonMistakes: [
+        { valueSI: (vIn * rFixed) / (rFixed + rSensor), hint: 'Payda doğru ancak pay kısmına üst direnci yazmışsın; sensör alttadır.' }
+      ],
+      steps: [
+        { text: 'Yüksüz gerilim bölücü oranını uygula.', formula: `V_{out} = 3.3 * frac(${rSensor}, 10000 + ${rSensor}) approx ${vOut.toFixed(2)} V` }
+      ]
+    };
+  },
+  el6_pwm_avg: (rng) => {
+    const vS = rng.pick([5, 6, 12]);
+    const duty = rng.pick([25, 40, 50, 75]);
+    const vAvg = vS * (duty / 100);
+    return {
+      prompt: `${vS} V beslemeli bir DC motora %${duty} duty oranıyla PWM uygulandığında ortalama gerilim kaç V olur?`,
+      formula: 'V_{ort} = V_s * frac(duty, 100)',
+      expectedBaseUnit: 'V',
+      defaultInputUnit: 'V',
+      answerSI: vAvg,
+      toleranceRel: 0.02,
+      toleranceAbs: 0.05,
+      commonMistakes: [
+        { valueSI: vS * duty, hint: 'Duty değerini 100 ile bölmeyi unutmuşsun.' }
+      ],
+      steps: [
+        { text: 'Besleme gerilimini açık kalma oranıyla çarp.', formula: `V_{ort} = ${vS} * ${duty / 100} = ${formatSI(vAvg, 'V')}` }
+      ]
+    };
+  },
+  el6_servo_duty: (rng) => {
+    const pulseMs = rng.pick([1.0, 1.5, 2.0]);
+    const periodMs = 20;
+    const dutyPct = (pulseMs / periodMs) * 100;
+    return {
+      prompt: `50 Hz (20 ms periyotlu) bir servo sinyalinde ${pulseMs} ms darbe genişliği yüzde kaç duty oranına karşılık gelir (sadece sayı)?`,
+      formula: 'Duty = frac(t_{darbe}, T) * 100',
+      expectedBaseUnit: '',
+      defaultInputUnit: '',
+      answerSI: dutyPct,
+      toleranceRel: 0.02,
+      toleranceAbs: 0.1,
+      commonMistakes: [
+        { valueSI: pulseMs / periodMs, hint: 'Yüzde olarak ifade etmek için oranı 100 ile çarpmalısın.' }
+      ],
+      steps: [
+        { text: 'Darbe süresini periyoda böl ve 100 ile çarp.', formula: `Duty = frac(${pulseMs}, 20) * 100 = ${dutyPct}` }
+      ]
+    };
+  },
+  el6_motor_stall_p: (rng) => {
+    const vM = rng.pick([6, 12]);
+    const iStall = rng.pick([1.5, 2, 2.5, 3]);
+    const pW = vM * iStall;
+    return {
+      prompt: `${vM} V motorun kalkış/kilitlenme (stall) akımı ${iStall} A ise o anki elektriksel güç kaç W olur?`,
+      formula: 'P_{stall} = V * I_{stall}',
+      expectedBaseUnit: 'W',
+      defaultInputUnit: 'W',
+      answerSI: pW,
+      toleranceRel: 0.02,
+      toleranceAbs: 0.1,
+      commonMistakes: [
+        { valueSI: vM / iStall, hint: 'V/I oranı sargı direncini verir; güç için çarpma gerekir.' }
+      ],
+      steps: [
+        { text: 'Besleme gerilimi ile kilitlenme akımını çarp.', formula: `P_{stall} = ${vM} * ${iStall} = ${formatSI(pW, 'W')}` }
+      ]
+    };
   }
 };
 
