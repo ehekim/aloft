@@ -22,6 +22,7 @@ import { mountNoiseAverageWidget } from '../widgets/elektronik/noiseAverageWidge
 import { mountHBridgeWidget } from '../widgets/elektronik/hBridgeWidget.js';
 import { mountPwmDutyWidget } from '../widgets/elektronik/pwmDutyWidget.js';
 import { mountServoPulseWidget } from '../widgets/elektronik/servoPulseWidget.js';
+import { ELEKTRONIK_VISUALS } from '../visuals/elektronikVisuals.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
@@ -37,6 +38,7 @@ const LOADERS = {
 };
 
 export const TRACK_ID = 'elektronik';
+export const visuals = ELEKTRONIK_VISUALS;
 export const widgets = {
   ...LESSON_WIDGETS,
   calcPractice: mountCalcPracticeWidget,

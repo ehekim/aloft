@@ -11,9 +11,27 @@
       "sure_dk": 3,
       "baslik": "Bir bilgisayarı restoran mutfağı gibi düşün",
       "metin": "Bir bilgisayarın iç yapısını anlamak için küçük bir restoran mutfağı hayal edebilirsin. Aşçı işlemcidir; tarifin adımlarını sırayla okuyup uygular. Çalışma tezgahı geçici bellektir; o an pişirilen işin malzemeleri buradadır ama elektrik kesilince boşalır. Tarif defteri ise kalıcı bellektir; elektrik gitse bile yazılı komutlar silinmez. Servis penceresi de dış dünyaya açılan giriş-çıkış bacaklarıdır. Mikrodenetleyici bu dört bölümü tek küçük çipte toplar.",
-      "stage3d": { "kind": "computerKitchen" },
-      "widget": { "type": "computerKitchen" },
-      "terimler": ["islemci", "bellek", "kalici_bellek", "mikrodenetleyici"]
+      "widget": {
+        "type": "computerKitchen"
+      },
+      "terimler": [
+        "islemci",
+        "bellek",
+        "kalici_bellek",
+        "mikrodenetleyici"
+      ],
+      "gorsel": {
+        "id": "d1_cpu_cycle",
+        "baslik": "Fetch-Decode-Execute döngüsü",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Flash → Fetch → Decode → Execute → GPIO blokları",
+        "canlanan": "Sırayla yanan komut döngüsü aşamaları",
+        "kontrol": "Saat hızı kaydırıcısı",
+        "sayilar": "Aktif aşama",
+        "senkron_cumle": "İşlemci her saat vuruşunda komutu bellekten alır, çözer ve uygular."
+      }
     },
     {
       "id": "d1-e-1",
@@ -21,9 +39,25 @@
       "sure_dk": 2,
       "baslik": "Saat sinyali ve tempo kayması",
       "metin": "Mutfakta çalışanların uyum içinde hareket etmesi için ortak bir tempo gerekir. Devrelerde bu görevi saat sinyali üstlenir. Düzenli olarak sıfır ve bir arasında gidip gelen kare biçimli bir darbedir. Saniyedeki tekrar sayısı frekans olarak ölçülür ve birimi hertzdir. Saat sinyali kararsızlaşırsa farklı birimler birbirinin verisini yanlış anda okur ve işlem zinciri bozulur.",
-      "stage3d": { "kind": "squareWave" },
-      "widget": { "type": "squareWave" },
-      "terimler": ["saat_sinyali", "frekans"]
+      "widget": {
+        "type": "squareWave"
+      },
+      "terimler": [
+        "saat_sinyali",
+        "frekans"
+      ],
+      "gorsel": {
+        "id": "d1_clock_wave",
+        "baslik": "Saat sinyali ve tempo",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Kare dalga saat grafiği",
+        "canlanan": "Dalga üzerinde ilerleyen işaretçi",
+        "kontrol": "Tempo kaydırıcısı",
+        "sayilar": "Frekans çarpanı",
+        "senkron_cumle": "Düzenli saat darbeleri işlemcinin tüm birimlerini eşzamanlı çalıştırır."
+      }
     },
     {
       "id": "d1-e-2",
@@ -31,9 +65,25 @@
       "sure_dk": 3,
       "baslik": "0 ve 1 nasıl ışığa dönüşür",
       "metin": "Sayısal dünyada bilgi en temelde bit adı verilen iki durumla ifade edilir: 0 alçak gerilim, 1 yüksek gerilim demektir. Küçük bellek hücrelerindeki bu değerler genel amaçlı pinler olan GPIO üzerinden dışarı aktarılır. Bir hücreyi 1 yaptığında ilgili pinin gerilimi yükselir ve bağlı ışık yanar; 0 yaptığında söner. Dört anahtara sırayla tıklayıp ışıkların tepkisini dene.",
-      "stage3d": { "kind": "memoryGpio" },
-      "widget": { "type": "memoryGpio" },
-      "terimler": ["bit", "gpio"]
+      "widget": {
+        "type": "memoryGpio"
+      },
+      "terimler": [
+        "bit",
+        "gpio"
+      ],
+      "gorsel": {
+        "id": "d1_memory_gpio",
+        "baslik": "0 ve 1 nasıl ışığa dönüşür",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "4 bitlik register ve bağlı GPIO LED’leri",
+        "canlanan": "Aktif bitlere göre yanan LED’ler",
+        "kontrol": "4 bit anahtarı",
+        "sayilar": "Bit dizisi ve aktif sayı",
+        "senkron_cumle": "Bellekteki 1 değeri pin çıkışını açarak dış dünyaya ışık veya sinyal verir."
+      }
     },
     {
       "id": "d1-o-module",
@@ -44,10 +94,29 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["main_module", "shield_can", "esp32_soc", "flash_chip", "crystal_40mhz", "pcb_antenna"],
+        "partIds": [
+          "main_module",
+          "shield_can",
+          "esp32_soc",
+          "flash_chip",
+          "crystal_40mhz",
+          "pcb_antenna"
+        ],
         "focusId": "main_module",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_cpu_cycle",
+        "baslik": "Ana modül özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "İşlemci döngüsü (soyut dönüş)",
+        "canlanan": "Aşama geçişleri",
+        "kontrol": "Saat hızı",
+        "sayilar": "Aşama",
+        "senkron_cumle": "ESP-WROOM-32 işlemci, bellek, kristal ve anteni birleştirir."
       }
     },
     {
@@ -57,13 +126,30 @@
       "baslik": "Örnekleme: EMI koruma kapağı",
       "metin": "Modülün üstünü örten fırçalı metal kafes elektromanyetik bir kalkan görevi görür. İçerideki radyo devresini dış gürültüden korur ve kendi sinyalinin çevreye yayılmasını sınırlar. Gerçekte karta lehimlidir; burada içini rahat görebilmen için tek başına çıkarılıp gösterilir.",
       "temsili": false,
-      "terimler": ["kalkan"],
+      "terimler": [
+        "kalkan"
+      ],
       "ornekleme": {
         "mod": "single",
-        "partIds": ["main_module", "shield_can"],
+        "partIds": [
+          "main_module",
+          "shield_can"
+        ],
         "focusId": "shield_can",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d2_wireless_mod",
+        "baslik": "EMI kapağı özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Modüle taşıyıcı dalga (soyut dönüş)",
+        "canlanan": "Radyo dalgası",
+        "kontrol": "Modülasyon anahtarı",
+        "sayilar": "Sinyal durumu",
+        "senkron_cumle": "Metal kapak radyo devresini parazitten yalıtır."
       }
     },
     {
@@ -75,10 +161,25 @@
       "temsili": false,
       "ornekleme": {
         "mod": "single",
-        "partIds": ["main_module", "esp32_soc"],
+        "partIds": [
+          "main_module",
+          "esp32_soc"
+        ],
         "focusId": "esp32_soc",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_cpu_cycle",
+        "baslik": "SoC işlemci özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "CPU blokları (soyut dönüş)",
+        "canlanan": "Komut döngüsü",
+        "kontrol": "Saat hızı",
+        "sayilar": "Aşama",
+        "senkron_cumle": "SoC kodu yürütür ve çevreyi yönetir."
       }
     },
     {
@@ -90,10 +191,25 @@
       "temsili": false,
       "ornekleme": {
         "mod": "single",
-        "partIds": ["main_module", "flash_chip"],
+        "partIds": [
+          "main_module",
+          "flash_chip"
+        ],
         "focusId": "flash_chip",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_cpu_cycle",
+        "baslik": "Flash bellek özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Flash ve CPU döngüsü (soyut dönüş)",
+        "canlanan": "Fetch vurgusu",
+        "kontrol": "Saat hızı",
+        "sayilar": "Kalıcı bellek",
+        "senkron_cumle": "Program kodu güç kesilse de Flash bellekte saklanır."
       }
     },
     {
@@ -105,10 +221,25 @@
       "temsili": false,
       "ornekleme": {
         "mod": "single",
-        "partIds": ["main_module", "crystal_40mhz"],
+        "partIds": [
+          "main_module",
+          "crystal_40mhz"
+        ],
         "focusId": "crystal_40mhz",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_clock_wave",
+        "baslik": "40 MHz kristal özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Kare dalga referansı (soyut dönüş)",
+        "canlanan": "Saat darbesi",
+        "kontrol": "Tempo",
+        "sayilar": "Darbe sayısı",
+        "senkron_cumle": "Kristal hassas referans saat sinyali üretir."
       }
     },
     {
@@ -117,7 +248,6 @@
       "sure_dk": 2,
       "baslik": "Kontrol: Elektrik kesilince ne kalır",
       "metin": "Geçici ve kalıcı bellek arasındaki temel farkı tek soruyla pekiştirelim. Kartın enerjisini kesip yeniden verdiğinde aynı programın çalışmasını sağlayan birimi seç. Yanıtladığında altta kısa açıklama açılır.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",
         "soru": "Kartın elektriği kesildiğinde yazdığın programın silinmeyip korunmasını sağlayan birim hangisidir",
@@ -130,7 +260,22 @@
         "dogru": 0,
         "aciklama": "Kalıcı bellek enerji kesildiğinde de veriyi saklar. Geçici bellek hızlıdır ancak elektrik gidince içeriği kaybolur."
       },
-      "terimler": ["kalici_bellek", "bellek"]
+      "terimler": [
+        "kalici_bellek",
+        "bellek"
+      ],
+      "gorsel": {
+        "id": "d1_cpu_cycle",
+        "baslik": "Kontrol: elektrik kesilince ne kalır",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Flash ve CPU blokları",
+        "canlanan": "Komut döngüsü",
+        "kontrol": "Saat hızı",
+        "sayilar": "Flash = kalıcı",
+        "senkron_cumle": "Program kalıcı Flash bellekte tutulur."
+      }
     }
   ],
   "iddialar": [

@@ -11,9 +11,25 @@
       "sure_dk": 3,
       "baslik": "Gerilimi düşürmek neden ısı üretir",
       "metin": "Dışarıdan gelen besleme çoğu zaman hassas çiplerin dayanabileceğinden yüksektir. Doğrusal bir voltaj regülatörü çıkıştaki gerilimi sabit tutan akıllı bir vana gibi çalışır. Giriş ile çıkış arasındaki fark yok olmaz; devreden geçen akımla çarpılarak ısı olarak gövdede açığa çıkar. Giriş gerilimini yükselterek verimin nasıl düştüğünü ve ısı çubuğunun nasıl büyüdüğünü gözlemle.",
-      "stage3d": { "kind": "voltageRegulator" },
-      "widget": { "type": "voltageRegulator" },
-      "terimler": ["regulator", "guc_kaybi"]
+      "widget": {
+        "type": "voltageRegulator"
+      },
+      "terimler": [
+        "regulator",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Gerilim düşürme ve ısı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "5 V → 3.3 V lineer regülatör ve ısı",
+        "canlanan": "Düşüme bağlı ısı halesi",
+        "kontrol": "Vin ve akım",
+        "sayilar": "Isı (W) ve verim (%)",
+        "senkron_cumle": "Aradaki gerilim farkı regülatör gövdesinde ısıya dönüşür."
+      }
     },
     {
       "id": "d2-e-1",
@@ -21,9 +37,26 @@
       "sure_dk": 3,
       "baslik": "Seri iletişim ve hız uyuşmazlığı",
       "metin": "İki cihaz aynı anda paralel kablolar kullanmak yerine UART yöntemiyle bitleri sırayla tek hattan yollar. Önce bir başlangıç biti iner, ardından 8 veri biti sıralanır ve bir bitiş bitiyle paket kapanır. Ayrı bir saat kablosu olmadığı için iki taraf baud hızında baştan anlaşır. Hızlar uyuşmazsa gelen karakterler bozulur ve okunamaz hale gelir.",
-      "stage3d": { "kind": "uartTiming" },
-      "widget": { "type": "uartTiming" },
-      "terimler": ["uart", "baud", "bit"]
+      "widget": {
+        "type": "uartTiming"
+      },
+      "terimler": [
+        "uart",
+        "baud",
+        "bit"
+      ],
+      "gorsel": {
+        "id": "d2_uart_frame",
+        "baslik": "UART 8N1 çerçevesi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Start, 8 veri biti ve Stop kutuları",
+        "canlanan": "Çerçeve boyunca ilerleyen okuma imleci",
+        "kontrol": "Karakter seçici",
+        "sayilar": "ASCII ve bit süresi (µs)",
+        "senkron_cumle": "Seri hat veriyi belirli baud temposunda tek tek bitler olarak taşır."
+      }
     },
     {
       "id": "d2-e-2",
@@ -31,9 +64,26 @@
       "sure_dk": 3,
       "baslik": "Taşıyıcı dalga ve modülasyon",
       "metin": "Kablo olmadığında sıfırları ve birleri boşlukta taşımak için elektromanyetik dalgalardan yararlanırız. Sabit yüksek frekanslı bir taşıyıcı dalga tek başına düzenli bir uğultu gibidir ve bilgi taşımaz. Modülasyon işlemiyle dalganın genliği veya frekansı veriye göre değiştirilir. Anten bu değişimi havaya yayar, karşıdaki anten de yakalayıp elektrik sinyaline geri çevirir.",
-      "stage3d": { "kind": "wirelessWave" },
-      "widget": { "type": "wirelessWave" },
-      "terimler": ["tasiyici", "modulasyon", "anten"]
+      "widget": {
+        "type": "wirelessWave"
+      },
+      "terimler": [
+        "tasiyici",
+        "modulasyon",
+        "anten"
+      ],
+      "gorsel": {
+        "id": "d2_wireless_mod",
+        "baslik": "Taşıyıcı dalga ve modülasyon",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Yüksek frekanslı taşıyıcı dalga",
+        "canlanan": "Veri zarfıyla modüle olan sinüs",
+        "kontrol": "Modülasyon anahtarı",
+        "sayilar": "Taşıyıcı/modüle",
+        "senkron_cumle": "Bilgi, yüksek frekanslı taşıyıcı dalganın genlik/fazına bindirilir."
+      }
     },
     {
       "id": "d2-o-reg",
@@ -44,11 +94,34 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["usb_port", "voltage_regulator", "main_module"],
+        "partIds": [
+          "usb_port",
+          "voltage_regulator",
+          "main_module"
+        ],
         "focusId": "voltage_regulator",
         "explode": false,
-        "showPath": { "kind": "power", "partIds": ["usb_port", "voltage_regulator", "main_module"] },
+        "showPath": {
+          "kind": "power",
+          "partIds": [
+            "usb_port",
+            "voltage_regulator",
+            "main_module"
+          ]
+        },
         "temsili": false
+      },
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Regülatör yolu özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Lineer ısı gösterimi (soyut dönüş)",
+        "canlanan": "Isı halesi",
+        "kontrol": "Vin ve akım",
+        "sayilar": "Isı (W)",
+        "senkron_cumle": "5 V USB gerilimi regülatörle 3.3 V seviyesine iner."
       }
     },
     {
@@ -60,11 +133,34 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["usb_port", "usb_uart", "main_module"],
+        "partIds": [
+          "usb_port",
+          "usb_uart",
+          "main_module"
+        ],
         "focusId": "usb_uart",
         "explode": false,
-        "showPath": { "kind": "data", "partIds": ["usb_port", "usb_uart", "main_module"] },
+        "showPath": {
+          "kind": "data",
+          "partIds": [
+            "usb_port",
+            "usb_uart",
+            "main_module"
+          ]
+        },
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d2_uart_frame",
+        "baslik": "USB-UART köprüsü özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "UART çerçevesi (soyut dönüş)",
+        "canlanan": "Bit taraması",
+        "kontrol": "Karakter seçici",
+        "sayilar": "8N1 bit",
+        "senkron_cumle": "Köprü çipi USB mesajlarını seri UART bitlerine çevirir."
       }
     },
     {
@@ -74,13 +170,30 @@
       "baslik": "Örnekleme: EN ve BOOT butonları",
       "metin": "Soketin iki yanındaki iki küçük düğme kartın başlangıç davranışını yönetir. EN çipi sıfırlayıp programı baştan başlatır. BOOT ise açılışta basılı tutulduğunda çipi yükleme yani bootloader moduna sokar. Otomatik devre aksadığında elle müdahale imkânı sunarlar.",
       "temsili": false,
-      "terimler": ["bootloader"],
+      "terimler": [
+        "bootloader"
+      ],
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["boot_button", "en_button"],
+        "partIds": [
+          "boot_button",
+          "en_button"
+        ],
         "focusId": "boot_button",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_memory_gpio",
+        "baslik": "EN ve BOOT butonları özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Lojik 0/1 girişleri (soyut dönüş)",
+        "canlanan": "Durum değişimi",
+        "kontrol": "Bit anahtarları",
+        "sayilar": "0 / 1",
+        "senkron_cumle": "Butonlar sıfırlama ve programlama modunu tetikler."
       }
     },
     {
@@ -92,10 +205,25 @@
       "temsili": false,
       "ornekleme": {
         "mod": "single",
-        "partIds": ["main_module", "pcb_antenna"],
+        "partIds": [
+          "main_module",
+          "pcb_antenna"
+        ],
         "focusId": "pcb_antenna",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d2_wireless_mod",
+        "baslik": "PCB anten özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Radyo dalgası (soyut dönüş)",
+        "canlanan": "Yayılım",
+        "kontrol": "Modülasyon anahtarı",
+        "sayilar": "2.4 GHz temsili",
+        "senkron_cumle": "Bakır kıvrım anten radyo dalgasını havaya yayar."
       }
     },
     {
@@ -104,7 +232,6 @@
       "sure_dk": 2,
       "baslik": "Kontrol: Isınma neden büyür",
       "metin": "Doğrusal regülatörde enerji korunumunu hızlıca kontrol edelim. Giriş gerilimi yükseldiğinde oluşan voltaj fazlalığının nereye gittiğini düşün ve en uygun seçeneği işaretle.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",
         "soru": "Doğrusal voltaj regülatöründe 3.3 V çıkış sabitken giriş gerilimi 5 V yerine 9 V verilirse aynı akımda ne olur",
@@ -117,7 +244,22 @@
         "dogru": 0,
         "aciklama": "Isı kaybı, giriş ile çıkış gerilimi arasındaki farkın akımla çarpımına eşittir. Fark büyüdükçe daha fazla enerji ısıya dönüşür."
       },
-      "terimler": ["regulator", "guc_kaybi"]
+      "terimler": [
+        "regulator",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Kontrol: ısınma neden büyür",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Lineer regülatör ve ısı",
+        "canlanan": "Isı halesi",
+        "kontrol": "Vin ve akım",
+        "sayilar": "P = ΔV · I",
+        "senkron_cumle": "Giriş gerilimi veya yük akımı arttıkça kayıp ısı büyür."
+      }
     }
   ],
   "iddialar": [

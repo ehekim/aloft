@@ -5,13 +5,25 @@
   "baslik": "Transistör",
   "alt_baslik": "BJT ve logic-level MOSFET anahtarlama, taban/kapı direnci, GPIO sınırı ve flyback diyodu",
   "sure_dk": 17,
-  "onkosul_link": { "lessonId": "el-2", "etiket": "M2 · Diyot ve LED" },
+  "onkosul_link": {
+    "lessonId": "el-2",
+    "etiket": "M2 · Diyot ve LED"
+  },
   "daha_fazlasi": [
-    { "lessonId": "e4", "etiket": "E4 · Enerji depolayanlar" },
-    { "lessonId": "el-6", "etiket": "M6 · Aktüatörler ve motor sürücüler" }
+    {
+      "lessonId": "e4",
+      "etiket": "E4 · Enerji depolayanlar"
+    },
+    {
+      "lessonId": "el-6",
+      "etiket": "M6 · Aktüatörler ve motor sürücüler"
+    }
   ],
   "cihazda_gor": [
-    { "deviceId": "rc-car", "etiket": "RC Araba · Anahtar ve H-köprü" }
+    {
+      "deviceId": "rc-car",
+      "etiket": "RC Araba · Anahtar ve H-köprü"
+    }
   ],
   "adimlar": [
     {
@@ -20,8 +32,22 @@
       "sure_dk": 2,
       "baslik": "Neden GPIO doğrudan motor veya röle sürmez?",
       "metin": "Espressif ESP32 Series Datasheet verilerine göre tekil bir GPIO çıkışı test koşullarında yüksek seviyede en fazla 40 mA (bazı güç alanlarında 20 mA) verebilir ve alçak seviyede 28 mA çekebilir. Ancak güvenilir uzun ömürlü tasarımda sürekli akım tipik olarak 12 mA altında tutulur; ayrıca tüm pinlerin eşzamanlı toplam akımı da çip termal sınırı içindedir. Bir röle bobini veya DC motor ise yüzlerce miliamper çeker; ayrıca kesilme anında yüksek ters gerilim üreterek çipi kalıcı olarak bozar. Bu yüzden mikrodenetleyici pini güç vermek için değil, yalnızca kontrol sinyali göndermek için kullanılır.",
-      "stage3d": { "kind": "dividerNodes" },
-      "terimler": ["gpio", "geri_emf"]
+      "terimler": [
+        "gpio",
+        "geri_emf"
+      ],
+      "gorsel": {
+        "id": "el3_gpio_limit",
+        "baslik": "ESP32 GPIO akım sınırı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "GPIO, transistör sürücü ve motor/röle yükü",
+        "canlanan": "Sürücüsüz bağlantıda pin ısınma uyarısı",
+        "kontrol": "Sürücü anahtarı ve yük akımı",
+        "sayilar": "GPIO akımı (mA)",
+        "senkron_cumle": "ESP32 GPIO en fazla 40 mA sınıfındadır; yüksek akımlı yükler sürücü ister."
+      }
     },
     {
       "id": "el3-s-2",
@@ -29,8 +55,22 @@
       "sure_dk": 2,
       "baslik": "BJT transistör anahtar olarak nasıl çalışır?",
       "metin": "NPN bir BJT transistörde taban (base) ile emitör arasına küçük bir kontrol akımı uygulandığında kollektör ile emitör arasındaki ana yol iletime geçer. Anahtar olarak kullanırken transistörü tam doyma (saturation) bölgesine itmek için taban akımı yük akımının yaklaşık 1/10 ile 1/20 kadarı seçilir. Taban-emitör eklemi bir diyot gibi davrandığından V_BE ≈ 0.7 V düşümü hesaba katılarak seri taban direnci eklenir. Emitör ucu doğrudan GND hattına bağlı olan bu düzenek alçak taraf (low-side) anahtarlama olarak adlandırılır ve pratikte en kolay kurulan yapıdır.",
-      "stage3d": { "kind": "quizCalm" },
-      "terimler": ["bjt", "direnc"]
+      "terimler": [
+        "bjt",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "el3_bjt_switch",
+        "baslik": "BJT anahtar olarak çalışma",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Küçük taban yolu ve büyük kollektör yük yolu",
+        "canlanan": "İki farklı ölçekte akan akım noktaları",
+        "kontrol": "GPIO anahtarı ve yük akımı",
+        "sayilar": "I_base (mA) ve Rb (Ω)",
+        "senkron_cumle": "Küçük bir taban akımı, transistörü doyuma iterek büyük yükü açıp kapatır."
+      }
     },
     {
       "id": "el3-s-3",
@@ -38,8 +78,22 @@
       "sure_dk": 2,
       "baslik": "MOSFET ve logic-level eşik gerilimi",
       "metin": "N-kanal bir MOSFET sürekli taban akımı yerine kapı (gate) gerilimiyle kontrol edilir. Ancak her MOSFET 3.3 V mikrodenetleyici çıkışıyla tam açılmaz; standart güç MOSFET'leri tam iletim için genelde 10 V kapı gerilimi ister. Bu yüzden 3.3 V pinlerden doğrudan sürme yapılacaksa logic-level (düşük eşikli) MOSFET seçilmeli ve datasheet üzerindeki R_DS(on) test gerilimi mutlaka kontrol edilmelidir.",
-      "stage3d": { "kind": "quizCalm" },
-      "terimler": ["mosfet", "logic_level"]
+      "terimler": [
+        "mosfet",
+        "logic_level"
+      ],
+      "gorsel": {
+        "id": "el3_mosfet_channel",
+        "baslik": "MOSFET kapı gerilimi ve kanal kesiti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Gate, oksit tabakası, Source, Drain ve iletim kanalı",
+        "canlanan": "V_GS yükseldikçe açılan kanal ve akan noktalar",
+        "kontrol": "V_GS kaydırıcısı",
+        "sayilar": "V_GS ve iletim yüzdesi (%)",
+        "senkron_cumle": "Logic-level MOSFET düşük kapı gerilimiyle (ör. 3.3 V) kanalı açabilir."
+      }
     },
     {
       "id": "el3-e-1",
@@ -47,9 +101,27 @@
       "sure_dk": 3,
       "baslik": "Etkileşim: Doğrudan GPIO hatası, BJT ve MOSFET",
       "metin": "Aşağıda aynı yük akımını doğrudan pinden, NPN BJT ile ve logic-level MOSFET ile sürmeyi karşılaştır. Doğrudan bağlantıda güvenli sınırın nasıl aşıldığına ve MOSFET seçildiğinde iletim ısı kaybının neden çok düşük kaldığına dikkat et.",
-      "stage3d": { "kind": "dividerNodes" },
-      "widget": { "type": "transistorSwitch" },
-      "terimler": ["bjt", "mosfet", "logic_level", "gpio"]
+      "widget": {
+        "type": "transistorSwitch"
+      },
+      "terimler": [
+        "bjt",
+        "mosfet",
+        "logic_level",
+        "gpio"
+      ],
+      "gorsel": {
+        "id": "el3_bjt_switch",
+        "baslik": "Etkileşim: BJT anahtar testi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "BJT devresi ve yük akışı",
+        "canlanan": "Açık/kapalı geçiş akımları",
+        "kontrol": "GPIO anahtarı ve yük akımı",
+        "sayilar": "I_base ve Rb",
+        "senkron_cumle": "Taban direnci pin akımını güvenli seviyede tutarken doyma sağlar."
+      }
     },
     {
       "id": "el3-e-2",
@@ -57,9 +129,26 @@
       "sure_dk": 2,
       "baslik": "Hata senaryosu: flyback diyodu unutulan bobin yükü",
       "metin": "Transistör bir röle veya solenoid bobinini aniden kapattığında bobindeki manyetik enerji yüksek bir ters gerilim sıçraması üretir. Bu sıçrama transistörün dayanım gerilimini kolayca aşar. Bobin uçlarına ters paralel bağlanan flyback diyotu bu enerjiyi güvenli yoldan söndürür.",
-      "stage3d": { "kind": "inductorCoil" },
-      "widget": { "type": "inductorSpike" },
-      "terimler": ["flyback", "bobin", "diyot"]
+      "widget": {
+        "type": "inductorSpike"
+      },
+      "terimler": [
+        "flyback",
+        "bobin",
+        "diyot"
+      ],
+      "gorsel": {
+        "id": "el3_flyback_wiring",
+        "baslik": "Hata: flyback diyodu unutulan bobin",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Bobin, anahtar ve ters paralel flyback diyodu",
+        "canlanan": "Diyot yokken sıçrama, varken güvenli döngü",
+        "kontrol": "Transistör ve flyback anahtarları",
+        "sayilar": "Tepe gerilim (V)",
+        "senkron_cumle": "Bobinli yüklerde ters paralel flyback diyodu transistörü korur."
+      }
     },
     {
       "id": "el3-b-1",
@@ -67,13 +156,29 @@
       "sure_dk": 2,
       "baslik": "ESP32'ye nasıl bağlanır: transistörle yük sürme",
       "metin": "Alçak taraf (low-side) anahtarlamada yükün bir ucu harici +V kaynağındadır, diğer ucu transistör üzerinden GND hattına iner. GPIO çıkışı seri bir taban/kapı direnci üzerinden Q1 kontrol ucuna gider; MOSFET kullanırken açılışta istenmeyen tetiklemeyi önlemek için kapı ile GND arasına genelde 10 kΩ pull-down direnci konur. Ortak toprak zorunludur.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "wiringDiagram",
         "sema": "transistor_load",
         "not": "Endüktif yüklerde (röle, bobin, motor) flyback diyotu yükün uçlarına ters paralel bağlanır."
       },
-      "terimler": ["bjt", "mosfet", "toprak", "flyback"]
+      "terimler": [
+        "bjt",
+        "mosfet",
+        "toprak",
+        "flyback"
+      ],
+      "gorsel": {
+        "id": "el3_flyback_wiring",
+        "baslik": "ESP32 yük sürme bağlantısı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Sürücü, endüktif yük ve koruma diyodu",
+        "canlanan": "Koruma akım döngüsü",
+        "kontrol": "İletim ve diyot anahtarları",
+        "sayilar": "Sıçrama gerilimi (V)",
+        "senkron_cumle": "Bağlantı şemasında yük kaynağı ile ESP32 GND ortak tutulur."
+      }
     },
     {
       "id": "el3-k-1",
@@ -81,7 +186,6 @@
       "sure_dk": 1,
       "baslik": "Kontrol: Logic-level seçimi",
       "metin": "3.3 V çıkışlı bir pinden sürülen MOSFET tam açılmayıp çok ısınıyorsa ilk bakılacak parametre hangisidir? Seçeneği işaretlediğinde kısa açıklamasını hemen altta görebilirsin.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",
         "soru": "Bir N-kanal MOSFET 3.3 V kontrol gerilimiyle tam iletime geçmeyip aşırı ısınıyorsa muhtemel sebep nedir?",
@@ -94,7 +198,22 @@
         "dogru": 0,
         "aciklama": "Yüksek eşikli MOSFET 3.3 V ile yarı iletimde (lineer bölgede) kalır; yüksek direnç nedeniyle I²R kaybı büyür ve aşırı ısınır."
       },
-      "terimler": ["mosfet", "logic_level"]
+      "terimler": [
+        "mosfet",
+        "logic_level"
+      ],
+      "gorsel": {
+        "id": "el3_mosfet_channel",
+        "baslik": "Kontrol: logic-level MOSFET",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "MOSFET kesiti",
+        "canlanan": "Kapı gerilimine bağlı kanal",
+        "kontrol": "V_GS kaydırıcısı",
+        "sayilar": "V_GS (V)",
+        "senkron_cumle": "3.3 V ile sürmek için düşük eşikli logic-level MOSFET seçilmelidir."
+      }
     },
     {
       "id": "el3-k-2",
@@ -102,13 +221,33 @@
       "sure_dk": 3,
       "baslik": "Hesapla: Taban direnci, MOSFET kaybı ve yük akımı",
       "metin": "NPN BJT taban direnci, MOSFET R_DS(on) iletim ısısı, yük akımı ve bobin gerilim sıçraması hesaplarını dört tohumlu soruyla tamamla. Her soruda birim dönüşümünü kontrol et ve adım adım çözüme bak.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "calcPractice",
         "tohum": 603,
-        "sorular": ["el3_bjt_base_r", "el3_mosfet_power", "el3_load_current", "e4_inductor_spike"]
+        "sorular": [
+          "el3_bjt_base_r",
+          "el3_mosfet_power",
+          "el3_load_current",
+          "e4_inductor_spike"
+        ]
       },
-      "terimler": ["bjt", "mosfet", "guc"]
+      "terimler": [
+        "bjt",
+        "mosfet",
+        "guc"
+      ],
+      "gorsel": {
+        "id": "el3_bjt_switch",
+        "baslik": "Özet: taban direnci ve kayıp",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "BJT anahtarlama devresi",
+        "canlanan": "Akım oranı animasyonu",
+        "kontrol": "Yük akımı kaydırıcısı",
+        "sayilar": "I_base ve Rb",
+        "senkron_cumle": "Sürücü seçimi yük akımı ve ısı kaybı dengesine dayanır."
+      }
     }
   ],
   "iddialar": [
