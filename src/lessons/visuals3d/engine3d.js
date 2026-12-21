@@ -204,7 +204,7 @@ export class Visual3DEngine {
     // Ufuksuz mat zemin + paylaşılan radyal temas gölgesi
     const groundGeo = new THREE.CircleGeometry(36, 40);
     groundGeo.rotateX(-Math.PI / 2);
-    const groundMat = new THREE.MeshBasicMaterial({ color: BG_COLOR });
+    const groundMat = new THREE.MeshBasicMaterial({ color: BG_COLOR, fog: false });
     this._ground = new THREE.Mesh(groundGeo, groundMat);
     this._ground.position.y = -0.025;
     this.scene.add(this._ground);
@@ -216,7 +216,7 @@ export class Visual3DEngine {
       map: this._blobTex,
       transparent: true,
       depthWrite: false,
-      opacity: 0.9
+      opacity: 0.52
     });
     this._blob = new THREE.Mesh(blobGeo, blobMat);
     this._blob.position.y = -0.015;

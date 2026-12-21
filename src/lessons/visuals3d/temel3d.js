@@ -179,18 +179,19 @@ function e1ViPower3d() {
       title: 'I = V / R & P = V·I',
       draw(ctx, st, _t, w, h) {
         const resCalc = computeOhm(st.voltageV ?? 5, st.ohm ?? 330);
+        const powerMw = resCalc.powerW * 1000;
         drawHudGrid(ctx, w, h);
         ctx.fillStyle = '#2c6482';
         ctx.font = 'bold 12px monospace';
         ctx.fillText(`I = ${resCalc.currentMa.toFixed(2)} mA`, 12, 26);
         ctx.fillStyle = '#b85c38';
-        ctx.fillText(`P = ${resCalc.powerMw.toFixed(1)} mW`, 12, 46);
+        ctx.fillText(`P = ${powerMw.toFixed(1)} mW`, 12, 46);
         const bw = Math.min(w - 24, (resCalc.currentMa / 120) * (w - 24));
         ctx.fillStyle = 'rgba(44,100,130,0.22)';
         ctx.fillRect(12, 62, w - 24, 14);
         ctx.fillStyle = '#2c6482';
         ctx.fillRect(12, 62, Math.max(4, bw), 14);
-        const pw = Math.min(w - 24, (resCalc.powerMw / 1400) * (w - 24));
+        const pw = Math.min(w - 24, (powerMw / 1400) * (w - 24));
         ctx.fillStyle = 'rgba(184,92,56,0.22)';
         ctx.fillRect(12, 84, w - 24, 14);
         ctx.fillStyle = '#b85c38';
@@ -199,13 +200,14 @@ function e1ViPower3d() {
     },
     readSummary: (st) => {
       const c = computeOhm(st.voltageV ?? 5, st.ohm ?? 330);
-      return `V = ${Number(st.voltageV ?? 5).toFixed(1)} V · R = ${Math.round(st.ohm ?? 330)} Ω · I = ${c.currentMa.toFixed(2)} mA · P = ${c.powerMw.toFixed(1)} mW`;
+      return `V = ${Number(st.voltageV ?? 5).toFixed(1)} V · R = ${Math.round(st.ohm ?? 330)} Ω · I = ${c.currentMa.toFixed(2)} mA · P = ${(c.powerW * 1000).toFixed(1)} mW`;
     },
     update(dt, st) {
       const c = computeOhm(st.voltageV ?? 5, st.ohm ?? 330);
+      const powerMw = c.powerW * 1000;
       flow.update(dt, Math.min(1.6, Math.max(0.08, c.currentMa / 45)));
-      pBar.setLevel(c.powerMw / 900);
-      heat.setIntensity(Math.min(1, c.powerMw / 700));
+      pBar.setLevel(powerMw / 900);
+      heat.setIntensity(Math.min(1, powerMw / 700));
     }
   };
 }
@@ -590,15 +592,16 @@ function e2PowerHeat3d() {
     ],
     readSummary: (st) => {
       const r = evaluateResistorPower(st.voltageV ?? 5, st.ohm ?? 100, 0.25);
-      return `P = ${r.powerW.toFixed(3)} W (%${Math.round(r.ratio * 100)}) · ${r.status === 'over' ? 'Aşırı ısınma riski' : 'Güvenli'}`;
+      return `P = ${r.powerW.toFixed(3)} W (%${Math.round(r.ratioPct)}) · ${r.status === 'over' ? 'Aşırı ısınma riski' : 'Güvenli'}`;
     },
     update(dt, st, t) {
       const r = evaluateResistorPower(st.voltageV ?? 5, st.ohm ?? 100, 0.25);
+      const ratio = r.ratioPct / 100;
       const pulse = r.status === 'over' ? 0.14 * Math.sin(t * 7) : 0;
-      heat.setIntensity(Math.min(1, r.ratio * 0.72 + pulse));
+      heat.setIntensity(Math.min(1, ratio * 0.72 + pulse));
       res.bodyMat.emissive.setHex(r.status === 'over' ? C3D.coral : 0x000000);
       res.bodyMat.emissiveIntensity = r.status === 'over' ? 0.35 + pulse : 0;
-      meter.setLevel(Math.min(1.15, r.ratio * 0.85));
+      meter.setLevel(Math.min(1.15, ratio * 0.85));
       flow.update(dt, Math.min(1.5, r.currentA * 6));
     }
   };
@@ -697,13 +700,13 @@ function e3KclNode3d() {
     ],
     readSummary: (st) => {
       const s = solveKclKvlCircuit(9, 100, st.r1 ?? 200, st.r2 ?? 300);
-      return `I = ${s.iTotalMa.toFixed(1)} mA = ${s.i1Ma.toFixed(1)} mA + ${s.i2Ma.toFixed(1)} mA`;
+      return `I = ${(s.iTotal * 1000).toFixed(1)} mA = ${(s.i1 * 1000).toFixed(1)} mA + ${(s.i2 * 1000).toFixed(1)} mA`;
     },
     update(dt, st) {
       const s = solveKclKvlCircuit(9, 100, st.r1 ?? 200, st.r2 ?? 300);
-      fIn.update(dt, s.iTotalMa / 80);
-      f1.update(dt, s.i1Ma / 80);
-      f2.update(dt, s.i2Ma / 80);
+      fIn.update(dt, (s.iTotal * 1000) / 80);
+      f1.update(dt, (s.i1 * 1000) / 80);
+      f2.update(dt, (s.i2 * 1000) / 80);
     }
   };
 }
@@ -744,14 +747,14 @@ function e3KvlLoop3d() {
     ],
     readSummary: (st) => {
       const s = solveKclKvlCircuit(st.v ?? 9, st.rs ?? 150, 220, 220);
-      return `+${Number(st.v ?? 9).toFixed(1)} V − ${s.vRs.toFixed(2)} V − ${s.vPar.toFixed(2)} V = 0 V`;
+      return `+${Number(st.v ?? 9).toFixed(1)} V − ${s.vSeries.toFixed(2)} V − ${s.vNode.toFixed(2)} V = 0 V`;
     },
     update(dt, st) {
       const v = Number(st.v ?? 9);
       const s = solveKclKvlCircuit(v, st.rs ?? 150, 220, 220);
-      b1.setLevel(s.vRs / Math.max(1, v));
-      b2.setLevel(s.vPar / Math.max(1, v));
-      flow.update(dt, s.iTotalMa / 100);
+      b1.setLevel(s.vSeries / Math.max(1, v));
+      b2.setLevel(s.vNode / Math.max(1, v));
+      flow.update(dt, (s.iTotal * 1000) / 100);
     }
   };
 }
@@ -792,11 +795,11 @@ function e3LoadedDivider3d() {
     ],
     readSummary: (st) => {
       const c = computeLoadedDivider(5, 1000, 1000, st.rLoad ?? 10000);
-      return `Yüksüz: ${c.vOpen.toFixed(2)} V · Yüklü: ${c.vLoaded.toFixed(2)} V (−%${c.dropPct.toFixed(1)})`;
+      return `Yüksüz: ${c.vUnloaded.toFixed(2)} V · Yüklü: ${c.vLoaded.toFixed(2)} V (−%${c.dropPct.toFixed(1)})`;
     },
     update(dt, st) {
       const c = computeLoadedDivider(5, 1000, 1000, st.rLoad ?? 10000);
-      barIdeal.setLevel(c.vOpen / 5);
+      barIdeal.setLevel(c.vUnloaded / 5);
       barLoad.setLevel(c.vLoaded / 5);
       flow.update(dt, 0.25 + (1000 / Math.max(100, st.rLoad ?? 10000)) * 0.25);
     }
@@ -842,12 +845,12 @@ function e3BatteryInternalR3d() {
     ],
     readSummary: (st) => {
       const c = computeBatterySag(9, 1.5, st.rLoad ?? 10);
-      return `Uç gerilimi: ${c.vTerminal.toFixed(2)} V · İç ısı kaybı: ${c.pInternalW.toFixed(2)} W`;
+      return `Uç gerilimi: ${c.vTerminal.toFixed(2)} V · İç ısı kaybı: ${c.pLossW.toFixed(2)} W`;
     },
     update(dt, st) {
       const c = computeBatterySag(9, 1.5, st.rLoad ?? 10);
       vBar.setLevel(c.vTerminal / 9);
-      heat.setIntensity(Math.min(1, c.pInternalW / 6));
+      heat.setIntensity(Math.min(1, c.pLossW / 6));
       flow.update(dt, Math.min(1.5, c.currentA * 0.45));
     }
   };
@@ -901,7 +904,7 @@ function e4CapacitorField3d() {
         ctx.beginPath();
         for (let i = 0; i < res.points.length; i++) {
           const x = 10 + (i / (res.points.length - 1)) * (w - 20);
-          const y = h - 18 - (res.points[i].v / 5) * (h - 32);
+          const y = h - 18 - (res.points[i].voltageV / 5) * (h - 32);
           if (i === 0) ctx.moveTo(x, y);
           else ctx.lineTo(x, y);
         }
@@ -909,7 +912,7 @@ function e4CapacitorField3d() {
         const phase = (t * 0.35) % 1;
         const idx = Math.min(res.points.length - 1, Math.floor(phase * res.points.length));
         const px = 10 + phase * (w - 20);
-        const py = h - 18 - (res.points[idx].v / 5) * (h - 32);
+        const py = h - 18 - (res.points[idx].voltageV / 5) * (h - 32);
         ctx.fillStyle = '#d97706';
         ctx.beginPath();
         ctx.arc(px, py, 4, 0, Math.PI * 2);
@@ -1218,18 +1221,18 @@ function e5RcLowpass3d() {
         ctx.stroke();
         ctx.fillStyle = '#2f855a';
         ctx.font = 'bold 11px monospace';
-        ctx.fillText(`f_c=${resCalc.cutoffHz.toFixed(0)}Hz  ${resCalc.gainDb.toFixed(1)}dB`, 12, h - 18);
+        ctx.fillText(`f_c=${resCalc.fcHz.toFixed(0)}Hz  ${resCalc.gainDb.toFixed(1)}dB`, 12, h - 18);
       }
     },
     readSummary: (st) => {
       const r = computeRcLowPass(1000, 100e-9, st.freqHz ?? 1600);
-      return `f = ${st.freqHz ?? 1600} Hz · Kesim f_c = ${r.cutoffHz.toFixed(0)} Hz · Kazanç: ${r.gainDb.toFixed(1)} dB`;
+      return `f = ${st.freqHz ?? 1600} Hz · Kesim f_c = ${r.fcHz.toFixed(0)} Hz · Kazanç: ${r.gainDb.toFixed(1)} dB`;
     },
     update(dt, st, t) {
       const r = computeRcLowPass(1000, 100e-9, st.freqHz ?? 1600);
       const osc = Math.cos(t * 3.0);
       fIn.update(dt, osc * 0.55);
-      fOut.update(dt, osc * 0.55 * r.gainLinear);
+      fOut.update(dt, osc * 0.55 * r.gain);
     }
   };
 }

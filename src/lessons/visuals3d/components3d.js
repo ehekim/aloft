@@ -520,9 +520,9 @@ export function createTransistor3D({ kind = 'to92' } = {}) {
     const gate = createRoundedBox(1.12, 0.18, 1.18, 0.03, makeMat(C3D.amber, { metalness: 0.35, roughness: 0.34 }));
     gate.position.y = 0.84;
     addEdges(gate);
-    const channelMat = makeMat(C3D.sage, { emissive: C3D.sage, emissiveIntensity: 0.3, transparent: true, opacity: 0.1 });
-    const channel = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 1.16), channelMat);
-    channel.position.y = 0.5;
+    const channelMat = makeMat(C3D.sage, { emissive: C3D.sage, emissiveIntensity: 0.35, transparent: true, opacity: 0.14 });
+    const channel = new THREE.Mesh(new THREE.BoxGeometry(1.22, 0.2, 1.44), channelMat);
+    channel.position.set(0, 0.5, 0.02);
     g.add(sub, src, drn, oxide, gate, channel);
     return { group: g, channel, channelMat, gate };
   }
@@ -583,10 +583,10 @@ export function createDcMotorCutaway3D() {
 
   // N ve S sabit mıknatıslar
   const magN = createRoundedBox(1.15, 0.82, 0.26, 0.04, makeMat(C3D.coral, { roughness: 0.45 }));
-  magN.position.set(0, 0.96, -0.58);
+  magN.position.set(0, 0.96, -0.68);
   addEdges(magN);
   const magS = createRoundedBox(1.15, 0.82, 0.26, 0.04, makeMat(C3D.slate, { roughness: 0.45 }));
-  magS.position.set(0, 0.96, 0.58);
+  magS.position.set(0, 0.96, 0.68);
   addEdges(magS);
 
   // Dönen rotor + bakır sargı + mil
@@ -764,13 +764,13 @@ export function createMultimeter3D() {
     new THREE.PlaneGeometry(1.02, 0.52),
     new THREE.MeshBasicMaterial({ map: lcdTex })
   );
-  lcd.position.set(0, 1.62, 0.23);
+  lcd.position.set(0, 1.62, 0.248);
 
   const dial = createCylinderPart(0.38, 0.38, 0.12, 20, makeMat(C3D.dark));
   dial.rotation.x = Math.PI / 2;
-  dial.position.set(0, 0.86, 0.24);
+  dial.position.set(0, 0.86, 0.248);
   const knob = new THREE.Mesh(new THREE.BoxGeometry(0.1, 0.64, 0.08), makeMat(C3D.paper));
-  knob.position.set(0, 0.86, 0.3);
+  knob.position.set(0, 0.86, 0.31);
   g.add(body, lcd, dial, knob);
 
   const updateLcd = (text, sub = '', warn = false) => {

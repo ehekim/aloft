@@ -63,3 +63,23 @@ Tüm 15 ders / 133 adım tarandı. Sol paneldeki etkileşimli simülasyon widget
 - `miniQuiz`, `calcPractice` ve `wiringDiagram` sol panelde kaldı.
 - Diğer `43` adımda sol paneldeki kopya kontrol widget'ları kaldırılıp, görselin altındaki **tek kontrol sırasına** ve **tek `StepStore` kaynağına** bağlı salt-okunur canlı özet kartına (`.lsn-synced-summary`) dönüştürüldü.
 - Sayfa/pencere başlığı ve manifest adı `"Aloft"` olarak genelleştirildi (`"ESP32 exploded view"` kaldırıldı); dersler ve cihazlar dinamik olarak `Aloft · <isim>` yazar.
+
+## 5. `v1.11.0` — 3B Ders Görselleri Eleştiri ve İyileştirme Turu
+
+İlk tam 3B `verify:visuals` koşusunda **133/133 adım geçti** (`webglContextsCreated: 1`, `geoDelta: 2`, `texDelta: -1`, `maxCpuUpdateMs: 0.248 ms`, `stoppedOnClose: true`, `minNonBg: 0.5703`, `minAnimDiff: 0.00759`, `minCtrlDiff: 0.00437`).
+
+Kontak sayfaları ve 7 adet 3 kareli animasyon şeridi (`strip-*.png`) incelendiğinde şu görsel iyileştirmeler tespit edilip **tek turda** düzeltildi:
+1. **`e4_capacitor_field` (`strip-capacitor.png`):** Köşe 2B HUD grafiğinde `res.points[i].v` yerine `res.points[i].voltageV` okunacak şekilde düzeltildi; RC şarj/deşarj eğrisi ve hareketli nokta görünür hale getirildi.
+2. **`el3_mosfet_channel` (`strip-mosfet.png`):** İletim kanalı katmanı ön yüzeye (`depth: 1.44`, `z: 0.02`) genişletildi, elektron akışı ön kesit yüzüne (`z: 0.72`) alındı.
+3. **`el6_dc_motor_inside` (`strip-dc-motor.png`):** Stator mıknatısları biraz açıldı (`±0.68`) ve kamera açısı kesit ağzını görecek şekilde `[3.2, 2.3, 3.6]` yapıldı.
+4. **`e1_multimeter_fuse` (`contact-e1.png`):** Multimetre gövdesindeki `bevel` payı nedeniyle gömülen LCD ekranı `z: 0.248` konumuna çekildi.
+5. **`el5_adc1_wiring` (`contact-el-5.png`):** Dikey `R_sabit` direnci NTC sensör başlığından ayrılacak şekilde `y: 2.02` konumuna alındı.
+6. **`el6_pwm_motor` (`contact-el-6.png`):** `Ortalama gerilim` sütunu köşe HUD kartından uzaklaştırıldı.
+7. **`engine3d.js`:** Ufuksuz zemin materyalinde `fog: false` yapıldı ve temas gölgesi opaklığı `0.52` seviyesine yumuşatıldı.
+8. **Eski `el3_gpio_limit` ve `d2_regulator_heat` notları kapandı:** Yeni 3B sahnelerde teller/parçacıklar etiketlerden ve gövde metinlerinden ayrıldı.
+
+Son doğrulama sonuçları (`npm.cmd run check` ve `npm.cmd run verify:visuals` — `LESSON_VISUALS_VERIFIED`):
+- `15` ders, **`133/133` adım geçti**, `0` hata, `57` benzersiz kontrol test edildi, `7` animasyon şeridi üretildi.
+- `webglContextsCreated: 1`, `geoDelta: 2` (`9 → 11`), `texDelta: -1` (`2 → 1`), `stoppedOnClose: true`.
+- `maxCpuUpdateMs: 0.162 ms` (hedef `< 1.5 ms`), `minNonBg: 0.6182`, `minAnimDiff: 0.0068`, `minCtrlDiff: 0.00372`.
+- GPU render süresi SwiftShader ortamında donanım GPU'yu temsil etmediği için **"doğrulanamadı"**.

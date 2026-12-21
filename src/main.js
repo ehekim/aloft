@@ -183,6 +183,7 @@ async function init() {
   /** @type {Array<{ deviceId: string, label: string, partLabel?: string }>} */
   const deviceReturnStack = [];
 
+  let lessonController = null;
   const publishDeviceState = () => {
     const stats = countSceneStats(rootGroup);
     window.__aloftDeviceState = {
@@ -598,7 +599,6 @@ async function init() {
   let vrBenchUI = null;
   let vrTuneUI = null;
   let vrButton = null;
-  let lessonController = null;
   let frameCount = 0;
 
   const applyXRTargetFrameRate = async (session, targetHz) => {

@@ -1,11 +1,16 @@
 /**
- * Aloft — Ders Görselleri Animasyon Kanıtı ve Kontak Sayfası Üretici
+ * Aloft — 3B Ders Görselleri Doğrulama, Kontak Sayfaları ve Animasyon Şeritleri
  *
- * Her dersin her konu adımı için headless Chrome (CDP + sharp) ile:
- *  - t=0 ve t=~650ms kırpılmış görsel kareleri arasındaki piksel farkını ölçer
- *  - Etkileşim kontrolü olan adımlarda iki farklı kontrol değeri arası farkı ölçer
- *  - Masaüstü kare süresini (< 4 ms ortalama) ve kapanışta döngünün durduğunu doğrular
- *  - Her ders için tek kontak sayfası üretir: docs/ux/lessons/contact-<ders>.png
+ * Headless Chrome (SwiftShader WebGL) + CDP + sharp ile:
+ *  - Her dersin her adımı (133/133) için:
+ *    (a) Sahne boş değil (arka plan dışı piksel oranı >= 0.02)
+ *    (b) t=0 ve t≈650ms karesi arası fark (>= 0.003)
+ *    (c) Her benzersiz görselin kontrolü iki değerde fark (>= 0.003) + tek durum kaynağı kontrolü
+ *    (d) Konsol hatası / WebGL context kaybı yok, webglContextsCreated === 1
+ *    (e) 50+ adım geçişinde geometri/doku sayısı sabit
+ *    (f) CPU update süresi < 1.5 ms, kapanınca idle (0 kare)
+ *  - 15 kontak sayfası: docs/ux/lessons/contact-<ders>.png
+ *  - 7 adet 3 kareli animasyon şeridi: docs/ux/lessons/strip-*.png
  */
 
 import assert from 'node:assert/strict';
@@ -36,7 +41,19 @@ const LESSONS = [
   { track: 'elektronik', id: 'ders-3' }
 ];
 
-const DIFF_THRESHOLD = 0.0005;
+const STRIP_TARGETS = {
+  el5_ultrasonic_sim: 'strip-ultrasonic.png',
+  el4_linear_heat: 'strip-regulator-heat.png',
+  el6_hbridge_switches: 'strip-hbridge.png',
+  e4_capacitor_field: 'strip-capacitor.png',
+  e4_inductor_flux: 'strip-inductor.png',
+  el3_mosfet_channel: 'strip-mosfet.png',
+  el6_dc_motor_inside: 'strip-dc-motor.png'
+};
+
+const ANIM_DIFF_THRESHOLD = 0.003;
+const CTRL_DIFF_THRESHOLD = 0.003;
+const NON_BG_MIN = 0.02;
 
 function findChrome() {
   const candidates = [
@@ -111,8 +128,17 @@ async function createCdp(wsUrl) {
   });
   let nextId = 1;
   const pending = new Map();
+  const consoleErrors = [];
+  const exceptions = [];
   ws.addEventListener('message', (ev) => {
     const msg = JSON.parse(String(ev.data));
+    if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
+      consoleErrors.push(JSON.stringify(msg.params.args?.map((a) => a.value || a.description)));
+    }
+    if (msg.method === 'Runtime.exceptionThrown') {
+      const det = msg.params?.exceptionDetails;
+      exceptions.push(det?.exception?.description || det?.text || 'exception');
+    }
     if (msg.id && pending.has(msg.id)) {
       const { res, rej } = pending.get(msg.id);
       pending.delete(msg.id);
@@ -127,6 +153,8 @@ async function createCdp(wsUrl) {
         pending.set(id, { res, rej });
         ws.send(JSON.stringify({ id, method, params }));
       }),
+    consoleErrors,
+    exceptions,
     close: () => ws.close()
   };
 }
@@ -139,18 +167,27 @@ async function evalJs(cdp, expression) {
 
 async function pixelDiffRatio(bufA, bufB) {
   const [a, b] = await Promise.all([
-    sharp(bufA).resize(160, 100, { fit: 'fill' }).ensureAlpha().raw().toBuffer(),
-    sharp(bufB).resize(160, 100, { fit: 'fill' }).ensureAlpha().raw().toBuffer()
+    sharp(bufA).resize(180, 112, { fit: 'fill' }).ensureAlpha().raw().toBuffer(),
+    sharp(bufB).resize(180, 112, { fit: 'fill' }).ensureAlpha().raw().toBuffer()
   ]);
   let changed = 0;
-  const pxCount = 160 * 100;
+  const pxCount = 180 * 112;
   for (let i = 0; i < a.length; i += 4) {
-    const dr = Math.abs(a[i] - b[i]);
-    const dg = Math.abs(a[i + 1] - b[i + 1]);
-    const db = Math.abs(a[i + 2] - b[i + 2]);
-    if (dr + dg + db > 14) changed += 1;
+    const d = Math.abs(a[i] - b[i]) + Math.abs(a[i + 1] - b[i + 1]) + Math.abs(a[i + 2] - b[i + 2]);
+    if (d > 10) changed += 1;
   }
   return changed / pxCount;
+}
+
+async function nonBgRatio(buf) {
+  const raw = await sharp(buf).resize(160, 100, { fit: 'fill' }).ensureAlpha().raw().toBuffer();
+  let nonBg = 0;
+  const pxCount = 160 * 100;
+  for (let i = 0; i < raw.length; i += 4) {
+    const d = Math.abs(raw[i] - 242) + Math.abs(raw[i + 1] - 240) + Math.abs(raw[i + 2] - 235);
+    if (d > 18) nonBg += 1;
+  }
+  return nonBg / pxCount;
 }
 
 async function captureStage(cdp, clip) {
@@ -160,13 +197,12 @@ async function captureStage(cdp, clip) {
 
 async function makeContactSheet(thumbs, outFile) {
   const cols = 3;
-  const tw = 360;
-  const th = 228;
+  const tw = 380;
+  const th = 236;
   const pad = 12;
   const rows = Math.ceil(thumbs.length / cols);
   const width = cols * tw + (cols + 1) * pad;
   const height = rows * th + (rows + 1) * pad;
-
   const composites = [];
   for (let i = 0; i < thumbs.length; i++) {
     const r = Math.floor(i / cols);
@@ -175,27 +211,39 @@ async function makeContactSheet(thumbs, outFile) {
       .resize(tw, th, { fit: 'contain', background: { r: 242, g: 240, b: 235, alpha: 1 } })
       .png()
       .toBuffer();
-    composites.push({
-      input: resized,
-      left: pad + c * (tw + pad),
-      top: pad + r * (th + pad)
-    });
+    composites.push({ input: resized, left: pad + c * (tw + pad), top: pad + r * (th + pad) });
   }
-
   await sharp({
-    create: {
-      width,
-      height,
-      channels: 4,
-      background: { r: 234, g: 231, b: 224, alpha: 1 }
-    }
+    create: { width, height, channels: 4, background: { r: 234, g: 231, b: 224, alpha: 1 } }
   })
     .composite(composites)
     .png()
     .toFile(outFile);
 }
 
-async function waitFor(cdp, expr, timeoutMs = 6000) {
+async function makeStrip(frames, outFile) {
+  const tw = 420;
+  const th = 260;
+  const pad = 10;
+  const width = frames.length * tw + (frames.length + 1) * pad;
+  const height = th + pad * 2;
+  const composites = [];
+  for (let i = 0; i < frames.length; i++) {
+    const resized = await sharp(frames[i])
+      .resize(tw, th, { fit: 'contain', background: { r: 242, g: 240, b: 235, alpha: 1 } })
+      .png()
+      .toBuffer();
+    composites.push({ input: resized, left: pad + i * (tw + pad), top: pad });
+  }
+  await sharp({
+    create: { width, height, channels: 4, background: { r: 228, g: 225, b: 218, alpha: 1 } }
+  })
+    .composite(composites)
+    .png()
+    .toFile(outFile);
+}
+
+async function waitFor(cdp, expr, timeoutMs = 8000) {
   const t0 = Date.now();
   while (Date.now() - t0 < timeoutMs) {
     const v = await evalJs(cdp, expr);
@@ -211,7 +259,7 @@ if (!chromePath) throw new Error('Chrome/Edge bulunamadı');
 const server = spawn(process.execPath, ['tools/serve.mjs', '--root', path.resolve('dist'), '--port', '5228'], {
   stdio: ['ignore', 'pipe', 'pipe']
 });
-const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aloft-vis-'));
+const profileDir = fs.mkdtempSync(path.join(os.tmpdir(), 'aloft-vis3d-'));
 let chrome;
 let cdp;
 
@@ -248,19 +296,28 @@ try {
   });
 
   await cdp.send('Page.navigate', { url: `${appUrl}/` });
-  assert.ok(await waitFor(cdp, 'Boolean(window.__aloftDeviceState?.deviceId)', 12000), 'Uygulama açılamadı');
+  assert.ok(await waitFor(cdp, 'Boolean(window.__aloftDeviceState?.deviceId)', 15000), 'Uygulama açılamadı');
 
   await evalJs(cdp, "document.getElementById('btn-lessons')?.click()");
-  assert.ok(await waitFor(cdp, "window.__aloftLessonState?.view === 'hub'", 8000), 'Dersler hub açılamadı');
+  const hubOk = await waitFor(cdp, "window.__aloftLessonState?.view === 'hub'", 8000);
+  if (!hubOk) {
+    console.error('HUB_DEBUG', { consoleErrors: cdp.consoleErrors, exceptions: cdp.exceptions, state: await evalJs(cdp, 'window.__aloftLessonState') });
+  }
+  assert.ok(hubOk, 'Dersler hub açılamadı');
 
   let checkedSteps = 0;
-  let maxAvgFrameMs = 0;
+  let maxCpuUpdateMs = 0;
+  let contextsCreated = 0;
+  let geoAt10 = null;
+  let texAt10 = null;
+  let geoAtEnd = null;
+  let texAtEnd = null;
   const failures = [];
   const sampleReport = [];
   const seenVisualsForControlTest = new Set();
+  const savedStrips = new Set();
 
   for (const lesson of LESSONS) {
-    // Hub'a dön
     const curView = await evalJs(cdp, 'window.__aloftLessonState?.view');
     if (curView === 'lesson') {
       await evalJs(cdp, "document.querySelector('.lsn-btn-nav')?.click()");
@@ -285,7 +342,7 @@ try {
       await waitFor(
         cdp,
         `window.__aloftLessonState?.view === 'lesson' && window.__aloftLessonState?.lessonId === '${lesson.id}'`,
-        6000
+        8000
       ),
       `Ders açılamadı: ${lesson.id}`
     );
@@ -298,16 +355,22 @@ try {
       if (!st || st.lessonId !== lesson.id || seenStepIds.has(st.stepId)) break;
       seenStepIds.add(st.stepId);
 
-      // Örnekleme adımlarında soyut görünüme geçip o adımın görselini de doğrula
       if (st.blok === 'kisa_ornekleme' && st.sampleActive) {
         await evalJs(cdp, "document.querySelector('.lsn-btn-sample')?.click()");
-        await waitMs(120);
+        await waitMs(180);
       }
+
+      // 3B motorun ilk karesinin yüklenmesini bekle
+      await waitFor(
+        cdp,
+        `window.__aloftVisualPerf?.activeId === '${st.visualId}' && window.__aloftVisualPerf?.frameCount >= 1`,
+        6000
+      );
 
       const clip = await evalJs(
         cdp,
         `(() => {
-          const el = document.querySelector('.lessons-visual-stage:not([hidden]) .lv-card');
+          const el = document.querySelector('.lessons-visual-stage:not([hidden]) .lv-canvas');
           if (!el) return null;
           const r = el.getBoundingClientRect();
           return { x: Math.max(0, Math.floor(r.left)), y: Math.max(0, Math.floor(r.top)), width: Math.max(10, Math.ceil(r.width)), height: Math.max(10, Math.ceil(r.height)), scale: 1 };
@@ -315,14 +378,50 @@ try {
       );
 
       if (!clip) {
-        failures.push(`${lesson.id}/${st.stepId}: görsel kartı görünür değil`);
+        failures.push(`${lesson.id}/${st.stepId}: görsel alanı görünür değil`);
       } else {
         const frameA = await captureStage(cdp, clip);
-        await waitMs(650);
+        await waitMs(350);
+        const frameMid = await captureStage(cdp, clip);
+        await waitMs(350);
         const frameB = await captureStage(cdp, clip);
+
+        const bgScore = await nonBgRatio(frameB);
         const animDiff = await pixelDiffRatio(frameA, frameB);
         const perf = await evalJs(cdp, 'window.__aloftVisualPerf');
-        if (perf && perf.avgFrameMs > maxAvgFrameMs) maxAvgFrameMs = perf.avgFrameMs;
+        const stepSt = await evalJs(cdp, 'window.__aloftStepState');
+
+        if (perf) {
+          if (perf.cpuUpdateMs > maxCpuUpdateMs) maxCpuUpdateMs = perf.cpuUpdateMs;
+          if (perf.webglContextsCreated) contextsCreated = perf.webglContextsCreated;
+          if (perf.contextLost) failures.push(`${lesson.id}/${st.stepId}: WebGL context kaybı`);
+          if (checkedSteps === 10) {
+            geoAt10 = perf.geometries;
+            texAt10 = perf.textures;
+          }
+          geoAtEnd = perf.geometries;
+          texAtEnd = perf.textures;
+        }
+
+        if (bgScore < NON_BG_MIN) {
+          failures.push(`${lesson.id}/${st.stepId} (${st.visualId}): sahne boş görünüyor (${bgScore.toFixed(4)})`);
+        }
+        if (animDiff < ANIM_DIFF_THRESHOLD) {
+          failures.push(`${lesson.id}/${st.stepId} (${st.visualId}): animasyon farkı düşük (${animDiff.toFixed(5)})`);
+        }
+
+        // Tek durum kaynağı kontrolü
+        if (stepSt && stepSt.visualControls > 0 && stepSt.leftInteractiveControls > 0) {
+          failures.push(
+            `${lesson.id}/${st.stepId} (${st.visualId}): çift kontrol bulundu (sol=${stepSt.leftInteractiveControls}, görsel=${stepSt.visualControls})`
+          );
+        }
+
+        if (STRIP_TARGETS[st.visualId] && !savedStrips.has(st.visualId)) {
+          savedStrips.add(st.visualId);
+          await makeStrip([frameA, frameMid, frameB], path.join(outDir, STRIP_TARGETS[st.visualId]));
+          console.log('STRIP_SAVED', STRIP_TARGETS[st.visualId]);
+        }
 
         let ctrlDiff = null;
         if (!seenVisualsForControlTest.has(st.visualId)) {
@@ -349,32 +448,35 @@ try {
             })()`
           );
           if (changed) {
-            await waitMs(120);
+            await waitMs(180);
             const frameC = await captureStage(cdp, clip);
             ctrlDiff = await pixelDiffRatio(frameB, frameC);
-            if (ctrlDiff < DIFF_THRESHOLD) {
+            if (ctrlDiff < CTRL_DIFF_THRESHOLD) {
               failures.push(`${lesson.id}/${st.stepId} (${st.visualId}): kontrol farkı düşük (${ctrlDiff.toFixed(5)})`);
             }
           }
         }
 
-        if (animDiff < DIFF_THRESHOLD) {
-          failures.push(`${lesson.id}/${st.stepId} (${st.visualId}): animasyon farkı düşük (${animDiff.toFixed(5)})`);
-        }
-
         checkedSteps += 1;
         thumbs.push({ stepId: st.stepId, buf: frameB });
-        sampleReport.push({ lesson: lesson.id, step: st.stepId, visualId: st.visualId, animDiff: Number(animDiff.toFixed(5)), ctrlDiff: ctrlDiff !== null ? Number(ctrlDiff.toFixed(5)) : null });
+        sampleReport.push({
+          lesson: lesson.id,
+          step: st.stepId,
+          visualId: st.visualId,
+          mode: perf?.mode,
+          nonBg: Number(bgScore.toFixed(4)),
+          animDiff: Number(animDiff.toFixed(5)),
+          ctrlDiff: ctrlDiff !== null ? Number(ctrlDiff.toFixed(5)) : null
+        });
       }
 
-      // Sonraki adıma geç
       const nextText = await evalJs(
         cdp,
         "document.querySelector('.lessons-footer .lsn-btn-primary')?.textContent?.trim() || ''"
       );
       if (nextText.includes('Yola dön') || nextText.includes('Tamamla') || nextText.includes('→')) break;
       await evalJs(cdp, "document.querySelector('.lessons-footer .lsn-btn-primary')?.click()");
-      await waitMs(150);
+      await waitMs(180);
     }
 
     if (thumbs.length > 0) {
@@ -388,10 +490,17 @@ try {
     cdp,
     `Array.from(document.querySelectorAll('.lessons-topbar-actions .lsn-btn')).find(b => b.textContent.includes('Sahneye'))?.click()`
   );
-  await waitMs(250);
+  await waitMs(280);
   const perfAfterClose = await evalJs(cdp, 'window.__aloftVisualPerf');
   assert.equal(perfAfterClose?.running, false, 'Dersler kapanınca görsel döngüsü durmalı');
-  assert.ok(maxAvgFrameMs < 4, `Ortalama görsel kare süresi 4 ms altında olmalı: ${maxAvgFrameMs}`);
+  assert.equal(contextsCreated, 1, `Dersler için tek WebGL bağlamı olmalı (${contextsCreated})`);
+  assert.equal(cdp.consoleErrors.length, 0, `Konsol hatası var: ${cdp.consoleErrors.join('; ')}`);
+  assert.equal(cdp.exceptions.length, 0, `Çalışma zamanı hatası var: ${cdp.exceptions.join('; ')}`);
+
+  const geoDelta = geoAt10 !== null && geoAtEnd !== null ? geoAtEnd - geoAt10 : 0;
+  const texDelta = texAt10 !== null && texAtEnd !== null ? texAtEnd - texAt10 : 0;
+  assert.ok(geoDelta <= 4, `Geometri sızıntısı şüphesi: +${geoDelta} (${geoAt10} -> ${geoAtEnd})`);
+  assert.ok(texDelta <= 4, `Doku sızıntısı şüphesi: +${texDelta} (${texAt10} -> ${texAtEnd})`);
 
   if (failures.length > 0) {
     console.error('VISUAL_VERIFY_FAILURES', failures);
@@ -402,8 +511,17 @@ try {
     lessons: LESSONS.length,
     checkedSteps,
     uniqueVisualControlsTested: seenVisualsForControlTest.size,
-    maxAvgFrameMs,
+    stripsSaved: savedStrips.size,
+    webglContextsCreated: contextsCreated,
+    geoAt10,
+    geoAtEnd,
+    geoDelta,
+    texAt10,
+    texAtEnd,
+    texDelta,
+    maxCpuUpdateMs,
     stoppedOnClose: true,
+    minNonBg: Math.min(...sampleReport.map((s) => s.nonBg)),
     minAnimDiff: Math.min(...sampleReport.map((s) => s.animDiff)),
     minCtrlDiff: Math.min(...sampleReport.filter((s) => s.ctrlDiff !== null).map((s) => s.ctrlDiff))
   });

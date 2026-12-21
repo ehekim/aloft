@@ -512,7 +512,7 @@ function el3BjtSwitch3d() {
     readSummary: (st) => {
       const c = computeBjtSwitch(3.3, 12, st.loadMa ?? 120, 'bjt', 20);
       return st.gate
-        ? `Açık · I_B = ${c.controlMa.toFixed(1)} mA → I_C = ${st.loadMa ?? 120} mA (R_B ≈ ${c.resistorOhm} Ω)`
+        ? `Açık · I_B = ${c.gpioCurrentMa.toFixed(1)} mA → I_C = ${st.loadMa ?? 120} mA (R_B ≈ ${c.resistorOhm} Ω)`
         : 'Kapalı · Taban akımı yok, yük enerjisiz';
     },
     update(dt, st) {
@@ -531,7 +531,7 @@ function el3MosfetChannel3d() {
   const eArrows = createFieldArrows(4, C3D.amber, 0.42);
   eArrows.group.rotation.z = -Math.PI / 2;
   eArrows.group.position.set(0, 1.15, 0);
-  const fCh = createElectronFlow([[-1.0, 0.78, 0.25], [1.0, 0.78, 0.25]], 10, C3D.sage, 0.056);
+  const fCh = createElectronFlow([[-1.0, 0.54, 0.72], [1.0, 0.54, 0.72]], 10, C3D.sage, 0.056);
   root.add(mos.group, eArrows.group, fCh.mesh);
 
   return {
@@ -1104,7 +1104,7 @@ function el5Adc1Wiring3d() {
   const root = new THREE.Group();
   const rTop = createResistor3D({ length: 1.0, radius: 0.2 });
   rTop.group.rotation.z = Math.PI / 2;
-  rTop.group.position.set(-1.0, 1.65, 0);
+  rTop.group.position.set(-1.0, 2.02, 0);
   const sens = createSensor3D('ntc');
   sens.group.position.set(-1.0, 0.15, 0);
   const esp = createRoundedBox(1.5, 1.15, 0.75, 0.08, makeMat(C3D.paper));
@@ -1177,7 +1177,7 @@ function el6DcMotorInside3d() {
 
   return {
     root,
-    camera: { position: [2.4, 2.2, 4.4], target: [0, 0.98, 0] },
+    camera: { position: [3.2, 2.3, 3.6], target: [0, 0.98, 0] },
     controls: [
       { type: 'slider', key: 'v', label: 'Motor gerilimi', min: -12, max: 12, step: 1, format: (v) => `${v} V` }
     ],
@@ -1290,7 +1290,7 @@ function el6PwmMotor3d() {
   motor.group.scale.setScalar(0.86);
   motor.group.position.set(-0.6, 0.15, 0);
   const vBar = createBarMeter3D(C3D.amber, 1.6);
-  vBar.group.position.set(1.5, 0, 0);
+  vBar.group.position.set(1.3, 0, -0.35);
   root.add(motor.group, vBar.group);
 
   return {
@@ -1367,7 +1367,7 @@ function el6HBridgeSwitches3d() {
     ],
     readSummary: (st) => {
       const s = evaluateHBridgeState(st.mode || 'forward');
-      return s.safe ? s.label : `${s.label} — aynı koldaki anahtarlar kapalı`;
+      return s.safe ? s.direction : `${s.direction} — aynı koldaki anahtarlar kapalı`;
     },
     update(dt, st, t) {
       const m = st.mode || 'forward';

@@ -9,6 +9,8 @@ import { LESSON_WIDGETS } from '../src/lessons/widgets/index.js';
 import { TEMEL_WIDGETS } from '../src/lessons/widgets/temel/index.js';
 import { TEMEL_VISUALS } from '../src/lessons/visuals/temelVisuals.js';
 import { ELEKTRONIK_VISUALS } from '../src/lessons/visuals/elektronikVisuals.js';
+import { TEMEL_VISUALS_3D } from '../src/lessons/visuals3d/temel3d.js';
+import { ELEKTRONIK_VISUALS_3D } from '../src/lessons/visuals3d/elektronik3d.js';
 import { widgets as ELEK_WIDGETS } from '../src/lessons/tracks/elektronikTrack.js';
 import { estimateLessonMinutes, countWords } from '../src/lessons/durationEstimate.js';
 import { computeOhm } from '../src/lessons/widgets/waterOhmWidget.js';
@@ -164,7 +166,14 @@ for (const cat of allActiveEntries) {
     assert.ok(step.gorsel && typeof step.gorsel.id === 'string' && step.gorsel.id.length > 0, `gorsel.id eksik: ${step.id}`);
     assert.notEqual(step.gorsel.id, 'quizCalm', `quizCalm yer tutucu yasak: ${step.id}`);
     const reg = isTemel ? TEMEL_VISUALS : ELEKTRONIK_VISUALS;
-    assert.equal(typeof reg[step.gorsel.id], 'function', `Kayıtsız görsel id (${step.gorsel.id}): ${step.id}`);
+    const reg3d = isTemel ? TEMEL_VISUALS_3D : ELEKTRONIK_VISUALS_3D;
+    assert.equal(
+      typeof reg3d[step.gorsel.id] === 'function' || typeof reg[step.gorsel.id] === 'function',
+      true,
+      `Kayıtsız görsel id (${step.gorsel.id}): ${step.id}`
+    );
+    assert.equal(typeof reg3d[step.gorsel.id], 'function', `Eksik 3B görsel (${step.gorsel.id}): ${step.id}`);
+    assert.equal(typeof reg[step.gorsel.id], 'function', `Eksik 2B yedek (${step.gorsel.id}): ${step.id}`);
     const spec = step.gorsel_sartname;
     assert.ok(spec && typeof spec === 'object', `gorsel_sartname eksik: ${step.id}`);
     for (const reqKey of ['cizilen', 'canlanan', 'kontrol', 'sayilar', 'senkron_cumle']) {
