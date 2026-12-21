@@ -1,0 +1,123 @@
+{
+  "id": "e3",
+  "kod": "E3",
+  "no": 3,
+  "baslik": "Devre kanunları",
+  "alt_baslik": "KCL, KVL, gerilim/akım bölücü, düğüm analizi, yük etkisi ve pil iç direnci",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "e3-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "KCL: düğümlerde akım korunumu",
+      "metin": "Bir devrede birden fazla kolun birleştiği noktaya düğüm denir. Yükler bir düğümde yoktan var olamaz veya birikip kalamaz. Kirchhoff akım kanununa (KCL) göre herhangi bir düğüme giren toplam akım o düğümden çıkan toplam akıma eşittir. Bu ilke paralel kollarda akım paylaşımını ve basit düğüm analizini kurar.",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["kcl", "akim"]
+    },
+    {
+      "id": "e3-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "KVL: kapalı çevrede gerilim dengesi",
+      "metin": "Kirchhoff gerilim kanunu (KVL) enerjinin korunumuyla ilgilidir. Kapalı bir çevre boyunca başladığın noktaya geri döndüğünde kaynakların yükselttiği gerilimlerle elemanlarda düşen gerilimlerin cebirsel toplamı sıfır olur. Seri bir devrede kaynak gerilimi dirençlerle orantılı biçimde paylaşılır.",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["kvl", "gerilim"]
+    },
+    {
+      "id": "e3-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Etkileşimli KCL ve KVL denge laboratuvarı",
+      "metin": "Aşağıdaki devrede kaynak gerilimi ve iki paralel kol direncini değiştirerek düğüm gerilimini ve kol akımlarını izle. Hangi ayarı seçersen seç giren akım I ile I₁ + I₂ toplamının, ayrıca seri düşüm V_s ile düğüm gerilimi V_d toplamının kaynak değerine eşit kaldığına dikkat et.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "kclKvl" },
+      "terimler": ["kcl", "kvl", "direnc"]
+    },
+    {
+      "id": "e3-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Gerilim bölücü ve yük etkisi hatası",
+      "metin": "İki seri dirençle kurulan gerilim bölücü yalnızca yüksüzken basit oran formülüne uyar. Çıkışa küçük dirençli (ağır) bir yük bağlarsan bu yük alt direnç R₂ ile paralel gelir ve eşdeğer direnci hızla düşürür. Bunun sonucunda çıkış gerilimi beklenenden çok daha aşağı çöker. Yük kademelerini karşılaştır.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "loadedDivider" },
+      "terimler": ["gerilim_bolucu", "direnc", "gerilim"]
+    },
+    {
+      "id": "e3-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Pilin iç direnci: yükte gerilim neden çöker?",
+      "metin": "Gerçek bir pil ideal gerilim kaynağı değildir; içinde seri bağlı küçük bir iç direnç (r_iç) varmış gibi davranır. Yükten çekilen akım büyüdükçe bu iç direnç üzerinde I·r_iç kadar gerilim kaybolur ve pilin dış kutuplarındaki gerilim düşer. Zayıflamış pillerde iç direnç yükseldiği için cihaz boşta normal görünse de yük altında kapanabilir.",
+      "stage3d": { "kind": "waterOhm" },
+      "widget": { "type": "batteryInternalR" },
+      "terimler": ["ic_direnc", "gerilim", "guc_kaybi"]
+    },
+    {
+      "id": "e3-s-3",
+      "blok": "sezgi",
+      "sure_dk": 1,
+      "baslik": "Akım bölücü ve düğüm gerilimi özeti",
+      "metin": "Paralel iki koldan her birinin çektiği akım kendi direnciyle ters orantılıdır: küçük dirençli koldan büyük akım, büyük dirençli koldan küçük akım geçer. Basit düğüm analizinde referans (toprak) düğümünü 0 V seçip KCL denklemi yazmak çok sayıda bilinmeyeni birkaç satırda çözmeni sağlar.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["toprak", "kcl", "direnc"]
+    },
+    {
+      "id": "e3-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Bölücüde ağır yük etkisi",
+      "metin": "İki 10 kΩ dirençten oluşan 10 V girişli bir bölücünün çıkışı yüksüzken 5 V verir. Çıkışa 1 kΩ bir yük bağlanırsa ne olacağını değerlendir.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "10 kΩ / 10 kΩ gerilim bölücüsünün çıkışına 1 kΩ yük bağlanırsa çıkış gerilimi nasıl değişir?",
+        "secenekler": [
+          "5 V değerinin çok altına çöker (yaklaşık 0.83 V)",
+          "Tam olarak 5 V olarak sabit kalır",
+          "10 V değerine kadar yükselir",
+          "Değişmez ancak üst direnç soğur"
+        ],
+        "dogru": 0,
+        "aciklama": "1 kΩ yük, alt 10 kΩ dirençle paralel geldiğinde eşdeğer direnç ~909 Ω olur ve çıkış gerilimi 5 V yerine ~0.83 V seviyesine çöker."
+      },
+      "terimler": ["gerilim_bolucu", "direnc"]
+    },
+    {
+      "id": "e3-k-2",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Hesapla: Düğüm, çevre ve iç direnç",
+      "metin": "KCL, KVL, yüksüz gerilim bölücü ve pil kutup gerilimi hesaplarını dört tohumlu soruyla pekiştir. Gerekli yerde mA veya V birimlerini yazarak cevabını kontrol edebilirsin.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 303,
+        "sorular": ["e3_kcl_node", "e3_kvl_resistor", "e3_voltage_divider", "e3_battery_sag"]
+      },
+      "terimler": ["kcl", "kvl", "ic_direnc"]
+    },
+    {
+      "id": "e3-k-3",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Özet: Kaynaktan yüke gerçekçi bakış",
+      "metin": "Gerçek devrelerde hem bölücünün yük etkisini hem de kaynak iç direncini hesaba katmak beklenmedik çökmeleri önler. Sonraki ders E4'te enerji depolayan elemanlar olan kapasitör ve bobini inceleyeceğiz.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["gerilim_bolucu", "ic_direnc"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Kirchhoff akım ve gerilim kanunları düşük frekanslı toplu parametreli devrelerde yük ve enerji korunumuna dayanır.",
+      "kaynak": "Temel devre analizi ders kitapları",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Gerilim bölücüde kararlı çıktı için yük direncinin alt dirençten en az 10 kat büyük seçilmesi yaygın bir tasarım kuralıdır.",
+      "kaynak": "Pratik elektronik tasarım notları",
+      "guven": "orta"
+    }
+  ]
+}

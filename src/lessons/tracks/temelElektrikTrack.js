@@ -1,20 +1,26 @@
 /**
  * Aloft — Temel Elektrik Yolu Lazy Paketi (E1–E5)
  *
- * Faz 3'te temel-e1..temel-e5 içerikleri ve 11 yeni widget ile doldurulur.
+ * Tüm E1–E5 JSON içerikleri ve 11 yeni widget (+ calcPractice) yalnızca bu yol açıldığında yüklenir.
  */
 
-const LOADERS = {};
+import { TEMEL_WIDGETS } from '../widgets/temel/index.js';
+
+const LOADERS = {
+  e1: () => import('../data/temel-e1.json'),
+  e2: () => import('../data/temel-e2.json'),
+  e3: () => import('../data/temel-e3.json'),
+  e4: () => import('../data/temel-e4.json'),
+  e5: () => import('../data/temel-e5.json')
+};
 
 export const TRACK_ID = 'temel-elektrik';
-export const widgets = {};
+export const widgets = TEMEL_WIDGETS;
 
 export async function loadLesson(lessonId) {
   const loader = LOADERS[lessonId];
   if (!loader) {
-    const err = new Error(`Temel Elektrik dersi henüz yüklenmedi: ${lessonId}`);
-    err.code = 'LESSON_PENDING';
-    throw err;
+    throw new Error(`Temel Elektrik yolunda bilinmeyen ders: ${lessonId}`);
   }
   const mod = await loader();
   return mod.default || mod;
