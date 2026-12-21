@@ -168,9 +168,16 @@ export class VisualStage {
   constructor() {
     this.loop = new VisualLoop();
     this._activeId = null;
+    this._activeMode = null; // '3d' | 'svg'
+    this._summary = '';
     this._cleanup = null;
     this._staticIdx = 0;
     this._io = null;
+    this._engine3d = null;
+    this._engine3dPromise = null;
+    this._engine3dFailed = false;
+    this._mountSeq = 0;
+    this._webglOk = detectWebGL();
 
     this.rootEl = document.createElement('section');
     this.rootEl.className = 'lessons-visual-stage';
@@ -187,20 +194,31 @@ export class VisualStage {
     this._titleWrapEl.className = 'lv-title-wrap';
     this._titleEl = document.createElement('h3');
     this._titleEl.className = 'lv-title';
+    this._modeBadgeEl = document.createElement('span');
+    this._modeBadgeEl.className = 'lv-mode-badge';
+    this._modeBadgeEl.hidden = true;
     this._badgeEl = document.createElement('span');
     this._badgeEl.className = 'lv-badge';
     this._badgeEl.textContent = 'Temsili';
     this._badgeEl.hidden = true;
-    this._titleWrapEl.append(this._titleEl, this._badgeEl);
+    this._titleWrapEl.append(this._titleEl, this._modeBadgeEl, this._badgeEl);
 
     this._headRightEl = document.createElement('div');
     this._headRightEl.className = 'lv-head-right';
+    this._resetBtn = document.createElement('button');
+    this._resetBtn.type = 'button';
+    this._resetBtn.className = 'lv-reset-btn';
+    this._resetBtn.textContent = 'Görünümü sıfırla';
+    this._resetBtn.hidden = true;
+    this._resetBtn.addEventListener('click', () => {
+      this._engine3d?.resetView?.();
+    });
     this._frameBtn = document.createElement('button');
     this._frameBtn.type = 'button';
     this._frameBtn.className = 'lv-frame-btn';
     this._frameBtn.hidden = true;
     this._frameBtn.addEventListener('click', () => this._advanceStaticFrame());
-    this._headRightEl.append(this._frameBtn);
+    this._headRightEl.append(this._resetBtn, this._frameBtn);
 
     this._headEl.append(this._titleWrapEl, this._headRightEl);
 
@@ -221,6 +239,7 @@ export class VisualStage {
         (entries) => {
           const visible = entries.some((e) => e.isIntersecting);
           this.loop.setInView(visible);
+          this._engine3d?.setInView?.(visible);
         },
         { threshold: 0.05 }
       );
@@ -246,30 +265,53 @@ export class VisualStage {
     return this.isActive() ? this._activeId : null;
   }
 
-  mount(visualDef, spec, registry) {
-    this._unmountInner();
-    if (!visualDef || !visualDef.id) {
-      this.hide();
-      return false;
-    }
-    const factory = registry?.[visualDef.id];
-    if (typeof factory !== 'function') {
-      this.hide();
-      return false;
-    }
+  getActiveMode() {
+    return this.isActive() ? this._activeMode : null;
+  }
 
-    this._activeId = visualDef.id;
-    this._staticIdx = 0;
-    this._titleEl.textContent = visualDef.baslik || spec?.cizilen || visualDef.id;
-    this._badgeEl.hidden = visualDef.temsili === false;
-    this._captionEl.textContent = spec?.senkron_cumle || '';
-    this._captionEl.hidden = !spec?.senkron_cumle;
+  getSummary() {
+    return this._summary || '';
+  }
 
+  async _ensureEngine3D() {
+    if (this._engine3d) return this._engine3d;
+    if (this._engine3dFailed || !this._webglOk) return null;
+    if (typeof this._loadEngine3D === 'function') {
+      if (!this._engine3dPromise) {
+        this._engine3dPromise = this._loadEngine3D()
+          .then((EngineClass) => {
+            this._engine3d = new EngineClass({
+              reducedMotion: this.loop.isReducedMotion()
+            });
+            return this._engine3d;
+          })
+          .catch(() => {
+            this._engine3dFailed = true;
+            return null;
+          });
+      }
+      return this._engine3dPromise;
+    }
+    return null;
+  }
+
+  _resolveEntry(registry, id) {
+    const raw = registry?.[id];
+    if (!raw) return null;
+    if (typeof raw === 'function') return { gorsel3d: null, svgFallback: raw };
+    return {
+      gorsel3d: typeof raw.gorsel3d === 'function' ? raw.gorsel3d : null,
+      svgFallback: typeof raw.svgFallback === 'function' ? raw.svgFallback : null
+    };
+  }
+
+  _renderSvgFallback(visualDef, spec, factory, opts) {
+    this._activeMode = 'svg';
+    this._resetBtn.hidden = true;
+    this._modeBadgeEl.hidden = false;
+    this._modeBadgeEl.textContent = '2B Yedek';
     this._canvasEl.innerHTML = '';
     this._controlsEl.innerHTML = '';
-
-    this.rootEl.hidden = false;
-    this.rootEl.dataset.visualId = visualDef.id;
 
     let instance;
     try {
@@ -278,10 +320,16 @@ export class VisualStage {
         controlsEl: this._controlsEl,
         params: visualDef.params || {},
         spec: spec || {},
+        store: opts?.store || null,
         reducedMotion: this.loop.isReducedMotion(),
         requestRedraw: () => {
           if (this.loop.isReducedMotion()) {
             this.loop.renderStatic(STATIC_FRAMES[this._staticIdx]);
+          }
+          const txt = this._extractSvgSummary();
+          if (txt) {
+            this._summary = txt;
+            opts?.onSummary?.(txt);
           }
         }
       });
@@ -306,24 +354,123 @@ export class VisualStage {
       if (this.loop.isReducedMotion()) {
         this.loop.renderStatic(STATIC_FRAMES[0]);
       } else {
-        // İlk kareyi senkron çiz
         instance.tick(0, 0);
       }
     } else {
       this.loop.start(visualDef.id, null);
     }
 
+    this._summary = this._extractSvgSummary();
+    opts?.onSummary?.(this._summary);
     return true;
   }
 
+  _extractSvgSummary() {
+    const texts = this._canvasEl.querySelectorAll?.('text');
+    if (!texts || texts.length === 0) return '';
+    const last = texts[texts.length - 1];
+    return (last?.textContent || '').trim();
+  }
+
+  mount(visualDef, spec, registry, opts = {}) {
+    this._unmountInner();
+    const mySeq = ++this._mountSeq;
+    if (!visualDef || !visualDef.id) {
+      this.hide();
+      return false;
+    }
+    const entry = this._resolveEntry(registry, visualDef.id);
+    if (!entry || (!entry.gorsel3d && !entry.svgFallback)) {
+      this.hide();
+      return false;
+    }
+
+    this._activeId = visualDef.id;
+    this._staticIdx = 0;
+    this._summary = '';
+    this._titleEl.textContent = visualDef.baslik || spec?.cizilen || visualDef.id;
+    this._badgeEl.hidden = visualDef.temsili === false;
+    this._captionEl.textContent = spec?.senkron_cumle || '';
+    this._captionEl.hidden = !spec?.senkron_cumle;
+    this.rootEl.hidden = false;
+    this.rootEl.dataset.visualId = visualDef.id;
+
+    const want3D = Boolean(entry.gorsel3d) && this._webglOk && !this.loop.isReducedMotion() && !this._engine3dFailed;
+
+    if (want3D) {
+      this._activeMode = '3d';
+      this._modeBadgeEl.hidden = false;
+      this._modeBadgeEl.textContent = '3B Sahne';
+      this._resetBtn.hidden = false;
+      this._frameBtn.hidden = true;
+      this.rootEl.dataset.visualMode = '3d';
+
+      const launch3D = (engine) => {
+        if (mySeq !== this._mountSeq || this.rootEl.hidden) return;
+        if (!engine || engine.isContextLost()) {
+          if (entry.svgFallback) {
+            this.rootEl.dataset.visualMode = 'svg';
+            this._renderSvgFallback(visualDef, spec, entry.svgFallback, opts);
+          }
+          return;
+        }
+        try {
+          const ok = engine.mount({
+            id: visualDef.id,
+            factory: entry.gorsel3d,
+            canvasHost: this._canvasEl,
+            controlsEl: this._controlsEl,
+            params: visualDef.params || {},
+            spec: spec || {},
+            store: opts?.store || null,
+            onSummary: (txt) => {
+              if (mySeq !== this._mountSeq) return;
+              this._summary = txt || '';
+              opts?.onSummary?.(this._summary);
+            }
+          });
+          if (!ok && entry.svgFallback) {
+            this.rootEl.dataset.visualMode = 'svg';
+            this._renderSvgFallback(visualDef, spec, entry.svgFallback, opts);
+            return;
+          }
+          this._controlsEl.hidden = this._controlsEl.childElementCount === 0;
+        } catch (err) {
+          console.error('[Aloft Visual3D]', visualDef.id, err);
+          if (entry.svgFallback) {
+            this.rootEl.dataset.visualMode = 'svg';
+            this._renderSvgFallback(visualDef, spec, entry.svgFallback, opts);
+          }
+        }
+      };
+
+      if (this._engine3d) {
+        launch3D(this._engine3d);
+      } else {
+        this._ensureEngine3D().then(launch3D);
+      }
+      return true;
+    }
+
+    this.rootEl.dataset.visualMode = 'svg';
+    if (entry.svgFallback) {
+      return this._renderSvgFallback(visualDef, spec, entry.svgFallback, opts);
+    }
+    this.hide();
+    return false;
+  }
+
   hide() {
+    this._mountSeq += 1;
     this._unmountInner();
     this.rootEl.hidden = true;
     delete this.rootEl.dataset.visualId;
+    delete this.rootEl.dataset.visualMode;
   }
 
   _unmountInner() {
     this.loop.stop();
+    this._engine3d?.unmount?.();
     if (this._cleanup) {
       try {
         this._cleanup();
@@ -333,15 +480,29 @@ export class VisualStage {
       this._cleanup = null;
     }
     this._activeId = null;
+    this._activeMode = null;
+    this._summary = '';
     this._canvasEl.innerHTML = '';
     this._controlsEl.innerHTML = '';
   }
 
   dispose() {
     this.hide();
+    this._engine3d?.dispose?.();
+    this._engine3d = null;
     this._io?.disconnect();
     this._io = null;
     this.loop.dispose();
     this.rootEl.remove();
+  }
+}
+
+function detectWebGL() {
+  try {
+    if (typeof document === 'undefined' || typeof window === 'undefined') return false;
+    const c = document.createElement('canvas');
+    return Boolean(window.WebGLRenderingContext && (c.getContext('webgl2') || c.getContext('webgl')));
+  } catch {
+    return false;
   }
 }

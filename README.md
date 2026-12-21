@@ -1,6 +1,6 @@
-# Aloft — ESP32 exploded view
+# Aloft
 
-Three.js + Vite tabanlı, masaüstünde **fare + klavye + dersler**, sanal gerçeklikte ise **Meta Quest 3 WebXR el takibi** destekli interaktif ESP32 DevKit patlatılmış görünüm (exploded-view) uygulaması.
+Three.js + Vite tabanlı, masaüstünde **fare + klavye + etkileşimli 3B dersler**, sanal gerçeklikte ise **Meta Quest 3 WebXR el takibi** destekli interaktif 3B elektronik cihaz ve öğrenme platformu.
 
 ## Özellikler
 

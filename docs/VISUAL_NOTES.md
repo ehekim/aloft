@@ -50,3 +50,16 @@
   - `el3_gpio_limit`: akım noktaları ortadaki `"Transistör / Sürücü"` metninin üzerinden geçiyor.
   - `d2_regulator_heat`: turuncu akış noktaları `"Lineer Regülatör"` kutusunun içindeki etiket hizasından geçiyor.
   - `verify:visuals` `t=0` ve `t≈650 ms` karşılaştırması yapar; gerçek kullanıcı cihazlarında fiziksel akıcılık ve tarayıcı SVG metin yerleşimi ayrıca gözle kontrol edilmelidir.
+
+## 4. `v1.11.0` Faz 1 — Çift Kontrol Taraması ve Tek Durum Kaynağı
+
+Tüm 15 ders / 133 adım tarandı. Sol paneldeki etkileşimli simülasyon widget'ı ile sağdaki görsel kontrollerinin **aynı büyüklüğü iki ayrı yerde kontrol ettiği `43` adım** tespit edildi:
+
+- **Temel Elektrik (14 adım):** `e1-s-1` (`atomFlow`), `e1-e-1` (`siPrefix`), `e1-e-2` (`multimeterFault`), `e2-s-1` (`waterOhm`), `e2-e-1` (`resistorColor`), `e2-e-2` (`powerHeat`), `e2-e-3` (`simpleCircuit`), `e3-e-1` (`kclKvl`), `e3-e-2` (`loadedDivider`), `e3-e-3` (`batteryInternalR`), `e4-e-1` (`rcCurve`), `e4-e-2` (`inductorSpike`), `e5-e-1` (`acSine`), `e5-e-2` (`rcFilter`).
+- **Elektronik M1–M6 (19 adım):** `el1-e-1` (`resistorColor`), `el1-e-2` (`passiveTolerance`), `el1-e-3` (`rcCurve`), `el2-e-1` (`diodeIv`), `el2-e-2` (`simpleCircuit`), `el2-e-3` (`resistorColor`), `el3-e-1` (`transistorSwitch`), `el3-e-2` (`inductorSpike`), `el4-e-1` (`linearVsBuck`), `el4-e-2` (`voltageRegulator`), `el4-e-3` (`rcCurve`), `el5-e-1` (`adcQuant`), `el5-e-2` (`sensorDivider`), `el5-e-3` (`ultrasonicTiming`), `el5-e-4` (`noiseAverage`), `el6-e-1` (`pwmDuty`), `el6-e-2` (`hBridge`), `el6-e-3` (`servoPulse`), `el6-e-4` (`inductorSpike`).
+- **ESP32 Ders 0–3 (10 adım):** `d0-s-1` (`atomFlow`), `d0-e-1` (`waterOhm`), `d0-e-2` (`simpleCircuit`), `d1-s-1` (`computerKitchen`), `d1-e-1` (`squareWave`), `d1-e-2` (`memoryGpio`), `d2-s-1` (`voltageRegulator`), `d2-e-1` (`uartTiming`), `d2-e-2` (`wirelessWave`), `d3-e-1` (`signalPath`).
+
+Çözüm (`src/lessons/stepStateStore.js` + `lessonController.js`):
+- `miniQuiz`, `calcPractice` ve `wiringDiagram` sol panelde kaldı.
+- Diğer `43` adımda sol paneldeki kopya kontrol widget'ları kaldırılıp, görselin altındaki **tek kontrol sırasına** ve **tek `StepStore` kaynağına** bağlı salt-okunur canlı özet kartına (`.lsn-synced-summary`) dönüştürüldü.
+- Sayfa/pencere başlığı ve manifest adı `"Aloft"` olarak genelleştirildi (`"ESP32 exploded view"` kaldırıldı); dersler ve cihazlar dinamik olarak `Aloft · <isim>` yazar.

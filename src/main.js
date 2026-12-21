@@ -194,6 +194,11 @@ async function init() {
       geometries: sceneCtx.renderer.info?.memory?.geometries || 0,
       returnDepth: deviceReturnStack.length
     };
+    if (!lessonController?.isOpen) {
+      const deviceLabel =
+        activeDevicePkg.device?.kisaAd || activeDevicePkg.device?.ad || '';
+      document.title = deviceLabel ? `Aloft · ${deviceLabel}` : 'Aloft';
+    }
   };
 
   const getBreadcrumbPrefix = () => {
