@@ -43,7 +43,9 @@ const VALID_IDS = new Set(DEVICE_CATALOG.map((d) => d.id));
 
 const LOADERS = {
   esp32: () => import('./esp32/index.js'),
-  'rc-car': () => import('./rc-car/index.js')
+  'rc-car': () => import('./rc-car/index.js'),
+  'rc-remote': () => import('./rc-remote/index.js'),
+  'car-remote': () => import('./car-remote/index.js')
 };
 
 export function parseDeviceParam(search = '') {

@@ -1,0 +1,10 @@
+{
+  "id": "rc-remote",
+  "ad": "RC Kumanda",
+  "kisaAd": "Kumanda",
+  "aciklama": "Çift analog joystick'li, tipik kablosuz el kumandası modeli (temsili).",
+  "rootId": "rc_remote",
+  "olcek": 1.0,
+  "kameraFillRatio": 0.6,
+  "temsili": true
+}

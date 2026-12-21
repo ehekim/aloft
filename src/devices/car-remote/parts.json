@@ -1,0 +1,21 @@
+{
+  "id": "car_remote_pair",
+  "ad": "RC Araba ve Kumanda Sistemi",
+  "aciklama": "İki cihaz yan yana gösterilir; kumanda el hareketini radyo dalgasına dönüştürür, araç bu paketi çözüp motorlarını sürer.",
+  "cocuklar": [
+    {
+      "id": "pair_remote",
+      "ad": "RC Kumanda (Verici)",
+      "aciklama": "İki analog joystick hareketini ölçer ve radyo vericisi üzerinden havaya paket olarak gönderir.",
+      "crossDeviceId": "rc-remote",
+      "cocuklar": []
+    },
+    {
+      "id": "pair_car",
+      "ad": "RC Araba (Alıcı)",
+      "aciklama": "Antenden aldığı komutu çözer ve H-köprü motor sürücüsüyle sol/sağ tekerlekleri döndürür.",
+      "crossDeviceId": "rc-car",
+      "cocuklar": []
+    }
+  ]
+}

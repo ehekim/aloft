@@ -1,0 +1,10 @@
+{
+  "id": "car-remote",
+  "ad": "Araba + Kumanda",
+  "kisaAd": "Araba + Kumanda",
+  "aciklama": "Kumanda ve RC araba aynı sahnede; joystick hareketinden tekerleklere radyo bağlantısı dahil tam yol (temsili).",
+  "rootId": "car_remote_pair",
+  "olcek": 0.78,
+  "kameraFillRatio": 0.56,
+  "temsili": true
+}

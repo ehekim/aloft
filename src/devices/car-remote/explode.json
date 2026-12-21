@@ -1,0 +1,4 @@
+{
+  "pair_remote": { "dir": [-1, 0.14, 0], "distance": 1.15, "collapseOrder": 0 },
+  "pair_car": { "dir": [1, 0.14, 0], "distance": 1.15, "collapseOrder": 1 }
+}
