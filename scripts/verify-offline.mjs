@@ -94,7 +94,14 @@ function scanDistStatic() {
     }
     lessonChunks.push(found);
   }
-  for (const prefix of ['track-temel-elektrik-', 'track-elektronik-']) {
+  for (let i = 1; i <= 6; i++) {
+    const found = assetFiles.find((f) => f.startsWith(`lesson-el-${i}-`) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy Elektronik ders chunk'ı: lesson-el-${i}-*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  for (const prefix of ['lessons-calc-', 'track-temel-elektrik-', 'track-elektronik-']) {
     const found = assetFiles.find((f) => f.startsWith(prefix) && f.endsWith('.js'));
     if (!found) {
       throw new Error(`Eksik lazy track chunk'ı: ${prefix}*.js`);
@@ -499,9 +506,98 @@ async function main() {
         returnByValue: true
       })
     )?.result?.value;
-    if (upcomingCount !== 11) {
-      throw new Error(`Elektronik yolunda 11 tıklanamaz Yakında kartı bekleniyordu, bulundu: ${upcomingCount}`);
+    if (upcomingCount !== 5) {
+      throw new Error(`Elektronik yolunda 5 tıklanamaz Yakında kartı bekleniyordu, bulundu: ${upcomingCount}`);
     }
+
+    // Elektronik -> Sensörler (el-5) -> ADC1 bağlantı şeması (ESP32 3B kapalı) -> hesap sorusu -> Tamamlandı
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="el-5"]')?.click()`,
+      returnByValue: true
+    });
+    let el5Opened = false;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'el-5' && window.__aloftLessonState?.stepId === 'el5-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) {
+        el5Opened = true;
+        break;
+      }
+    }
+    if (!el5Opened) throw new Error('Elektronik yolundan Sensörler (el-5) açılamadı.');
+
+    // Bağlantı şeması adımına (index 8: el5-b-1) ve kontrol adımına (index 9: el5-k-1) ilerle
+    for (let s = 0; s < 8; s++) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
+        returnByValue: true
+      });
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    const wiringState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (wiringState?.blok !== 'baglanti_semasi' || wiringState?.esp32Visible !== false) {
+      throw new Error(`Sensörler bağlantı şeması adımında ESP32 kapalı olmalı: ${JSON.stringify(wiringState)}`);
+    }
+
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+
+    // el-5 hesaplama sorusunu (el5-k-1, Soru 1: el5_adc_lsb) gerçek girişle doğrula
+    const calcResult = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          const txt = document.querySelector('.lsn-widget .lsn-prose')?.textContent || '';
+          const vRef = txt.includes('5 V') ? 5 : 3.3;
+          const bits = txt.includes('10-bit') ? 10 : 12;
+          const lsbMv = (vRef / Math.pow(2, bits)) * 1000;
+          const inp = document.querySelector('.lsn-calc-input');
+          const btn = document.querySelector('.lsn-calc-input-row .lsn-btn-primary');
+          if (!inp || !btn) return { ok: false, reason: 'missing_dom' };
+          inp.value = lsbMv.toFixed(3) + ' mV';
+          btn.click();
+          const fb = document.querySelector('.lsn-calc-feedback');
+          return {
+            ok: Boolean(fb && fb.classList.contains('is-ok')),
+            entered: inp.value,
+            feedback: fb?.textContent || ''
+          };
+        })()`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (!calcResult?.ok) {
+      throw new Error(`Sensörler hesap sorusu doğrulanamadı: ${JSON.stringify(calcResult)}`);
+    }
+
+    // Yola dön -> Sensörler kartında "Tamamlandı" rozeti görünmeli
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    const el5DoneBadge = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `Boolean(document.querySelector('.lsn-lesson-card[data-lesson-id="el-5"] .lsn-pill.is-done'))`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (!el5DoneBadge) {
+      throw new Error('Sensörler (el-5) tamamlandı rozeti görünmedi.');
+    }
+
     await cdp.send('Runtime.evaluate', {
       expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="ders-0"]')?.click()`,
       returnByValue: true

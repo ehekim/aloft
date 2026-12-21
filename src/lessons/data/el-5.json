@@ -106,7 +106,7 @@
       "blok": "kontrol",
       "sure_dk": 3,
       "baslik": "Hesapla: ADC LSB, LM35, ultrasonik ve bölücü",
-      "metin": "ADC basamak genişliği, LM35 sıcaklık dönüşümü, ultrasonik mesafe hesabı ve NTC gerilim bölücüsünü dört tohumlu soruyla tamamla.",
+      "metin": "ADC basamak genişliği, LM35 sıcaklık dönüşümü, ultrasonik mesafe hesabı ve NTC gerilim bölücüsünü dört tohumlu soruyla tamamla. Her soruda SI önekli giriş yapıp adım adım çözümü inceleyebilirsin.",
       "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "calcPractice",

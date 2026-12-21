@@ -77,7 +77,7 @@
       "blok": "kontrol",
       "sure_dk": 1,
       "baslik": "Kontrol: Logic-level seçimi",
-      "metin": "3.3 V çıkışlı bir pinden sürülen MOSFET tam açılmayıp çok ısınıyorsa ilk bakılacak parametre hangisidir?",
+      "metin": "3.3 V çıkışlı bir pinden sürülen MOSFET tam açılmayıp çok ısınıyorsa ilk bakılacak parametre hangisidir? Seçeneği işaretlediğinde kısa açıklamasını hemen altta görebilirsin.",
       "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",

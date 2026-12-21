@@ -78,8 +78,8 @@ assert.equal(f3.includes('<script>'), false, 'HTML etiketleri kaçışlanmalı')
 assert.ok(f3.includes('&lt;script&gt;'));
 assert.ok(f3.includes('≈'));
 
-// 4) 20 hesaplama şablonu: determinizm, tolerans, yaygın yanlış ve metin kuralları
-assert.equal(CALC_TEMPLATES.length, 20, 'E1-E5 için 20 şablon (ders başı 4) olmalı');
+// 4) 37 hesaplama şablonu: determinizm, tolerans, yaygın yanlış ve metin kuralları
+assert.equal(CALC_TEMPLATES.length, 37, 'E1-E5 (20) + Elektronik M1-M6 (17) toplam 37 şablon olmalı');
 
 let mistakesTested = 0;
 for (const tpl of CALC_TEMPLATES) {

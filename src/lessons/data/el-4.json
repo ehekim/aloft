@@ -120,7 +120,7 @@
       "blok": "kontrol",
       "sure_dk": 3,
       "baslik": "Hesapla: Lineer ısı, verim ve buck giriş akımı",
-      "metin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir.",
+      "metin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir. Her soruda yeni sayılar üretip tekrar deneyebilirsin.",
       "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "calcPractice",
