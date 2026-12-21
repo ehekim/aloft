@@ -7,6 +7,8 @@ import fs from 'node:fs';
 import { PART_LESSON_MAP } from '../src/config/partLessonMap.js';
 import { LESSON_WIDGETS } from '../src/lessons/widgets/index.js';
 import { TEMEL_WIDGETS } from '../src/lessons/widgets/temel/index.js';
+import { TEMEL_VISUALS } from '../src/lessons/visuals/temelVisuals.js';
+import { ELEKTRONIK_VISUALS } from '../src/lessons/visuals/elektronikVisuals.js';
 import { widgets as ELEK_WIDGETS } from '../src/lessons/tracks/elektronikTrack.js';
 import { estimateLessonMinutes, countWords } from '../src/lessons/durationEstimate.js';
 import { computeOhm } from '../src/lessons/widgets/waterOhmWidget.js';
@@ -155,6 +157,18 @@ for (const cat of allActiveEntries) {
 
     for (const tid of step.terimler || []) {
       assert.equal(termIds.has(tid), true, `Bilinmeyen terim (${tid}): ${step.id}`);
+    }
+
+    // Görsel ve şartname şema kapısı (yer tutucu stage3d/quizCalm yasak)
+    assert.equal(step.stage3d, undefined, `Eski stage3d alanı kaldırılmalı: ${step.id}`);
+    assert.ok(step.gorsel && typeof step.gorsel.id === 'string' && step.gorsel.id.length > 0, `gorsel.id eksik: ${step.id}`);
+    assert.notEqual(step.gorsel.id, 'quizCalm', `quizCalm yer tutucu yasak: ${step.id}`);
+    const reg = isTemel ? TEMEL_VISUALS : ELEKTRONIK_VISUALS;
+    assert.equal(typeof reg[step.gorsel.id], 'function', `Kayıtsız görsel id (${step.gorsel.id}): ${step.id}`);
+    const spec = step.gorsel_sartname;
+    assert.ok(spec && typeof spec === 'object', `gorsel_sartname eksik: ${step.id}`);
+    for (const reqKey of ['cizilen', 'canlanan', 'kontrol', 'sayilar', 'senkron_cumle']) {
+      assert.ok(typeof spec[reqKey] === 'string' && spec[reqKey].trim().length > 0, `gorsel_sartname.${reqKey} eksik: ${step.id}`);
     }
 
     if (step.blok === 'sezgi' || step.blok === 'etkilesim_ariza') {

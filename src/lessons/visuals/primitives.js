@@ -111,34 +111,56 @@ export function drawBattery(parent, x, y, label = '5 V') {
 }
 
 export function drawResistor(parent, x, y, w = 84, label = 'R', opts = {}) {
+  const isVert = Boolean(opts.vertical);
   const g = svgEl('g', { transform: `translate(${x},${y})` }, parent);
   const hw = w / 2;
-  svgEl('line', { x1: -hw - 16, y1: 0, x2: -hw, y2: 0, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
-  svgEl('line', { x1: hw, y1: 0, x2: hw + 16, y2: 0, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
-  const body = svgEl(
-    'rect',
-    {
-      x: -hw,
-      y: -14,
-      width: w,
-      height: 28,
-      rx: 6,
-      fill: opts.fill || VIS_PALETTE.amberSoft,
-      stroke: opts.stroke || VIS_PALETTE.amber,
-      'stroke-width': 2
-    },
-    g
-  );
-  if (Array.isArray(opts.bands)) {
-    opts.bands.forEach((col, i) => {
-      svgEl(
-        'rect',
-        { x: -hw + 12 + i * 16, y: -13, width: 7, height: 26, fill: col },
-        g
-      );
-    });
+  let body;
+  if (isVert) {
+    svgEl('line', { x1: 0, y1: -hw - 14, x2: 0, y2: -hw, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
+    svgEl('line', { x1: 0, y1: hw, x2: 0, y2: hw + 14, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
+    body = svgEl(
+      'rect',
+      {
+        x: -13,
+        y: -hw,
+        width: 26,
+        height: w,
+        rx: 6,
+        fill: opts.fill || VIS_PALETTE.amberSoft,
+        stroke: opts.stroke || VIS_PALETTE.amber,
+        'stroke-width': 2
+      },
+      g
+    );
+    svgText(g, -20, 4, label, { size: 11.5, anchor: 'end', fill: VIS_PALETTE.ink, weight: 600 });
+  } else {
+    svgEl('line', { x1: -hw - 16, y1: 0, x2: -hw, y2: 0, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
+    svgEl('line', { x1: hw, y1: 0, x2: hw + 16, y2: 0, stroke: VIS_PALETTE.ink, 'stroke-width': 2.2 }, g);
+    body = svgEl(
+      'rect',
+      {
+        x: -hw,
+        y: -14,
+        width: w,
+        height: 28,
+        rx: 6,
+        fill: opts.fill || VIS_PALETTE.amberSoft,
+        stroke: opts.stroke || VIS_PALETTE.amber,
+        'stroke-width': 2
+      },
+      g
+    );
+    if (Array.isArray(opts.bands)) {
+      opts.bands.forEach((col, i) => {
+        svgEl(
+          'rect',
+          { x: -hw + 12 + i * 16, y: -13, width: 7, height: 26, fill: col },
+          g
+        );
+      });
+    }
+    svgText(g, 0, -21, label, { size: 11.5, anchor: 'middle', fill: VIS_PALETTE.ink, weight: 600 });
   }
-  svgText(g, 0, -21, label, { size: 11.5, anchor: 'middle', fill: VIS_PALETTE.ink, weight: 600 });
   return { group: g, body };
 }
 

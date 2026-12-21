@@ -119,8 +119,8 @@ function el1CapDecoupling({ canvasEl, controlsEl, requestRedraw }) {
   let reversed = false;
 
   svgEl('rect', { x: 90, y: 92, width: 170, height: 120, rx: 14, fill: P.paper, stroke: P.ink, 'stroke-width': 2 }, svg);
-  const capShape = svgEl('circle', { cx: 175, cy: 152, r: 40, fill: P.amberSoft, stroke: P.amber, 'stroke-width': 2.5 }, svg);
-  const polText = svgText(svg, 175, 157, 'Kutuplu değil', { size: 10.5, anchor: 'middle', weight: 600 });
+  const capShape = svgEl('circle', { cx: 175, cy: 152, r: 48, fill: P.amberSoft, stroke: P.amber, 'stroke-width': 2.5 }, svg);
+  const polText = svgText(svg, 175, 156, 'Kutupsuz', { size: 11, anchor: 'middle', weight: 600 });
   const heat = drawHeatGlow(svg, 175, 152, 64, 54);
 
   // Dekuplaj dalgası (çip beslemesi)
@@ -420,7 +420,7 @@ function el3GpioLimit({ canvasEl, controlsEl, requestRedraw }) {
   svgEl('rect', { x: 452, y: 118, width: 120, height: 88, rx: 12, fill: P.amberSoft, stroke: P.amber, 'stroke-width': 2 }, svg);
   svgText(svg, 512, 166, 'Motor / Röle', { size: 12, anchor: 'middle', weight: 600 });
 
-  drawWirePath(svg, 'M 184 162 L 452 162', P.ink, 2.5);
+  drawWirePath(svg, 'M 184 162 L 256 162 M 376 162 L 452 162', P.ink, 2.5);
   const pinHeat = drawHeatGlow(svg, 124, 162, 64, 52);
   const dots = createDotRunner(svg, [[184, 162], [452, 162]], 8, P.slate, 4.2);
   const ro = drawReadout(svg, 64, 258, 508, 58, 'Pin güvenliği (ESP32 datasheet)', '', P.sage);
@@ -539,6 +539,7 @@ function el3FlybackWiring({ canvasEl, controlsEl, requestRedraw }) {
   const sw = drawSwitch(svg, 300, 226, on);
   drawGround(svg, 150, 226);
   const spike = svgText(svg, 462, 160, '', { size: 12.5, fill: P.coral, weight: 700 });
+  const mainDots = createDotRunner(svg, [[150, 96], [450, 96], [450, 226], [150, 226]], 8, P.slate, 4);
   const dots = createDotRunner(svg, [[150, 96], [450, 96], [450, 152], [150, 152], [150, 96]], 7, P.sage, 4.2);
 
   const ro = drawReadout(svg, 60, 276, 520, 56, 'Anahtar kesilme tepkisi', '', P.sage);
@@ -563,7 +564,8 @@ function el3FlybackWiring({ canvasEl, controlsEl, requestRedraw }) {
 
   return {
     tick(t) {
-      dots.update(t * 0.45, !on && flyback);
+      mainDots.update(t * 0.36, on);
+      dots.update(t * 0.48, !on && flyback);
     }
   };
 }
@@ -912,12 +914,18 @@ function el5PirHallImu({ canvasEl, controlsEl, requestRedraw }) {
   const mover = svgEl('circle', { cx: 320, cy: 164, r: 22, fill: P.slate }, svg);
   const springL = drawWirePath(svg, 'M 140 164 L 298 164', P.amber, 2.5, true);
   const springR = drawWirePath(svg, 'M 342 164 L 500 164', P.amber, 2.5, true);
+  const pulseRing = svgEl('circle', { cx: 320, cy: 164, r: 28, fill: 'none', stroke: P.slate, 'stroke-width': 2, opacity: '0.45' }, svg);
+  const capBarL = svgEl('rect', { x: 118, y: 140, width: 10, height: 48, rx: 4, fill: P.slate, opacity: '0.5' }, svg);
+  const capBarR = svgEl('rect', { x: 512, y: 140, width: 10, height: 48, rx: 4, fill: P.slate, opacity: '0.5' }, svg);
   const ro = drawReadout(svg, 60, 266, 520, 56, 'Sensör prensibi (temsili)', '', P.slate);
 
   const sync = () => {
     gBox.setAttribute('stroke', mode === 'pir' ? P.coral : mode === 'hall' ? P.amber : P.slate);
     springL.setAttribute('opacity', mode === 'imu' ? '1' : '0.15');
     springR.setAttribute('opacity', mode === 'imu' ? '1' : '0.15');
+    capBarL.setAttribute('opacity', mode === 'imu' ? '0.85' : '0');
+    capBarR.setAttribute('opacity', mode === 'imu' ? '0.85' : '0');
+    pulseRing.setAttribute('stroke', mode === 'pir' ? P.coral : mode === 'hall' ? P.amber : P.slate);
     if (mode === 'pir') {
       title.textContent = 'PIR Hareket Sensörü — kızılötesi değişim';
       ro.valueEl.textContent = `Hareket seviyesi: %${Math.round(Math.abs(tilt) * 100)} · Sıcak cisim geçince çıkış değişir`;
@@ -945,12 +953,21 @@ function el5PirHallImu({ canvasEl, controlsEl, requestRedraw }) {
 
   return {
     tick(t) {
-      const sway = Math.sin(t * 2.4) * (mode === 'pir' ? 40 : 12);
-      const cx = 320 + tilt * 110 + (mode === 'pir' ? sway : sway * 0.25);
+      const sway = Math.sin(t * 2.8) * (mode === 'pir' ? 42 : 24);
+      const cx = Math.max(170, Math.min(470, 320 + tilt * 100 + sway));
       mover.setAttribute('cx', cx.toFixed(1));
       mover.setAttribute('fill', mode === 'pir' ? P.coral : mode === 'hall' ? P.amber : P.slate);
       springL.setAttribute('d', `M 140 164 L ${(cx - 22).toFixed(1)} 164`);
       springR.setAttribute('d', `M ${(cx + 22).toFixed(1)} 164 L 500 164`);
+      const pulsePhase = (t * 1.1) % 1;
+      pulseRing.setAttribute('cx', cx.toFixed(1));
+      pulseRing.setAttribute('r', (24 + pulsePhase * 28).toFixed(1));
+      pulseRing.setAttribute('opacity', ((1 - pulsePhase) * 0.55).toFixed(2));
+      if (mode === 'imu') {
+        const bias = (cx - 320) / 150;
+        capBarL.setAttribute('fill', bias < 0 ? P.amber : P.slate);
+        capBarR.setAttribute('fill', bias > 0 ? P.amber : P.slate);
+      }
     }
   };
 }
@@ -960,12 +977,18 @@ function el5Esp32AdcNotes({ canvasEl, controlsEl, requestRedraw }) {
   let wifiOn = true;
 
   const adc1 = svgEl('rect', { x: 80, y: 100, width: 210, height: 120, rx: 14, fill: P.sageSoft, stroke: P.sage, 'stroke-width': 2.5 }, svg);
-  svgText(svg, 185, 148, 'ADC1 (GPIO32–39)', { size: 13, anchor: 'middle', weight: 700 });
-  svgText(svg, 185, 172, 'Wi-Fi ile güvenli', { size: 11.5, fill: P.sage, anchor: 'middle' });
+  svgText(svg, 185, 140, 'ADC1 (GPIO32–39)', { size: 13, anchor: 'middle', weight: 700 });
+  svgText(svg, 185, 162, 'Wi-Fi ile güvenli', { size: 11.5, fill: P.sage, anchor: 'middle' });
+  svgEl('line', { x1: 114, y1: 192, x2: 256, y2: 192, stroke: P.sage, 'stroke-width': 2, opacity: '0.35' }, svg);
+  const adc1Dot = svgEl('circle', { cx: 114, cy: 192, r: 5.5, fill: P.sage }, svg);
 
   const adc2 = svgEl('rect', { x: 350, y: 100, width: 210, height: 120, rx: 14, fill: P.coralSoft, stroke: P.coral, 'stroke-width': 2.5 }, svg);
-  svgText(svg, 455, 148, 'ADC2', { size: 13, anchor: 'middle', weight: 700 });
-  const adc2Txt = svgText(svg, 455, 172, 'Wi-Fi ile çakışır', { size: 11.5, fill: P.coral, anchor: 'middle' });
+  svgText(svg, 455, 140, 'ADC2', { size: 13, anchor: 'middle', weight: 700 });
+  const adc2Txt = svgText(svg, 455, 162, 'Wi-Fi ile çakışır', { size: 11.5, fill: P.coral, anchor: 'middle' });
+  const adc2Track = svgEl('line', { x1: 384, y1: 192, x2: 526, y2: 192, stroke: P.coral, 'stroke-width': 2, opacity: '0.35' }, svg);
+  const adc2Dot = svgEl('circle', { cx: 384, cy: 192, r: 5.5, fill: P.coral }, svg);
+  const wifiArc1 = svgEl('path', { d: '', fill: 'none', stroke: P.coral, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
+  const wifiArc2 = svgEl('path', { d: '', fill: 'none', stroke: P.coral, 'stroke-width': 2.2, 'stroke-linecap': 'round' }, svg);
   const ro = drawReadout(svg, 80, 256, 480, 58, 'ESP32 12-bit SAR ADC notu (Espressif docs)', '', P.sage);
 
   const sync = () => {
@@ -973,6 +996,10 @@ function el5Esp32AdcNotes({ canvasEl, controlsEl, requestRedraw }) {
     adc2.setAttribute('stroke', wifiOn ? P.coral : P.sage);
     adc2Txt.textContent = wifiOn ? 'Wi-Fi ile çakışır' : 'Wi-Fi kapalı: kullanılabilir';
     adc2Txt.setAttribute('fill', wifiOn ? P.coral : P.sage);
+    adc2Track.setAttribute('stroke', wifiOn ? P.coral : P.sage);
+    adc2Dot.setAttribute('fill', wifiOn ? P.coral : P.sage);
+    wifiArc1.setAttribute('opacity', wifiOn ? '0.85' : '0');
+    wifiArc2.setAttribute('opacity', wifiOn ? '0.65' : '0');
     ro.valueEl.textContent = wifiOn
       ? 'Wi-Fi açık: analog sensörleri ADC1 (GPIO32–39) pinlerine bağlayın'
       : 'Wi-Fi kapalı: hem ADC1 hem ADC2 okunabilir (uçlarda doğrusallık düşer)';
@@ -983,8 +1010,25 @@ function el5Esp32AdcNotes({ canvasEl, controlsEl, requestRedraw }) {
 
   return {
     tick(t) {
-      adc1.setAttribute('opacity', (0.86 + Math.sin(t * 2.8) * 0.12).toFixed(2));
-      adc2.setAttribute('opacity', wifiOn ? (0.68 + Math.sin(t * 7) * 0.2).toFixed(2) : '0.94');
+      const p1 = (t * 0.75) % 1;
+      adc1Dot.setAttribute('cx', (114 + p1 * 142).toFixed(1));
+      adc1.setAttribute('opacity', (0.9 + Math.sin(t * 2.8) * 0.08).toFixed(2));
+      if (wifiOn) {
+        const w1 = (t * 1.1) % 1;
+        const r1 = 16 + w1 * 34;
+        const r2 = 16 + ((w1 + 0.5) % 1) * 34;
+        wifiArc1.setAttribute('d', `M ${(455 - r1 * 0.72).toFixed(1)} ${(92 - r1 * 0.35).toFixed(1)} Q 455 ${(92 - r1).toFixed(1)} ${(455 + r1 * 0.72).toFixed(1)} ${(92 - r1 * 0.35).toFixed(1)}`);
+        wifiArc1.setAttribute('opacity', ((1 - w1) * 0.9).toFixed(2));
+        const w2 = (w1 + 0.5) % 1;
+        wifiArc2.setAttribute('d', `M ${(455 - r2 * 0.72).toFixed(1)} ${(92 - r2 * 0.35).toFixed(1)} Q 455 ${(92 - r2).toFixed(1)} ${(455 + r2 * 0.72).toFixed(1)} ${(92 - r2 * 0.35).toFixed(1)}`);
+        wifiArc2.setAttribute('opacity', ((1 - w2) * 0.9).toFixed(2));
+        adc2Dot.setAttribute('cx', (455 + Math.sin(t * 9) * 18).toFixed(1));
+        adc2.setAttribute('opacity', (0.72 + Math.sin(t * 6) * 0.16).toFixed(2));
+      } else {
+        const p2 = (t * 0.75) % 1;
+        adc2Dot.setAttribute('cx', (384 + p2 * 142).toFixed(1));
+        adc2.setAttribute('opacity', '0.94');
+      }
     }
   };
 }
@@ -1109,8 +1153,8 @@ function el5Adc1Wiring({ canvasEl, controlsEl, requestRedraw }) {
   let active = true;
 
   drawWirePath(svg, 'M 150 70 L 150 236 M 150 152 L 360 152', P.ink, 2.4);
-  drawResistor(svg, 150, 108, 48, 'R_sabit');
-  drawResistor(svg, 150, 198, 48, 'Sensör');
+  drawResistor(svg, 150, 108, 48, 'R_sabit', { vertical: true });
+  drawResistor(svg, 150, 198, 48, 'Sensör', { vertical: true });
   drawGround(svg, 150, 236);
   svgEl('rect', { x: 360, y: 100, width: 190, height: 112, rx: 14, fill: P.paper, stroke: P.slate, 'stroke-width': 2.2 }, svg);
   svgText(svg, 455, 148, 'ESP32 ADC1', { size: 13, anchor: 'middle', weight: 700 });
@@ -1268,7 +1312,7 @@ function el6HBridgeSwitches({ canvasEl, controlsEl, requestRedraw }) {
       { label: 'İleri', value: 'forward' },
       { label: 'Geri', value: 'reverse' },
       { label: 'Serbest', value: 'coast' },
-      { label: 'Kısa devre!', value: 'shoot_through' }
+      { label: 'Kısa devre', value: 'shoot_through' }
     ],
     value: state,
     onChange: (v) => { state = v; sync(); requestRedraw(); }
@@ -1476,7 +1520,7 @@ function d2WirelessMod({ canvasEl, controlsEl, requestRedraw }) {
   let modOn = true;
   svgEl('rect', { x: 64, y: 78, width: 512, height: 150, rx: 10, fill: P.paper, stroke: P.line }, svg);
   const wave = svgEl('path', { d: '', fill: 'none', stroke: P.slate, 'stroke-width': 2.5 }, svg);
-  const ro = drawReadout(svg, 64, 258, 512, 56, 'Radyo yayılımı', '', P.slate);
+  const ro = drawReadout(svg, 64, 258, 512, 56, 'Radyo yayılımı', 'Veri taşıyıcı dalgaya bindirildi', P.slate);
   makeToggle(controlsEl, { label: 'Veri modülasyonu aktif', checked: modOn, onChange: (v) => { modOn = v; ro.valueEl.textContent = v ? 'Veri taşıyıcı dalgaya bindirildi' : 'Sadece boş taşıyıcı dalga'; requestRedraw(); } });
   canvasEl.appendChild(svg);
   return {

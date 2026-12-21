@@ -1,6 +1,6 @@
 {
   "name": "aloft",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "description": "ESP32 DevKit için interaktif patlatılmış görünüm (exploded-view) — fare, klavye, dersler ve Meta Quest 3 WebXR desteğiyle.",
   "license": "MIT",
   "repository": {
@@ -19,12 +19,14 @@
     "test:hover": "node scripts/test-hover.mjs",
     "test:calc": "node scripts/test-calc.mjs",
     "test:lessons": "node scripts/test-lessons.mjs",
+    "test:visuals": "node scripts/test-visuals.mjs",
     "test:devices": "node scripts/test-devices.mjs",
     "test:xr": "node scripts/test-xr-iwer.mjs",
     "verify:offline": "node scripts/verify-offline.mjs",
+    "verify:visuals": "node scripts/verify-lesson-visuals.mjs",
     "package": "node scripts/package-portable.mjs",
     "test:portable": "node scripts/test-portable.mjs",
-    "check": "npm run lint && npm run build && npm run test:core && npm run test:hover && npm run test:calc && npm run test:lessons && npm run test:devices && npm run test:xr"
+    "check": "npm run lint && npm run build && npm run test:core && npm run test:hover && npm run test:calc && npm run test:lessons && npm run test:visuals && npm run test:devices && npm run test:xr"
   },
   "dependencies": {
     "qrcode-generator": "^2.0.4",

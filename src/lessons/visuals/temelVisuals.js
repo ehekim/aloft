@@ -483,11 +483,19 @@ function e1MultimeterFuse({ canvasEl, controlsEl, requestRedraw }) {
 
   const roStatus = drawReadout(svg, 60, 286, 520, 56, 'Ölçüm sonucu', '', P.sage);
 
+  const MODE_ARGS = {
+    volt_parallel: ['voltmeter', 'parallel'],
+    amp_series: ['ammeter', 'series'],
+    ammeter_parallel: ['ammeter', 'parallel'],
+    voltmeter_series: ['voltmeter', 'series']
+  };
+
   const sync = () => {
-    const res = evaluateMultimeterWiring(mode, rLoad, vSource);
+    const [mArg, wArg] = MODE_ARGS[mode] || ['voltmeter', 'parallel'];
+    const res = evaluateMultimeterWiring(mArg, wArg, vSource, rLoad);
     const bad = mode === 'ammeter_parallel';
     const warn = mode === 'voltmeter_series';
-    mmRead.textContent = bad ? 'KISA DEVRE' : warn ? '0.00 A' : res.reading.slice(0, 10);
+    mmRead.textContent = bad ? 'KISA DEV.' : warn ? '0.00 A' : res.reading;
     mmRead.setAttribute('fill', bad ? P.coral : warn ? P.amber : P.sage);
     probePath.setAttribute(
       'd',
@@ -769,8 +777,9 @@ function e2LedFault({ canvasEl, controlsEl, requestRedraw }) {
   drawWirePath(svg, 'M 110 92 L 530 92 L 530 232 L 110 232 Z', P.ink, 2.4);
   drawBattery(svg, 110, 162, '5 V');
   const res = drawResistor(svg, 290, 92, 86, 'Seri R');
-  const led = drawLed(svg, 530, 162, P.sage, 'LED (Vf ≈ 2.0 V)');
-  const heat = drawHeatGlow(svg, 530, 162, 52, 52);
+  const led = drawLed(svg, 468, 162, P.sage, '');
+  svgText(svg, 468, 204, 'LED (Vf ≈ 2.0 V)', { size: 11, anchor: 'middle', fill: P.ink, weight: 600 });
+  const heat = drawHeatGlow(svg, 468, 162, 52, 52);
   const dots = createDotRunner(
     svg,
     [[110, 92], [530, 92], [530, 232], [110, 232], [110, 92]],
@@ -823,7 +832,7 @@ function e3KclNode({ canvasEl, controlsEl, requestRedraw }) {
 
   drawWirePath(svg, 'M 70 154 L 250 154 M 250 154 L 250 96 L 560 96 M 250 154 L 250 212 L 560 212', P.ink, 2.5);
   svgEl('circle', { cx: 250, cy: 154, r: 9, fill: P.amber, stroke: '#fff', 'stroke-width': 2 }, svg);
-  svgText(svg, 250, 134, 'Düğüm', { size: 11.5, fill: P.amber, anchor: 'middle', weight: 600 });
+  svgText(svg, 232, 138, 'Düğüm', { size: 11.5, fill: P.amber, anchor: 'end', weight: 600 });
   drawResistor(svg, 410, 96, 86, 'R1');
   drawResistor(svg, 410, 212, 86, 'R2');
 
@@ -914,9 +923,9 @@ function e3LoadedDivider({ canvasEl, controlsEl, requestRedraw }) {
   const rBot = 1000;
 
   drawWirePath(svg, 'M 190 56 L 190 248 M 190 152 L 380 152 L 380 248', P.ink, 2.4);
-  drawResistor(svg, 190, 102, 54, 'R1 1k');
-  drawResistor(svg, 190, 202, 54, 'R2 1k');
-  drawResistor(svg, 380, 202, 54, 'Yük');
+  drawResistor(svg, 190, 102, 54, 'R1 1k', { vertical: true });
+  drawResistor(svg, 190, 202, 54, 'R2 1k', { vertical: true });
+  drawResistor(svg, 380, 202, 54, 'Yük', { vertical: true });
   drawGround(svg, 190, 248);
   drawGround(svg, 380, 248);
   svgText(svg, 190, 42, 'Vin = 5.0 V', { size: 12, anchor: 'middle', fill: P.amber, weight: 600 });
@@ -1310,6 +1319,8 @@ function e5MainsGrounding({ canvasEl, controlsEl, requestRedraw }) {
   drawGround(svg, 548, 242);
   svgText(svg, 548, 186, 'Toprak (PE)', { size: 11, fill: P.sage, anchor: 'middle', weight: 600 });
 
+  const normalL = createDotRunner(svg, [[70, 100], [290, 100]], 5, P.amber, 3.8);
+  const normalN = createDotRunner(svg, [[290, 190], [70, 190]], 5, P.slate, 3.8);
   const leakDots = createDotRunner(svg, [[290, 100], [460, 198], [548, 198], [548, 242]], 7, P.coral, 4.5);
   const ro = drawReadout(svg, 60, 286, 520, 52, 'Koruma durumu', '', P.sage);
 
@@ -1334,6 +1345,9 @@ function e5MainsGrounding({ canvasEl, controlsEl, requestRedraw }) {
 
   return {
     tick(t) {
+      const osc = Math.sin(t * 2.8) * 0.14;
+      normalL.update(osc, !fault);
+      normalN.update(osc, !fault);
       leakDots.update(t * 0.65, fault && grounded);
     }
   };
