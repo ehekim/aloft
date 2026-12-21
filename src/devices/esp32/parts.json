@@ -1,0 +1,130 @@
+{
+  "id": "esp32_devkit",
+  "ad": "ESP32 DevKit V1",
+  "aciklama": "Wi-Fi ve Bluetooth destekli geliştirme kartı (development board); sensörleri okuyup kablosuz veri göndermek için tüm temel parçaları tek kartta toplar.",
+  "cocuklar": [
+    {
+      "id": "pcb_board",
+      "ad": "Taşıyıcı PCB",
+      "aciklama": "Çift katmanlı baskılı devre kartı (PCB); tüm parçaları fiziksel olarak taşır ve aralarındaki güç ile sinyal yollarını birleştirir.",
+      "cocuklar": []
+    },
+    {
+      "id": "main_module",
+      "ad": "ESP-WROOM-32 Ana Modül",
+      "aciklama": "Kablosuz mikrodenetleyici modülü (RF module); işlemciyi, belleği, kristali ve anteni tek korumalı pakette birleştirerek kartın beynini oluşturur.",
+      "cocuklar": [
+        {
+          "id": "shield_can",
+          "ad": "EMI Koruma Kapağı (Shield Can)",
+          "aciklama": "Metal koruma kapağı (EMI shield); içindeki radyo devresini dış parazitlerden yalıtır ve çevreye yayılan gürültüyü azaltır.",
+          "cocuklar": []
+        },
+        {
+          "id": "esp32_soc",
+          "ad": "ESP32-D0WDQ6 SoC",
+          "aciklama": "Çift çekirdekli ana işlemci çipi (System-on-Chip, 240 MHz'e kadar); programı çalıştırır ve dahili 2.4 GHz Wi-Fi/BLE radyosunu yönetir.",
+          "cocuklar": []
+        },
+        {
+          "id": "flash_chip",
+          "ad": "SPI Flash Bellek (4 MB)",
+          "aciklama": "Kalıcı bellek çipi (SPI Flash, standart modülde genelde 4 MB); elektrik kesilse bile karta yüklenen programı ve ayarları saklar.",
+          "cocuklar": []
+        },
+        {
+          "id": "crystal_40mhz",
+          "ad": "40 MHz Kristal Osilatör",
+          "aciklama": "Hassas zamanlama elemanı (crystal oscillator); işlemci ve radyo biriminin aynı düzenli tempoda çalışması için referans saat sinyali üretir.",
+          "cocuklar": []
+        },
+        {
+          "id": "pcb_antenna",
+          "ad": "2.4 GHz PCB Anten",
+          "aciklama": "Devre kartına gömülü kıvrımlı bakır anten (PCB meander antenna); Wi-Fi ve Bluetooth sinyallerini havaya yayar ve karşıdan alır.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "usb_uart",
+      "ad": "USB-UART Köprü Çipi (CP2102)",
+      "aciklama": "USB-seri dönüştürücü çip (bu kartta CP2102); bilgisayarın USB verisini işlemcinin anlayacağı seri (UART) sinyale çevirerek program yüklemeyi sağlar.",
+      "cocuklar": []
+    },
+    {
+      "id": "voltage_regulator",
+      "ad": "3.3V Voltaj Regülatörü (AMS1117)",
+      "aciklama": "Doğrusal voltaj regülatörü (bu kartta AMS1117); USB'den gelen 5 V gerilimi işlemcinin güvenle çalışacağı sabit 3.3 V düzeyine düşürür.",
+      "cocuklar": []
+    },
+    {
+      "id": "usb_port",
+      "ad": "Micro-USB Portu",
+      "aciklama": "Kablolu bağlantı soketi (Micro-USB connector); karta genelde 5 V güç verir ve bilgisayarla programlama bağlantısı kurar.",
+      "cocuklar": [
+        {
+          "id": "usb_shell",
+          "ad": "Metal Koruma Kılıfı",
+          "aciklama": "Dış metal şasi (connector shell); soketi kablo takıp çıkarmadaki zorlanmalara ve statik elektriğe karşı korur.",
+          "cocuklar": []
+        },
+        {
+          "id": "usb_tongue",
+          "ad": "Kontak Dili ve Pinler",
+          "aciklama": "5 pinli iç bağlantı birimi (contact tongue); güç (VBUS, GND) ve veri (D-, D+, ID) hatlarını kartın içine aktarır.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "boot_button",
+      "ad": "BOOT Butonu",
+      "aciklama": "Küçük basmalı anahtar (bootloader button); basılı tutulduğunda GPIO0 hattını sıfıra çekerek kartı yazılım yükleme moduna alır.",
+      "cocuklar": []
+    },
+    {
+      "id": "en_button",
+      "ad": "EN (Reset) Butonu",
+      "aciklama": "Yeniden başlatma düğmesi (enable / reset button); CHIP_PU hattını sıfırlayarak işlemciyi baştan çalıştırır.",
+      "cocuklar": []
+    },
+    {
+      "id": "status_led",
+      "ad": "Durum LED'leri (PWR / GPIO2)",
+      "aciklama": "İki küçük SMD ışık göstergesi (status LEDs); biri kartta güç olduğunu, diğeri programdaki deneme çıkışını gösterir.",
+      "cocuklar": [
+        {
+          "id": "pwr_led",
+          "ad": "Güç LED'i (PWR)",
+          "aciklama": "Kırmızı SMD ışık göstergesi (power LED); karta 3.3 V güç geldiğinde yazılım olmasa bile sürekli yanar.",
+          "cocuklar": []
+        },
+        {
+          "id": "gpio2_led",
+          "ad": "Kullanıcı LED'i (GPIO2)",
+          "aciklama": "Programla kontrol edilebilen mavi SMD LED; bu kartta genelde GPIO2 pinine bağlıdır ve kodun çalıştığını ek parça bağlamadan görmeyi sağlar.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "passive_smd",
+      "ad": "Temsili SMD Pasif Elemanlar (Sembolik)",
+      "aciklama": "Temsili / sembolik yerleşim (SMD passives); otomatik yükleme transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
+      "cocuklar": []
+    },
+    {
+      "id": "pin_header_left",
+      "ad": "Sol Pin Header Satırı",
+      "aciklama": "Genelde güç (VIN, GND), analog giriş ve genel amaçlı G/Ç (GPIO) hatlarını dışarı taşıyan 15 pinli bağlantı satırı; karta sensör ve modül bağlamayı sağlar.",
+      "cocuklar": []
+    },
+    {
+      "id": "pin_header_right",
+      "ad": "Sağ Pin Header Satırı",
+      "aciklama": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli bağlantı satırı; dış devre ve sensör bağlantısı sağlar.",
+      "cocuklar": []
+    }
+  ]
+}

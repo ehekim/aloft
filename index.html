@@ -100,11 +100,17 @@
           </div>
         </header>
 
-        <!-- Alt konum satırı: Parçalar çekmecesi, Geri, Konum yolu, Durum -->
+        <!-- Alt konum satırı: Cihaz seçici, Parçalar çekmecesi, Geri, Konum yolu, Nasıl çalışır, Durum -->
         <div class="hud-subbar">
+          <div class="hud-popover-anchor">
+            <button id="btn-device-picker" type="button" class="hud-btn hud-btn-compact" aria-expanded="false" aria-controls="device-popover">Cihaz: ESP32 ▾</button>
+            <div id="device-popover" class="hud-popover device-popover" hidden role="dialog" aria-label="Cihaz seçimi"></div>
+          </div>
           <button id="btn-parts-toggle" type="button" class="hud-btn hud-btn-compact" aria-expanded="false" aria-controls="parts-drawer">Parçalar</button>
           <button id="btn-back" type="button" class="hud-btn hud-btn-secondary hud-btn-back" hidden>← Geri</button>
           <nav id="breadcrumb" class="breadcrumb" aria-label="Konum yolu"></nav>
+          <button id="btn-how-it-works" type="button" class="hud-btn hud-btn-compact hud-btn-accent">Nasıl çalışır?</button>
+          <button id="btn-signal-path" type="button" class="hud-btn hud-btn-compact" hidden>Sinyal yolu</button>
           <span id="state-badge" class="state-badge">Toplanmış</span>
         </div>
       </div>

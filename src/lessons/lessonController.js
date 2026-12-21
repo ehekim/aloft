@@ -90,6 +90,10 @@ export class LessonController {
     this._publishLessonState();
   }
 
+  setSceneTarget(target) {
+    this.bridge?.setSceneTarget?.(target);
+  }
+
   _buildDom() {
     this.rootEl = document.createElement('section');
     this.rootEl.className = 'lessons-root';

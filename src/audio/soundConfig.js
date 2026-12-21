@@ -178,8 +178,37 @@ export const MATERIAL_PROFILES = {
     ringDur: 0.055,
     ringGain: 0.24,
     doubleTransient: false
+  },
+  kaucuk: {
+    transientFreq: 780,
+    transientQ: 1.1,
+    transientDur: 0.0032,
+    transientGain: 0.38,
+    bodyFreq: 105,
+    bodyEndFreq: 68,
+    bodyDur: 0.058,
+    bodyGain: 0.56,
+    bodyType: 'sine',
+    ringFreqs: [410],
+    ringDur: 0.015,
+    ringGain: 0.02,
+    doubleTransient: false
   }
 };
+
+/**
+ * Dinamik yüklenen cihazların ses malzeme ve perde eşlemelerini kaydeder.
+ * @param {Record<string, { profil: string, perde?: number }>} entries
+ */
+export function registerDeviceSoundMaterials(entries = {}) {
+  for (const [partId, cfg] of Object.entries(entries || {})) {
+    if (!cfg || !cfg.profil || !MATERIAL_PROFILES[cfg.profil]) continue;
+    PART_MATERIAL_MAP[partId] = cfg.profil;
+    if (Number.isFinite(cfg.perde) && cfg.perde > 0) {
+      PART_SIZE_PITCH[partId] = cfg.perde;
+    }
+  }
+}
 
 export const EFFECT_META = {
   hover: { label: 'Hover Detent' },

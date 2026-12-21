@@ -19,6 +19,13 @@ export default {
           if (temelMatch) return `lesson-e${temelMatch[1]}`;
           const elkMatch = norm.match(/src\/lessons\/data\/el-(\d)\.json$/);
           if (elkMatch) return `lesson-el-${elkMatch[1]}`;
+          if (norm.includes('src/devices/shared/')) return 'device-shared';
+          if (norm.includes('src/devices/howItWorks/')) return 'how-it-works';
+          if (norm.includes('src/devices/esp32/')) return 'device-esp32';
+          if (norm.includes('src/devices/rc-car/')) return 'device-rc-car';
+          if (norm.includes('src/devices/rc-remote/')) return 'device-rc-remote';
+          if (norm.includes('src/devices/car-remote/')) return 'device-car-remote';
+          if (norm.includes('src/devices/robot/')) return 'device-robot';
           if (
             norm.includes('src/lessons/calc/') ||
             norm.includes('src/lessons/widgets/temel/calcPracticeWidget.js') ||

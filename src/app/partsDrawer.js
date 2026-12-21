@@ -22,6 +22,7 @@ export function createPartsDrawer({
       close: () => {},
       toggle: () => {},
       setActivePart: () => {},
+      setPartsData: () => {},
       dispose: () => {}
     };
   }
@@ -31,7 +32,7 @@ export function createPartsDrawer({
   const btnById = new Map();
   let focusedIdx = 0;
 
-  const shortLabel = (node) => (node.id === 'esp32_devkit' ? 'ESP32 DevKit V1' : node.ad);
+  const shortLabel = (node) => node.kisaAd || (node.id === 'esp32_devkit' ? 'ESP32 DevKit V1' : node.ad);
 
   const buildTree = (node, depth = 0) => {
     const hasChildren = Array.isArray(node.cocuklar) && node.cocuklar.length > 0;
@@ -81,6 +82,15 @@ export function createPartsDrawer({
         buildTree(child, depth + 1);
       }
     }
+  };
+
+  const setPartsData = (nextPartsData) => {
+    items.length = 0;
+    btnById.clear();
+    focusedIdx = 0;
+    treeEl.innerHTML = '';
+    if (nextPartsData) buildTree(nextPartsData, 0);
+    if (countEl) countEl.textContent = `(${items.length})`;
   };
 
   treeEl.innerHTML = '';
@@ -188,6 +198,7 @@ export function createPartsDrawer({
     close,
     toggle,
     setActivePart,
+    setPartsData,
     getCount: () => items.length,
     dispose
   };

@@ -1,0 +1,31 @@
+{
+  "paths": [
+    {
+      "id": "esp32-power-led",
+      "ad": "Güç ve durum LED yolu",
+      "steps": [
+        {
+          "from": "usb_port",
+          "to": "voltage_regulator",
+          "kind": "power",
+          "label": "USB güç girişi",
+          "desc": "USB portundan genelde 5 V doğru akım girişi gelir."
+        },
+        {
+          "from": "voltage_regulator",
+          "to": "main_module",
+          "kind": "power",
+          "label": "3.3 V regülasyon",
+          "desc": "Voltaj regülatörü 5 V girişi çipin 3.3 V seviyesine düşürür."
+        },
+        {
+          "from": "main_module",
+          "to": "status_led",
+          "kind": "data",
+          "label": "GPIO kontrol sinyali",
+          "desc": "Ana modül içindeki işlemci uygun direnç üzerinden durum LED'ini sürer."
+        }
+      ]
+    }
+  ]
+}

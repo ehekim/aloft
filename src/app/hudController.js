@@ -32,7 +32,10 @@ function markOnboardingSeen() {
   }
 }
 
-function formatBreadcrumbLabel(partId, data) {
+function formatBreadcrumbLabel(partId, data, rootShortName = null) {
+  if (rootShortName && data && !data._parentId && data.id === partId) {
+    return rootShortName;
+  }
   if (partId === 'esp32_devkit') return 'ESP32';
   return data ? data.ad : partId;
 }
@@ -43,6 +46,10 @@ export function createHudController({ debugEnabled = false } = {}) {
   const stateBadgeEl = document.getElementById('state-badge');
   const btnTabExplore = document.getElementById('btn-tab-explore');
   const btnLessons = document.getElementById('btn-lessons');
+  const btnDevicePicker = document.getElementById('btn-device-picker');
+  const devicePopoverEl = document.getElementById('device-popover');
+  const btnHowItWorks = document.getElementById('btn-how-it-works');
+  const btnSignalPath = document.getElementById('btn-signal-path');
   const btnPartsToggle = document.getElementById('btn-parts-toggle');
   const btnPartsClose = document.getElementById('btn-parts-close');
   const partsDrawerEl = document.getElementById('parts-drawer');
@@ -97,6 +104,24 @@ export function createHudController({ debugEnabled = false } = {}) {
     setHelpOpen(Boolean(helpPopoverEl?.hidden));
   };
 
+  const setDevicePopoverOpen = (open) => {
+    if (!devicePopoverEl) return;
+    const next = Boolean(open);
+    devicePopoverEl.hidden = !next;
+    btnDevicePicker?.setAttribute('aria-expanded', next ? 'true' : 'false');
+    if (next) {
+      setHelpOpen(false);
+      if (soundPopoverEl) soundPopoverEl.hidden = true;
+      if (creditsPopoverEl) creditsPopoverEl.hidden = true;
+    }
+  };
+
+  const handleDevicePickerClick = (e) => {
+    e.stopPropagation();
+    dismissInvite();
+    setDevicePopoverOpen(Boolean(devicePopoverEl?.hidden));
+  };
+
   const handleOutsideClick = (e) => {
     if (
       helpPopoverEl &&
@@ -106,22 +131,60 @@ export function createHudController({ debugEnabled = false } = {}) {
     ) {
       setHelpOpen(false);
     }
+    if (
+      devicePopoverEl &&
+      !devicePopoverEl.hidden &&
+      !devicePopoverEl.contains(e.target) &&
+      e.target !== btnDevicePicker
+    ) {
+      setDevicePopoverOpen(false);
+    }
   };
 
   btnHelp?.addEventListener('click', handleHelpClick);
+  btnDevicePicker?.addEventListener('click', handleDevicePickerClick);
   window.addEventListener('click', handleOutsideClick);
 
   const hasOpenPopover = () =>
     Boolean(
       (helpPopoverEl && !helpPopoverEl.hidden) ||
+        (devicePopoverEl && !devicePopoverEl.hidden) ||
         (soundPopoverEl && !soundPopoverEl.hidden) ||
         (creditsPopoverEl && !creditsPopoverEl.hidden)
     );
 
   const closeAllPopovers = () => {
     setHelpOpen(false);
+    setDevicePopoverOpen(false);
     if (soundPopoverEl) soundPopoverEl.hidden = true;
     if (creditsPopoverEl) creditsPopoverEl.hidden = true;
+  };
+
+  const renderDevicePicker = (catalog = [], activeDeviceId = 'esp32', onSelect = null) => {
+    if (btnDevicePicker) {
+      const entry = catalog.find((d) => d.id === activeDeviceId) || catalog[0];
+      btnDevicePicker.textContent = `Cihaz: ${entry ? entry.kisaAd : activeDeviceId} ▾`;
+    }
+    if (!devicePopoverEl) return;
+    devicePopoverEl.innerHTML = '';
+    for (const entry of catalog) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = `device-card-btn${entry.id === activeDeviceId ? ' is-active' : ''}`;
+      b.dataset.deviceId = entry.id;
+      const t = document.createElement('span');
+      t.className = 'device-card-title';
+      t.textContent = entry.ad;
+      const sub = document.createElement('span');
+      sub.className = 'device-card-sub';
+      sub.textContent = entry.altBaslik;
+      b.append(t, sub);
+      b.addEventListener('click', () => {
+        setDevicePopoverOpen(false);
+        onSelect?.(entry.id);
+      });
+      devicePopoverEl.appendChild(b);
+    }
   };
 
   const setActiveTab = (tab) => {
@@ -185,7 +248,13 @@ export function createHudController({ debugEnabled = false } = {}) {
   const updateExplodeHUD = (
     explodeController,
     onJumpLevel,
-    { focusedPartId = null, onClearFocus = null } = {}
+    {
+      focusedPartId = null,
+      onClearFocus = null,
+      devicePrefix = [],
+      onJumpDevice = null,
+      rootShortName = null
+    } = {}
   ) => {
     if (!explodeController) return;
     const levelStack = explodeController.getLevelStack();
@@ -206,11 +275,36 @@ export function createHudController({ debugEnabled = false } = {}) {
     const hasValidFocus =
       Boolean(focusedPartId) && focusedPartId !== levelStack[levelStack.length - 1];
     if (btnBack) {
-      btnBack.hidden = levelStack.length <= 1 && !hasValidFocus;
+      btnBack.hidden = levelStack.length <= 1 && !hasValidFocus && devicePrefix.length === 0;
     }
 
     if (!breadcrumbEl) return;
     breadcrumbEl.innerHTML = '';
+
+    devicePrefix.forEach((pref, pIdx) => {
+      if (pIdx > 0) {
+        const sep = document.createElement('span');
+        sep.className = 'breadcrumb-sep';
+        sep.setAttribute('aria-hidden', 'true');
+        sep.textContent = '›';
+        breadcrumbEl.appendChild(sep);
+      }
+      const pBtn = document.createElement('button');
+      pBtn.type = 'button';
+      pBtn.className = 'breadcrumb-item';
+      pBtn.textContent = pref.label;
+      if (pref.returnable !== false) {
+        pBtn.addEventListener('click', () => onJumpDevice?.(pref));
+      } else {
+        pBtn.disabled = true;
+      }
+      breadcrumbEl.appendChild(pBtn);
+      const sepEnd = document.createElement('span');
+      sepEnd.className = 'breadcrumb-sep';
+      sepEnd.setAttribute('aria-hidden', 'true');
+      sepEnd.textContent = '›';
+      breadcrumbEl.appendChild(sepEnd);
+    });
 
     const fullPath = hasValidFocus ? [...levelStack, focusedPartId] : levelStack;
     fullPath.forEach((partId, idx) => {
@@ -226,7 +320,8 @@ export function createHudController({ debugEnabled = false } = {}) {
       const itemBtn = document.createElement('button');
       itemBtn.type = 'button';
       itemBtn.className = 'breadcrumb-item';
-      itemBtn.textContent = formatBreadcrumbLabel(partId, data);
+      itemBtn.textContent =
+        idx === 0 && rootShortName ? rootShortName : formatBreadcrumbLabel(partId, data, rootShortName);
 
       const isLast = idx === fullPath.length - 1;
       if (isLast) {
@@ -253,6 +348,7 @@ export function createHudController({ debugEnabled = false } = {}) {
 
   const dispose = () => {
     btnHelp?.removeEventListener('click', handleHelpClick);
+    btnDevicePicker?.removeEventListener('click', handleDevicePickerClick);
     window.removeEventListener('click', handleOutsideClick);
     clearTimeout(toastTimer);
     clearTimeout(toastHideTimer);
@@ -266,7 +362,10 @@ export function createHudController({ debugEnabled = false } = {}) {
       partLessonLinkEl.dataset.bridgeStepId = '';
       return;
     }
-    partLessonLinkEl.textContent = `Bu parça Ders ${entry.lessonNo}'te anlatılıyor (${entry.title})`;
+    const label = entry.label
+      ? entry.label
+      : `Bu parça Ders ${entry.lessonNo}'te anlatılıyor (${entry.title})`;
+    partLessonLinkEl.textContent = label;
     partLessonLinkEl.dataset.lessonId = entry.lessonId;
     partLessonLinkEl.dataset.bridgeStepId = entry.bridgeStepId || '';
     partLessonLinkEl.hidden = false;
@@ -276,6 +375,10 @@ export function createHudController({ debugEnabled = false } = {}) {
     elements: {
       btnTabExplore,
       btnLessons,
+      btnDevicePicker,
+      devicePopoverEl,
+      btnHowItWorks,
+      btnSignalPath,
       btnPartsToggle,
       btnPartsClose,
       partsDrawerEl,
@@ -295,6 +398,7 @@ export function createHudController({ debugEnabled = false } = {}) {
     updateExplodeHUD,
     setHudHidden,
     setActiveTab,
+    renderDevicePicker,
     dismissInvite,
     hasOpenPopover,
     closeAllPopovers,
