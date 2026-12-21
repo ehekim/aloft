@@ -11,10 +11,14 @@ import { mountResistorColorWidget } from '../widgets/temel/resistorColorWidget.j
 import { mountRcCurveWidget } from '../widgets/temel/rcCurveWidget.js';
 import { mountPassiveToleranceWidget } from '../widgets/elektronik/passiveToleranceWidget.js';
 import { mountDiodeIvWidget } from '../widgets/elektronik/diodeIvWidget.js';
+import { mountInductorSpikeWidget } from '../widgets/temel/inductorSpikeWidget.js';
+import { mountTransistorSwitchWidget } from '../widgets/elektronik/transistorSwitchWidget.js';
+import { mountWiringDiagramWidget } from '../widgets/elektronik/wiringDiagramWidget.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
   'el-2': () => import('../data/el-2.json'),
+  'el-3': () => import('../data/el-3.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -28,7 +32,10 @@ export const widgets = {
   resistorColor: mountResistorColorWidget,
   rcCurve: mountRcCurveWidget,
   passiveTolerance: mountPassiveToleranceWidget,
-  diodeIv: mountDiodeIvWidget
+  diodeIv: mountDiodeIvWidget,
+  inductorSpike: mountInductorSpikeWidget,
+  transistorSwitch: mountTransistorSwitchWidget,
+  wiringDiagram: mountWiringDiagramWidget
 };
 
 export async function loadLesson(lessonId) {

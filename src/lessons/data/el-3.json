@@ -1,0 +1,123 @@
+{
+  "id": "el-3",
+  "kod": "M3",
+  "no": 3,
+  "baslik": "Transistör",
+  "alt_baslik": "BJT ve logic-level MOSFET anahtarlama, taban/kapı direnci, GPIO sınırı ve flyback diyodu",
+  "sure_dk": 17,
+  "onkosul_link": { "lessonId": "el-2", "etiket": "M2 · Diyot ve LED" },
+  "daha_fazlasi": [
+    { "lessonId": "e4", "etiket": "E4 · Enerji depolayanlar" },
+    { "lessonId": "el-6", "etiket": "M6 · Aktüatörler ve motor sürücüler" }
+  ],
+  "adimlar": [
+    {
+      "id": "el3-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Neden GPIO doğrudan motor veya röle sürmez?",
+      "metin": "Espressif ESP32 Series Datasheet verilerine göre tekil bir GPIO çıkışı test koşullarında yüksek seviyede en fazla 40 mA (bazı güç alanlarında 20 mA) verebilir ve alçak seviyede 28 mA çekebilir. Ancak güvenilir uzun ömürlü tasarımda sürekli akım tipik olarak 12 mA altında tutulur. Bir röle bobini veya DC motor ise yüzlerce miliamper çeker; ayrıca kesilme anında yüksek ters gerilim üreterek çipi kalıcı olarak bozar.",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["gpio", "geri_emf"]
+    },
+    {
+      "id": "el3-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "BJT transistör anahtar olarak nasıl çalışır?",
+      "metin": "NPN bir BJT transistörde taban (base) ile emitör arasına küçük bir kontrol akımı uygulandığında kollektör ile emitör arasındaki ana yol iletime geçer. Anahtar olarak kullanırken transistörü tam doyma (saturation) bölgesine itmek için taban akımı yük akımının yaklaşık 1/10 ile 1/20 kadarı seçilir. Taban-emitör eklemi bir diyot gibi davrandığından V_BE ≈ 0.7 V düşümü hesaba katılarak seri taban direnci eklenir.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["bjt", "direnc"]
+    },
+    {
+      "id": "el3-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "MOSFET ve logic-level eşik gerilimi",
+      "metin": "N-kanal bir MOSFET sürekli taban akımı yerine kapı (gate) gerilimiyle kontrol edilir. Ancak her MOSFET 3.3 V mikrodenetleyici çıkışıyla tam açılmaz; standart güç MOSFET'leri tam iletim için genelde 10 V kapı gerilimi ister. Bu yüzden 3.3 V pinlerden doğrudan sürme yapılacaksa logic-level (düşük eşikli) MOSFET seçilmeli ve datasheet üzerindeki R_DS(on) test gerilimi mutlaka kontrol edilmelidir.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["mosfet", "logic_level"]
+    },
+    {
+      "id": "el3-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Etkileşim: Doğrudan GPIO hatası, BJT ve MOSFET",
+      "metin": "Aşağıda aynı yük akımını doğrudan pinden, NPN BJT ile ve logic-level MOSFET ile sürmeyi karşılaştır. Doğrudan bağlantıda güvenli sınırın nasıl aşıldığına ve MOSFET seçildiğinde iletim ısı kaybının neden çok düşük kaldığına dikkat et.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "transistorSwitch" },
+      "terimler": ["bjt", "mosfet", "logic_level", "gpio"]
+    },
+    {
+      "id": "el3-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Hata senaryosu: flyback diyodu unutulan bobin yükü",
+      "metin": "Transistör bir röle veya solenoid bobinini aniden kapattığında bobindeki manyetik enerji yüksek bir ters gerilim sıçraması üretir. Bu sıçrama transistörün dayanım gerilimini kolayca aşar. Bobin uçlarına ters paralel bağlanan flyback diyotu bu enerjiyi güvenli yoldan söndürür.",
+      "stage3d": { "kind": "inductorCoil" },
+      "widget": { "type": "inductorSpike" },
+      "terimler": ["flyback", "bobin", "diyot"]
+    },
+    {
+      "id": "el3-b-1",
+      "blok": "baglanti_semasi",
+      "sure_dk": 2,
+      "baslik": "ESP32'ye nasıl bağlanır: transistörle yük sürme",
+      "metin": "Alçak taraf (low-side) anahtarlamada yükün bir ucu harici +V kaynağındadır, diğer ucu transistör üzerinden GND hattına iner. GPIO çıkışı seri bir taban/kapı direnci üzerinden Q1 kontrol ucuna gider; MOSFET kullanırken açılışta istenmeyen tetiklemeyi önlemek için kapı ile GND arasına genelde 10 kΩ pull-down direnci konur. Ortak toprak zorunludur.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "wiringDiagram",
+        "sema": "transistor_load",
+        "not": "Endüktif yüklerde (röle, bobin, motor) flyback diyotu yükün uçlarına ters paralel bağlanır."
+      },
+      "terimler": ["bjt", "mosfet", "toprak", "flyback"]
+    },
+    {
+      "id": "el3-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Logic-level seçimi",
+      "metin": "3.3 V çıkışlı bir pinden sürülen MOSFET tam açılmayıp çok ısınıyorsa ilk bakılacak parametre hangisidir?",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Bir N-kanal MOSFET 3.3 V kontrol gerilimiyle tam iletime geçmeyip aşırı ısınıyorsa muhtemel sebep nedir?",
+        "secenekler": [
+          "Logic-level değildir; tam iletim için daha yüksek V_GS gerilimi ister",
+          "Kapı-kaynak arası pull-down direnci gerilimi artırmıştır",
+          "Transistör yalnızca AC devrelerde çalışır",
+          "Flyback diyotu akımı tamamen kesmiştir"
+        ],
+        "dogru": 0,
+        "aciklama": "Yüksek eşikli MOSFET 3.3 V ile yarı iletimde (lineer bölgede) kalır; yüksek direnç nedeniyle I²R kaybı büyür ve aşırı ısınır."
+      },
+      "terimler": ["mosfet", "logic_level"]
+    },
+    {
+      "id": "el3-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: Taban direnci, MOSFET kaybı ve yük akımı",
+      "metin": "NPN BJT taban direnci, MOSFET R_DS(on) iletim ısısı ve yük akımı hesaplarını üç tohumlu soruyla tamamla.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 603,
+        "sorular": ["el3_bjt_base_r", "el3_mosfet_power", "el3_load_current"]
+      },
+      "terimler": ["bjt", "mosfet", "guc"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "ESP32 GPIO maksimum sürücü akımı DC karakteristiklerinde I_OH en fazla 40 mA (VDD_SDIO için 20 mA) ve I_OL 28 mA olarak verilir; sürekli tasarımda 12 mA altı güvenli pratik önerilir.",
+      "kaynak": "Espressif ESP32 Series Datasheet (DC Characteristics)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "NPN BJT doyma için V_BE yaklaşık 0.7 V ve zorlanmış beta genellikle 10–20 alınır.",
+      "kaynak": "Genel transistör anahtarlama uygulama notları",
+      "guven": "orta"
+    }
+  ]
+}

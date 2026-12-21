@@ -132,10 +132,22 @@
           "id": "transistor",
           "baslik": "Transistör",
           "alt_baslik": "BJT ve MOSFET anahtarlama, akım kazancı, doyma ve sürüş temelleri",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Diyot ve LED",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-3",
+              "kod": "M3",
+              "no": 3,
+              "baslik": "Transistör",
+              "alt_baslik": "BJT/MOSFET anahtarlama, logic-level eşik, taban direnci ve yük sürüş şeması",
+              "sure_dk": 17,
+              "onkosul": "M2 · Diyot ve LED",
+              "hasBridge": false,
+              "ozet": "Düşük akımlı GPIO pinlerinden yüksek akımlı yükleri BJT veya logic-level MOSFET ile güvenle anahtarlamayı ve flyback korumasını öğrenirsin."
+            }
+          ]
         },
         {
           "id": "guc-kaynaklari",
