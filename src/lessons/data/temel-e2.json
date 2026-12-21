@@ -10,8 +10,8 @@
       "id": "e2-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Ohm kanunu: gerilim, akım ve direnç",
-      "metin": "Ohm kanunu üç temel büyüklük arasındaki doğrusal bağı kurar: gerilim büyüdükçe akım artar, direnç büyüdükçe akım azalır. Bu ilişkiyi su deposu ve daralan boru benzetmesiyle görmek kolaydır. Kaydırıcıları hareket ettirip aynı gerilimde direncin akımı nasıl sınırladığını izle.",
+      "baslik": "Basınç arttıkça akış büyür",
+      "metin": "Su borusunu daralttıkça geçen su azalır. Devrede aynı işi direnç yapar. Gerilimi yükseltirsen akım artar, direnci büyütürsen akım düşer. Kaydırıcıları çevir, akış noktalarının hızını izle.",
       "widget": {
         "type": "waterOhm"
       },
@@ -30,17 +30,19 @@
         "canlanan": "V/R oranına göre hızlanan elektronlar",
         "kontrol": "V ve R kaydırıcıları",
         "sayilar": "V, R, I ve P",
-        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım doğru orantılı artar.",
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım da artar.",
         "sahne_tipi": "3b",
         "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
-      }
+      },
+      "derin": "Ohm kanunu üç temel büyüklük arasındaki doğrusal bağı kurar: gerilim büyüdükçe akım artar, direnç büyüdükçe akım azalır. Bu ilişkiyi su deposu ve daralan boru benzetmesiyle görmek kolaydır. Kaydırıcıları hareket ettirip aynı gerilimde direncin akımı nasıl sınırladığını izle.",
+      "aklinda_kalsin": "Gerilim artarsa akım artar; direnç artarsa azalır."
     },
     {
       "id": "e2-s-2",
       "blok": "sezgi",
       "sure_dk": 1,
-      "baslik": "Özdirenç ve telin geometrisi",
-      "metin": "Bir iletkenin direnci yalnızca malzemesine değil uzunluğuna (L) ve kesit alanına (A) da bağlıdır. Tel uzadıkça elektronlar daha çok çarpışır ve direnç artar; tel kalınlaştıkça geçiş alanı büyür ve direnç azalır. Sıcaklık arttıkça çoğu metal iletkenin direnci de yükselir.",
+      "baslik": "Uzun ve ince tel daha çok direnir",
+      "metin": "Dar ve uzun borudan su zor geçer. Tel de uzadıkça ve inceldikçe akımı daha çok zorlar. Malzeme türü de direnci etkiler. Kaydırıcılarla uzunluğu ve kesiti değiştir, elektronları izle.",
       "terimler": [
         "ozdirenc",
         "direnc",
@@ -56,17 +58,19 @@
         "canlanan": "Elektronların atomlarla çarpışması ve ısınma",
         "kontrol": "Malzeme, uzunluk (L) ve kesit (A) kontrolleri",
         "sayilar": "Bağıl direnç (ρ·L/A)",
-        "senkron_cumle": "Uzun ve ince iletken daha çok çarpışma yaratarak direnci büyütür.",
+        "senkron_cumle": "Uzun ve ince tel akışta daha çok çarpışma yaratır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bir iletkenin direnci yalnızca malzemesine değil uzunluğuna (L) ve kesit alanına (A) da bağlıdır. Tel uzadıkça elektronlar daha çok çarpışır ve direnç artar; tel kalınlaştıkça geçiş alanı büyür ve direnç azalır. Sıcaklık arttıkça çoğu metal iletkenin direnci de yükselir.",
+      "aklinda_kalsin": "Uzun ve ince tel direnci büyütür; kalın tel küçültür."
     },
     {
       "id": "e2-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Renk kodu okuma ve seri/paralel birleştirme",
-      "metin": "Silindirik eksenel dirençlerin üzerindeki ilk iki bant sayıyı, üçüncü bant çarpanı, dördüncü bant ise toleransı verir. Seri bağlanan dirençlerin değerleri doğrudan toplanır; paralel bağlandığında ise eşdeğer direnç en küçük koldan bile daha küçük çıkar. Bantları değiştirerek değeri ve 1 kΩ ile eşdeğerini dene.",
+      "baslik": "Paralel yol toplam direnci düşürür",
+      "metin": "Direnç gövdesindeki renk şeritleri değerini söyler. İki direnci uç uca seri bağlarsan toplam büyür. Yan yana paralel bağlarsan suya ikinci boru açmış gibi olursun; toplam küçülür. Bağlantıyı değiştir.",
       "widget": {
         "type": "resistorColor"
       },
@@ -83,17 +87,19 @@
         "canlanan": "Seri tek yol veya paralel bölünen akım",
         "kontrol": "İlk bant rengi ve seri/paralel seçicisi",
         "sayilar": "Direnç (kΩ), tolerans (%) ve eşdeğer R",
-        "senkron_cumle": "Paralel kollar toplam direnci küçültür, seri ekleme ise büyütür.",
+        "senkron_cumle": "Paralel kollar direnci küçültür, seri ekleme büyütür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Silindirik eksenel dirençlerin üzerindeki ilk iki bant sayıyı, üçüncü bant çarpanı, dördüncü bant ise toleransı verir. Seri bağlanan dirençlerin değerleri doğrudan toplanır; paralel bağlandığında ise eşdeğer direnç en küçük koldan bile daha küçük çıkar. Bantları değiştirerek değeri ve 1 kΩ ile eşdeğerini dene.",
+      "aklinda_kalsin": "Seri toplar, paralel ise her zaman direnci küçültür."
     },
     {
       "id": "e2-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Dirençte güç kaybı, ısınma ve kılıf seçimi",
-      "metin": "Dirençten akım geçtikçe elektriksel enerji ısıya dönüşür (P = I²·R). Bir direncin fiziksel gövde boyutu (0.25 W, 0.5 W, 1 W) güvenle dağıtabileceği maksimum ısıyı belirler. Sınırı aşan küçük bir direnç hızla kararır ve açılabilir. Tasarımda genellikle hesaplanan gücün en az iki katı kılıf seçilir.",
+      "baslik": "Fazla güç direnci ısıtır",
+      "metin": "Daralan boruda sürtünme ısısı gibi direnç de akımdan ısınır. Her gövdenin taşıyacağı bir güç sınırı vardır. Bu sınırı aşarsan parça kararır ve bozulur. Gerilimi artırıp parıltıyı izle.",
       "widget": {
         "type": "powerHeat"
       },
@@ -112,17 +118,19 @@
         "canlanan": "Güç arttıkça güçlenen ısınma dalgaları",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "P (W) ve ¼ W kılıf oranı (%)",
-        "senkron_cumle": "Güç V²/R ile büyür; kılıf sınırını aşmak direnci aşırı ısıtır.",
+        "senkron_cumle": "Güç sınırı aşılınca direnç hızla ısınır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Dirençten akım geçtikçe elektriksel enerji ısıya dönüşür (P = I²·R). Bir direncin fiziksel gövde boyutu (0.25 W, 0.5 W, 1 W) güvenle dağıtabileceği maksimum ısıyı belirler. Sınırı aşan küçük bir direnç hızla kararır ve açılabilir. Tasarımda genellikle hesaplanan gücün en az iki katı kılıf seçilir.",
+      "aklinda_kalsin": "Direnç seçerken ohm yanında güç sınırına da bak."
     },
     {
       "id": "e2-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 1,
-      "baslik": "Arıza senaryosu: dirençsiz LED",
-      "metin": "LED kendi başına akımı sınırlamaz; doğrudan gerilim kaynağına bağlanırsa küçük bir gerilim fazlalığı bile yüksek akım oluşturur ve elemanı hızla bozar. Seri bağlanan uygun bir direnç hem akımı güvenli aralıkta tutar hem de parlaklığı belirler. Anahtar ve direnç değerini değiştirerek farkı gözlemle.",
+      "baslik": "LED tek başına akımı tutmaz",
+      "metin": "LED bir vanasız hortum gibidir; kendi başına akımı sınırlayamaz. Kaynağa doğrudan bağlarsan fazla akım geçer ve LED bozulur. Araya seri direnç koyarak akımı güvenle düşür. Anahtarı dene.",
       "widget": {
         "type": "simpleCircuit"
       },
@@ -141,17 +149,19 @@
         "canlanan": "Dirençsiz bağlantıda aşırı akım ve yanıp sönme uyarısı",
         "kontrol": "Seri direnç anahtarı ve ohm kaydırıcısı",
         "sayilar": "LED akımı (mA)",
-        "senkron_cumle": "Seri direnç çıkarıldığında LED üzerinden aşırı akım geçer.",
+        "senkron_cumle": "Direnç çıkarılınca LED üzerinden aşırı akım geçer.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "LED kendi başına akımı sınırlamaz; doğrudan gerilim kaynağına bağlanırsa küçük bir gerilim fazlalığı bile yüksek akım oluşturur ve elemanı hızla bozar. Seri bağlanan uygun bir direnç hem akımı güvenli aralıkta tutar hem de parlaklığı belirler. Anahtar ve direnç değerini değiştirerek farkı gözlemle.",
+      "aklinda_kalsin": "LED önüne mutlaka akım sınırlayan direnç koy."
     },
     {
       "id": "e2-o-1",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Karttaki temsili SMD direnç bölgesi",
-      "metin": "Bu gruptaki küçük yüzey montajlı parçalar temsili ve sembolik olarak gösterilir. Gerçek devre kartlarında LED akımını sınırlayan ve sinyal hatlarını düzenleyen minik SMD dirençler bu alanda yer alır. Aynı prensip büyük renk bantlı dirençle bire bir aynıdır, yalnızca gövde küçülmüştür.",
+      "baslik": "Karttaki küçük dirençler aynı çalışır",
+      "metin": "Sahnedeki bu küçük parçalar temsili olarak durur. Gerçek kartta minik dirençler ışık akımını sınırlar ve sinyali düzenler. İlke aynıdır, yalnızca gövde küçülmüştür.",
       "temsili": true,
       "terimler": [
         "direnc",
@@ -176,17 +186,19 @@
         "canlanan": "Elektron sürüklenmesi ve çarpışmalar",
         "kontrol": "Malzeme, L ve A kontrolleri",
         "sayilar": "Bağıl direnç",
-        "senkron_cumle": "Karttaki küçük SMD dirençler de aynı geometrik direnç ilkesiyle çalışır.",
+        "senkron_cumle": "Küçük SMD dirençler de aynı ilkeyle çalışır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bu gruptaki küçük yüzey montajlı parçalar temsili ve sembolik olarak gösterilir. Gerçek devre kartlarında LED akımını sınırlayan ve sinyal hatlarını düzenleyen minik SMD dirençler bu alanda yer alır. Aynı prensip büyük renk bantlı dirençle bire bir aynıdır, yalnızca gövde küçülmüştür.",
+      "aklinda_kalsin": "Boyut küçülse de direnç kuralı değişmez."
     },
     {
       "id": "e2-k-1",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Kontrol: Paralel direnç sezgisi",
-      "metin": "İki direnci paralel bağladığımızda akımın akabileceği ikinci bir yol açılır. Buna göre toplam eşdeğer direncin büyüklüğü hakkında ne söylenebilir?",
+      "baslik": "Kontrol: Paralel yol ne yapar",
+      "metin": "İki direnci yan yana paralel bağlayınca suya ikinci yol açılır. Toplam direnç nasıl değişir? Seçeneği işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "1000 Ω ve 220 Ω dirençler paralel bağlanırsa eşdeğer direnç hangisine yakındır?",
@@ -197,7 +209,7 @@
           "1000 Ω (en büyük dirence eşit)"
         ],
         "dogru": 0,
-        "aciklama": "Paralel kol akıma ek yol açtığı için eşdeğer direnç her zaman en küçük dirençten (220 Ω) daha düşüktür."
+        "aciklama": "Ek yol akışı kolaylaştırır. Eşdeğer direnç en küçük koldan da az olur."
       },
       "terimler": [
         "direnc",
@@ -213,17 +225,19 @@
         "canlanan": "İki kola bölünen akım noktaları",
         "kontrol": "Seri/paralel seçicisi",
         "sayilar": "Eşdeğer direnç",
-        "senkron_cumle": "Yeni paralel yol eklemek toplam direnci her zaman düşürür.",
+        "senkron_cumle": "Yeni paralel yol toplam direnci düşürür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "İki direnci paralel bağladığımızda akımın akabileceği ikinci bir yol açılır. Buna göre toplam eşdeğer direncin büyüklüğü hakkında ne söylenebilir?",
+      "aklinda_kalsin": "İkinci paralel yol toplam direnci düşürür."
     },
     {
       "id": "e2-k-2",
       "blok": "kontrol",
       "sure_dk": 4,
-      "baslik": "Hesapla: Direnç, geometri ve güç",
-      "metin": "Ohm kanunu, bakır tel özdirenci, paralel eşdeğer ve I²R güç hesabını dört tohumlu soruyla uygula. Sonucu mA, Ω veya mW olarak yazabilir; yeni sayılar üreterek tekrar çözebilirsin.",
+      "baslik": "Hesapla: Direnç ve ısınma",
+      "metin": "Dört soruyla direnç, tel geometrisi, paralel toplam ve ısınma hesabını dene. Yanılırsan çözüm adımlarını aç.",
       "widget": {
         "type": "calcPractice",
         "tohum": 202,
@@ -249,17 +263,19 @@
         "canlanan": "Akım ve ısınma dalgaları",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "Harcanan güç (W)",
-        "senkron_cumle": "Direnç değerinin yanında güç dayanımı (W) da seçilmelidir.",
+        "senkron_cumle": "Direnç değerinin yanında güç dayanımını da seç.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Ohm kanunu, bakır tel özdirenci, paralel eşdeğer ve I²R güç hesabını dört tohumlu soruyla uygula. Sonucu mA, Ω veya mW olarak yazabilir; yeni sayılar üreterek tekrar çözebilirsin.",
+      "aklinda_kalsin": "Güç hesabında akım ve direnç birlikte büyür."
     },
     {
       "id": "e2-k-3",
       "blok": "kontrol",
       "sure_dk": 1,
       "baslik": "Özet: Doğru direnç seçimi",
-      "metin": "Direnç seçerken yalnızca ohm değeri değil, tolerans ve watt kılıfı da belirleyicidir. Bir sonraki derste birden fazla düğüm ve çevre içeren devreleri Kirchhoff kanunlarıyla çözeceğiz.",
+      "metin": "Artık direncin boyutla, renkle ve güçle bağını biliyorsun. Sonraki ders E3 içinde birden çok kolun buluştuğu düğümleri inceleyeceksin.",
       "terimler": [
         "direnc",
         "guc_kaybi"
@@ -274,10 +290,12 @@
         "canlanan": "Elektron çarpışmaları",
         "kontrol": "Malzeme, L, A kontrolleri",
         "sayilar": "Bağıl direnç",
-        "senkron_cumle": "Doğru direnç seçimi değer, tolerans ve güç payını birlikte düşünmektir.",
+        "senkron_cumle": "Değer, tolerans ve güç payı birlikte düşünülür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Direnç seçerken yalnızca ohm değeri değil, tolerans ve watt kılıfı da belirleyicidir. Bir sonraki derste birden fazla düğüm ve çevre içeren devreleri Kirchhoff kanunlarıyla çözeceğiz.",
+      "aklinda_kalsin": "Direnç seçimi değer, sapma ve güç dengesidir."
     }
   ],
   "iddialar": [

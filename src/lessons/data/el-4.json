@@ -30,8 +30,8 @@
       "id": "el4-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Doğrusal regülatör ve ısı kaybı",
-      "metin": "Doğrusal bir voltaj regülatörü giriş ile çıkış arasındaki gerilim farkını ayarlanabilir bir direnç gibi üstünde tutarak çıkışı sabitler. Giriş akımı ile çıkış akımı neredeyse eşit olduğundan aradaki fark doğrudan ısıya dönüşür: P = (V_in − V_out) · I. Verim ise yaklaşık V_out / V_in oranıdır; örneğin 12 V girişi 3.3 V çıkışa indirirken enerjinin büyük kısmı ısı olarak harcanır.",
+      "baslik": "Fazla gerilim ısıya dönüşür",
+      "metin": "Regülatör bir vana gibi çalışır: girişe ne verirsen ver, çıkışı sabit tutar. Aradaki fazlalık yok olmaz, ısı olur. Kaydırıcıyı çevir, regülatörün nasıl ısındığını izle.",
       "terimler": [
         "regulator",
         "guc_kaybi"
@@ -46,17 +46,19 @@
         "canlanan": "Düşüm arttıkça büyüyen ısı",
         "kontrol": "Vin ve yük akımı kaydırıcıları",
         "sayilar": "Isı (W), verim (%), düşüm (V)",
-        "senkron_cumle": "Doğrusal regülatör aradaki gerilim farkını doğrudan ısıya çevirir.",
+        "senkron_cumle": "Gerilim farkı gövdede doğrudan ısıya çevrilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Doğrusal bir voltaj regülatörü giriş ile çıkış arasındaki gerilim farkını ayarlanabilir bir direnç gibi üstünde tutarak çıkışı sabitler. Giriş akımı ile çıkış akımı neredeyse eşit olduğundan aradaki fark doğrudan ısıya dönüşür: P = (V_in − V_out) · I. Verim ise yaklaşık V_out / V_in oranıdır; örneğin 12 V girişi 3.3 V çıkışa indirirken enerjinin büyük kısmı ısı olarak harcanır.",
+      "aklinda_kalsin": "Fazla gerilim doğrusal regülatörde ısı olur."
     },
     {
       "id": "el4-s-2",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Anahtarlamalı (buck) dönüştürücü sezgisi",
-      "metin": "Buck dönüştürücü gerilimi ısı olarak yakmak yerine hızlı açılıp kapanan bir anahtar, bobin ve kapasitörle enerjiyi küçük paketler halinde aktarır. Çıkış gücü sabit kalırken yüksek giriş geriliminden daha düşük akım çekilir; pratik verim tasarıma bağlı olarak genelde %80–95 civarındadır. Avantajı düşük ısıdır; karşılığında ise anahtarlama gürültüsü üretir ve uygun bobin/kapasitör yerleşimi gerektirir.",
+      "baslik": "Buck enerjiyi paket paket aktarır",
+      "metin": "Bu dönüştürücü fazlalığı yakmaz. Hızlı bir anahtar ve bobinle enerjiyi küçük paketler halinde yollar. Çok daha az ısınır ama biraz elektriksel gürültü üretir. Görev oranını dene.",
       "terimler": [
         "buck",
         "bobin",
@@ -72,17 +74,19 @@
         "canlanan": "Görev oranıyla değişen enerji paketleri",
         "kontrol": "Görev oranı (D) kaydırıcısı",
         "sayilar": "D (%) ve Vout (V)",
-        "senkron_cumle": "Buck dönüştürücü enerjiyi ısı olarak yakmak yerine paketler halinde aktarır.",
+        "senkron_cumle": "Anahtar ve bobin enerjiyi paketler halinde iletir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Buck dönüştürücü gerilimi ısı olarak yakmak yerine hızlı açılıp kapanan bir anahtar, bobin ve kapasitörle enerjiyi küçük paketler halinde aktarır. Çıkış gücü sabit kalırken yüksek giriş geriliminden daha düşük akım çekilir; pratik verim tasarıma bağlı olarak genelde %80–95 civarındadır. Avantajı düşük ısıdır; karşılığında ise anahtarlama gürültüsü üretir ve uygun bobin/kapasitör yerleşimi gerektirir.",
+      "aklinda_kalsin": "Buck enerjiyi yakmaz, paketleyip verimli taşır."
     },
     {
       "id": "el4-s-3",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "USB gücü, besleme gürültüsü ve dekuplaj",
-      "metin": "Standart USB 2.0 portu nominal 5 V sağlar ve anlaşmalı olarak en fazla 500 mA akım sunar. Ancak uzun veya ince kablolarda direnç düşümü yüzünden kart girişindeki gerilim yük altında 5 V altına inebilir. Dijital çipler anahtarlama anında ani akım darbeleri çeker; besleme hattına yerleştirilen 100 nF seramik ve daha büyük elektrolitik dekuplaj kapasitörleri bu dalgalanmaları bastırarak kararlılık sağlar.",
+      "baslik": "Kısa kablo ve yerel depo hattı korur",
+      "metin": "Uzun ince kablo yük altında gerilimi düşürür. Ani akım çeken çipler hatta dalga yaratır. Çip yanındaki küçük seramik kapasitör bu dalgayı yerelde sönümler.",
       "terimler": [
         "dekuplaj",
         "kapasitor",
@@ -98,18 +102,20 @@
         "canlanan": "Seramik/elektrolitik süzme farkı",
         "kontrol": "Tür ve ters polarite anahtarı",
         "sayilar": "Besleme durumu",
-        "senkron_cumle": "Yerel dekuplaj kapasitörleri ani yük değişiminde gürültüyü azaltır.",
+        "senkron_cumle": "Dekuplaj kapasitörleri ani yük gürültüsünü düşürür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Besleme dalgalanması grafiği"
-      }
+      },
+      "derin": "Standart USB 2.0 portu nominal 5 V sağlar ve anlaşmalı olarak en fazla 500 mA akım sunar. Ancak uzun veya ince kablolarda direnç düşümü yüzünden kart girişindeki gerilim yük altında 5 V altına inebilir. Dijital çipler anahtarlama anında ani akım darbeleri çeker; besleme hattına yerleştirilen 100 nF seramik ve daha büyük elektrolitik dekuplaj kapasitörleri bu dalgalanmaları bastırarak kararlılık sağlar.",
+      "aklinda_kalsin": "Yerel kapasitör besleme hattındaki dalgayı azaltır."
     },
     {
       "id": "el4-s-4",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Pil ve batarya temeli: Li-ion güvenlik sınırları",
-      "metin": "Tek hücreli lityum-iyon (Li-ion) piller genelde 3.6–3.7 V nominal, tam doluyken ~4.2 V gerilim üretir. Aşırı şarj, aşırı deşarj, kısa devre, aşırı ısınma veya fiziksel delinme hücrede termal kaçak ve yangın riski doğurur. Bu nedenle Li-ion hücreler asla koruma devresiz veya rastgele adaptörle şarj edilmemelidir; yalnızca uygun özel şarj entegresi ve korumalı paketlerle kullanılır.",
-      "uyari": "Genel pil güvenlik uyarısı: Li-ion hücrelerle çalışırken yalnızca hazır korumalı modül ve özel şarj kontrolcü kullan. Şişmiş, hasarlı veya ısınan pili asla kullanma. Bu ders şarj devresi kurma talimatı vermez.",
+      "baslik": "Lityum pilde koruma devresi şarttır",
+      "metin": "Lityum piller küçük alanda çok enerji taşır. Yanlış şarj, kısa devre veya darbe yangın riski doğurur. Her zaman hazır korumalı modül kullan.",
+      "uyari": "Pil güvenliği: Yalnızca korumalı modül ve özel şarj devresi kullan. Şişmiş veya sıcak pile dokunma.",
       "terimler": [
         "enerji",
         "kisa_devre",
@@ -125,17 +131,19 @@
         "canlanan": "Sınır dışına çıkınca BMS uyarısı",
         "kontrol": "Hücre gerilimi kaydırıcısı",
         "sayilar": "Hücre V (temsili)",
-        "senkron_cumle": "Tek hücreli Li-ion pillerde koruma devresi ve özel şarj entegresi şarttır.",
+        "senkron_cumle": "Lityum pillerde koruma devresi güvenlik için şarttır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Tek hücreli lityum-iyon (Li-ion) piller genelde 3.6–3.7 V nominal, tam doluyken ~4.2 V gerilim üretir. Aşırı şarj, aşırı deşarj, kısa devre, aşırı ısınma veya fiziksel delinme hücrede termal kaçak ve yangın riski doğurur. Bu nedenle Li-ion hücreler asla koruma devresiz veya rastgele adaptörle şarj edilmemelidir; yalnızca uygun özel şarj entegresi ve korumalı paketlerle kullanılır.",
+      "aklinda_kalsin": "Hasarlı veya korumasız lityum pili asla kullanma."
     },
     {
       "id": "el4-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "Karşılaştırma: lineer regülatör vs buck verimi",
-      "metin": "Giriş gerilimini ve yük akımını kaydırarak aynı 3.3 V çıkış için doğrusal regülatör ve tipik %88 verimli buck dönüştürücünün ısı kaybını ve giriş akımını karşılaştır. 5 V'tan 3.3 V'a düşük akımda lineer yeterli olabilirken, 12 V'tan yüksek akımda fark hızla açılır.",
+      "baslik": "Fark büyüdükçe buck öne geçer",
+      "metin": "Giriş gerilimini ve akımı kaydır, iki ısı sütununu kıyasla. Giriş çıkışa yakınken doğrusal yeterlidir. Fark büyüyünce buck belirgin biçimde serin kalır.",
       "widget": {
         "type": "linearVsBuck"
       },
@@ -154,17 +162,19 @@
         "canlanan": "Farklı giriş gerilimlerinde değişen ısı ve verim",
         "kontrol": "Vin ve akım kaydırıcıları",
         "sayilar": "Isı (W) ve verim (%)",
-        "senkron_cumle": "Yüksek gerilim farkında buck dönüştürücü belirgin biçimde daha az ısınır.",
+        "senkron_cumle": "Yüksek farkta buck belirgin daha az ısınır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Giriş gerilimini ve yük akımını kaydırarak aynı 3.3 V çıkış için doğrusal regülatör ve tipik %88 verimli buck dönüştürücünün ısı kaybını ve giriş akımını karşılaştır. 5 V'tan 3.3 V'a düşük akımda lineer yeterli olabilirken, 12 V'tan yüksek akımda fark hızla açılır.",
+      "aklinda_kalsin": "Büyük gerilim farkında verimli buck tercih et."
     },
     {
       "id": "el4-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Etkileşim: Doğrusal regülatör ısı hesabı",
-      "metin": "Doğrusal regülatörlerde giriş gerilimi ile çıkış gerilimi arasındaki fark doğrudan ısıya dönüşür. Kaydırıcıları değiştirerek aynı 3.3 V çıkışta ısı kaybının ve verimin nasıl hızlı değiştiğini gör; yüksek akımda kılıf sıcaklığının sınırları aşabileceğine dikkat et.",
+      "baslik": "Giriş yükselince ısı doğrusal artar",
+      "metin": "Aynı yük akımında giriş gerilimini yukarı çek. Fazlalık arttığı için gövdedeki kızıl parıltı büyür. Isınma riskini buradan sezebilirsin.",
       "widget": {
         "type": "voltageRegulator"
       },
@@ -182,17 +192,19 @@
         "canlanan": "Akım ve ısınma nabzı",
         "kontrol": "Vin ve yük akımı kaydırıcıları",
         "sayilar": "P = (Vin − Vout) · I",
-        "senkron_cumle": "Aynı akımda giriş gerilimi arttıkça regülatör ısısı doğrusal artar.",
+        "senkron_cumle": "Giriş gerilimi arttıkça regülatör ısısı büyür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Doğrusal regülatörlerde giriş gerilimi ile çıkış gerilimi arasındaki fark doğrudan ısıya dönüşür. Kaydırıcıları değiştirerek aynı 3.3 V çıkışta ısı kaybının ve verimin nasıl hızlı değiştiğini gör; yüksek akımda kılıf sıcaklığının sınırları aşabileceğine dikkat et.",
+      "aklinda_kalsin": "Aynı akımda yüksek giriş daha çok ısı üretir."
     },
     {
       "id": "el4-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Besleme gürültüsü ve dekuplaj zaman sabiti",
-      "metin": "Anahtarlamalı yükler besleme hattında ani dalgalanmalar yaratır. Çip girişine yerleştirilen dekuplaj kapasitörü bu kısa çökmeleri üstel şarj/deşarj davranışıyla yumuşatır; ancak kutuplu elektrolitik kapasitörün ters bağlanması gövdede ciddi hasar oluşturur.",
+      "baslik": "Doğru kutup dekuplajı güvenli kılar",
+      "metin": "Çip girişindeki kapasitör ani çökmeleri yumuşatır. Ancak kutuplu türü ters bağlarsan sızıntı ve ısınma başlar. Tür seçiciyle farkı dene.",
       "widget": {
         "type": "rcCurve"
       },
@@ -211,17 +223,19 @@
         "canlanan": "Süzme animasyonu",
         "kontrol": "Kapasitör türü",
         "sayilar": "Polarite durumu",
-        "senkron_cumle": "Doğru kutuplama ve kısa yol yerleşimi dekuplaj başarısını belirler.",
+        "senkron_cumle": "Doğru kutup ve yakın yerleşim dalgayı azaltır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Besleme dalgalanması grafiği"
-      }
+      },
+      "derin": "Anahtarlamalı yükler besleme hattında ani dalgalanmalar yaratır. Çip girişine yerleştirilen dekuplaj kapasitörü bu kısa çökmeleri üstel şarj/deşarj davranışıyla yumuşatır; ancak kutuplu elektrolitik kapasitörün ters bağlanması gövdede ciddi hasar oluşturur.",
+      "aklinda_kalsin": "Dekuplaj çipe yakın ve doğru yönde bağlanır."
     },
     {
       "id": "el4-o-1",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Kartta bul: voltaj regülatörü ve USB portu",
-      "metin": "Geliştirme kartında güç genelde USB portu üzerinden 5 V olarak girer ve doğrusal voltaj regülatörüyle çipin çalıştığı 3.3 V seviyesine düşürülür. Farklı klon kartlarda regülatör veya USB soketi varyantları değişebildiğinden modelde temsili yerleşim gösterilir.",
+      "baslik": "Karttaki güç girişi ve regülatör",
+      "metin": "Kart gücünü soketten alır ve regülatörle işlemci seviyesine indirir. Farklı üretici kartlarında parça boyutları değişebilir; bu görünüm temsilidir.",
       "temsili": false,
       "terimler": [
         "regulator",
@@ -249,17 +263,19 @@
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W)",
-        "senkron_cumle": "Karttaki USB 5 V hattı regülatörle 3.3 V seviyesine indirilir.",
+        "senkron_cumle": "Soket gerilimi regülatörle kart seviyesine iner.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Geliştirme kartında güç genelde USB portu üzerinden 5 V olarak girer ve doğrusal voltaj regülatörüyle çipin çalıştığı 3.3 V seviyesine düşürülür. Farklı klon kartlarda regülatör veya USB soketi varyantları değişebildiğinden modelde temsili yerleşim gösterilir.",
+      "aklinda_kalsin": "Soket gücü regülatör üzerinden karta yayılır."
     },
     {
       "id": "el4-k-1",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Kontrol: Yüksek giriş geriliminde seçim",
-      "metin": "Bir projede 12 V adaptörle 3.3 V üzerinden 600 mA çeken bir Wi-Fi modülü ve sensör grubunu beslemek istiyorsun. En uygun yaklaşım hangisidir?",
+      "baslik": "Kontrol: Büyük düşümde ne seçilir",
+      "metin": "Yüksek giriş geriliminden bol akım çeken bir devreyi besleyeceksin. Isınmamak için hangi yolu seçersin?",
       "widget": {
         "type": "miniQuiz",
         "soru": "12 V'tan 3.3 V / 600 mA üretirken aşırı ısınmayı önlemek için hangi güç devresi tercih edilir?",
@@ -270,7 +286,7 @@
           "Koruma devresi olmayan doğrudan bir bağlantı"
         ],
         "dogru": 0,
-        "aciklama": "Doğrusal regülatörde (12 − 3.3) × 0.6 ≈ 5.2 W ısı oluşur; bu kadar ısı küçük kartta tehlikelidir. Buck dönüştürücü ısıyı dramatik biçimde azaltır."
+        "aciklama": "Doğrusal regülatör aradaki farkı ısı yapar. Buck yüksek verimle serin kalır."
       },
       "terimler": [
         "buck",
@@ -287,17 +303,19 @@
         "canlanan": "Verim kıyası",
         "kontrol": "Vin ve akım kaydırıcıları",
         "sayilar": "Verim (%)",
-        "senkron_cumle": "Giriş-çıkış farkı büyükse anahtarlamalı buck tercih edilir.",
+        "senkron_cumle": "Büyük farkta anahtarlamalı buck seçilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bir projede 12 V adaptörle 3.3 V üzerinden 600 mA çeken bir Wi-Fi modülü ve sensör grubunu beslemek istiyorsun. En uygun yaklaşım hangisidir?",
+      "aklinda_kalsin": "Büyük gerilim farkında buck serin çalışır."
     },
     {
       "id": "el4-k-2",
       "blok": "kontrol",
       "sure_dk": 3,
-      "baslik": "Hesapla: Lineer ısı, verim ve buck giriş akımı",
-      "metin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir. Her soruda yeni sayılar üretip tekrar deneyebilirsin.",
+      "baslik": "Hesapla: Isı ve verim",
+      "metin": "Dört soruda doğrusal ısı kaybını, verimi ve buck giriş akımını hesapla. Yanılırsan çözüm adımlarını incele.",
       "widget": {
         "type": "calcPractice",
         "tohum": 604,
@@ -323,10 +341,12 @@
         "canlanan": "Paket akışı",
         "kontrol": "Görev oranı (D)",
         "sayilar": "Vout ≈ D · Vin",
-        "senkron_cumle": "Güç katında verim, ısınma ve güvenlik sınırı birlikte yönetilir.",
+        "senkron_cumle": "Verim, ısınma ve güvenlik birlikte yönetilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir. Her soruda yeni sayılar üretip tekrar deneyebilirsin.",
+      "aklinda_kalsin": "Güç tasarımında verim ve ısı birlikte ölçülür."
     }
   ],
   "iddialar": [

@@ -734,9 +734,41 @@ export class LessonController {
 
   _updateSyncedSummaryUI(text) {
     if (!this._syncedSummaryEl) return;
+    const raw = String(text || '').trim();
     const valEl = this._syncedSummaryEl.querySelector('.lsn-synced-value');
-    if (valEl) {
-      valEl.textContent = text || 'Canlı değerler sağdaki görselle eşzamanlı güncellenir.';
+    const foldEl = this._syncedSummaryEl.querySelector('.lsn-detail-fold');
+    const foldBody = this._syncedSummaryEl.querySelector('.lsn-detail-body');
+    if (!raw) {
+      if (valEl) valEl.textContent = 'Canlı değerler sağdaki görselle birlikte değişir.';
+      if (foldEl) foldEl.hidden = true;
+      return;
+    }
+    const parts = raw.split(/\s*·\s*/).filter(Boolean);
+    const hasNum = (s) => /\d/.test(s);
+    const mainParts = [];
+    const extraParts = [];
+    let numCount = 0;
+    for (const part of parts) {
+      const n = (part.match(/\d+(?:[.,]\d+)?/g) || []).length;
+      if (n === 0 || numCount + n <= 2) {
+        if (mainParts.length < 2 || (!hasNum(part) && mainParts.length < 3)) {
+          mainParts.push(part);
+          numCount += n;
+        } else {
+          extraParts.push(part);
+        }
+      } else {
+        extraParts.push(part);
+      }
+    }
+    if (mainParts.length === 0 && parts.length > 0) {
+      mainParts.push(parts[0]);
+      extraParts.push(...parts.slice(1));
+    }
+    if (valEl) valEl.textContent = mainParts.join(' · ');
+    if (foldEl && foldBody) {
+      foldEl.hidden = extraParts.length === 0;
+      foldBody.textContent = extraParts.join(' · ');
     }
   }
 
@@ -1016,6 +1048,27 @@ export class LessonController {
     const prose = this._renderTextWithGlossary(step.metin, step.terimler || []);
     this.contentEl.append(meta, heading, prose);
 
+    if (step.aklinda_kalsin) {
+      const rem = document.createElement('div');
+      rem.className = 'lsn-remember';
+      const remLbl = document.createElement('strong');
+      remLbl.textContent = 'Aklında kalsın: ';
+      rem.append(remLbl, document.createTextNode(step.aklinda_kalsin));
+      this.contentEl.appendChild(rem);
+    }
+
+    if (step.derin) {
+      const details = document.createElement('details');
+      details.className = 'lsn-deeper';
+      const sum = document.createElement('summary');
+      sum.textContent = 'Daha derin';
+      const body = document.createElement('p');
+      body.className = 'lsn-deeper-body';
+      body.textContent = step.derin;
+      details.append(sum, body);
+      this.contentEl.appendChild(details);
+    }
+
     if (this.stepIdx === 0 && lesson.onkosul_link?.lessonId) {
       const preRow = document.createElement('div');
       preRow.className = 'lsn-crosslinks';
@@ -1096,19 +1149,24 @@ export class LessonController {
         card.className = 'lsn-synced-summary';
         const lbl = document.createElement('div');
         lbl.className = 'lsn-synced-label';
-        lbl.textContent = 'Canlı ölçüm özeti (görselle tek durum)';
+        lbl.textContent = 'Canlı özet';
         const val = document.createElement('div');
         val.className = 'lsn-synced-value';
-        val.textContent =
-          this.visualStage.getSummary?.() ||
-          step.gorsel_sartname?.sayilar ||
-          'Kontroller sağdaki görselin altındadır.';
+        const fold = document.createElement('details');
+        fold.className = 'lsn-detail-fold';
+        fold.hidden = true;
+        const foldSum = document.createElement('summary');
+        foldSum.textContent = 'Detay';
+        const foldBody = document.createElement('div');
+        foldBody.className = 'lsn-detail-body';
+        fold.append(foldSum, foldBody);
         const hint = document.createElement('div');
         hint.className = 'lsn-synced-hint';
-        hint.textContent = 'Ayarlar sağdaki görselin altındaki tek kontrol sırasından değiştirilir.';
-        card.append(lbl, val, hint);
+        hint.textContent = 'Ayarlar sağdaki görselin altındadır.';
+        card.append(lbl, val, fold, hint);
         this.contentEl.appendChild(card);
         this._syncedSummaryEl = card;
+        this._updateSyncedSummaryUI(this.visualStage.getSummary?.() || '');
       }
     }
     this._publishStepState();

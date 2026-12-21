@@ -1343,6 +1343,67 @@
   line-height: 1.4;
 }
 
+.lsn-remember {
+  padding: 8px 11px;
+  border-radius: 10px;
+  background: rgba(47, 133, 90, 0.08);
+  border-left: 3px solid #2f855a;
+  color: #1f4b34;
+  font-size: 12.6px;
+  line-height: 1.45;
+}
+
+.lsn-deeper,
+.lsn-detail-fold {
+  border-radius: 10px;
+  border: 1px solid rgba(30, 30, 28, 0.11);
+  background: rgba(242, 240, 235, 0.65);
+  overflow: hidden;
+}
+
+.lsn-deeper > summary,
+.lsn-detail-fold > summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 7px 11px;
+  font-size: 12px;
+  font-weight: 600;
+  color: #1f536e;
+  user-select: none;
+}
+
+.lsn-deeper > summary::-webkit-details-marker,
+.lsn-detail-fold > summary::-webkit-details-marker {
+  display: none;
+}
+
+.lsn-deeper > summary::before,
+.lsn-detail-fold > summary::before {
+  content: '▸ ';
+  display: inline-block;
+  margin-right: 4px;
+}
+
+.lsn-deeper[open] > summary::before,
+.lsn-detail-fold[open] > summary::before {
+  content: '▾ ';
+}
+
+.lsn-deeper > summary:focus-visible,
+.lsn-detail-fold > summary:focus-visible {
+  outline: 2px solid #2c6482;
+  outline-offset: -2px;
+}
+
+.lsn-deeper-body,
+.lsn-detail-body {
+  margin: 0;
+  padding: 0 11px 9px;
+  font-size: 12.2px;
+  line-height: 1.55;
+  color: #363631;
+}
+
 @media (max-width: 900px) {
   .lessons-topbar {
     flex-wrap: wrap;

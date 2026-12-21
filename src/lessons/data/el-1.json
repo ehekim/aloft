@@ -24,8 +24,8 @@
       "id": "el1-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Gerçek dünyada pasif eleman seçmek",
-      "metin": "Kağıt üzerindeki şemada her direnç yalnızca ohm değerinden ibaret görünür. Gerçekte ise üretim yöntemi, tolerans yüzdesi, sıcaklık kararlılığı ve güç kılıfı devrenin güvenilirliğini belirler. Karbon film dirençler ekonomik ve genel amaçlıdır; metal film dirençler daha hassas (±%1) ve düşük gürültülüdür; tel sarım dirençler ise yüksek güç dağıtımı gereken yerlerde tercih edilir. Yüzey montaj (SMD) gövdelerde 0402, 0603, 0805 ve 1206 gibi kodlar hem fiziksel boyutu hem de tipik watt dayanımını işaret eder; gövde büyüdükçe dağıtabileceği ısı artar.",
+      "baslik": "Direnç türleri işe göre seçilir",
+      "metin": "Şemada tüm dirençler aynı görünür ama gerçekte farklıdır. Kimisi ucuzdur, kimisi çok hassastır, kimisi fazla ısı taşır. Gövde büyüdükçe ısıya dayanımı da artar. Kesit seçiciyi dene.",
       "terimler": [
         "direnc",
         "tolerans",
@@ -41,17 +41,19 @@
         "canlanan": "Akım, elektrik alan veya manyetik akı animasyonu",
         "kontrol": "Eleman seçici sekmeler",
         "sayilar": "Temel görev özeti",
-        "senkron_cumle": "Pasif elemanlar dışarıdan güç üretmez; akımı sınırlar veya enerji depolar.",
+        "senkron_cumle": "Pasif elemanlar güç üretmez; akımı sınırlar veya depolar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Kağıt üzerindeki şemada her direnç yalnızca ohm değerinden ibaret görünür. Gerçekte ise üretim yöntemi, tolerans yüzdesi, sıcaklık kararlılığı ve güç kılıfı devrenin güvenilirliğini belirler. Karbon film dirençler ekonomik ve genel amaçlıdır; metal film dirençler daha hassas (±%1) ve düşük gürültülüdür; tel sarım dirençler ise yüksek güç dağıtımı gereken yerlerde tercih edilir. Yüzey montaj (SMD) gövdelerde 0402, 0603, 0805 ve 1206 gibi kodlar hem fiziksel boyutu hem de tipik watt dayanımını işaret eder; gövde büyüdükçe dağıtabileceği ısı artar.",
+      "aklinda_kalsin": "Büyük gövde daha fazla ısıyı güvenle dağıtır."
     },
     {
       "id": "el1-s-2",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Kapasitör türleri: seramik, elektrolitik ve dekuplaj",
-      "metin": "Küçük değerlerde (pF–µF) seramik kapasitörler kutupsuzdur, düşük kayıplıdır ve çip bacaklarının hemen yanında yüksek frekanslı dalgalanmaları sönümlemek için dekuplaj amaçlı kullanılır. Daha büyük değerlerde (10 µF–mF) elektrolitik kapasitörler yer alır; bunlar kutupludur ve şeritle işaretli eksi bacağının doğru yönde bağlanması gerekir. Çoğu devrede hızlı tepkili seramik ile büyük enerji depolayan elektrolitik bir arada kullanılarak hem ani darbeler hem düşük frekanslı çökmeler yumuşatılır.",
+      "baslik": "Seramik hızlı, elektrolitik büyüktür",
+      "metin": "İki kapasitör türünü iki depo gibi düşün. Küçük seramik ani çalkantıyı söndürür ve yönü fark etmez. Büyük elektrolitik daha çok yük tutar ama kutupludur; çizgili uca dikkat et.",
       "terimler": [
         "kapasitor",
         "dekuplaj"
@@ -66,17 +68,19 @@
         "canlanan": "Dalgalanma genliği ve ters polarite ısınması",
         "kontrol": "Tür seçici ve ters bağlama anahtarı",
         "sayilar": "Polarite durumu",
-        "senkron_cumle": "Elektrolitik kutupludur; seramik yüksek frekans gürültü süzmekte öne çıkar.",
+        "senkron_cumle": "Seramik gürültü süzer, elektrolitik büyük enerji tutar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Besleme dalgalanması grafiği"
-      }
+      },
+      "derin": "Küçük değerlerde (pF–µF) seramik kapasitörler kutupsuzdur, düşük kayıplıdır ve çip bacaklarının hemen yanında yüksek frekanslı dalgalanmaları sönümlemek için dekuplaj amaçlı kullanılır. Daha büyük değerlerde (10 µF–mF) elektrolitik kapasitörler yer alır; bunlar kutupludur ve şeritle işaretli eksi bacağının doğru yönde bağlanması gerekir. Çoğu devrede hızlı tepkili seramik ile büyük enerji depolayan elektrolitik bir arada kullanılarak hem ani darbeler hem düşük frekanslı çökmeler yumuşatılır.",
+      "aklinda_kalsin": "Elektrolitikte yön şarttır; seramik kutupsuzdur."
     },
     {
       "id": "el1-s-3",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Bobin, ferrit boncuk, potansiyometre ve sigorta",
-      "metin": "Bobinler güç dönüştürücülerde enerji depolar ve düşük frekanslı süzme yapar; seçimde endüktans yanında doyma akımı ve DC sargı direnci de önemlidir. Ferrit boncuk ise USB veya besleme hatlarındaki yüksek frekanslı paraziti ısıya çevirip bastıran küçük bir bileşendir. Potansiyometre dönen ya da kayan bir kontakla ayarlanabilir gerilim bölücü oluşturur; yüksek akım taşımak için değil sinyal ayarı için tasarlanır. Sigorta ise aşırı akım anında açılarak hattı ve kartı yangından koruyan tek kullanımlık veya kendini yenileyen (PTC) emniyet elemanıdır.",
+      "baslik": "Süzme, ayar ve koruma üçlüsü",
+      "metin": "Bobin enerji tutar. Ferrit boncuk hattaki ince paraziti ısıya çevirip bastırır. Potansiyometre dönen bir ayar vanası gibidir. Sigorta ise fazla akımda yolu açar. Düğmeleri dene.",
       "terimler": [
         "bobin",
         "ferrit",
@@ -93,17 +97,19 @@
         "canlanan": "Akış ve aşırı akımda sigorta erimesi",
         "kontrol": "Sürgü ve aşırı akım anahtarı",
         "sayilar": "Çıkış gerilimi (V)",
-        "senkron_cumle": "Potansiyometre ayarlı gerilim böler; sigorta aşırı akımda devreyi korur.",
+        "senkron_cumle": "Potansiyometre ayar yapar; sigorta aşırı akımda açar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bobinler güç dönüştürücülerde enerji depolar ve düşük frekanslı süzme yapar; seçimde endüktans yanında doyma akımı ve DC sargı direnci de önemlidir. Ferrit boncuk ise USB veya besleme hatlarındaki yüksek frekanslı paraziti ısıya çevirip bastıran küçük bir bileşendir. Potansiyometre dönen ya da kayan bir kontakla ayarlanabilir gerilim bölücü oluşturur; yüksek akım taşımak için değil sinyal ayarı için tasarlanır. Sigorta ise aşırı akım anında açılarak hattı ve kartı yangından koruyan tek kullanımlık veya kendini yenileyen (PTC) emniyet elemanıdır.",
+      "aklinda_kalsin": "Ferrit paraziti bastırır, sigorta aşırı akımı keser."
     },
     {
       "id": "el1-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Direnç renk kodu ve eşdeğer hesabı",
-      "metin": "Eksenel dirençlerde renk bantları nominal değeri ve sapma aralığını hızla okumanı sağlar. Aşağıda bantları değiştirerek gerçek değeri, alt/üst tolerans sınırını ve 1 kΩ dirençle seri/paralel birleşimini incele.",
+      "baslik": "Renk bantları değeri okutur",
+      "metin": "Direnç üzerindeki renkler değerini ve sapma payını anlatır. Bantları değiştirip alt ve üst sınırların nasıl kaydığını gör. Seri ve paralel birleşimi de kıyasla.",
       "widget": {
         "type": "resistorColor"
       },
@@ -121,17 +127,19 @@
         "canlanan": "Elektron noktaları",
         "kontrol": "Kesit seçici",
         "sayilar": "Eleman görevi",
-        "senkron_cumle": "Sol panelde renk bantlarını değiştirerek kesit üzerindeki etkisini kıyaslayın.",
+        "senkron_cumle": "Renk değişimi nominal değeri ve sınırı kaydırır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Eksenel dirençlerde renk bantları nominal değeri ve sapma aralığını hızla okumanı sağlar. Aşağıda bantları değiştirerek gerçek değeri, alt/üst tolerans sınırını ve 1 kΩ dirençle seri/paralel birleşimini incele.",
+      "aklinda_kalsin": "Renk kodu değeri ve tolerans payını gösterir."
     },
     {
       "id": "el1-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Tolerans bandı ve potansiyometre davranışı",
-      "metin": "Aynı 10 kΩ etikete sahip karbon film (%5) ile metal film (%1) direncin gerçek değer penceresi oldukça farklıdır. Sensör bölücülerde ve referans hatlarında %1 metal film seçmek ölçüm hatasını ciddi ölçüde daraltır. Kaydırıcıyla potansiyometrenin çıkış oranını da dene.",
+      "baslik": "Dar tolerans ölçümü netleştirir",
+      "metin": "Aynı etiketli iki direnç gerçekte biraz farklı çıkar. Hassas ölçümde dar sapmalı metal film kullanırız. Kaydırıcıyla tolerans aralığını ve sürgü çıkışını izle.",
       "widget": {
         "type": "passiveTolerance"
       },
@@ -150,17 +158,19 @@
         "canlanan": "Aralık içinde gezen örnek üretim noktası",
         "kontrol": "Tolerans seçici ve sürgü",
         "sayilar": "Min–maks ohm ve sürgü V",
-        "senkron_cumle": "Gerçek dirençler üretim toleransı nedeniyle nominal değer etrafında dağılır.",
+        "senkron_cumle": "Gerçek dirençler etiket değerinin etrafında dağılır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Aynı 10 kΩ etikete sahip karbon film (%5) ile metal film (%1) direncin gerçek değer penceresi oldukça farklıdır. Sensör bölücülerde ve referans hatlarında %1 metal film seçmek ölçüm hatasını ciddi ölçüde daraltır. Kaydırıcıyla potansiyometrenin çıkış oranını da dene.",
+      "aklinda_kalsin": "Hassas ölçümde dar sapmalı direnç seç."
     },
     {
       "id": "el1-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Hata senaryosu: elektrolitik kapasitör ters polarite",
-      "metin": "Kutuplu elektrolitik kapasitörü devreye ters bağlamak en sık yapılan montaj hatalarından biridir. İçerideki ince oksit yalıtım tabakası ters gerilimde bozulur, sızıntı akımı büyür, gövde hızla ısınır ve şişerek patlayabilir. Aşağıda normal şarj/deşarj eğrisi ile ters polarite hatasını karşılaştır.",
+      "baslik": "Ters bağlanan elektrolitik ısınır",
+      "metin": "Kutuplu kapasitörü ters takarsan içindeki ince yalıtkan bozulur. Kaçak akım artar, gövde ısınır ve şişebilir. Normal durumla ters bağlantı hatasını kıyasla.",
       "widget": {
         "type": "rcCurve"
       },
@@ -178,17 +188,19 @@
         "canlanan": "Ters bağlantıda artan dalgalanma ve ısınma",
         "kontrol": "Tür ve ters bağlama anahtarı",
         "sayilar": "Hata durumu",
-        "senkron_cumle": "Elektrolitik kapasitörü ters bağlamak kaçak akım ve hasar doğurur.",
+        "senkron_cumle": "Ters kutup kaçak akım ve hasar doğurur.",
         "sahne_tipi": "3b",
         "hud_grafik": "Besleme dalgalanması grafiği"
-      }
+      },
+      "derin": "Kutuplu elektrolitik kapasitörü devreye ters bağlamak en sık yapılan montaj hatalarından biridir. İçerideki ince oksit yalıtım tabakası ters gerilimde bozulur, sızıntı akımı büyür, gövde hızla ısınır ve şişerek patlayabilir. Aşağıda normal şarj/deşarj eğrisi ile ters polarite hatasını karşılaştır.",
+      "aklinda_kalsin": "Ters polarite kapasitörü ısıtır ve bozar."
     },
     {
       "id": "el1-o-1",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Kartta bul: temsili pasif SMD grubu",
-      "metin": "Sahnedeki küçük pasif SMD grubu eğitim amaçlı temsili ve semboliktir. Gerçek geliştirme kartlarında çip yakınında çok sayıda minik seramik dekuplaj kapasitörü ve akım sınırlama direnci bulunur; çalışma ilkeleri büyük gövdeli eşdeğerleriyle aynıdır.",
+      "baslik": "Karttaki temsili pasif bölgesi",
+      "metin": "Bu küçük parçalar temsili olarak durur. Gerçek kartta çipin yakınındaki minik direnç ve kapasitörler hattı korur ve gürültüyü azaltır.",
       "temsili": true,
       "terimler": [
         "dekuplaj",
@@ -213,17 +225,19 @@
         "canlanan": "Enerji ve akım animasyonu",
         "kontrol": "Kesit seçici",
         "sayilar": "Temel işlev",
-        "senkron_cumle": "Karttaki küçük SMD gövdeler de aynı iç yapı ilkelerini taşır.",
+        "senkron_cumle": "Minik SMD gövdeler de aynı yapıyla çalışır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Sahnedeki küçük pasif SMD grubu eğitim amaçlı temsili ve semboliktir. Gerçek geliştirme kartlarında çip yakınında çok sayıda minik seramik dekuplaj kapasitörü ve akım sınırlama direnci bulunur; çalışma ilkeleri büyük gövdeli eşdeğerleriyle aynıdır.",
+      "aklinda_kalsin": "Küçük SMD parçalar aynı ilkelerle çalışır."
     },
     {
       "id": "el1-k-1",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Kontrol: Yüksek hassasiyetli bölücüde seçim",
-      "metin": "Sıcaklık veya gerilim ölçümü yapan bir gerilim bölücüde iki dirençten oluşan oranın kararlı kalması gerekir. Hangi direnç türünü seçmek daha uygundur?",
+      "baslik": "Kontrol: Hassas ölçümde seçim",
+      "metin": "Bir gerilim bölücüde oranın kararlı kalmasını istiyorsun. Hangi direnç türünü seçersin? Seçeneği işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "Hassas bir ölçüm bölücüsü için en uygun direnç türü hangisidir?",
@@ -234,7 +248,7 @@
           "Direnç yerine sigorta kullanmak"
         ],
         "dogru": 0,
-        "aciklama": "Metal film dirençler dar tolerans (±%1), düşük gürültü ve daha iyi sıcaklık kararlılığı sunduğu için ölçüm devrelerinde tercih edilir."
+        "aciklama": "Metal film direnç daha az sapar ve sıcaklıkla az değişir."
       },
       "terimler": [
         "tolerans",
@@ -250,17 +264,19 @@
         "canlanan": "Örnek dağılım noktası",
         "kontrol": "Tolerans seçici",
         "sayilar": "Min–maks direnç",
-        "senkron_cumle": "Hassas ölçümde dar toleranslı (%1) dirençler sapmayı küçültür.",
+        "senkron_cumle": "Dar toleranslı direnç ölçüm hatasını küçültür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Sıcaklık veya gerilim ölçümü yapan bir gerilim bölücüde iki dirençten oluşan oranın kararlı kalması gerekir. Hangi direnç türünü seçmek daha uygundur?",
+      "aklinda_kalsin": "Kararlı oran için metal film direnç seçilir."
     },
     {
       "id": "el1-k-2",
       "blok": "kontrol",
       "sure_dk": 2,
-      "baslik": "Hesapla: Tolerans, güç ve zaman sabiti",
-      "metin": "Üst tolerans sınırı, direnç üzerinde harcanan güç, paralel eşdeğer ve RC zaman sabiti hesaplarını dört tohumlu soruyla uygula. SI öneklerini doğru yazdığından emin ol.",
+      "baslik": "Hesapla: Tolerans ve zaman sabiti",
+      "metin": "Dört soruyla tolerans sınırını, direnç gücünü, paralel toplamı ve dolma süresini dene. Birimleri kontrol et.",
       "widget": {
         "type": "calcPractice",
         "tohum": 601,
@@ -286,10 +302,12 @@
         "canlanan": "Akım/alan/akı gösterimi",
         "kontrol": "Eleman seçici",
         "sayilar": "Görev özeti",
-        "senkron_cumle": "Tolerans, polarite ve güç değeri doğru seçimde belirleyicidir.",
+        "senkron_cumle": "Tolerans, polarite ve güç doğru seçimi belirler.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Üst tolerans sınırı, direnç üzerinde harcanan güç, paralel eşdeğer ve RC zaman sabiti hesaplarını dört tohumlu soruyla uygula. SI öneklerini doğru yazdığından emin ol.",
+      "aklinda_kalsin": "Değer, sapma ve güç birlikte hesaplanır."
     }
   ],
   "iddialar": [

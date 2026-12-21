@@ -9,8 +9,8 @@
       "id": "d3-s-1",
       "blok": "sezgi",
       "sure_dk": 3,
-      "baslik": "Ayrı parçalar yerine tek çalışan zincir",
-      "metin": "Şimdiye kadar yük hareketini, küçük bir bilgisayarın bölümlerini, saat sinyalini, gerilim düşürmeyi, seri iletişimi ve kablosuz dalgayı ayrı ayrı gördün. Gerçek bir sistemde bu yapıların hepsi tek bir sırayla birlikte çalışır. Önce dış kaynaktan güvenli güç üretilir ve dağıtılır. Ardından kalıcı bellekteki komutlar saat vuruşuyla yürütülür. En sonunda bir çıkış pini değişir ve ışık yanar.",
+      "baslik": "Parçalar tek bir zincirde çalışır",
+      "metin": "Önce güvenli güç gelir. Sonra kalıcı bellekteki komutlar saat ritmiyle okunur. En sonda çıkış ucu değişir ve ışık yanar. Tüm parçalar bu sıraya uyar.",
       "terimler": [
         "gerilim",
         "kalici_bellek",
@@ -26,17 +26,19 @@
         "canlanan": "Seçili yolda akan darbe noktaları",
         "kontrol": "Güç/Veri/GPIO seçici",
         "sayilar": "Aktif yol",
-        "senkron_cumle": "Bir kart güç, veri ve kontrol yollarının uyum içinde çalışmasıyla canlanır.",
+        "senkron_cumle": "Güç, veri ve kontrol yolları birlikte çalışır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Şimdiye kadar yük hareketini, küçük bir bilgisayarın bölümlerini, saat sinyalini, gerilim düşürmeyi, seri iletişimi ve kablosuz dalgayı ayrı ayrı gördün. Gerçek bir sistemde bu yapıların hepsi tek bir sırayla birlikte çalışır. Önce dış kaynaktan güvenli güç üretilir ve dağıtılır. Ardından kalıcı bellekteki komutlar saat vuruşuyla yürütülür. En sonunda bir çıkış pini değişir ve ışık yanar.",
+      "aklinda_kalsin": "Güç, veri, işlem ve çıkış sırayla çalışır."
     },
     {
       "id": "d3-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 4,
-      "baslik": "Üç yolu karşılaştır ve kopuk halkayı bul",
-      "metin": "Aşağıdaki şemada güç yolu, veri yolu ve koddan ışığa giden yolu sırayla seç. Her yolun bir önceki halkaya nasıl dayandığına dikkat et. Güç hattı kesilirse veri hattı anlamını yitirir; saat vuruşu yoksa bellekten komut okunamaz. Her bir bağlantının 3B stüdyodaki akış çizgisini nasıl değiştirdiğini izleyebilirsin.",
+      "baslik": "Sorun ararken sırayı izle",
+      "metin": "Üç yolu sırayla seçip farklarını izle. Güç yoksa veri çalışmaz. Saat yoksa komut okunmaz. Her halka bir öncekine yaslanır.",
       "widget": {
         "type": "signalPath",
         "kind": "gpio"
@@ -56,17 +58,19 @@
         "canlanan": "Aktif yol akışı",
         "kontrol": "Güç/Veri/GPIO seçici",
         "sayilar": "Yol adı",
-        "senkron_cumle": "Arıza bulurken önce güç, sonra veri, en son çıkış yolunu kontrol edin.",
+        "senkron_cumle": "Önce güç, sonra veri, sonra çıkış kontrol edilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Aşağıdaki şemada güç yolu, veri yolu ve koddan ışığa giden yolu sırayla seç. Her yolun bir önceki halkaya nasıl dayandığına dikkat et. Güç hattı kesilirse veri hattı anlamını yitirir; saat vuruşu yoksa bellekten komut okunamaz. Her bir bağlantının 3B stüdyodaki akış çizgisini nasıl değiştirdiğini izleyebilirsin.",
+      "aklinda_kalsin": "Arızada önce güce, sonra veriye, sonra çıkışa bak."
     },
     {
       "id": "d3-o-power",
       "blok": "kisa_ornekleme",
       "sure_dk": 2,
-      "baslik": "Örnekleme: Güç yolu uyanıyor",
-      "metin": "Her şey enerjinin gelişiyle başlar. 5 V besleme Micro-USB soketinden girer, AMS1117 regülatöründe 3.3 V seviyesine iner ve hem ana modülü hem kırmızı güç LED'ini besler. Bu hat kararlı hale gelmeden diğer adımların hiçbiri başlamaz.",
+      "baslik": "Her şey gücün gelişiyle başlar",
+      "metin": "Enerji soketten girer, regülatörde iner ve ana modülle güç ışığına ulaşır. Bu yol kararlı olmadan diğerleri başlamaz.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -100,17 +104,19 @@
         "canlanan": "Güç akışı",
         "kontrol": "Yol seçici",
         "sayilar": "5 V → 3.3 V",
-        "senkron_cumle": "USB gücü tüm modülü besler.",
+        "senkron_cumle": "Giriş gücü tüm modülü besler.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Her şey enerjinin gelişiyle başlar. 5 V besleme Micro-USB soketinden girer, AMS1117 regülatöründe 3.3 V seviyesine iner ve hem ana modülü hem kırmızı güç LED'ini besler. Bu hat kararlı hale gelmeden diğer adımların hiçbiri başlamaz.",
+      "aklinda_kalsin": "İlk adım kararlı güç hattıdır."
     },
     {
       "id": "d3-o-data",
       "blok": "kisa_ornekleme",
       "sure_dk": 2,
-      "baslik": "Örnekleme: Kod karta ulaşıyor",
-      "metin": "Güç kararlı olduğunda bilgisayar USB üzerinden yazılımı yollar. CP2102 köprü çipi veriyi seri sinyale dönüştürerek ana modüle ulaştırır; içerideki kalıcı bellek yeni programı kaydeder. Ardından işlemci komutu okuyup çıkış pinini sürer.",
+      "baslik": "Kod çevrilip belleğe yazılır",
+      "metin": "Bilgisayar programı yollar. Köprü çipi veriyi seri biçime çevirir ve kalıcı bellek kaydeder. Ardından işlemci komutu okuyup çıkışı sürer.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -143,17 +149,19 @@
         "canlanan": "Bit taraması",
         "kontrol": "Karakter seçici",
         "sayilar": "8N1",
-        "senkron_cumle": "Kod UART köprüsüyle Flash belleğe yazılır.",
+        "senkron_cumle": "Kod köprü üzerinden kalıcı belleğe yazılır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Güç kararlı olduğunda bilgisayar USB üzerinden yazılımı yollar. CP2102 köprü çipi veriyi seri sinyale dönüştürerek ana modüle ulaştırır; içerideki kalıcı bellek yeni programı kaydeder. Ardından işlemci komutu okuyup çıkış pinini sürer.",
+      "aklinda_kalsin": "Kod köprüden geçer, belleğe yazılıp çalışır."
     },
     {
       "id": "d3-o-reassemble",
       "blok": "kisa_ornekleme",
       "sure_dk": 2,
-      "baslik": "Örnekleme: Tüm kartı yeniden topla",
-      "metin": "Parçalar sırayla yerine oturduğunda elindeki kompakt ESP32 DevKit V1 kartına bakışın artık farklıdır. Güç, beyin, bellek, saat, çevirici, koruma, butonlar, ışıklar ve anten bir arada çalışan sade bir bütün oluşturur. İstersen derslerden çıkıp tüm kartı kendi hızında inceleyebilirsin.",
+      "baslik": "Tüm parçalar tek bütün olur",
+      "metin": "Parçalar yerine oturduğunda artık her birinin görevini biliyorsun. Güç, beyin, saat ve ışık birlikte sade bir düzen oluşturur. Kartı dilediğince incele.",
       "temsili": false,
       "ornekleme": {
         "mod": "board",
@@ -175,17 +183,19 @@
         "canlanan": "Darbe akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Üç yol",
-        "senkron_cumle": "Tüm alt birimler birlikte eksiksiz sistemi oluşturur.",
+        "senkron_cumle": "Alt birimler birlikte eksiksiz sistemi kurar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Parçalar sırayla yerine oturduğunda elindeki kompakt ESP32 DevKit V1 kartına bakışın artık farklıdır. Güç, beyin, bellek, saat, çevirici, koruma, butonlar, ışıklar ve anten bir arada çalışan sade bir bütün oluşturur. İstersen derslerden çıkıp tüm kartı kendi hızında inceleyebilirsin.",
+      "aklinda_kalsin": "Her küçük parça büyük sistemin bir halkasıdır."
     },
     {
       "id": "d3-k-1",
       "blok": "kontrol",
       "sure_dk": 2,
       "baslik": "Kontrol: Koddan ışığa doğru sıra",
-      "metin": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakana kadar izlediği sırayı tek bir soruyla doğrulayalım. Dört seçenekten zinciri doğru sırayla veren cevabı işaretle.",
+      "metin": "Yazdığın kodun ışığı yakana kadar izlediği sırayı seç. Altta kısa gerekçesini okuyabilirsin.",
       "widget": {
         "type": "miniQuiz",
         "soru": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakması için en doğru sıra hangisidir",
@@ -196,7 +206,7 @@
           "Toprak hattı -> buton -> kalıcı bellek -> soket"
         ],
         "dogru": 0,
-        "aciklama": "Kod önce köprü çipinden seri veriye çevrilir, kalıcı belleğe yazılır; işlemci komutu okuyup çıkış pinini sürerek ışığı yakar."
+        "aciklama": "Kod önce seri veriye çevrilip belleğe yazılır. İşlemci okuyunca ışık yanar."
       },
       "terimler": [
         "uart",
@@ -213,10 +223,12 @@
         "canlanan": "Sıralı yol akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Sıra doğrulaması",
-        "senkron_cumle": "Enerji → veri → işlem → çıkış sırası her gömülü sistemin temelidir.",
+        "senkron_cumle": "Enerji, veri, işlem ve çıkış temel sıradır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bilgisayarda yazdığın bir programın karta yüklenip çıkış ışığını yakana kadar izlediği sırayı tek bir soruyla doğrulayalım. Dört seçenekten zinciri doğru sırayla veren cevabı işaretle.",
+      "aklinda_kalsin": "Enerji, veri, işlem ve çıkış temel sıradır."
     }
   ],
   "iddialar": [

@@ -10,8 +10,8 @@
       "id": "e3-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "KCL: düğümlerde akım korunumu",
-      "metin": "Bir devrede birden fazla kolun birleştiği noktaya düğüm denir. Yükler bir düğümde yoktan var olamaz veya birikip kalamaz. Kirchhoff akım kanununa (KCL) göre herhangi bir düğüme giren toplam akım o düğümden çıkan toplam akıma eşittir. Bu ilke paralel kollarda akım paylaşımını ve basit düğüm analizini kurar.",
+      "baslik": "Düğüme giren akım çıkanlara eşittir",
+      "metin": "Birden çok borunun buluştuğu yeri bir kavşak gibi düşün. Kavşağa giren su orada birikip kaybolmaz; kollara dağılıp çıkar. Devredeki düğümlerde de giren akım çıkan toplamına eşittir.",
       "terimler": [
         "kcl",
         "akim"
@@ -26,17 +26,19 @@
         "canlanan": "Düğümde R1 ve R2 oranına göre bölünen akım noktaları",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I_giren, I₁ ve I₂ (mA)",
-        "senkron_cumle": "Bir düğüme giren toplam akım, düğümden çıkan akımların toplamına eşittir.",
+        "senkron_cumle": "Düğüme giren akım çıkan akımların toplamına eşittir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bir devrede birden fazla kolun birleştiği noktaya düğüm denir. Yükler bir düğümde yoktan var olamaz veya birikip kalamaz. Kirchhoff akım kanununa (KCL) göre herhangi bir düğüme giren toplam akım o düğümden çıkan toplam akıma eşittir. Bu ilke paralel kollarda akım paylaşımını ve basit düğüm analizini kurar.",
+      "aklinda_kalsin": "Düğüme ne kadar akım girerse o kadarı çıkar."
     },
     {
       "id": "e3-s-2",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "KVL: kapalı çevrede gerilim dengesi",
-      "metin": "Kirchhoff gerilim kanunu (KVL) enerjinin korunumuyla ilgilidir. Kapalı bir çevre boyunca başladığın noktaya geri döndüğünde kaynakların yükselttiği gerilimlerle elemanlarda düşen gerilimlerin cebirsel toplamı sıfır olur. Seri bir devrede kaynak gerilimi dirençlerle orantılı biçimde paylaşılır.",
+      "baslik": "Kapalı turda gerilim dengelenir",
+      "metin": "Bir yokuşu çıkıp aynı noktaya dönersen toplam yükseklik farkı sıfırdır. Kapalı devrede de kaynağın verdiği gerilim elemanlarda harcanan düşümlere eşittir. Her parça kendi payını alır.",
       "terimler": [
         "kvl",
         "gerilim"
@@ -51,17 +53,19 @@
         "canlanan": "Çevre boyunca ilerleyen yük noktaları",
         "kontrol": "Kaynak gerilimi ve Rs kaydırıcıları",
         "sayilar": "V_kaynak, V_Rs, V_yük",
-        "senkron_cumle": "Kapalı bir döngüde kaynak gerilimi tüm düşümlerin toplamıyla dengelenir.",
+        "senkron_cumle": "Kapalı döngüde kaynak gerilimi düşümlerle dengelenir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Kirchhoff gerilim kanunu (KVL) enerjinin korunumuyla ilgilidir. Kapalı bir çevre boyunca başladığın noktaya geri döndüğünde kaynakların yükselttiği gerilimlerle elemanlarda düşen gerilimlerin cebirsel toplamı sıfır olur. Seri bir devrede kaynak gerilimi dirençlerle orantılı biçimde paylaşılır.",
+      "aklinda_kalsin": "Kaynağın verdiği gerilim tüm parçalarda paylaşılır."
     },
     {
       "id": "e3-s-3",
       "blok": "sezgi",
       "sure_dk": 1,
-      "baslik": "Akım bölücü ve düğüm gerilimi özeti",
-      "metin": "Paralel iki koldan her birinin çektiği akım kendi direnciyle ters orantılıdır: küçük dirençli koldan büyük akım, büyük dirençli koldan küçük akım geçer. Basit düğüm analizinde referans (toprak) düğümünü 0 V seçip KCL denklemi yazmak çok sayıda bilinmeyeni birkaç satırda çözmeni sağlar.",
+      "baslik": "Akım kolay yolu daha çok seçer",
+      "metin": "Kavşaktan iki boru çıkıyorsa su geniş borudan daha çok akar. Paralel kollarda da akım küçük dirençten fazla geçer. Ortak dönüş hattını sıfır noktası seçersen hesap kolaylaşır.",
       "terimler": [
         "toprak",
         "kcl",
@@ -77,17 +81,19 @@
         "canlanan": "Düşük dirençli kolda daha hızlı akan akım",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I_toplam, I₁, I₂",
-        "senkron_cumle": "Akım her zaman daha küçük dirençli yoldan daha fazla geçer.",
+        "senkron_cumle": "Akım küçük dirençli yoldan daha fazla geçer.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Paralel iki koldan her birinin çektiği akım kendi direnciyle ters orantılıdır: küçük dirençli koldan büyük akım, büyük dirençli koldan küçük akım geçer. Basit düğüm analizinde referans (toprak) düğümünü 0 V seçip KCL denklemi yazmak çok sayıda bilinmeyeni birkaç satırda çözmeni sağlar.",
+      "aklinda_kalsin": "Küçük dirençli koldan büyük akım geçer."
     },
     {
       "id": "e3-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Etkileşimli KCL ve KVL denge laboratuvarı",
-      "metin": "Aşağıdaki devrede kaynak gerilimi ve iki paralel kol direncini değiştirerek düğüm gerilimini ve kol akımlarını izle. Hangi ayarı seçersen seç giren akım I ile I₁ + I₂ toplamının, ayrıca seri düşüm V_s ile düğüm gerilimi V_d toplamının kaynak değerine eşit kaldığına dikkat et.",
+      "baslik": "Ayar değişse de toplam korunur",
+      "metin": "Kavşaktaki iki kolun direncini kaydırıcıyla değiştir. Üst ve alt kolun akım paylaşımı değişir ama toplamları hep gelen akıma eşit kalır. Sütunların dengesini izle.",
       "widget": {
         "type": "kclKvl"
       },
@@ -106,17 +112,19 @@
         "canlanan": "R1/R2 değişiminde hızlanan/yavaşlayan kollar",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I, I₁ ve I₂ (mA)",
-        "senkron_cumle": "Dirençlerden biri değişse de düğüm toplamı korunur.",
+        "senkron_cumle": "Dirençler değişse de düğüm toplamı korunur.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Aşağıdaki devrede kaynak gerilimi ve iki paralel kol direncini değiştirerek düğüm gerilimini ve kol akımlarını izle. Hangi ayarı seçersen seç giren akım I ile I₁ + I₂ toplamının, ayrıca seri düşüm V_s ile düğüm gerilimi V_d toplamının kaynak değerine eşit kaldığına dikkat et.",
+      "aklinda_kalsin": "Paylaşım değişir ama düğüm toplamı sabit kalır."
     },
     {
       "id": "e3-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Gerilim bölücü ve yük etkisi hatası",
-      "metin": "İki seri dirençle kurulan gerilim bölücü yalnızca yüksüzken basit oran formülüne uyar. Çıkışa küçük dirençli (ağır) bir yük bağlarsan bu yük alt direnç R₂ ile paralel gelir ve eşdeğer direnci hızla düşürür. Bunun sonucunda çıkış gerilimi beklenenden çok daha aşağı çöker. Yük kademelerini karşılaştır.",
+      "baslik": "Ağır yük gerilim bölücüyü çökertir",
+      "metin": "İki dirençli bölücü yalnızca ucu boşken dengeli böler. Çıkışa düşük dirençli yük takarsan alt kola yeni bir kaçış yolu açılır. Çıkış gerilimi beklenenden çok düşer. Kaydırıcıyla dene.",
       "widget": {
         "type": "loadedDivider"
       },
@@ -135,17 +143,19 @@
         "canlanan": "Yüke sızan akım noktaları",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Yüksüz V, yüklü V, düşüm (%)",
-        "senkron_cumle": "Bölücü çıkışına küçük dirençli yük bağlamak çıkış gerilimini çökertebilir.",
+        "senkron_cumle": "Küçük dirençli yük bölücü çıkışını aşağı çeker.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "İki seri dirençle kurulan gerilim bölücü yalnızca yüksüzken basit oran formülüne uyar. Çıkışa küçük dirençli (ağır) bir yük bağlarsan bu yük alt direnç R₂ ile paralel gelir ve eşdeğer direnci hızla düşürür. Bunun sonucunda çıkış gerilimi beklenenden çok daha aşağı çöker. Yük kademelerini karşılaştır.",
+      "aklinda_kalsin": "Bölücüye küçük direnç bağlarsan çıkış gerilimi çöker."
     },
     {
       "id": "e3-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Pilin iç direnci: yükte gerilim neden çöker?",
-      "metin": "Gerçek bir pil ideal gerilim kaynağı değildir; içinde seri bağlı küçük bir iç direnç (r_iç) varmış gibi davranır. Yükten çekilen akım büyüdükçe bu iç direnç üzerinde I·r_iç kadar gerilim kaybolur ve pilin dış kutuplarındaki gerilim düşer. Zayıflamış pillerde iç direnç yükseldiği için cihaz boşta normal görünse de yük altında kapanabilir.",
+      "baslik": "Pilin içi de akıma direnir",
+      "metin": "Gerçek pil kusursuz bir kaynak değildir. İçinde küçük bir direnç varmış gibi davranır. Yük çok akım çekerse bu dirençte enerji ısıya gider ve dış gerilim düşer. Zayıf pil yükte kapanır.",
       "widget": {
         "type": "batteryInternalR"
       },
@@ -164,17 +174,19 @@
         "canlanan": "Ağır yükte r_iç üzerinde artan ısı ve akım",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Uç gerilimi (V) ve iç ısı (W)",
-        "senkron_cumle": "Akım büyüdükçe iç dirençteki düşüm artar ve pil uç gerilimi azalır.",
+        "senkron_cumle": "Akım büyüdükçe pilin uç gerilimi azalır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Gerçek bir pil ideal gerilim kaynağı değildir; içinde seri bağlı küçük bir iç direnç (r_iç) varmış gibi davranır. Yükten çekilen akım büyüdükçe bu iç direnç üzerinde I·r_iç kadar gerilim kaybolur ve pilin dış kutuplarındaki gerilim düşer. Zayıflamış pillerde iç direnç yükseldiği için cihaz boşta normal görünse de yük altında kapanabilir.",
+      "aklinda_kalsin": "Akım büyüdükçe pilin iç kaybı ve düşüşü artar."
     },
     {
       "id": "e3-k-1",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Kontrol: Bölücüde ağır yük etkisi",
-      "metin": "İki 10 kΩ dirençten oluşan 10 V girişli bir bölücünün çıkışı yüksüzken 5 V verir. Çıkışa 1 kΩ bir yük bağlanırsa ne olacağını değerlendir.",
+      "baslik": "Kontrol: Bölücüye ağır yük",
+      "metin": "Boşta yarı gerilim veren bir bölücüye çok küçük dirençli yük takarsan ne olur? Doğru seçeneği işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "10 kΩ / 10 kΩ gerilim bölücüsünün çıkışına 1 kΩ yük bağlanırsa çıkış gerilimi nasıl değişir?",
@@ -185,7 +197,7 @@
           "Değişmez ancak üst direnç soğur"
         ],
         "dogru": 0,
-        "aciklama": "1 kΩ yük, alt 10 kΩ dirençle paralel geldiğinde eşdeğer direnç ~909 Ω olur ve çıkış gerilimi 5 V yerine ~0.83 V seviyesine çöker."
+        "aciklama": "Küçük yük alt dirence paralel gelir. Eşdeğer küçüldüğü için çıkış gerilimi çöker."
       },
       "terimler": [
         "gerilim_bolucu",
@@ -201,17 +213,19 @@
         "canlanan": "Yük akışı",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Çökme yüzdesi (%)",
-        "senkron_cumle": "Bölücü yükü, alt dirençten çok daha büyük olmalıdır.",
+        "senkron_cumle": "Bölücü yükü alt dirençten çok büyük olmalıdır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "İki 10 kΩ dirençten oluşan 10 V girişli bir bölücünün çıkışı yüksüzken 5 V verir. Çıkışa 1 kΩ bir yük bağlanırsa ne olacağını değerlendir.",
+      "aklinda_kalsin": "Bölücü yükü alt dirençten büyük olmalıdır."
     },
     {
       "id": "e3-k-2",
       "blok": "kontrol",
       "sure_dk": 2,
-      "baslik": "Hesapla: Düğüm, çevre ve iç direnç",
-      "metin": "KCL, KVL, yüksüz gerilim bölücü ve pil kutup gerilimi hesaplarını dört tohumlu soruyla pekiştir. Gerekli yerde mA veya V birimlerini yazarak cevabını kontrol edebilirsin.",
+      "baslik": "Hesapla: Düğüm ve iç direnç",
+      "metin": "Düğüm paylaşımı, çevre dengesi, yüksüz bölücü ve pil uç gerilimini dört soruda dene. Birimlere dikkat et.",
       "widget": {
         "type": "calcPractice",
         "tohum": 303,
@@ -237,17 +251,19 @@
         "canlanan": "İç ısınma ve yük akımı",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "V_uç (V) ve P_kayıp (W)",
-        "senkron_cumle": "Gerçek kaynaklarda iç direnç kaybı hesaba katılmalıdır.",
+        "senkron_cumle": "Gerçek kaynaklarda iç direnç kaybı hesaba katılır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "KCL, KVL, yüksüz gerilim bölücü ve pil kutup gerilimi hesaplarını dört tohumlu soruyla pekiştir. Gerekli yerde mA veya V birimlerini yazarak cevabını kontrol edebilirsin.",
+      "aklinda_kalsin": "Gerçek kaynaklarda iç direnç düşümü hesaba girer."
     },
     {
       "id": "e3-k-3",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Özet: Kaynaktan yüke gerçekçi bakış",
-      "metin": "Gerçek devrelerde hem bölücünün yük etkisini hem de kaynak iç direncini hesaba katmak beklenmedik çökmeleri önler. Sonraki ders E4'te enerji depolayan elemanlar olan kapasitör ve bobini inceleyeceğiz.",
+      "baslik": "Özet: Kaynaktan yüke gerçek devre",
+      "metin": "Artık kavşak paylaşımını, yük etkisini ve pil düşümünü görüyorsun. E4 dersinde enerji depolayan kapasitör ve bobini inceleyeceksin.",
       "terimler": [
         "gerilim_bolucu",
         "ic_direnc"
@@ -262,10 +278,12 @@
         "canlanan": "Döngü akışı",
         "kontrol": "Kaynak V ve Rs kaydırıcıları",
         "sayilar": "KVL denklemi değerleri",
-        "senkron_cumle": "Düğüm ve çevre kanunları her devrede birlikte geçerlidir.",
+        "senkron_cumle": "Düğüm ve çevre kanunları birlikte geçerlidir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Gerçek devrelerde hem bölücünün yük etkisini hem de kaynak iç direncini hesaba katmak beklenmedik çökmeleri önler. Sonraki ders E4'te enerji depolayan elemanlar olan kapasitör ve bobini inceleyeceğiz.",
+      "aklinda_kalsin": "Düğüm ve çevre dengesi her devrede çalışır."
     }
   ],
   "iddialar": [

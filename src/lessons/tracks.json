@@ -5,8 +5,8 @@
       "id": "temel-elektrik",
       "baslik": "Temel Elektrik",
       "kisa_baslik": "Temel Elektrik",
-      "alt_baslik": "Büyüklükler, Ohm kanunu, devre kanunları, enerji depolayanlar ve AC",
-      "ozet": "Önlisans düzeyinin üzerinde sağlam bir temel kur: gerilim, akım, güvenlik, direnç, KCL/KVL, kapasitör, bobin ve AC frekans yanıtını etkileşimli grafikler ve tohumlu hesaplama sorularıyla çalış.",
+      "alt_baslik": "Akım, gerilim, direnç, devre kuralları ve AC temeli",
+      "ozet": "Sıfırdan sağlam bir elektrik temeli kur. Görseller, kısa deneyler ve hesap sorularıyla ilerle.",
       "onerilen_sira": 1,
       "durum": "aktif",
       "moduller": [
@@ -23,55 +23,55 @@
               "kod": "E1",
               "no": 1,
               "baslik": "Büyüklükler ve güvenlik",
-              "alt_baslik": "Yük, akım, gerilim, güç, enerji, SI önekleri, DC/AC ve multimetre güvenliği",
+              "alt_baslik": "Yük, akım, gerilim, güç, birimler ve multimetre güvenliği",
               "sure_dk": 15,
               "onkosul": null,
               "hasBridge": false,
-              "ozet": "Elektriksel büyüklükleri, SI dönüşümlerini, iletken/yalıtkan ayrımını, multimetrenin doğru bağlanmasını ve temel güvenlik kurallarını kavrarsın."
+              "ozet": "Temel elektrik büyüklüklerini, birimleri ve güvenli ölçüm kurallarını tanırsın."
             },
             {
               "id": "e2",
               "kod": "E2",
               "no": 2,
               "baslik": "Direnç ve Ohm kanunu",
-              "alt_baslik": "V=IR, özdirenç, seri/paralel, renk kodu, güç ve ısınma",
+              "alt_baslik": "Direnç mantığı, Ohm kanunu, seri-paralel ve ısınma",
               "sure_dk": 15,
               "onkosul": "E1 · Büyüklükler ve güvenlik",
               "hasBridge": true,
-              "ozet": "Direnci geometri ve malzeme üzerinden kurar, seri-paralel eşdeğeri, renk kodunu ve direnç güç/ısınma sınırlarını incelersin."
+              "ozet": "Direncin akımı nasıl kısıtladığını, renk kodunu ve ısınma sınırını görürsün."
             },
             {
               "id": "e3",
               "kod": "E3",
               "no": 3,
               "baslik": "Devre kanunları",
-              "alt_baslik": "KCL, KVL, gerilim/akım bölücü, düğüm analizi, yük etkisi ve pil iç direnci",
+              "alt_baslik": "Düğüm ve çevre kuralları, bölücüler ve pil düşümü",
               "sure_dk": 15,
               "onkosul": "E2 · Direnç ve Ohm kanunu",
               "hasBridge": false,
-              "ozet": "Kirchhoff kanunlarıyla düğüm ve çevre denklemlerini çözer, bölücüye yük bağlandığında ve pil yüklendiğinde gerilimin neden düştüğünü görürsün."
+              "ozet": "Akım ve gerilim paylaşımını kurar, yük bağlanınca gerilimin neden düştüğünü izlersin."
             },
             {
               "id": "e4",
               "kod": "E4",
               "no": 4,
               "baslik": "Enerji depolayanlar",
-              "alt_baslik": "Kapasitör, bobin, RC/RL zaman sabiti, enerji, manyetizma ve gerilim sıçraması",
+              "alt_baslik": "Kapasitör, bobin, dolma-boşalma ve gerilim sıçraması",
               "sure_dk": 15,
               "onkosul": "E3 · Devre kanunları",
               "hasBridge": true,
-              "ozet": "Kapasitör ve bobinin şarj-deşarj davranışını, zaman sabitini ve bobin akımı aniden kesilince oluşan gerilim sıçramasını incelersin."
+              "ozet": "Enerji depolayan iki parçanın nasıl dolduğunu ve ani kesmede ne yaptığını görürsün."
             },
             {
               "id": "e5",
               "kod": "E5",
               "no": 5,
               "baslik": "AC ve frekans",
-              "alt_baslik": "Sinüs, RMS, faz, reaktans, empedans, RC süzgeç ve şebeke güvenliği",
+              "alt_baslik": "Sinüs dalgası, etkili değer, süzgeç ve şebeke güvenliği",
               "sure_dk": 16,
               "onkosul": "E4 · Enerji depolayanlar",
               "hasBridge": false,
-              "ozet": "Sinüs dalgası, RMS/tepe ilişkisini, faz ve reaktans sezgisini, RC alçak geçiren süzgeci ve şebeke gerilimi güvenlik sınırlarını öğrenirsin."
+              "ozet": "Dalgalı akımın frekansa göre nasıl davrandığını ve temel güvenlik sınırlarını öğrenirsin."
             }
           ]
         }
@@ -81,15 +81,15 @@
       "id": "elektronik",
       "baslik": "Elektronik",
       "kisa_baslik": "Elektronik",
-      "alt_baslik": "Pasif elemanlardan mikrodenetleyiciye uygulamalı elektronik modülleri",
-      "ozet": "Temel Elektrik üzerine kurulan elektronik yolunda şu an Mikrodenetleyici (ESP32) serisi aktiftir. Diğer çekirdek ve ileri modüller sonraki turlarda eklenecektir.",
+      "alt_baslik": "Pasif parçalardan mikrodenetleyiciye uygulamalı dersler",
+      "ozet": "Temel elektrik üstüne kurulan uygulama yolu. Gerçek parçaları, şemaları ve ESP32 kartını adım adım tanırsın.",
       "onerilen_sira": 2,
       "durum": "aktif",
       "moduller": [
         {
           "id": "pasif-elemanlar",
           "baslik": "Pasif elemanlar",
-          "alt_baslik": "Gerçek direnç, kapasitör ve bobin paketleri, tolerans ve kullanım alanları",
+          "alt_baslik": "Gerçek direnç, kapasitör, bobin ve sigorta seçimi",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Temel Elektrik (E1–E5)",
@@ -99,18 +99,18 @@
               "kod": "M1",
               "no": 1,
               "baslik": "Pasif elemanlar",
-              "alt_baslik": "Direnç/kapasitör türleri, tolerans, dekuplaj, ferrit, potansiyometre ve sigorta",
+              "alt_baslik": "Türler, tolerans, dekuplaj, ferrit, ayarlı direnç ve sigorta",
               "sure_dk": 16,
               "onkosul": "E2 · Direnç ve Ohm kanunu",
               "hasBridge": true,
-              "ozet": "Gerçek devrelerde direnç, kapasitör, bobin, ferrit, potansiyometre ve sigorta seçerken tolerans, güç ve polarite kurallarını incelersin."
+              "ozet": "Gerçek parça seçerken tolerans, güç ve kutup kurallarını tanırsın."
             }
           ]
         },
         {
           "id": "diyot-led",
           "baslik": "Diyot ve LED",
-          "alt_baslik": "Doğrultma, ileri gerilim düşümü, Zener, koruma ve LED sürme",
+          "alt_baslik": "Tek yönlü iletim, LED direnci ve koruma diyotları",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Pasif elemanlar",
@@ -120,18 +120,18 @@
               "kod": "M2",
               "no": 2,
               "baslik": "Diyot ve LED",
-              "alt_baslik": "I-V eğrisi, V_f, LED direnç hesabı, ters polarite, Zener ve koruma diyodu",
+              "alt_baslik": "İleri gerilim, LED direnç hesabı ve koruma diyotları",
               "sure_dk": 18,
               "onkosul": "M1 · Pasif elemanlar",
               "hasBridge": true,
-              "ozet": "Tek yönlü iletimi, I-V eğrisini, LED akım sınırlama hesabını ve Zener/koruma diyotlarını inceler; durum LED'lerini kartta görürsün."
+              "ozet": "Tek yönlü akışı, LED direncini ve ters bağlama korumasını görürsün."
             }
           ]
         },
         {
           "id": "transistor",
           "baslik": "Transistör",
-          "alt_baslik": "BJT ve MOSFET anahtarlama, akım kazancı, doyma ve sürüş temelleri",
+          "alt_baslik": "BJT ve MOSFET ile elektronik anahtarlama",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Diyot ve LED",
@@ -141,18 +141,18 @@
               "kod": "M3",
               "no": 3,
               "baslik": "Transistör",
-              "alt_baslik": "BJT/MOSFET anahtarlama, logic-level eşik, taban direnci ve yük sürüş şeması",
+              "alt_baslik": "BJT, MOSFET, taban direnci ve güvenli yük sürme",
               "sure_dk": 17,
               "onkosul": "M2 · Diyot ve LED",
               "hasBridge": false,
-              "ozet": "Düşük akımlı GPIO pinlerinden yüksek akımlı yükleri BJT veya logic-level MOSFET ile güvenle anahtarlamayı ve flyback korumasını öğrenirsin."
+              "ozet": "Küçük bir kontrol piniyle büyük yükleri güvenle açıp kapatmayı öğrenirsin."
             }
           ]
         },
         {
           "id": "guc-kaynaklari",
           "baslik": "Güç kaynakları",
-          "alt_baslik": "Doğrusal ve anahtarlamalı regülasyon, filtreleme ve termal tasarım",
+          "alt_baslik": "Gerilim düşürme, verim, USB ve pil güvenliği",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Diyot ve LED",
@@ -162,18 +162,18 @@
               "kod": "M4",
               "no": 4,
               "baslik": "Güç kaynakları",
-              "alt_baslik": "Lineer vs buck verimi, ısı kaybı, USB gücü, pil güvenliği ve dekuplaj",
+              "alt_baslik": "Lineer ve anahtarlamalı düşürücü, ısı ve pil güvenliği",
               "sure_dk": 20,
               "onkosul": "E3 · Devre kanunları",
               "hasBridge": true,
-              "ozet": "Doğrusal regülatör ve buck dönüştürücü arasındaki ısı/verim farkını, USB gücünü ve Li-ion genel güvenlik sınırlarını incelersin."
+              "ozet": "İki güç devresi arasındaki ısı ve verim farkını karşılaştırırsın."
             }
           ]
         },
         {
           "id": "sensorler",
           "baslik": "Sensörler",
-          "alt_baslik": "Sıcaklık, ışık, mesafe ve hareket algılayıcıları okuma ve koşullandırma",
+          "alt_baslik": "Sıcaklık, ışık, mesafe ve hareket algılama",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Temel Elektrik (E1–E5)",
@@ -183,18 +183,18 @@
               "kod": "M5",
               "no": 5,
               "baslik": "Sensörler",
-              "alt_baslik": "ADC kuantalama, NTC/LM35/DS18B20, LDR, ultrasonik, IMU, gürültü ve ADC1 şeması",
+              "alt_baslik": "Analog ve dijital sensör okuma, gürültü ve süzme",
               "sure_dk": 20,
               "onkosul": "E3 · Devre kanunları",
               "hasBridge": false,
-              "ozet": "Analog/dijital sensör okumayı, ESP32 ADC1/ADC2 farkını, ultrasonik zamanlamayı ve hareketli ortalama süzmesini etkileşimli araçlarla çalışırsın."
+              "ozet": "Fiziksel değişimi sayıya çevirmenin ve gürültüyü azaltmanın yollarını görürsün."
             }
           ]
         },
         {
           "id": "aktuator-motor",
           "baslik": "Aktüatörler ve motor sürücüleri",
-          "alt_baslik": "DC/step/servo motorlar, H-köprüsü, PWM ve geri EMF koruması",
+          "alt_baslik": "DC, servo ve step motorlar ile sürücü mantığı",
           "durum": "aktif",
           "grup": "aktif",
           "onkosul": "Transistör",
@@ -204,11 +204,11 @@
               "kod": "M6",
               "no": 6,
               "baslik": "Aktüatörler ve motor sürücüler",
-              "alt_baslik": "DC motor, geri EMF, PWM, H-köprü, servo, step ve sürücü bağlantısı",
+              "alt_baslik": "Hız, yön, H-köprüsü, servo, step ve ayrı besleme",
               "sure_dk": 19,
               "onkosul": "M3 · Transistör",
               "hasBridge": false,
-              "ozet": "DC motor hız/yön kontrolünü, H-köprüsü kısa devre korumasını, 50 Hz servo darbe genişliğini ve ayrı güç/ortak GND şemasını öğrenirsin."
+              "ozet": "Motorların hız ve yönünü nasıl kontrol ettiğini ve kartı nasıl koruduğunu öğrenirsin."
             }
           ]
         },
@@ -225,48 +225,48 @@
               "kod": "Ders 0",
               "no": 0,
               "baslik": "Elektriğin temeli",
-              "alt_baslik": "Yük hareketi, Ohm kanunu, basit devre ve karttaki güç-ışık örnekleri",
+              "alt_baslik": "Yük akışı, direnç, basit devre ve kart örnekleri",
               "sure_dk": 15,
               "onkosul": null,
               "hasBridge": true,
-              "eslestirmeNotu": "E1 · Büyüklükler ve güvenlik dersinin kart odaklı özeti",
-              "ozet": "Aloft stüdyosunda 3B grafiklerle elektron akışını, gerilim ve direnç ilişkisini, ardından kapalı devre mantığını kavrarsın. Kısa örnekleme adımında yalnızca ilgili parçalar sahneye gelir."
+              "eslestirmeNotu": "E1 dersinin kart odaklı kısa özeti",
+              "ozet": "Akımı, gerilimi ve kapalı devreyi 3B grafiklerle izlersin. Sonra karttaki ilgili parçaları görürsün."
             },
             {
               "id": "ders-1",
               "kod": "Ders 1",
               "no": 1,
               "baslik": "Bilgisayar küçüldü",
-              "alt_baslik": "Mutfak benzetmesi, saat sinyali, bellek bitleri ve ana modül örnekleri",
+              "alt_baslik": "İşlemci, saat, bellek ve ana modül parçaları",
               "sure_dk": 15,
               "onkosul": "Ders 0 · Elektriğin temeli",
               "hasBridge": true,
-              "ozet": "Bir bilgisayarın temel birimlerinin tek çipe nasıl sığdığını soyut 3B sahnede izlersin. Örnekleme adımında ana modül, kalkan, işlemci, flash bellek ve kristal tek tek gösterilir."
+              "ozet": "Bir bilgisayarın temel parçalarının tek çipe nasıl sığdığını ve kartta nerede durduğunu görürsün."
             },
             {
               "id": "ders-2",
               "kod": "Ders 2",
               "no": 2,
               "baslik": "Güç ve haberleşme",
-              "alt_baslik": "Gerilim düşürme, seri zamanlama, kablosuz dalga ve bağlantı örnekleri",
+              "alt_baslik": "Gerilim düşürme, seri veri ve kablosuz dalga",
               "sure_dk": 15,
               "onkosul": "Ders 1 · Bilgisayar küçüldü",
               "hasBridge": true,
-              "ozet": "Doğrusal regülasyonda ısı kaybını, seri haberleşmede zamanlamayı ve taşıyıcı dalgayı etkileşimli olarak incelersin. Örneklemede regülatör, köprü çipi, butonlar ve anten kısa süreliğine sahneye gelir."
+              "ozet": "Isı kaybını, seri zamanlamayı ve radyo dalgasını dener; ilgili parçaları kartta görürsün."
             },
             {
               "id": "ders-3",
               "kod": "Ders 3",
               "no": 3,
               "baslik": "Hepsini topla",
-              "alt_baslik": "Kodun ışığı yakma yolculuğu, üç sinyal yolu ve tam kartın toplanması",
+              "alt_baslik": "Güç, veri ve kontrol yollarını tek zincirde gör",
               "sure_dk": 15,
               "onkosul": "Ders 2 · Güç ve haberleşme",
               "hasBridge": true,
-              "ozet": "Önceki üç dersteki kavramları tek zincirde birleştirirsin. Örneklemede güç ve veri yollarını izledikten sonra tüm kart yumuşakça toplanır."
+              "ozet": "Önceki üç dersi birleştirirsin. Yolları izledikten sonra tüm kart sahnede toplanır."
             }
           ],
-          "ozet": "Bu modül ESP32 geliştirme kartını doğrudan 3B stüdyoda parçalara ayırarak inceler. Kart üzerindeki alt konuların ayrıntılı teorisi ve hesapları için ilgili Elektronik modüllerine geçebilirsin.",
+          "ozet": "ESP32 kartını 3B sahnede parçalara ayırarak tanırsın. Derin teori ve hesaplar için Elektronik modüllerine geçebilirsin.",
           "capraz_baglantilar": [
             {
               "lessonId": "el-1",

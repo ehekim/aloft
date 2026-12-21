@@ -9,8 +9,8 @@
       "id": "d1-s-1",
       "blok": "sezgi",
       "sure_dk": 3,
-      "baslik": "Bir bilgisayarı restoran mutfağı gibi düşün",
-      "metin": "Bir bilgisayarın iç yapısını anlamak için küçük bir restoran mutfağı hayal edebilirsin. Aşçı işlemcidir; tarifin adımlarını sırayla okuyup uygular. Çalışma tezgahı geçici bellektir; o an pişirilen işin malzemeleri buradadır ama elektrik kesilince boşalır. Tarif defteri ise kalıcı bellektir; elektrik gitse bile yazılı komutlar silinmez. Servis penceresi de dış dünyaya açılan giriş-çıkış bacaklarıdır. Mikrodenetleyici bu dört bölümü tek küçük çipte toplar.",
+      "baslik": "Mikrodenetleyici minik bir mutfak gibidir",
+      "metin": "Aşçı işlemcidir, tarifi uygular. Tezgah geçici bellektir, elektrik gidince boşalır. Tarif defteri kalıcı bellektir, kodu saklar. Servis penceresi pinlerdir. Hepsi tek çiptedir.",
       "widget": {
         "type": "computerKitchen"
       },
@@ -30,17 +30,19 @@
         "canlanan": "Sırayla yanan komut döngüsü aşamaları",
         "kontrol": "Saat hızı kaydırıcısı",
         "sayilar": "Aktif aşama",
-        "senkron_cumle": "İşlemci her saat vuruşunda komutu bellekten alır, çözer ve uygular.",
+        "senkron_cumle": "İşlemci komutu bellekten alıp sırayla yürütür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bir bilgisayarın iç yapısını anlamak için küçük bir restoran mutfağı hayal edebilirsin. Aşçı işlemcidir; tarifin adımlarını sırayla okuyup uygular. Çalışma tezgahı geçici bellektir; o an pişirilen işin malzemeleri buradadır ama elektrik kesilince boşalır. Tarif defteri ise kalıcı bellektir; elektrik gitse bile yazılı komutlar silinmez. Servis penceresi de dış dünyaya açılan giriş-çıkış bacaklarıdır. Mikrodenetleyici bu dört bölümü tek küçük çipte toplar.",
+      "aklinda_kalsin": "İşlemci yürütür, kalıcı bellek kodu saklar."
     },
     {
       "id": "d1-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Saat sinyali ve tempo kayması",
-      "metin": "Mutfakta çalışanların uyum içinde hareket etmesi için ortak bir tempo gerekir. Devrelerde bu görevi saat sinyali üstlenir. Düzenli olarak sıfır ve bir arasında gidip gelen kare biçimli bir darbedir. Saniyedeki tekrar sayısı frekans olarak ölçülür ve birimi hertzdir. Saat sinyali kararsızlaşırsa farklı birimler birbirinin verisini yanlış anda okur ve işlem zinciri bozulur.",
+      "baslik": "Saat sinyali ortak tempoyu verir",
+      "metin": "Mutfakta herkesin aynı ritimde çalışması gerekir. Devrede bu ritmi düzenli kare dalgalar verir. Kaydırıcıyla tempoyu değiştirip darbelerin sıklığını izle.",
       "widget": {
         "type": "squareWave"
       },
@@ -58,17 +60,19 @@
         "canlanan": "Dalga üzerinde ilerleyen işaretçi",
         "kontrol": "Tempo kaydırıcısı",
         "sayilar": "Frekans çarpanı",
-        "senkron_cumle": "Düzenli saat darbeleri işlemcinin tüm birimlerini eşzamanlı çalıştırır.",
+        "senkron_cumle": "Düzenli saat darbeleri birimleri eşzamanlı çalıştırır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Kare saat dalgası"
-      }
+      },
+      "derin": "Mutfakta çalışanların uyum içinde hareket etmesi için ortak bir tempo gerekir. Devrelerde bu görevi saat sinyali üstlenir. Düzenli olarak sıfır ve bir arasında gidip gelen kare biçimli bir darbedir. Saniyedeki tekrar sayısı frekans olarak ölçülür ve birimi hertzdir. Saat sinyali kararsızlaşırsa farklı birimler birbirinin verisini yanlış anda okur ve işlem zinciri bozulur.",
+      "aklinda_kalsin": "Düzenli saat darbeleri tüm birimleri uyumlu tutar."
     },
     {
       "id": "d1-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "0 ve 1 nasıl ışığa dönüşür",
-      "metin": "Sayısal dünyada bilgi en temelde bit adı verilen iki durumla ifade edilir: 0 alçak gerilim, 1 yüksek gerilim demektir. Küçük bellek hücrelerindeki bu değerler genel amaçlı pinler olan GPIO üzerinden dışarı aktarılır. Bir hücreyi 1 yaptığında ilgili pinin gerilimi yükselir ve bağlı ışık yanar; 0 yaptığında söner. Dört anahtara sırayla tıklayıp ışıkların tepkisini dene.",
+      "baslik": "Sıfır ve bir ışığa dönüşür",
+      "metin": "Bellek hücreleri iki durum tutar: kapalı ve açık. Açık değer çıkış ucuna gidip ışığı yakar. Dört anahtarı tek tek tıklayıp ışıkları dene.",
       "widget": {
         "type": "memoryGpio"
       },
@@ -86,17 +90,19 @@
         "canlanan": "Aktif bitlere göre yanan LED’ler",
         "kontrol": "4 bit anahtarı",
         "sayilar": "Bit dizisi ve aktif sayı",
-        "senkron_cumle": "Bellekteki 1 değeri pin çıkışını açarak dış dünyaya ışık veya sinyal verir.",
+        "senkron_cumle": "Açık bit ilgili çıkış pinini sürer.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Sayısal dünyada bilgi en temelde bit adı verilen iki durumla ifade edilir: 0 alçak gerilim, 1 yüksek gerilim demektir. Küçük bellek hücrelerindeki bu değerler genel amaçlı pinler olan GPIO üzerinden dışarı aktarılır. Bir hücreyi 1 yaptığında ilgili pinin gerilimi yükselir ve bağlı ışık yanar; 0 yaptığında söner. Dört anahtara sırayla tıklayıp ışıkların tepkisini dene.",
+      "aklinda_kalsin": "Bellekteki bir biti ışığı yakar, sıfır söndürür."
     },
     {
       "id": "d1-o-module",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: ESP-WROOM-32 ana modülü",
-      "metin": "Mutfak benzetmesinde gördüğün tüm birimler bu kartta metal kapaklı ana modülün içinde toplanmıştır. Ayrı çipler yerine hazır modül kullanılmasının nedeni yüksek frekanslı radyo devrelerinin dış parazitten kolay etkilenmesidir. Bu modül olmasa kartın hesaplama ve kablosuz iletişim beyni eksik kalırdı.",
+      "baslik": "Tüm beyin tek modülde toplanır",
+      "metin": "Anlattığımız tüm birimler bu metal kapaklı modülün içindedir. Hazır modül hassas radyo devresini parazitten korur ve tasarımı kolaylaştırır.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -122,17 +128,19 @@
         "canlanan": "Aşama geçişleri",
         "kontrol": "Saat hızı",
         "sayilar": "Aşama",
-        "senkron_cumle": "ESP-WROOM-32 işlemci, bellek, kristal ve anteni birleştirir.",
+        "senkron_cumle": "Ana modül işlemci, bellek ve anteni birleştirir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Mutfak benzetmesinde gördüğün tüm birimler bu kartta metal kapaklı ana modülün içinde toplanmıştır. Ayrı çipler yerine hazır modül kullanılmasının nedeni yüksek frekanslı radyo devrelerinin dış parazitten kolay etkilenmesidir. Bu modül olmasa kartın hesaplama ve kablosuz iletişim beyni eksik kalırdı.",
+      "aklinda_kalsin": "Ana modül kartın hesap ve radyo merkezidir."
     },
     {
       "id": "d1-o-shield",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: EMI koruma kapağı",
-      "metin": "Modülün üstünü örten fırçalı metal kafes elektromanyetik bir kalkan görevi görür. İçerideki radyo devresini dış gürültüden korur ve kendi sinyalinin çevreye yayılmasını sınırlar. Gerçekte karta lehimlidir; burada içini rahat görebilmen için tek başına çıkarılıp gösterilir.",
+      "baslik": "Metal kapak paraziti dışarıda tutar",
+      "metin": "Üstteki metal kapak radyo devresini koruyan bir kalkandır. Dış gürültüyü engeller ve içerideki sinyali düzenler. İçini görmen için ayrı gösterilir.",
       "temsili": false,
       "terimler": [
         "kalkan"
@@ -157,17 +165,19 @@
         "canlanan": "Radyo dalgası",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "Sinyal durumu",
-        "senkron_cumle": "Metal kapak radyo devresini parazitten yalıtır.",
+        "senkron_cumle": "Metal kapak parazit girişini azaltır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Taşıyıcı ve veri zarfı"
-      }
+      },
+      "derin": "Modülün üstünü örten fırçalı metal kafes elektromanyetik bir kalkan görevi görür. İçerideki radyo devresini dış gürültüden korur ve kendi sinyalinin çevreye yayılmasını sınırlar. Gerçekte karta lehimlidir; burada içini rahat görebilmen için tek başına çıkarılıp gösterilir.",
+      "aklinda_kalsin": "Metal kapak radyo devresini parazitten yalıtır."
     },
     {
       "id": "d1-o-soc",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: ESP32 işlemci çipi",
-      "metin": "Kapağın altındaki siyah kare paket kartın asıl hesaplama merkezidir. Çift çekirdekli işlemci, geçici bellek ve 2.4 GHz kablosuz radyo birimi bu tek çipin içine sığdırılmıştır. Mutfaktaki aşçı ile çalışma tezgahının birlikte bu minik pakete yerleştiğini düşünebilirsin.",
+      "baslik": "Siyah çip asıl işlem merkezidir",
+      "metin": "Kapağın altındaki siyah paket kodu çalıştıran merkezdir. İşlemci, geçici bellek ve kablosuz radyo bu tek gövdeye sığdırılmıştır.",
       "temsili": false,
       "ornekleme": {
         "mod": "single",
@@ -189,17 +199,19 @@
         "canlanan": "Komut döngüsü",
         "kontrol": "Saat hızı",
         "sayilar": "Aşama",
-        "senkron_cumle": "SoC kodu yürütür ve çevreyi yönetir.",
+        "senkron_cumle": "Ana çip kodu yürütür ve çevreyi yönetir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Kapağın altındaki siyah kare paket kartın asıl hesaplama merkezidir. Çift çekirdekli işlemci, geçici bellek ve 2.4 GHz kablosuz radyo birimi bu tek çipin içine sığdırılmıştır. Mutfaktaki aşçı ile çalışma tezgahının birlikte bu minik pakete yerleştiğini düşünebilirsin.",
+      "aklinda_kalsin": "Ana çip kodu yürütür ve radyoyu yönetir."
     },
     {
       "id": "d1-o-flash",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: SPI Flash kalıcı bellek",
-      "metin": "İşlemcinin hemen yanındaki bu küçük çip kartın kalıcı belleğidir. Yazdığın programlar ve ayarlar burada saklanır; elektrik kesildiğinde silinmez. Standart modüllerde tipik olarak 4 MB kapasiteyle gelir. Bu bellek olmasa kart her açılışta boş bir donanım gibi davranırdı.",
+      "baslik": "Kalıcı bellek programı korur",
+      "metin": "Bu küçük çip kartın tarif defteridir. Elektrik kesilse bile yüklediğin program silinmez. Her açılışta kod buradan okunur.",
       "temsili": false,
       "ornekleme": {
         "mod": "single",
@@ -221,17 +233,19 @@
         "canlanan": "Fetch vurgusu",
         "kontrol": "Saat hızı",
         "sayilar": "Kalıcı bellek",
-        "senkron_cumle": "Program kodu güç kesilse de Flash bellekte saklanır.",
+        "senkron_cumle": "Program kodu kalıcı bellekte saklanır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "İşlemcinin hemen yanındaki bu küçük çip kartın kalıcı belleğidir. Yazdığın programlar ve ayarlar burada saklanır; elektrik kesildiğinde silinmez. Standart modüllerde tipik olarak 4 MB kapasiteyle gelir. Bu bellek olmasa kart her açılışta boş bir donanım gibi davranırdı.",
+      "aklinda_kalsin": "Programın elektrik kesilse de burada kalır."
     },
     {
       "id": "d1-o-crystal",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: 40 MHz kristal osilatör",
-      "metin": "Parlak metal gövdeli bu küçük parça modülün ana saat referansını üretir. İşlemci ve radyo birimi saniyede çok yüksek hızlarda düzenli çalışmak için bu vuruşu temel alır. Referans hassas olmazsa kablosuz bağlantılar kopabilir ve seri hızlar kayabilir.",
+      "baslik": "Kristal hassas ritim üretir",
+      "metin": "Parlak metal parça ana saat vuruşunu üretir. İşlemci ve radyo doğru zamanda çalışmak için bu ritmi kullanır. Kayarsa bağlantı kopabilir.",
       "temsili": false,
       "ornekleme": {
         "mod": "single",
@@ -256,14 +270,16 @@
         "senkron_cumle": "Kristal hassas referans saat sinyali üretir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Kare saat dalgası"
-      }
+      },
+      "derin": "Parlak metal gövdeli bu küçük parça modülün ana saat referansını üretir. İşlemci ve radyo birimi saniyede çok yüksek hızlarda düzenli çalışmak için bu vuruşu temel alır. Referans hassas olmazsa kablosuz bağlantılar kopabilir ve seri hızlar kayabilir.",
+      "aklinda_kalsin": "Kristal tüm sisteme hassas tempo verir."
     },
     {
       "id": "d1-k-1",
       "blok": "kontrol",
       "sure_dk": 2,
       "baslik": "Kontrol: Elektrik kesilince ne kalır",
-      "metin": "Geçici ve kalıcı bellek arasındaki temel farkı tek soruyla pekiştirelim. Kartın enerjisini kesip yeniden verdiğinde aynı programın çalışmasını sağlayan birimi seç. Yanıtladığında altta kısa açıklama açılır.",
+      "metin": "Kartı kapatıp yeniden açınca aynı programın çalışmasını hangi birim sağlar? Doğru seçeneği işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "Kartın elektriği kesildiğinde yazdığın programın silinmeyip korunmasını sağlayan birim hangisidir",
@@ -274,7 +290,7 @@
           "Durum göstergesi LED"
         ],
         "dogru": 0,
-        "aciklama": "Kalıcı bellek enerji kesildiğinde de veriyi saklar. Geçici bellek hızlıdır ancak elektrik gidince içeriği kaybolur."
+        "aciklama": "Kalıcı bellek programı saklar. Geçici bellek enerji kesilince boşalır."
       },
       "terimler": [
         "kalici_bellek",
@@ -290,10 +306,12 @@
         "canlanan": "Komut döngüsü",
         "kontrol": "Saat hızı",
         "sayilar": "Flash = kalıcı",
-        "senkron_cumle": "Program kalıcı Flash bellekte tutulur.",
+        "senkron_cumle": "Program kalıcı bellekte saklanır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Geçici ve kalıcı bellek arasındaki temel farkı tek soruyla pekiştirelim. Kartın enerjisini kesip yeniden verdiğinde aynı programın çalışmasını sağlayan birimi seç. Yanıtladığında altta kısa açıklama açılır.",
+      "aklinda_kalsin": "Kalıcı bellek enerji gidince veriyi tutar."
     }
   ],
   "iddialar": [

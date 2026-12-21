@@ -34,8 +34,8 @@
       "id": "el6-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "DC motor: geri EMF ve yüksek kalkış akımı",
-      "metin": "Dönen bir DC motor aynı zamanda küçük bir jeneratör gibi davranır ve uygulanan gerilime ters yönde bir gerilim üretir; buna geri EMF (back EMF) denir. Normal dönüşte geri EMF net akımı sınırlar. Ancak kalkış veya mil kilitlenme (stall) anında motor dönmediği için geri EMF sıfırdır ve yalnızca sargı direnci kalır; bu yüzden kalkış akımı sürekli çalışma akımının katları olabilir.",
+      "baslik": "Dönen motor ters gerilim üretir",
+      "metin": "Motor dönerken küçük bir üreteç gibi davranır ve akımı dengeler. İlk kalkışta veya sıkıştığında hiç dönmez. Bu yüzden yüksek akım çeker. Gerilimi çevir, rotoru izle.",
       "terimler": [
         "geri_emf",
         "bobin"
@@ -50,17 +50,19 @@
         "canlanan": "Gerilim yönü ve büyüklüğüne göre dönen rotor",
         "kontrol": "Motor gerilimi kaydırıcısı (−12..+12 V)",
         "sayilar": "Gerilim (V) ve dönüş yönü",
-        "senkron_cumle": "Kutup yönü ters çevrildiğinde manyetik tork yönü ve motor dönüşü tersine döner.",
+        "senkron_cumle": "Kutup yönü değişince motor dönüşü terslenir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Dönen bir DC motor aynı zamanda küçük bir jeneratör gibi davranır ve uygulanan gerilime ters yönde bir gerilim üretir; buna geri EMF (back EMF) denir. Normal dönüşte geri EMF net akımı sınırlar. Ancak kalkış veya mil kilitlenme (stall) anında motor dönmediği için geri EMF sıfırdır ve yalnızca sargı direnci kalır; bu yüzden kalkış akımı sürekli çalışma akımının katları olabilir.",
+      "aklinda_kalsin": "Kilitli motor yüksek akım çeker ve ısınır."
     },
     {
       "id": "el6-s-2",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Ayrı motor beslemesi, ortak toprak ve koruma",
-      "metin": "Motorlar yüksek anlık akım çekip besleme hattına parazit ve geri EMF sıçramaları yayar. Bu yüzden motor beslemesi asla mikrodenetleyicinin 3V3 pininden alınmaz; ayrı bir güç kaynağı kullanılır ve iki kaynağın GND hatları birbirine bağlanır (ortak toprak). Serbest dolaşım (flyback) diyotları sargı enerjisini güvenle sönümler.",
+      "baslik": "Ayrı besleme ama ortak toprak",
+      "metin": "Motorun ani akım darbeleri kontrol kartını bozabilir. Bu yüzden motoru ayrı kaynaktan besleriz. Sinyal anlaşılabilsin diye iki kaynağın toprak hattını birleştiririz. Anahtarı dene.",
       "terimler": [
         "toprak",
         "flyback",
@@ -76,17 +78,19 @@
         "canlanan": "Ortak referans akım yolu",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Referans durumu",
-        "senkron_cumle": "Motorlar ayrı kaynakla beslenir ancak kontrol referansı için GND ortaktır.",
+        "senkron_cumle": "Ayrı kaynak kullanılır ama referans toprağı ortaktır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Motorlar yüksek anlık akım çekip besleme hattına parazit ve geri EMF sıçramaları yayar. Bu yüzden motor beslemesi asla mikrodenetleyicinin 3V3 pininden alınmaz; ayrı bir güç kaynağı kullanılır ve iki kaynağın GND hatları birbirine bağlanır (ortak toprak). Serbest dolaşım (flyback) diyotları sargı enerjisini güvenle sönümler.",
+      "aklinda_kalsin": "Motor gücü ayrıdır, toprak hattı ortaktır."
     },
     {
       "id": "el6-s-3",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Servo ve step motorların temel farkı",
-      "metin": "Standart hobi RC servo motorlar konum geri beslemelidir; tipik 50 Hz (20 ms periyot) sinyalde 1.0–2.0 ms arası darbe genişliği (1.5 ms orta konum) açıya çevrilir (bazı modeller 0.5–2.5 ms kabul eder). Step (adım) motorlar ise sargılara sırayla gönderilen darbelerle sabit açılı adımlar atar; hız, yön ve akım sınırlama için özel sürücü entegresiyle kullanılır.",
+      "baslik": "Servo açıya, step adıma gider",
+      "metin": "Servo darbe süresine bakıp belli bir açıya döner ve orada durur. Step motor ise her vuruşta sabit bir adım atar. Seçiciyle iki motoru kıyasla.",
       "terimler": [
         "servo",
         "step_motor"
@@ -101,17 +105,19 @@
         "canlanan": "Sürekli açı veya ayrık adım hareketi",
         "kontrol": "Servo/step sekmesi ve darbe kaydırıcısı",
         "sayilar": "Darbe (ms), açı (°), duty (%)",
-        "senkron_cumle": "Servo darbe genişliğiyle açıya gider; step motor sabit adımlarla ilerler.",
+        "senkron_cumle": "Servo darbe genişliğiyle, step adımla döner.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Standart hobi RC servo motorlar konum geri beslemelidir; tipik 50 Hz (20 ms periyot) sinyalde 1.0–2.0 ms arası darbe genişliği (1.5 ms orta konum) açıya çevrilir (bazı modeller 0.5–2.5 ms kabul eder). Step (adım) motorlar ise sargılara sırayla gönderilen darbelerle sabit açılı adımlar atar; hız, yön ve akım sınırlama için özel sürücü entegresiyle kullanılır.",
+      "aklinda_kalsin": "Servo açıyla, step ise adımla konumlanır."
     },
     {
       "id": "el6-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "PWM ile hız kontrolü ve ortalama gerilim",
-      "metin": "DC motoru kısmen yanan bir dirençle yavaşlatmak büyük ısı kaybı yaratır. Bunun yerine PWM ile besleme hızla açılıp kapatılır; açık kalma oranı (duty cycle) motorun gördüğü ortalama gerilimi ve hızı belirler. Duty oranını değiştirerek dalga şeklini incele.",
+      "baslik": "Hızlı aç-kapa motor hızını ayarlar",
+      "metin": "Motoru dirençle yavaşlatmak ısı israfıdır. Gücü hızla açıp kapatarak ortalama hızı ayarlarız. Açık kalma oranını kaydır, motorun hızını ve köşe dalgasını izle.",
       "widget": {
         "type": "pwmDuty"
       },
@@ -128,17 +134,19 @@
         "canlanan": "Darbe üzerinde yürüyen örnekleme noktası",
         "kontrol": "Görev oranı (%) kaydırıcısı",
         "sayilar": "Duty (%) ve V_ort (V)",
-        "senkron_cumle": "Motor eylemsizliği hızlı aç-kapa darbelerini ortalama gerilim olarak hisseder.",
+        "senkron_cumle": "Motor hızlı darbeleri ortalama gerilim gibi hisseder.",
         "sahne_tipi": "3b",
         "hud_grafik": "PWM kare dalga grafiği"
-      }
+      },
+      "derin": "DC motoru kısmen yanan bir dirençle yavaşlatmak büyük ısı kaybı yaratır. Bunun yerine PWM ile besleme hızla açılıp kapatılır; açık kalma oranı (duty cycle) motorun gördüğü ortalama gerilimi ve hızı belirler. Duty oranını değiştirerek dalga şeklini incele.",
+      "aklinda_kalsin": "Açık kalma oranı arttıkça motor hızlanır."
     },
     {
       "id": "el6-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "H-köprüsü yön kontrolü ve kısa devre hatası",
-      "metin": "DC motoru hem ileri hem geri döndürmek için dört anahtardan oluşan H-köprüsü kullanılır. Çapraz iki anahtar kapatıldığında akım yönü ters döner. Aynı koldaki üst ve alt anahtar aynı anda açılırsa (shoot-through) besleme doğrudan toprağa kısa devre olur; gerçek sürücülerde bunu önleyen ölü zaman (dead-time) koruması bulunur.",
+      "baslik": "Dört anahtar yönü tersine çevirir",
+      "metin": "Çapraz iki anahtarı kapatırsan motor ileri ya da geri döner. Aynı taraftaki iki anahtar aynı anda kapanırsa kısa devre olur. Dört durumu sırayla dene.",
       "widget": {
         "type": "hBridge"
       },
@@ -156,17 +164,19 @@
         "canlanan": "İleri/geri akım yolu veya kısa devre uyarısı",
         "kontrol": "İleri/geri/serbest/kısa devre seçicisi",
         "sayilar": "Anahtar durumları",
-        "senkron_cumle": "Çapraz anahtarlar yönü değiştirir; aynı taraftakilerin kapanması kısa devredir.",
+        "senkron_cumle": "Aynı taraftaki anahtarların kapanması kısa devredir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "DC motoru hem ileri hem geri döndürmek için dört anahtardan oluşan H-köprüsü kullanılır. Çapraz iki anahtar kapatıldığında akım yönü ters döner. Aynı koldaki üst ve alt anahtar aynı anda açılırsa (shoot-through) besleme doğrudan toprağa kısa devre olur; gerçek sürücülerde bunu önleyen ölü zaman (dead-time) koruması bulunur.",
+      "aklinda_kalsin": "Çapraz anahtar yön verir; aynı kol kısa devredir."
     },
     {
       "id": "el6-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Standart 50 Hz servo darbe genişliği",
-      "metin": "Servo motor hız değil açı kontrolü için darbe genişliğine bakar. Periyodun geri kalanındaki düşük süre konum kararını değiştirmez; asıl belirleyici yüksek süredir (1.0 ms ≈ 0°, 1.5 ms ≈ 90°, 2.0 ms ≈ 180°). Kaydırıcıyı hareket ettir.",
+      "baslik": "Darbe genişliği servo açısını belirler",
+      "metin": "Servoda asıl önemli olan yüksek darbenin ne kadar sürdüğüdür. Darbe uzadıkça kol bir uçtan öbür uca gider. Kaydırıcıyı kaydırıp açıyı izle.",
       "widget": {
         "type": "servoPulse"
       },
@@ -184,17 +194,19 @@
         "canlanan": "Darbe süresiyle değişen açı",
         "kontrol": "Darbe süresi kaydırıcısı (1.0–2.0 ms)",
         "sayilar": "Darbe (ms) ve açı (°)",
-        "senkron_cumle": "1.0–2.0 ms darbe genişliği tipik servoyu uçlardan merkeze konumlandırır.",
+        "senkron_cumle": "Darbe süresi servoyu uçtan uca konumlandırır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Servo motor hız değil açı kontrolü için darbe genişliğine bakar. Periyodun geri kalanındaki düşük süre konum kararını değiştirmez; asıl belirleyici yüksek süredir (1.0 ms ≈ 0°, 1.5 ms ≈ 90°, 2.0 ms ≈ 180°). Kaydırıcıyı hareket ettir.",
+      "aklinda_kalsin": "Darbe süresi servonun hedef açısını seçer."
     },
     {
       "id": "el6-e-4",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Bobin koruması: flyback diyodu simülasyonu",
-      "metin": "Motor sargısı da büyük bir endüktör gibi davranır. Koruma diyotu olmadan akım aniden kesildiğinde yüksek gerilim sıçraması oluşur ve sürücü çıkışını bozabilir. Diyot takılı ve takılı değil durumlarını karşılaştır.",
+      "baslik": "Motor sargısı da koruma diyotu ister",
+      "metin": "Motor içindeki sargı akım kesilince ters sıçrama üretir. Koruma diyotu bu enerjiyi sürücüye zarar vermeden söndürür. Diyotu açıp kapatarak izle.",
       "widget": {
         "type": "inductorSpike"
       },
@@ -213,17 +225,19 @@
         "canlanan": "Kesilme anında diyot sönüm döngüsü",
         "kontrol": "İletim ve flyback anahtarları",
         "sayilar": "Tepe gerilim (V)",
-        "senkron_cumle": "Ters paralel diyot, sargı enerjisini anahtara zarar vermeden sönümler.",
+        "senkron_cumle": "Ters paralel diyot sargı enerjisini söndürür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Motor sargısı da büyük bir endüktör gibi davranır. Koruma diyotu olmadan akım aniden kesildiğinde yüksek gerilim sıçraması oluşur ve sürücü çıkışını bozabilir. Diyot takılı ve takılı değil durumlarını karşılaştır.",
+      "aklinda_kalsin": "Koruma diyotu motor sürücüyü sıçramadan korur."
     },
     {
       "id": "el6-b-1",
       "blok": "baglanti_semasi",
       "sure_dk": 1,
-      "baslik": "ESP32'ye nasıl bağlanır: sürücü ve ayrı besleme",
-      "metin": "ESP32 yalnızca mantık seviyesindeki PWM ve yön (IN1/IN2) sinyallerini H-köprü sürücüsüne gönderir. Motor gücü ayrı bir kaynaktan sürücünün V_M girişine bağlanır ve iki kaynağın GND hatları tek noktada birleştirilir. Bu düzende yüksek motor akımı kart üzerinden geçmez.",
+      "baslik": "Kart yön verir, sürücü güç taşır",
+      "metin": "Şemada işlemci yalnızca zayıf hız ve yön sinyali yollar. Motor akımı ayrı kaynaktan sürücü üzerinden akar. İki hattın toprağı tek noktada buluşur.",
       "widget": {
         "type": "wiringDiagram",
         "sema": "motor_driver",
@@ -244,17 +258,19 @@
         "canlanan": "Referans hattı",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Bağlantı durumu",
-        "senkron_cumle": "Ayrı besleme, motor parazitlerinin kontrolcüye sıçramasını azaltır.",
+        "senkron_cumle": "Ayrı besleme motor parazitini karttan uzak tutar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "ESP32 yalnızca mantık seviyesindeki PWM ve yön (IN1/IN2) sinyallerini H-köprü sürücüsüne gönderir. Motor gücü ayrı bir kaynaktan sürücünün V_M girişine bağlanır ve iki kaynağın GND hatları tek noktada birleştirilir. Bu düzende yüksek motor akımı kart üzerinden geçmez.",
+      "aklinda_kalsin": "Yüksek motor akımı işlemci kartından geçmez."
     },
     {
       "id": "el6-k-1",
       "blok": "kontrol",
       "sure_dk": 1,
-      "baslik": "Kontrol: Neden ortak toprak zorunlu?",
-      "metin": "Ayrı motor beslemesi kullanan bir devrede PWM ve yön sinyallerinin sürücü tarafından doğru okunabilmesi için hangi bağlantı şarttır?",
+      "baslik": "Kontrol: Neden ortak toprak gerekir",
+      "metin": "Ayrı motor beslemesi kullanan devrede sinyalin doğru okunması için ne şarttır? Seçeneğini işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "Ayrı motor kaynağı ile mikrodenetleyici arasında GND hatları birleştirilmezse ne beklenir?",
@@ -265,7 +281,7 @@
           "Flyback diyotu gerekmez"
         ],
         "dogru": 0,
-        "aciklama": "Gerilim her zaman iki nokta arasındaki farktır. Kontrol sinyali sürücünün referansına göre okunabilsin diye ortak GND şarttır."
+        "aciklama": "Sürücü sinyali ortak sıfır hattına göre ölçer. Toprak koparsa iletişim şaşar."
       },
       "terimler": [
         "toprak",
@@ -281,17 +297,19 @@
         "canlanan": "Akım dönüş yolu",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Referans durumu",
-        "senkron_cumle": "Sinyal gerilimi ortak 0 V referansı olmadan anlamlı okunamaz.",
+        "senkron_cumle": "Ortak sıfır referansı olmadan sinyal okunamaz.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Ayrı motor beslemesi kullanan bir devrede PWM ve yön sinyallerinin sürücü tarafından doğru okunabilmesi için hangi bağlantı şarttır?",
+      "aklinda_kalsin": "Gerilim farktır; ortak sıfır olmadan okunmaz."
     },
     {
       "id": "el6-k-2",
       "blok": "kontrol",
       "sure_dk": 3,
-      "baslik": "Hesapla: PWM ortalama, servo duty ve kalkış gücü",
-      "metin": "PWM ortalama gerilimi, 50 Hz servo sinyalinde duty yüzdesi ve motor kilitlenme (stall) gücünü üç tohumlu soruyla tamamla.",
+      "baslik": "Hesapla: Ortalama gerilim ve kalkış",
+      "metin": "Üç soruda darbe ortalaması, servo yüzdesi ve kilitlenme gücünü dene. Çözüm adımlarını açıp kontrol edebilirsin.",
       "widget": {
         "type": "calcPractice",
         "tohum": 606,
@@ -316,10 +334,12 @@
         "canlanan": "Görev oranı animasyonu",
         "kontrol": "Duty kaydırıcısı",
         "sayilar": "Duty ve V_ort",
-        "senkron_cumle": "PWM ile hız, H-köprü ile yön, flyback ile koruma sağlanır.",
+        "senkron_cumle": "Hız, yön ve koruma ayrı görevler üstlenir.",
         "sahne_tipi": "3b",
         "hud_grafik": "PWM kare dalga grafiği"
-      }
+      },
+      "derin": "PWM ortalama gerilimi, 50 Hz servo sinyalinde duty yüzdesi ve motor kilitlenme (stall) gücünü üç tohumlu soruyla tamamla.",
+      "aklinda_kalsin": "Hız darbeyle, yön köprüyle, koruma diyotla sağlanır."
     }
   ],
   "iddialar": [

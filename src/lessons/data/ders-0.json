@@ -9,8 +9,8 @@
       "id": "d0-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Elektrik aslında ne hareketidir",
-      "metin": "Elektriği anlamak için karmaşık formüllerle başlamaya gerek yok. Her madde atomlardan oluşur ve çevresinde elektron adı verilen eksi yüklü minik parçacıklar bulunur. Bakır gibi bir iletken maddede dış elektronlar atomlarına gevşek tutunur; bir uçtan itildiğinde düzenli bir akış oluştururlar. Plastik veya cam gibi bir yalıtkan maddede ise elektronlar sıkıca bağlıdır ve yerlerinden pek kıpırdamazlar. Bu yüzden kabloların içi metalden, dışı ise akımın istenmeyen yere kaçmasını önlemek için plastikten yapılır.",
+      "baslik": "Elektrik serbest elektronların akışıdır",
+      "metin": "Maddenin atomlarında minik yükler bulunur. Bakır gibi iletkende bunlar gevşek durur ve itilince akar. Plastik gibi yalıtkanda sıkı bağlıdır. Kabloda iç metal, dış plastik bu yüzdendir.",
       "widget": {
         "type": "atomFlow"
       },
@@ -29,17 +29,19 @@
         "canlanan": "Gerilimle hızlanan akış",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V ve I (mA)",
-        "senkron_cumle": "Elektrik akımı serbest elektronların gerilim farkıyla sürüklenmesidir.",
+        "senkron_cumle": "Akım serbest elektronların itilerek sürüklenmesidir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Elektriği anlamak için karmaşık formüllerle başlamaya gerek yok. Her madde atomlardan oluşur ve çevresinde elektron adı verilen eksi yüklü minik parçacıklar bulunur. Bakır gibi bir iletken maddede dış elektronlar atomlarına gevşek tutunur; bir uçtan itildiğinde düzenli bir akış oluştururlar. Plastik veya cam gibi bir yalıtkan maddede ise elektronlar sıkıca bağlıdır ve yerlerinden pek kıpırdamazlar. Bu yüzden kabloların içi metalden, dışı ise akımın istenmeyen yere kaçmasını önlemek için plastikten yapılır.",
+      "aklinda_kalsin": "İletken akışı taşır, yalıtkan dışarı sızmasını önler."
     },
     {
       "id": "d0-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "Su borusu benzetmesi ve Ohm kanunu",
-      "metin": "Elektron akışını bir su tesisatına benzetmek işimizi kolaylaştırır. Yüksekteki deponun oluşturduğu basınç farkı devredeki gerilim gibidir ve birimi volttur. Borunun daralması geçişi zorlaştıran direnç gibidir, birimi ohmdur. Saniyede geçen su miktarı akım karşılığıdır ve küçük devrelerde miliamper kullanırız. Basıncı artırıp boruyu daralttığında debinin nasıl davrandığını dene. Boruyu aşırı genişletirsen akım gereğinden fazla büyüyüp devreyi zorlar.",
+      "baslik": "Su borusu gibi basınç ve daralma",
+      "metin": "Depo basıncı gerilim gibidir; yükleri iter. Boru daralması dirençtir; akışı zorlar. Saniyede geçen su akımdır. Kaydırıcıyla basıncı artır, akımın hızlanmasını izle.",
       "widget": {
         "type": "waterOhm"
       },
@@ -58,17 +60,19 @@
         "canlanan": "Değişen sürüklenme hızı",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V / 330 Ω ≈ mA",
-        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım da artar.",
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım büyür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Elektron akışını bir su tesisatına benzetmek işimizi kolaylaştırır. Yüksekteki deponun oluşturduğu basınç farkı devredeki gerilim gibidir ve birimi volttur. Borunun daralması geçişi zorlaştıran direnç gibidir, birimi ohmdur. Saniyede geçen su miktarı akım karşılığıdır ve küçük devrelerde miliamper kullanırız. Basıncı artırıp boruyu daralttığında debinin nasıl davrandığını dene. Boruyu aşırı genişletirsen akım gereğinden fazla büyüyüp devreyi zorlar.",
+      "aklinda_kalsin": "Basınç artarsa akış büyür; boru daralırsa azalır."
     },
     {
       "id": "d0-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "Kapalı devre ve dirençsiz LED arızası",
-      "metin": "Elektriğin işe yaraması için kaynaktan çıkıp bir elemandan geçerek aynı kaynağa dönmesi gerekir; buna kapalı devre denir. Arada açık bir anahtar varsa akım ilerleyemez. Bir LED tek başına kaynağa bağlanırsa akımı kendi başına sınırlayamaz ve kısa sürede bozulabilir. Araya uygun bir direnç ekleyerek akımı güvenli aralıkta tutarız. Ortak dönüş hattına ise toprak denir. Anahtarı ve direnç değerini değiştirerek parlaklık tepkisini gözlemle.",
+      "baslik": "Akım kapalı bir tur ister",
+      "metin": "Elektrik kaynaktan çıkıp aynı kaynağa döner. Yol kesilirse akım durur. LED tek başına akımı tutamaz; seri direnç şarttır. Direnci ve anahtarı dene.",
       "widget": {
         "type": "simpleCircuit"
       },
@@ -88,17 +92,19 @@
         "canlanan": "Foton yayılımı",
         "kontrol": "LED rengi ve akım",
         "sayilar": "R (Ω) ve P (mW)",
-        "senkron_cumle": "Seri direnç LED içinden geçen akımı güvenli aralıkta tutar.",
+        "senkron_cumle": "Seri direnç LED akımını güvenli aralıkta tutar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Elektriğin işe yaraması için kaynaktan çıkıp bir elemandan geçerek aynı kaynağa dönmesi gerekir; buna kapalı devre denir. Arada açık bir anahtar varsa akım ilerleyemez. Bir LED tek başına kaynağa bağlanırsa akımı kendi başına sınırlayamaz ve kısa sürede bozulabilir. Araya uygun bir direnç ekleyerek akımı güvenli aralıkta tutarız. Ortak dönüş hattına ise toprak denir. Anahtarı ve direnç değerini değiştirerek parlaklık tepkisini gözlemle.",
+      "aklinda_kalsin": "Kapalı yol olmadan akım akmaz; direnç LED’i korur."
     },
     {
       "id": "d0-o-usb",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Enerji giriş soketi",
-      "metin": "Az önce soyut olarak gördüğün gerilim kaynağı bu kartta Micro-USB soketinden devreye girer. Bilgisayar ya da adaptör genellikle 5 V besleme sağlar. Dış metal kılıf hem mekanik dayanım sunar hem de dış paraziti azaltır. Bu soket olmasa karta kolayca güç vermek için her seferinde harici kablo lehimlemek gerekirdi.",
+      "baslik": "Kart enerjisini soketten alır",
+      "metin": "Soyut kaynak bu kartta küçük soket olarak karşımıza çıkar. Kablo hem enerji hem veri taşır. Dış metal kılıf darbe ve parazitten korur.",
       "temsili": false,
       "ornekleme": {
         "mod": "single",
@@ -121,17 +127,19 @@
         "canlanan": "Enerji akışı",
         "kontrol": "Vin ve akım",
         "sayilar": "5 V → 3.3 V",
-        "senkron_cumle": "USB portu karta 5 V güç taşır.",
+        "senkron_cumle": "USB soketi karta dışarıdan güç taşır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Az önce soyut olarak gördüğün gerilim kaynağı bu kartta Micro-USB soketinden devreye girer. Bilgisayar ya da adaptör genellikle 5 V besleme sağlar. Dış metal kılıf hem mekanik dayanım sunar hem de dış paraziti azaltır. Bu soket olmasa karta kolayca güç vermek için her seferinde harici kablo lehimlemek gerekirdi.",
+      "aklinda_kalsin": "Soket hem enerji hem program bağlantısıdır."
     },
     {
       "id": "d0-o-pwr",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Kırmızı güç göstergesi",
-      "metin": "Kırmızı güç LED'i karta elektrik ulaşıp ulaşmadığını tek bakışta görmeni sağlar. Doğrudan besleme hattına bağlıdır; yani karta yazılım yüklemesen bile enerji geldiğinde yanar. Bu küçük gösterge olmasa bir sorunun enerjiden mi yoksa yazılımdan mı kaynaklandığını ayırt etmek daha zor olurdu.",
+      "baslik": "Kırmızı ışık enerjiyi gösterir",
+      "metin": "Kırmızı gösterge karta elektrik geldiğini tek bakışta söyler. Yazılım olmasa bile yanar. Sorunun enerjiden mi koddan mı olduğunu ayırmana yardım eder.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -156,14 +164,16 @@
         "senkron_cumle": "Güç LED’i kartın beslendiğini gösterir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Kırmızı güç LED'i karta elektrik ulaşıp ulaşmadığını tek bakışta görmeni sağlar. Doğrudan besleme hattına bağlıdır; yani karta yazılım yüklemesen bile enerji geldiğinde yanar. Bu küçük gösterge olmasa bir sorunun enerjiden mi yoksa yazılımdan mı kaynaklandığını ayırt etmek daha zor olurdu.",
+      "aklinda_kalsin": "Kırmızı ışık yanıyorsa karta güç gelmiştir."
     },
     {
       "id": "d0-o-gpio2",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Kullanıcı GPIO2 LED'i",
-      "metin": "Mavi LED güç ışığından farklı olarak kontrol edilebilen bir çıkış pinine bağlıdır. Yazdığın ilk deneme programlarında genellikle bu ışığı yakıp söndürürsün. Kartın dışına ek kablo veya lamba bağlamadan kodun çalışıp çalışmadığını hemen görebilmek için yerleştirilmiştir.",
+      "baslik": "Mavi ışık kodun kontrolündedir",
+      "metin": "Mavi LED bir çıkış ucuna bağlıdır. Yazdığın ilk deneme kodunda bu ışığı yakıp söndürürsün. Ek parça bağlamadan kodu hemen denemeni sağlar.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -185,17 +195,19 @@
         "canlanan": "LED parlaklık nabzı",
         "kontrol": "Bit anahtarları",
         "sayilar": "0 / 1 durumu",
-        "senkron_cumle": "Yazılım biti 1 olduğunda ilgili GPIO pini çıkışı sürer.",
+        "senkron_cumle": "Çıkış biti açılınca ilgili pin ışığı yakar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Mavi LED güç ışığından farklı olarak kontrol edilebilen bir çıkış pinine bağlıdır. Yazdığın ilk deneme programlarında genellikle bu ışığı yakıp söndürürsün. Kartın dışına ek kablo veya lamba bağlamadan kodun çalışıp çalışmadığını hemen görebilmek için yerleştirilmiştir.",
+      "aklinda_kalsin": "Mavi ışık yazdığın programla yanıp söner."
     },
     {
       "id": "d0-o-passive",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Temsili pasif elemanlar",
-      "metin": "Bu gruptaki minik parçalar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında LED önündeki akım sınırlama dirençleri, ani akım ihtiyacını karşılayan dekuplaj kapasitörleri ve koruma diyotu bu bölgede yer alır. Bunlar olmasa LED aşırı akımdan bozulabilir ve besleme dalgalanmaları kararsızlık yaratabilirdi.",
+      "baslik": "Küçük pasifler düzeni sağlar",
+      "metin": "Bu minik parçalar temsili olarak durur. Gerçek kartta dirençler akımı sınırlar, kapasitörler ani çökmeleri doldurur. Onlar olmadan devre kararsızlaşır.",
       "temsili": true,
       "terimler": [
         "dekuplaj",
@@ -220,17 +232,19 @@
         "canlanan": "Akım/alan",
         "kontrol": "Kesit seçici",
         "sayilar": "İşlev",
-        "senkron_cumle": "SMD pasifler kartın kararlı çalışmasını destekler.",
+        "senkron_cumle": "Küçük pasifler kartın kararlı çalışmasını destekler.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bu gruptaki minik parçalar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında LED önündeki akım sınırlama dirençleri, ani akım ihtiyacını karşılayan dekuplaj kapasitörleri ve koruma diyotu bu bölgede yer alır. Bunlar olmasa LED aşırı akımdan bozulabilir ve besleme dalgalanmaları kararsızlık yaratabilirdi.",
+      "aklinda_kalsin": "Minik pasifler kartı kararlı ve güvenli tutar."
     },
     {
       "id": "d0-o-pin",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: Pin başlık satırları",
-      "metin": "Taşıyıcı kartın iki kenarındaki metal pin sıraları güç, toprak ve sinyal hatlarını dışarı taşır. Düğme, sensör veya motor sürücüsü gibi parçaları deney tahtası kablolarıyla buraya bağlarsın. Kenarlara simetrik dizilmelerinin nedeni standart deney tahtalarına rahatça oturabilmektir.",
+      "baslik": "Yan pinler dış dünyaya açılır",
+      "metin": "İki kenardaki metal sıralar güç, toprak ve sinyalleri dışarı taşır. Düğme ve sensörleri kabloyla buraya bağlarsın. Simetrik dizilim deney tahtasına uyması içindir.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -253,17 +267,19 @@
         "canlanan": "Aktif sinyal akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Güç/veri/GPIO",
-        "senkron_cumle": "Pin başlıkları güç ve sinyalleri dış devrelere açar.",
+        "senkron_cumle": "Pin başlıkları güç ve sinyalleri dışarı açar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Taşıyıcı kartın iki kenarındaki metal pin sıraları güç, toprak ve sinyal hatlarını dışarı taşır. Düğme, sensör veya motor sürücüsü gibi parçaları deney tahtası kablolarıyla buraya bağlarsın. Kenarlara simetrik dizilmelerinin nedeni standart deney tahtalarına rahatça oturabilmektir.",
+      "aklinda_kalsin": "Pin sıraları dış parçaları karta bağlar."
     },
     {
       "id": "d0-k-1",
       "blok": "kontrol",
       "sure_dk": 2,
       "baslik": "Kontrol: Akımı ne sınırlar",
-      "metin": "Gerilim sabitken devredeki direnç büyüdüğünde akımın hangi yönde değiştiğini kısaca yoklayalım. Bu tek soru ilk dersin temel mantığını pekiştirmek için yeterli. Bir seçenek işaretlediğinde hemen altında kısa gerekçesi görünür.",
+      "metin": "Gerilim aynıyken direnç büyürse akım nasıl değişir? Doğru seçeneği işaretle ve gerekçesini oku.",
       "widget": {
         "type": "miniQuiz",
         "soru": "5 V gerilimle çalışan basit bir LED devresinde direnç değerini 330 ohmdan 1000 ohma çıkarırsak ne olur",
@@ -274,7 +290,7 @@
           "Gerilim kendiliğinden sıfırlanır"
         ],
         "dogru": 0,
-        "aciklama": "Ohm kanununa göre gerilim sabitken direnç büyüdükçe akım küçülür. Daha az akım geçtiği için LED daha sönük parlar."
+        "aciklama": "Direnç arttıkça akım azalır. Bu yüzden ışık daha sönük yanar."
       },
       "terimler": [
         "gerilim",
@@ -292,10 +308,12 @@
         "canlanan": "Akım ve fotonlar",
         "kontrol": "Akım kaydırıcısı",
         "sayilar": "R (Ω)",
-        "senkron_cumle": "Seri direnç LED’i aşırı akımdan korur.",
+        "senkron_cumle": "Seri direnç ışığı aşırı akımdan korur.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Gerilim sabitken devredeki direnç büyüdüğünde akımın hangi yönde değiştiğini kısaca yoklayalım. Bu tek soru ilk dersin temel mantığını pekiştirmek için yeterli. Bir seçenek işaretlediğinde hemen altında kısa gerekçesi görünür.",
+      "aklinda_kalsin": "Direnç büyüdükçe akım küçülür."
     }
   ],
   "iddialar": [

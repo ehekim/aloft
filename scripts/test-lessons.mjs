@@ -155,7 +155,7 @@ for (const cat of allActiveEntries) {
     assert.equal(/https?:\/\//i.test(blob), false, `Adımda harici URL yasak: ${step.id}`);
 
     const wc = countWords(step.metin);
-    assert.ok(wc >= 18 && wc <= 240, `Kelime sayısı aralık dışı (${wc}): ${step.id}`);
+    assert.ok(wc >= 8 && wc <= 40, `Kelime sayısı aralık dışı (${wc}): ${step.id}`);
 
     for (const tid of step.terimler || []) {
       assert.equal(termIds.has(tid), true, `Bilinmeyen terim (${tid}): ${step.id}`);

@@ -19,7 +19,12 @@ export function estimateLessonMinutes(lesson) {
   let interactionMin = 0;
 
   for (const step of steps) {
-    words += countWords(step.baslik) + countWords(step.metin) + countWords(step.uyari || '');
+    words +=
+      countWords(step.baslik) +
+      countWords(step.metin) +
+      countWords(step.aklinda_kalsin || '') +
+      countWords(step.derin || '') * 0.55 +
+      countWords(step.uyari || '');
     if (step.blok === 'kisa_ornekleme' || step.blok === 'baglanti_semasi') {
       interactionMin += 1.0;
     }

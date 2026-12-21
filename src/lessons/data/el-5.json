@@ -30,8 +30,8 @@
       "id": "el5-s-1",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Analog ve dijital sensör farkı",
-      "metin": "Fiziksel dünyadaki sıcaklık, ışık veya basınç sürekli değişen analog büyüklüklerdir. Analog çıkışlı bir sensör doğrudan değişen bir gerilim üretir ve mikrodenetleyicinin ADC birimiyle okunur. Dijital sensörler ise bu dönüşümü kendi içlerinde yapıp sonucu 1-Wire, I2C veya SPI gibi sayısal protokollerle iletir; bu sayede kablo gürültüsüne daha dayanıklı olurlar.",
+      "baslik": "Sensör fiziksel etkiyi veriye çevirir",
+      "metin": "Sıcaklık ve ışık gibi etkiler süreklidir. Analog sensör bunu değişen gerilime çevirir. Dijital sensör ise sayıyı kendi içinde üretip paket olarak yollar. Kaydırıcıyla zinciri izle.",
       "terimler": [
         "adc",
         "kuantalama"
@@ -46,17 +46,19 @@
         "canlanan": "Bloklar arasında ilerleyen sinyal vurgusu",
         "kontrol": "Fiziksel büyüklük kaydırıcısı",
         "sayilar": "V ve 12-bit ADC kodu",
-        "senkron_cumle": "Her sensör fiziksel bir etkiyi işlenebilir elektrik veya sayısal veriye dönüştürür.",
+        "senkron_cumle": "Sensör fiziksel etkiyi elektrik veya sayıya çevirir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Fiziksel dünyadaki sıcaklık, ışık veya basınç sürekli değişen analog büyüklüklerdir. Analog çıkışlı bir sensör doğrudan değişen bir gerilim üretir ve mikrodenetleyicinin ADC birimiyle okunur. Dijital sensörler ise bu dönüşümü kendi içlerinde yapıp sonucu 1-Wire, I2C veya SPI gibi sayısal protokollerle iletir; bu sayede kablo gürültüsüne daha dayanıklı olurlar.",
+      "aklinda_kalsin": "Analog gerilim yollar, dijital hazır sayı yollar."
     },
     {
       "id": "el5-s-2",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Sıcaklık ve ışık: NTC, LM35, DS18B20 ve LDR",
-      "metin": "NTC termistör ve LDR foto direnç değişen dirençlerdir; genelde sabit bir dirençle gerilim bölücü kurularak okunur. LM35 analog bir sıcaklık sensörüdür ve datasheet'e göre +10 mV/°C doğrusal çıkış verir (4–30 V besleme, tipik ±0.25 °C oda sıcaklığı doğruluğu). DS18B20 ise 1-Wire dijital termometredir; 9–12 bit arası programlanabilir (12-bitte 0.0625 °C adım, en fazla 750 ms dönüşüm, ±0.5 °C doğruluk -10..+85 °C aralığında).",
+      "baslik": "Her algılayıcı farklı dil konuşur",
+      "metin": "Sıcaklık veya ışık değişince kimi sensör direncini değiştirir. Kimisi doğrudan gerilim üretir, kimisi dijital mesaj yollar. Seçiciden dört türü tek tek kıyasla.",
       "terimler": [
         "ntc",
         "ldr",
@@ -72,17 +74,19 @@
         "canlanan": "Analog seviye veya dijital bit çerçevesi",
         "kontrol": "4 sensör sekmesi ve giriş kaydırıcısı",
         "sayilar": "R (Ω), V/mV ve ADC kodu",
-        "senkron_cumle": "NTC ve LDR direnç değiştirir; LM35 mV üretir; DS18B20 dijital paket yollar.",
+        "senkron_cumle": "NTC ve LDR direnç değiştirir; diğerleri gerilim veya sayı verir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "NTC termistör ve LDR foto direnç değişen dirençlerdir; genelde sabit bir dirençle gerilim bölücü kurularak okunur. LM35 analog bir sıcaklık sensörüdür ve datasheet'e göre +10 mV/°C doğrusal çıkış verir (4–30 V besleme, tipik ±0.25 °C oda sıcaklığı doğruluğu). DS18B20 ise 1-Wire dijital termometredir; 9–12 bit arası programlanabilir (12-bitte 0.0625 °C adım, en fazla 750 ms dönüşüm, ±0.5 °C doğruluk -10..+85 °C aralığında).",
+      "aklinda_kalsin": "Sensörü okumadan önce çıkış türünü bil."
     },
     {
       "id": "el5-s-3",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "Mesafe, hareket, manyetik ve çevre algılayıcıları",
-      "metin": "HC-SR04 ultrasonik modül 40 kHz ses darbesi gönderip yankı süresini ölçer (tipik 2–400 cm, >=10 µs TRIG, >=60 ms ölçüm aralığı). IR mesafe modülleri yansıyan kızılötesi ışığa bakar. PIR sensör sıcak cisim hareketini yakalar. IMU birimi ivmeölçer ve jiroskopla eğim ve hareketi ölçer. Hall etkisi sensörü manyetik alanı algılar; nem ve basınç sensörleri ise genelde dijital çıkışlı paketler halinde gelir.",
+      "baslik": "Hareket, mıknatıs ve eğim algılama",
+      "metin": "Ses yankısı uzaklığı, kızılötesi sıcak hareketi, mıknatıs yakınlığı, iç kütle ise eğimi ölçer. Seçiciden üç sensör prensibini izle ve kaydırıcıyla oynat.",
       "terimler": [
         "ultrasonik",
         "pir",
@@ -99,17 +103,19 @@
         "canlanan": "Hareket, yakınlık veya eğime göre kayan kütle",
         "kontrol": "3 sensör sekmesi ve eğim/yakınlık kaydırıcısı",
         "sayilar": "Eğim / yakınlık (%)",
-        "senkron_cumle": "Her fiziksel büyüklük farklı bir dönüştürücü etkisiyle algılanır.",
+        "senkron_cumle": "Farklı etkiler farklı algılayıcılarla ölçülür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "HC-SR04 ultrasonik modül 40 kHz ses darbesi gönderip yankı süresini ölçer (tipik 2–400 cm, >=10 µs TRIG, >=60 ms ölçüm aralığı). IR mesafe modülleri yansıyan kızılötesi ışığa bakar. PIR sensör sıcak cisim hareketini yakalar. IMU birimi ivmeölçer ve jiroskopla eğim ve hareketi ölçer. Hall etkisi sensörü manyetik alanı algılar; nem ve basınç sensörleri ise genelde dijital çıkışlı paketler halinde gelir.",
+      "aklinda_kalsin": "Her fiziksel etki ayrı bir prensiple yakalanır."
     },
     {
       "id": "el5-s-4",
       "blok": "sezgi",
       "sure_dk": 2,
-      "baslik": "ESP32 ADC notları: doğrusallık ve ADC2/Wi-Fi çakışması",
-      "metin": "Espressif dokümanlarına göre ESP32 içinde iki adet 12-bit (0–4095) SAR ADC bulunur ve ham iç referans yaklaşık 1.1 V civarındadır (zayıflatma ayarları: 0, 2.5, 6 ve 11 dB). Okumalar 0 V ve üst sınıra çok yakın bölgelerde doğrusal değildir; bu nedenle eFuse kalibrasyon katsayıları kullanılır. En kritik donanım kuralı: ADC2, Wi-Fi donanımıyla paylaşılır; Wi-Fi açıkken analog sensörler için mutlaka bağımsız ADC1 pinleri (GPIO32–39) kullanılmalıdır (GPIO34–39 yalnızca giriştir).",
+      "baslik": "Kablosuz açıkken güvenli girişi seç",
+      "metin": "Bazı analog girişler kablosuz donanımla ortak kullanılır. Bağlantı açıkken bu uçlar çakışır. Analog sensörlerini bağımsız gruba bağla. Anahtarla çakışmayı izle.",
       "terimler": [
         "adc",
         "kalibrasyon"
@@ -124,17 +130,19 @@
         "canlanan": "Wi-Fi açıkken çakışma vurgusu",
         "kontrol": "Wi-Fi açık/kapalı anahtarı",
         "sayilar": "ADC kullanılabilirlik",
-        "senkron_cumle": "Wi-Fi kullanılırken analog okumalar için ADC1 pinleri seçilmelidir.",
+        "senkron_cumle": "Kablosuz açıkken ADC1 pinleri kullanılır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Espressif dokümanlarına göre ESP32 içinde iki adet 12-bit (0–4095) SAR ADC bulunur ve ham iç referans yaklaşık 1.1 V civarındadır (zayıflatma ayarları: 0, 2.5, 6 ve 11 dB). Okumalar 0 V ve üst sınıra çok yakın bölgelerde doğrusal değildir; bu nedenle eFuse kalibrasyon katsayıları kullanılır. En kritik donanım kuralı: ADC2, Wi-Fi donanımıyla paylaşılır; Wi-Fi açıkken analog sensörler için mutlaka bağımsız ADC1 pinleri (GPIO32–39) kullanılmalıdır (GPIO34–39 yalnızca giriştir).",
+      "aklinda_kalsin": "Kablosuz açıkken analog sensörü güvenli banda bağla."
     },
     {
       "id": "el5-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "ADC kuantalama ve V/LSB çözünürlüğü",
-      "metin": "Bit sayısı arttıkça referans gerilimi daha ince basamaklara bölünür ve yuvarlama hatası küçülür. 4-bit ile 12-bit arasındaki basamak farkını ve tek bir sayısal adımın (LSB) kaç mV ettiğini kaydırıcıyla dene.",
+      "baslik": "Daha çok bit daha ince merdivendir",
+      "metin": "Analog gerilim sayıya çevrilirken basamaklara bölünür. Az basamak kaba yuvarlama yapar. Çok basamak ince ölçüm verir. Seçiciyle merdiven basamaklarını değiştir.",
       "widget": {
         "type": "adcQuant"
       },
@@ -152,17 +160,19 @@
         "canlanan": "Basamaklarda sıçrayan örnekleme noktası",
         "kontrol": "Bit çözünürlüğü seçicisi (2–12 bit)",
         "sayilar": "1 LSB (mV) ve kod",
-        "senkron_cumle": "Bit sayısı arttıkça basamaklar incelir ve kuantalama hatası küçülür.",
+        "senkron_cumle": "Bit sayısı arttıkça yuvarlama hatası küçülür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bit sayısı arttıkça referans gerilimi daha ince basamaklara bölünür ve yuvarlama hatası küçülür. 4-bit ile 12-bit arasındaki basamak farkını ve tek bir sayısal adımın (LSB) kaç mV ettiğini kaydırıcıyla dene.",
+      "aklinda_kalsin": "Bit sayısı arttıkça ölçüm basamakları incelir."
     },
     {
       "id": "el5-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "NTC ve LDR gerilim bölücü eğrisi",
-      "metin": "Direnç tabanlı sensörlerin çıkış eğrisi doğrusal değildir; sıcaklık veya ışık değiştikçe çıkış geriliminin nasıl büküldüğünü incele. Sabit direnç değeri ilgilenilen çalışma aralığındaki orta dirence yakın seçildiğinde hassasiyet artar.",
+      "baslik": "Bölücü direnci gerilime çevirir",
+      "metin": "İşlemci direnci doğrudan değil gerilimi okur. Sensörü sabit bir dirençle eşleyip orta ucu okuruz. Kaydırıcıyla ışık veya sıcaklığı değiştir, çıkışı izle.",
       "widget": {
         "type": "sensorDivider"
       },
@@ -181,17 +191,19 @@
         "canlanan": "Sıcaklık/ışık değişimiyle canlı çıkış",
         "kontrol": "NTC/LDR sekmesi ve giriş kaydırıcısı",
         "sayilar": "R (Ω), V_out (V), ADC",
-        "senkron_cumle": "Gerilim bölücü, direnç değişimini ADC’nin okuyacağı gerilime çevirir.",
+        "senkron_cumle": "Bölücü, sensör direncini okunur gerilime çevirir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Direnç tabanlı sensörlerin çıkış eğrisi doğrusal değildir; sıcaklık veya ışık değiştikçe çıkış geriliminin nasıl büküldüğünü incele. Sabit direnç değeri ilgilenilen çalışma aralığındaki orta dirence yakın seçildiğinde hassasiyet artar.",
+      "aklinda_kalsin": "Gerilim bölücü direnç değişimini voltaja çevirir."
     },
     {
       "id": "el5-e-3",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Ultrasonik TRIG/ECHO zamanlama ve mesafe",
-      "metin": "Sensör en az 10 µs TRIG darbesi aldıktan sonra yankı dönene kadar ECHO pinini yüksekte tutar. Ses dalgası gidiş-dönüş yolu kat ettiği için d = (t · v_ses) / 2 formülü kullanılır. Kaydırıcıyla yankı süresini ve ölçülen mesafeyi karşılaştır.",
+      "baslik": "Yankı süresinin yarısı uzaklığı verir",
+      "metin": "Ses dalgası engele gidip geri döner. Bu yüzden ölçülen süreyi ikiye böleriz. Kaydırıcıyla engeli yaklaştırıp uzaklaştır, gidiş-dönüş halkasını izle.",
       "widget": {
         "type": "ultrasonicTiming"
       },
@@ -208,17 +220,19 @@
         "canlanan": "Giden darbe ve dönen yankı animasyonu",
         "kontrol": "Engel uzaklığı kaydırıcısı",
         "sayilar": "Mesafe (cm) ve ECHO (µs)",
-        "senkron_cumle": "Ses engelden dönene kadar geçen süre ikiye bölünerek tek yön uzaklık bulunur.",
+        "senkron_cumle": "Yankı süresi ikiye bölünerek mesafe bulunur.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Sensör en az 10 µs TRIG darbesi aldıktan sonra yankı dönene kadar ECHO pinini yüksekte tutar. Ses dalgası gidiş-dönüş yolu kat ettiği için d = (t · v_ses) / 2 formülü kullanılır. Kaydırıcıyla yankı süresini ve ölçülen mesafeyi karşılaştır.",
+      "aklinda_kalsin": "Ses gidip döner; süreyi ikiye bölüp uzaklığı bul."
     },
     {
       "id": "el5-e-4",
       "blok": "etkilesim_ariza",
       "sure_dk": 2,
-      "baslik": "Gürültü, RC süzgeç ve hareketli ortalama",
-      "metin": "Gerçek sensör verileri elektriksel parazit ve ADC titreşimi nedeniyle dalgalanır. Donanımda küçük bir RC alçak geçiren süzgeç (ör. 100 nF paralel kapasitör), yazılımda ise hareketli ortalama almak okumayı sakinleştirir. Pencere boyutu N değerini değiştir.",
+      "baslik": "Ortalama almak titreşimi sakinleştirir",
+      "metin": "Gerçek ölçümler parazitten dolayı hep biraz oynar. Son birkaç örneğin ortalamasını alırsan çizgi yumuşar. Büyük pencere sakinleştirir ama tepkiyi yavaşlatır. Kaydırıcıyla dene.",
       "widget": {
         "type": "noiseAverage"
       },
@@ -236,17 +250,19 @@
         "canlanan": "Canlı akan süzülmüş dalga",
         "kontrol": "Ortalama penceresi (N) kaydırıcısı",
         "sayilar": "Pencere boyutu N",
-        "senkron_cumle": "Daha büyük pencere gürültüyü bastırır ancak ani değişimlere tepkiyi yavaşlatır.",
+        "senkron_cumle": "Büyük pencere gürültüyü bastırır, tepkiyi geciktirir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Gerçek sensör verileri elektriksel parazit ve ADC titreşimi nedeniyle dalgalanır. Donanımda küçük bir RC alçak geçiren süzgeç (ör. 100 nF paralel kapasitör), yazılımda ise hareketli ortalama almak okumayı sakinleştirir. Pencere boyutu N değerini değiştir.",
+      "aklinda_kalsin": "Ortalama gürültüyü azaltır ama tepkiyi yavaşlatır."
     },
     {
       "id": "el5-b-1",
       "blok": "baglanti_semasi",
       "sure_dk": 1,
-      "baslik": "ESP32'ye nasıl bağlanır: ADC1 sensör girişi",
-      "metin": "NTC veya LDR bölücüsünü 3V3 ile GND arasında kur ve orta ucu Wi-Fi ile çakışmayan ADC1 pinine (örnek: GPIO34) ver. Gürültüyü yumuşatmak için giriş ile GND arasına küçük bir 100 nF seramik kapasitör eklemek Espressif dokümanlarında önerilen pratik bir adımdır.",
+      "baslik": "Sensör bölücüsünü güvenli girişe bağla",
+      "metin": "Bölücünün orta ucunu kablosuzla çakışmayan analog pine bağla. Girişe küçük bir seramik kapasitör eklemek gürültüyü yumuşatır. Şemadaki uçları incele.",
       "widget": {
         "type": "wiringDiagram",
         "sema": "sensor_adc",
@@ -267,17 +283,19 @@
         "canlanan": "ADC1 pinine giden sinyal noktaları",
         "kontrol": "Sinyal akışı anahtarı",
         "sayilar": "Sınır ≤ 3.3 V",
-        "senkron_cumle": "Bölücü çıkışı hiçbir koşulda 3.3 V üstüne çıkmamalıdır.",
+        "senkron_cumle": "Bölücü çıkışı güvenli voltaj altında kalmalıdır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "NTC veya LDR bölücüsünü 3V3 ile GND arasında kur ve orta ucu Wi-Fi ile çakışmayan ADC1 pinine (örnek: GPIO34) ver. Gürültüyü yumuşatmak için giriş ile GND arasına küçük bir 100 nF seramik kapasitör eklemek Espressif dokümanlarında önerilen pratik bir adımdır.",
+      "aklinda_kalsin": "Giriş gerilimi işlemci sınırını hiç aşmamalı."
     },
     {
       "id": "el5-k-1",
       "blok": "kontrol",
       "sure_dk": 3,
-      "baslik": "Hesapla: ADC LSB, LM35, ultrasonik ve bölücü",
-      "metin": "ADC basamak genişliği, LM35 sıcaklık dönüşümü, ultrasonik mesafe hesabı ve NTC gerilim bölücüsünü dört tohumlu soruyla tamamla. Her soruda SI önekli giriş yapıp adım adım çözümü inceleyebilirsin.",
+      "baslik": "Hesapla: Çözünürlük ve mesafe",
+      "metin": "Dört soruda basamak genişliği, sıcaklık gerilimi, ses yankısı ve bölücü hesabını dene. Birimlere dikkat et.",
       "widget": {
         "type": "calcPractice",
         "tohum": 605,
@@ -303,10 +321,12 @@
         "canlanan": "Ölçüm eğrisi üzerinde ilerleyen nokta",
         "kontrol": "Ofset kaydırıcısı",
         "sayilar": "Ofset hatası",
-        "senkron_cumle": "Ham ölçüm, bilinen referanslara göre yazılımda ofset düzeltmesiyle iyileştirilir.",
+        "senkron_cumle": "Ofset kayması yazılımda kalibrasyonla giderilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "ADC basamak genişliği, LM35 sıcaklık dönüşümü, ultrasonik mesafe hesabı ve NTC gerilim bölücüsünü dört tohumlu soruyla tamamla. Her soruda SI önekli giriş yapıp adım adım çözümü inceleyebilirsin.",
+      "aklinda_kalsin": "Bilinen referansla kayma yazılımda düzeltilir."
     }
   ],
   "iddialar": [

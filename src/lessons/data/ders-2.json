@@ -9,8 +9,8 @@
       "id": "d2-s-1",
       "blok": "sezgi",
       "sure_dk": 3,
-      "baslik": "Gerilimi düşürmek neden ısı üretir",
-      "metin": "Dışarıdan gelen besleme çoğu zaman hassas çiplerin dayanabileceğinden yüksektir. Doğrusal bir voltaj regülatörü çıkıştaki gerilimi sabit tutan akıllı bir vana gibi çalışır. Giriş ile çıkış arasındaki fark yok olmaz; devreden geçen akımla çarpılarak ısı olarak gövdede açığa çıkar. Giriş gerilimini yükselterek verimin nasıl düştüğünü ve ısı çubuğunun nasıl büyüdüğünü gözlemle.",
+      "baslik": "Fazla gerilim ısıya dönüşür",
+      "metin": "Regülatör bir vana gibi çalışır: girişe ne verirsen ver, çıkışı sabit tutar. Fazlalık yok olmaz, ısı olur. Kaydırıcıyı çevir, regülatörün nasıl ısındığını izle.",
       "widget": {
         "type": "voltageRegulator"
       },
@@ -28,17 +28,19 @@
         "canlanan": "Düşüme bağlı ısı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W) ve verim (%)",
-        "senkron_cumle": "Aradaki gerilim farkı regülatör gövdesinde ısıya dönüşür.",
+        "senkron_cumle": "Gerilim farkı regülatörde ısıya dönüşür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Dışarıdan gelen besleme çoğu zaman hassas çiplerin dayanabileceğinden yüksektir. Doğrusal bir voltaj regülatörü çıkıştaki gerilimi sabit tutan akıllı bir vana gibi çalışır. Giriş ile çıkış arasındaki fark yok olmaz; devreden geçen akımla çarpılarak ısı olarak gövdede açığa çıkar. Giriş gerilimini yükselterek verimin nasıl düştüğünü ve ısı çubuğunun nasıl büyüdüğünü gözlemle.",
+      "aklinda_kalsin": "Fazla gerilim gövdede ısıya dönüşür."
     },
     {
       "id": "d2-e-1",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "Seri iletişim ve hız uyuşmazlığı",
-      "metin": "İki cihaz aynı anda paralel kablolar kullanmak yerine UART yöntemiyle bitleri sırayla tek hattan yollar. Önce bir başlangıç biti iner, ardından 8 veri biti sıralanır ve bir bitiş bitiyle paket kapanır. Ayrı bir saat kablosu olmadığı için iki taraf baud hızında baştan anlaşır. Hızlar uyuşmazsa gelen karakterler bozulur ve okunamaz hale gelir.",
+      "baslik": "Seri hat bitleri sırayla yollar",
+      "metin": "Bu yöntemde veriler tek hattan arka arkaya dizilir. Başlangıç işareti, veri bitleri ve bitiş işareti gelir. İki taraf hızda anlaşmazsa mesaj bozulur. Karakteri değiştir.",
       "widget": {
         "type": "uartTiming"
       },
@@ -57,17 +59,19 @@
         "canlanan": "Çerçeve boyunca ilerleyen okuma imleci",
         "kontrol": "Karakter seçici",
         "sayilar": "ASCII ve bit süresi (µs)",
-        "senkron_cumle": "Seri hat veriyi belirli baud temposunda tek tek bitler olarak taşır.",
+        "senkron_cumle": "Veri belirli tempoda tek tek bitlerle taşınır.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "İki cihaz aynı anda paralel kablolar kullanmak yerine UART yöntemiyle bitleri sırayla tek hattan yollar. Önce bir başlangıç biti iner, ardından 8 veri biti sıralanır ve bir bitiş bitiyle paket kapanır. Ayrı bir saat kablosu olmadığı için iki taraf baud hızında baştan anlaşır. Hızlar uyuşmazsa gelen karakterler bozulur ve okunamaz hale gelir.",
+      "aklinda_kalsin": "Seri iletişimde iki taraf aynı hızda anlaşır."
     },
     {
       "id": "d2-e-2",
       "blok": "etkilesim_ariza",
       "sure_dk": 3,
-      "baslik": "Taşıyıcı dalga ve modülasyon",
-      "metin": "Kablo olmadığında sıfırları ve birleri boşlukta taşımak için elektromanyetik dalgalardan yararlanırız. Sabit yüksek frekanslı bir taşıyıcı dalga tek başına düzenli bir uğultu gibidir ve bilgi taşımaz. Modülasyon işlemiyle dalganın genliği veya frekansı veriye göre değiştirilir. Anten bu değişimi havaya yayar, karşıdaki anten de yakalayıp elektrik sinyaline geri çevirir.",
+      "baslik": "Veri taşıyıcı dalgaya bindirilir",
+      "metin": "Boş taşıyıcı dalga tek başına bilgi taşımaz. Veriyi onun yüksekliğini veya sıklığını değiştirerek ekleriz. Anten bunu yayar, karşıdaki çözer. Anahtarı dene.",
       "widget": {
         "type": "wirelessWave"
       },
@@ -86,17 +90,19 @@
         "canlanan": "Veri zarfıyla modüle olan sinüs",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "Taşıyıcı/modüle",
-        "senkron_cumle": "Bilgi, yüksek frekanslı taşıyıcı dalganın genlik/fazına bindirilir.",
+        "senkron_cumle": "Veri yüksek frekanslı dalgaya bindirilir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Taşıyıcı ve veri zarfı"
-      }
+      },
+      "derin": "Kablo olmadığında sıfırları ve birleri boşlukta taşımak için elektromanyetik dalgalardan yararlanırız. Sabit yüksek frekanslı bir taşıyıcı dalga tek başına düzenli bir uğultu gibidir ve bilgi taşımaz. Modülasyon işlemiyle dalganın genliği veya frekansı veriye göre değiştirilir. Anten bu değişimi havaya yayar, karşıdaki anten de yakalayıp elektrik sinyaline geri çevirir.",
+      "aklinda_kalsin": "Bilgi taşıyıcı dalganın biçimini değiştirerek taşınır."
     },
     {
       "id": "d2-o-reg",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: 3.3V regülatör ve güç yolu",
-      "metin": "Soketten giren 5 V besleme ilk olarak AMS1117 regülatöründe 3.3 V seviyesine düşürülür. Sıcak renkte çizilen güç yolu enerjinin soketten regülatöre ve oradan ana modüle nasıl aktığını gösterir. Yüksek akımda hafif ısınma normaldir; bu parça olmasa yüksek gerilim hassas devreye zarar verebilirdi.",
+      "baslik": "Giriş gerilimi regülatörde iner",
+      "metin": "Soketten gelen güç önce regülatörde güvenli seviyeye iner. Sıcak renkli yol bu enerji akışını gösterir. Yük altında hafif ısınması normaldir.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -127,17 +133,19 @@
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W)",
-        "senkron_cumle": "5 V USB gerilimi regülatörle 3.3 V seviyesine iner.",
+        "senkron_cumle": "Soket gerilimi regülatörle aşağı iner.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Soketten giren 5 V besleme ilk olarak AMS1117 regülatöründe 3.3 V seviyesine düşürülür. Sıcak renkte çizilen güç yolu enerjinin soketten regülatöre ve oradan ana modüle nasıl aktığını gösterir. Yüksek akımda hafif ısınma normaldir; bu parça olmasa yüksek gerilim hassas devreye zarar verebilirdi.",
+      "aklinda_kalsin": "Regülatör hassas çipi yüksek gerilimden korur."
     },
     {
       "id": "d2-o-uart",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: USB-UART köprü çipi",
-      "metin": "Bilgisayarın kullandığı USB dili ile işlemcinin doğrudan beklediği seri hat birbirinden farklıdır. Bu küçük köprü çipi iki protokol arasında çevirmenlik yapar. Mavi veri yolu kodun soketten köprü çipine ve oradan ana modüle ulaşma sırasını gösterir.",
+      "baslik": "Köprü çipi iki dili çevirir",
+      "metin": "Bilgisayar ile işlemci farklı iletişim dilleri konuşur. Bu küçük çip ikisi arasında çevirmenlik yapar. Mavi yol yüklenen kodun sırasını gösterir.",
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
@@ -168,17 +176,19 @@
         "canlanan": "Bit taraması",
         "kontrol": "Karakter seçici",
         "sayilar": "8N1 bit",
-        "senkron_cumle": "Köprü çipi USB mesajlarını seri UART bitlerine çevirir.",
+        "senkron_cumle": "Köprü çipi veriyi seri bitlere çevirir.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Bilgisayarın kullandığı USB dili ile işlemcinin doğrudan beklediği seri hat birbirinden farklıdır. Bu küçük köprü çipi iki protokol arasında çevirmenlik yapar. Mavi veri yolu kodun soketten köprü çipine ve oradan ana modüle ulaşma sırasını gösterir.",
+      "aklinda_kalsin": "Köprü çipi bilgisayarla işlemciyi konuşturur."
     },
     {
       "id": "d2-o-buttons",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: EN ve BOOT butonları",
-      "metin": "Soketin iki yanındaki iki küçük düğme kartın başlangıç davranışını yönetir. EN çipi sıfırlayıp programı baştan başlatır. BOOT ise açılışta basılı tutulduğunda çipi yükleme yani bootloader moduna sokar. Otomatik devre aksadığında elle müdahale imkânı sunarlar.",
+      "baslik": "İki düğme başlangıcı yönetir",
+      "metin": "Yeniden başlat düğmesi programı başa sarar. Önyükleme düğmesi açılışta basılırsa kartı yeni kod almaya hazırlar. Gerektiğinde elle kontrol sunar.",
       "temsili": false,
       "terimler": [
         "bootloader"
@@ -203,17 +213,19 @@
         "canlanan": "Durum değişimi",
         "kontrol": "Bit anahtarları",
         "sayilar": "0 / 1",
-        "senkron_cumle": "Butonlar sıfırlama ve programlama modunu tetikler.",
+        "senkron_cumle": "Butonlar sıfırlama ve yükleme modunu tetikler.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Soketin iki yanındaki iki küçük düğme kartın başlangıç davranışını yönetir. EN çipi sıfırlayıp programı baştan başlatır. BOOT ise açılışta basılı tutulduğunda çipi yükleme yani bootloader moduna sokar. Otomatik devre aksadığında elle müdahale imkânı sunarlar.",
+      "aklinda_kalsin": "Biri baştan başlatır, biri yükleme modunu açar."
     },
     {
       "id": "d2-o-antenna",
       "blok": "kisa_ornekleme",
       "sure_dk": 1,
-      "baslik": "Örnekleme: 2.4 GHz PCB anten",
-      "metin": "Ana modülün ucundaki metal kapağın dışında kalan zikzaklı bakır yol kartın kablosuz antenidir. Metal kalkanın içine alınmaz; çünkü metal dalgaları perdeler ve menzili ciddi şekilde düşürür. Altındaki boşaltılmış alan da sinyalin rahat yayılması içindir.",
+      "baslik": "Açık uçtaki anten dalgayı yayar",
+      "metin": "Kıvrımlı bakır yol kartın antenidir. Metal kapağın dışında durur; çünkü metal dalgayı keser. Altındaki boş alan sinyali rahat yayar.",
       "temsili": false,
       "ornekleme": {
         "mod": "single",
@@ -235,17 +247,19 @@
         "canlanan": "Yayılım",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "2.4 GHz temsili",
-        "senkron_cumle": "Bakır kıvrım anten radyo dalgasını havaya yayar.",
+        "senkron_cumle": "Kıvrımlı bakır anten radyo dalgasını yayar.",
         "sahne_tipi": "3b",
         "hud_grafik": "Taşıyıcı ve veri zarfı"
-      }
+      },
+      "derin": "Ana modülün ucundaki metal kapağın dışında kalan zikzaklı bakır yol kartın kablosuz antenidir. Metal kalkanın içine alınmaz; çünkü metal dalgaları perdeler ve menzili ciddi şekilde düşürür. Altındaki boşaltılmış alan da sinyalin rahat yayılması içindir.",
+      "aklinda_kalsin": "Anten metalden uzak durur ki sinyal yayılsın."
     },
     {
       "id": "d2-k-1",
       "blok": "kontrol",
       "sure_dk": 2,
       "baslik": "Kontrol: Isınma neden büyür",
-      "metin": "Doğrusal regülatörde enerji korunumunu hızlıca kontrol edelim. Giriş gerilimi yükseldiğinde oluşan voltaj fazlalığının nereye gittiğini düşün ve en uygun seçeneği işaretle.",
+      "metin": "Giriş gerilimi yükseldikçe regülatördeki fazlalık nereye gider? Doğru seçeneği işaretle.",
       "widget": {
         "type": "miniQuiz",
         "soru": "Doğrusal voltaj regülatöründe 3.3 V çıkış sabitken giriş gerilimi 5 V yerine 9 V verilirse aynı akımda ne olur",
@@ -256,7 +270,7 @@
           "Regülatör elektrik üretmeye başlar"
         ],
         "dogru": 0,
-        "aciklama": "Isı kaybı, giriş ile çıkış gerilimi arasındaki farkın akımla çarpımına eşittir. Fark büyüdükçe daha fazla enerji ısıya dönüşür."
+        "aciklama": "Giriş-çıkış farkı akımla çarpılıp ısıya döner. Fark büyüdükçe ısınma artar."
       },
       "terimler": [
         "regulator",
@@ -272,10 +286,12 @@
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "P = ΔV · I",
-        "senkron_cumle": "Giriş gerilimi veya yük akımı arttıkça kayıp ısı büyür.",
+        "senkron_cumle": "Giriş gerilimi veya akım arttıkça ısı büyür.",
         "sahne_tipi": "3b",
         "hud_grafik": "Yok (salt-okunur canlı özet solda)"
-      }
+      },
+      "derin": "Doğrusal regülatörde enerji korunumunu hızlıca kontrol edelim. Giriş gerilimi yükseldiğinde oluşan voltaj fazlalığının nereye gittiğini düşün ve en uygun seçeneği işaretle.",
+      "aklinda_kalsin": "Gerilim farkı arttıkça ısı kaybı büyür."
     }
   ],
   "iddialar": [
