@@ -9,21 +9,21 @@
           "to": "rem_mcu_ic",
           "kind": "data",
           "label": "Analog gerilim okuma (ADC)",
-          "desc": "Potansiyometrelerdeki değişken gerilim mikrodenetleyici tarafından sayısal değere çevrilir."
+          "desc": "Ayarlı direnç gerilimi işlemcide sayıya döner."
         },
         {
           "from": "rem_mcu_ic",
           "to": "rem_tx_module",
           "kind": "data",
           "label": "Paket oluşturma",
-          "desc": "İşlemci yön ve hız bilgisini küçük bir dijital veri paketi olarak vericiye gönderir."
+          "desc": "İşlemci yön ve hızı kısa pakete koyar."
         },
         {
           "from": "rem_tx_module",
           "to": "rem_antenna",
           "kind": "radio",
           "label": "Taşıyıcı dalgaya aktarma",
-          "desc": "Verici modül dijital paketi radyo frekansına taşıyarak anten üzerinden havaya yayar."
+          "desc": "Verici paketi dalgaya bindirip antenden yayar."
         }
       ]
     }

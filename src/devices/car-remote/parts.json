@@ -1,21 +1,33 @@
 {
   "id": "car_remote_pair",
   "ad": "RC Araba ve Kumanda Sistemi",
-  "aciklama": "İki cihaz yan yana gösterilir; kumanda el hareketini radyo dalgasına dönüştürür, araç bu paketi çözüp motorlarını sürer.",
+  "aciklama": "Kumanda ve arabanın aynı sahnede çalışan temsili ikilisidir.",
   "cocuklar": [
     {
       "id": "pair_remote",
       "ad": "RC Kumanda (Verici)",
-      "aciklama": "İki analog joystick hareketini ölçer ve radyo vericisi üzerinden havaya paket olarak gönderir.",
+      "aciklama": "El hareketini okuyup radyo paketi olarak yollayan vericidir.",
       "crossDeviceId": "rc-remote",
-      "cocuklar": []
+      "cocuklar": [],
+      "katman1": "El hareketini okuyup radyo paketi olarak yollayan vericidir.",
+      "katman2": "İki kolun konumunu sayısal mesaja çevirir. Tıklayıp kumandanın içine girebilirsin.",
+      "katman3": "İki analog joystick hareketini ölçer ve radyo vericisi üzerinden havaya paket olarak gönderir.",
+      "dusun": "Kumanda sinyal göndermeyi keserse araba ne yapmalı?"
     },
     {
       "id": "pair_car",
       "ad": "RC Araba (Alıcı)",
-      "aciklama": "Antenden aldığı komutu çözer ve H-köprü motor sürücüsüyle sol/sağ tekerlekleri döndürür.",
+      "aciklama": "Havadan gelen komutu çözüp motorları süren alıcı araçtır.",
       "crossDeviceId": "rc-car",
-      "cocuklar": []
+      "cocuklar": [],
+      "katman1": "Havadan gelen komutu çözüp motorları süren alıcı araçtır.",
+      "katman2": "Paketi kontrol eder ve tekerlek hızlarını ayarlar. Tıklayıp aracın içine girebilirsin.",
+      "katman3": "Antenden aldığı komutu çözer ve H-köprü motor sürücüsüyle sol/sağ tekerlekleri döndürür.",
+      "dusun": "İki farklı araba aynı odada nasıl karışmadan çalışır?"
     }
-  ]
+  ],
+  "katman1": "Kumanda ve arabanın aynı sahnede çalışan temsili ikilisidir.",
+  "katman2": "El hareketin kumandada radyo dalgasına çevrilir. Araba bu paketi çözüp tekerleklerini çevirir.",
+  "katman3": "İki cihaz yan yana gösterilir; kumanda el hareketini radyo dalgasına dönüştürür, araç bu paketi çözüp motorlarını sürer.",
+  "dusun": "İki cihaz arasında görünmez bağı ne taşıyor?"
 }

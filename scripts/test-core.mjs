@@ -63,11 +63,12 @@ assert.ok(nodeCount >= 18, 'Beklenen ESP32 parça sayısı >= 18');
 // 1b) parts.json metin temizliği ve sağ pin güç pini kontrolü
 const emojiRe = /\p{Extended_Pictographic}/u;
 const checkPartText = (n) => {
-  const txt = `${n.ad} ${n.aciklama}`;
+  const txt = `${n.ad} ${n.aciklama} ${n.katman1 || ''} ${n.katman2 || ''} ${n.katman3 || ''} ${n.dusun || ''}`;
   assert.equal(/!/.test(txt), false, `Parçada ünlem yasak: ${n.id}`);
   assert.equal(emojiRe.test(txt), false, `Parçada emoji yasak: ${n.id}`);
   if (n.id === 'pin_header_right') {
-    assert.ok(n.aciklama.includes('3V3') && n.aciklama.includes('GND'), 'Sağ pin header 3V3 ve GND içermeli');
+    const deep = `${n.aciklama} ${n.katman3 || ''}`;
+    assert.ok(deep.includes('3V3') && deep.includes('GND'), 'Sağ pin header 3V3 ve GND içermeli');
   }
   for (const c of n.cocuklar || []) checkPartText(c);
 };

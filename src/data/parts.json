@@ -1,130 +1,214 @@
 {
   "id": "esp32_devkit",
   "ad": "ESP32 DevKit V1",
-  "aciklama": "Wi-Fi ve Bluetooth destekli geliştirme kartı (development board); sensörleri okuyup kablosuz veri göndermek için tüm temel parçaları tek kartta toplar.",
+  "aciklama": "Kablosuz bağlantı kurabilen, sensör okuyup çıkış süren küçük geliştirme kartıdır.",
   "cocuklar": [
     {
       "id": "pcb_board",
       "ad": "Taşıyıcı PCB",
-      "aciklama": "Çift katmanlı baskılı devre kartı (PCB); tüm parçaları fiziksel olarak taşır ve aralarındaki güç ile sinyal yollarını birleştirir.",
-      "cocuklar": []
+      "aciklama": "Tüm parçaları üzerinde taşıyan ve birbirine bağlayan devre kartıdır.",
+      "cocuklar": [],
+      "katman1": "Tüm parçaları üzerinde taşıyan ve birbirine bağlayan devre kartıdır.",
+      "katman2": "İçindeki ince bakır yollar kabloların yerini alır. Güç ve sinyaller parçalar arasında bu yollardan gezer.",
+      "katman3": "Çift katmanlı baskılı devre kartı (PCB); tüm parçaları fiziksel olarak taşır ve aralarındaki güç ile sinyal yollarını birleştirir.",
+      "dusun": "Bakır yollar olmasa bu kart nasıl görünürdü?"
     },
     {
       "id": "main_module",
       "ad": "ESP-WROOM-32 Ana Modül",
-      "aciklama": "Kablosuz mikrodenetleyici modülü (RF module); işlemciyi, belleği, kristali ve anteni tek korumalı pakette birleştirerek kartın beynini oluşturur.",
+      "aciklama": "İşlemci, bellek, kristal ve anteni tek kutuda tutan kartın beynidir.",
       "cocuklar": [
         {
           "id": "shield_can",
           "ad": "EMI Koruma Kapağı (Shield Can)",
-          "aciklama": "Metal koruma kapağı (EMI shield); içindeki radyo devresini dış parazitlerden yalıtır ve çevreye yayılan gürültüyü azaltır.",
-          "cocuklar": []
+          "aciklama": "Radyo devresini dış parazitlerden koruyan metal kapaktır.",
+          "cocuklar": [],
+          "katman1": "Radyo devresini dış parazitlerden koruyan metal kapaktır.",
+          "katman2": "Aynı zamanda kartın kendi yaydığı elektrik gürültüsünü azaltır. Parlak metal kafes gibi düşünülebilir.",
+          "katman3": "Metal koruma kapağı (EMI shield); içindeki radyo devresini dış parazitlerden yalıtır ve çevreye yayılan gürültüyü azaltır.",
+          "dusun": "Bu kapağı sökersen kablosuz bağlantıda ne değişebilir?"
         },
         {
           "id": "esp32_soc",
           "ad": "ESP32-D0WDQ6 SoC",
-          "aciklama": "Çift çekirdekli ana işlemci çipi (System-on-Chip, 240 MHz'e kadar); programı çalıştırır ve dahili 2.4 GHz Wi-Fi/BLE radyosunu yönetir.",
-          "cocuklar": []
+          "aciklama": "Yüklediğin kodu çalıştıran ve kablosuz bağlantıyı yöneten ana çiptir.",
+          "cocuklar": [],
+          "katman1": "Yüklediğin kodu çalıştıran ve kablosuz bağlantıyı yöneten ana çiptir.",
+          "katman2": "İki çekirdeğiyle sensör okurken radyo işini de sürdürür. Karttaki tüm kararlar burada verilir.",
+          "katman3": "Çift çekirdekli ana işlemci çipi (System-on-Chip, 240 MHz'e kadar); programı çalıştırır ve dahili 2.4 GHz Wi-Fi/BLE radyosunu yönetir.",
+          "dusun": "Tek çekirdek yerine iki çekirdek ne kazandırır?"
         },
         {
           "id": "flash_chip",
           "ad": "SPI Flash Bellek (4 MB)",
-          "aciklama": "Kalıcı bellek çipi (SPI Flash, standart modülde genelde 4 MB); elektrik kesilse bile karta yüklenen programı ve ayarları saklar.",
-          "cocuklar": []
+          "aciklama": "Elektrik kesilse bile programını saklayan kalıcı bellek çipidir.",
+          "cocuklar": [],
+          "katman1": "Elektrik kesilse bile programını saklayan kalıcı bellek çipidir.",
+          "katman2": "Açılışta işlemci kodu buradan okuyup çalışmaya başlar. Ayarların da burada durur.",
+          "katman3": "Kalıcı bellek çipi (SPI Flash, standart modülde genelde 4 MB); elektrik kesilse bile karta yüklenen programı ve ayarları saklar.",
+          "dusun": "Gücü çektiğinde kod neden silinmiyor?"
         },
         {
           "id": "crystal_40mhz",
           "ad": "40 MHz Kristal Osilatör",
-          "aciklama": "Hassas zamanlama elemanı (crystal oscillator); işlemci ve radyo biriminin aynı düzenli tempoda çalışması için referans saat sinyali üretir.",
-          "cocuklar": []
+          "aciklama": "İşlemciye ve radyoya düzenli ritim veren zamanlama parçasıdır.",
+          "cocuklar": [],
+          "katman1": "İşlemciye ve radyoya düzenli ritim veren zamanlama parçasıdır.",
+          "katman2": "Bir orkestra şefi gibi her birimin aynı tempoda adım atmasını sağlar. Radyo bağlantısı bu düzene muhtaçtır.",
+          "katman3": "Hassas zamanlama elemanı (crystal oscillator); işlemci ve radyo biriminin aynı düzenli tempoda çalışması için referans saat sinyali üretir.",
+          "dusun": "Bu ritim şaşarsa kablosuz veri ne olur?"
         },
         {
           "id": "pcb_antenna",
           "ad": "2.4 GHz PCB Anten",
-          "aciklama": "Devre kartına gömülü kıvrımlı bakır anten (PCB meander antenna); Wi-Fi ve Bluetooth sinyallerini havaya yayar ve karşıdan alır.",
-          "cocuklar": []
+          "aciklama": "Wi-Fi ve Bluetooth dalgalarını havaya yayan kıvrımlı bakır izdir.",
+          "cocuklar": [],
+          "katman1": "Wi-Fi ve Bluetooth dalgalarını havaya yayan kıvrımlı bakır izdir.",
+          "katman2": "Ayrı bir çubuk antene gerek kalmadan doğrudan kartın kenarına çizilir. Önü açık durunca daha iyi çeker.",
+          "katman3": "Devre kartına gömülü kıvrımlı bakır anten (PCB meander antenna); Wi-Fi ve Bluetooth sinyallerini havaya yayar ve karşıdan alır.",
+          "dusun": "Bu kıvrımlı izin yanına metal koyarsan ne olur?"
         }
-      ]
+      ],
+      "katman1": "İşlemci, bellek, kristal ve anteni tek kutuda tutan kartın beynidir.",
+      "katman2": "Üretici bu parçaları baştan eşleştirip koruma kapağıyla örter. Böylece radyo devresi daha kararlı çalışır.",
+      "katman3": "Kablosuz mikrodenetleyici modülü (RF module); işlemciyi, belleği, kristali ve anteni tek korumalı pakette birleştirerek kartın beynini oluşturur.",
+      "dusun": "Neden bu parçalar açıkta değil de tek modülde toplanmış?"
     },
     {
       "id": "usb_uart",
       "ad": "USB-UART Köprü Çipi (CP2102)",
-      "aciklama": "USB-seri dönüştürücü çip (bu kartta CP2102); bilgisayarın USB verisini işlemcinin anlayacağı seri (UART) sinyale çevirerek program yüklemeyi sağlar.",
-      "cocuklar": []
+      "aciklama": "Bilgisayarın USB dilini kartın seri diline çeviren köprü çipidir.",
+      "cocuklar": [],
+      "katman1": "Bilgisayarın USB dilini kartın seri diline çeviren köprü çipidir.",
+      "katman2": "Kablo taktığında ek cihaz gerektirmeden kod yüklemeni sağlar. Hata ayıklama mesajları da buradan geçer.",
+      "katman3": "USB-seri dönüştürücü çip (bu kartta CP2102); bilgisayarın USB verisini işlemcinin anlayacağı seri (UART) sinyale çevirerek program yüklemeyi sağlar.",
+      "dusun": "Bu çip olmasa bilgisayardan kartı nasıl görürdün?"
     },
     {
       "id": "voltage_regulator",
       "ad": "3.3V Voltaj Regülatörü (AMS1117)",
-      "aciklama": "Doğrusal voltaj regülatörü (bu kartta AMS1117); USB'den gelen 5 V gerilimi işlemcinin güvenle çalışacağı sabit 3.3 V düzeyine düşürür.",
-      "cocuklar": []
+      "aciklama": "Gelen 5 V gerilimi çipin sevdiği sabit 3,3 V düzeyine düşürür.",
+      "cocuklar": [],
+      "katman1": "Gelen 5 V gerilimi çipin sevdiği sabit 3,3 V düzeyine düşürür.",
+      "katman2": "Bir basınç vanası gibi fazla gerilimi kesip ısıya çevirir. Böylece hassas parçalar güvenle çalışır.",
+      "katman3": "Doğrusal voltaj regülatörü (bu kartta AMS1117); USB'den gelen 5 V gerilimi işlemcinin güvenle çalışacağı sabit 3.3 V düzeyine düşürür.",
+      "dusun": "Giriş gerilimini çok yükseltirsen bu parça neden ısınır?"
     },
     {
       "id": "usb_port",
       "ad": "Micro-USB Portu",
-      "aciklama": "Kablolu bağlantı soketi (Micro-USB connector); karta genelde 5 V güç verir ve bilgisayarla programlama bağlantısı kurar.",
+      "aciklama": "Kabloyu taktığın, karta güç ve veri taşıyan bağlantı soketidir.",
       "cocuklar": [
         {
           "id": "usb_shell",
           "ad": "Metal Koruma Kılıfı",
-          "aciklama": "Dış metal şasi (connector shell); soketi kablo takıp çıkarmadaki zorlanmalara ve statik elektriğe karşı korur.",
-          "cocuklar": []
+          "aciklama": "USB soketini eğilme ve darbelere karşı koruyan metal kılıftır.",
+          "cocuklar": [],
+          "katman1": "USB soketini eğilme ve darbelere karşı koruyan metal kılıftır.",
+          "katman2": "Kabloyu her takıp çıkarışta yükü devre kartı yerine gövdeye aktarır. Statik elektriğe karşı da kalkan olur.",
+          "katman3": "Dış metal şasi (connector shell); soketi kablo takıp çıkarmadaki zorlanmalara ve statik elektriğe karşı korur.",
+          "dusun": "Bu kılıf plastik olsaydı ne çabuk bozulurdu?"
         },
         {
           "id": "usb_tongue",
           "ad": "Kontak Dili ve Pinler",
-          "aciklama": "5 pinli iç bağlantı birimi (contact tongue); güç (VBUS, GND) ve veri (D-, D+, ID) hatlarını kartın içine aktarır.",
-          "cocuklar": []
+          "aciklama": "USB kablosundaki uçlarla temas kuran ince iç dil ve pinlerdir.",
+          "cocuklar": [],
+          "katman1": "USB kablosundaki uçlarla temas kuran ince iç dil ve pinlerdir.",
+          "katman2": "Güç ve veri hatlarını ayrı ince şeritlerle kartın içine geçirir. Her şerit kendi görevini taşır.",
+          "katman3": "5 pinli iç bağlantı birimi (contact tongue); güç (VBUS, GND) ve veri (D-, D+, ID) hatlarını kartın içine aktarır.",
+          "dusun": "Pinlerden biri kirlenirse güç var ama veri yok olabilir mi?"
         }
-      ]
+      ],
+      "katman1": "Kabloyu taktığın, karta güç ve veri taşıyan bağlantı soketidir.",
+      "katman2": "Hem bilgisayardan enerji alır hem de kod yükleme yolunu açar. Kartla ilk temas noktan burasıdır.",
+      "katman3": "Kablolu bağlantı soketi (Micro-USB connector); karta genelde 5 V güç verir ve bilgisayarla programlama bağlantısı kurar.",
+      "dusun": "Tek kabloda hem güç hem veri nasıl taşınır?"
     },
     {
       "id": "boot_button",
       "ad": "BOOT Butonu",
-      "aciklama": "Küçük basmalı anahtar (bootloader button); basılı tutulduğunda GPIO0 hattını sıfıra çekerek kartı yazılım yükleme moduna alır.",
-      "cocuklar": []
+      "aciklama": "Kartı yeni kod yükleme moduna alan küçük basmalı düğmedir.",
+      "cocuklar": [],
+      "katman1": "Kartı yeni kod yükleme moduna alan küçük basmalı düğmedir.",
+      "katman2": "Çoğu zaman otomatik çalışır. Yükleme takılırsa bu düğmeye basılı tutup kartı bekleme moduna alırsın.",
+      "katman3": "Küçük basmalı anahtar (bootloader button); basılı tutulduğunda GPIO0 hattını sıfıra çekerek kartı yazılım yükleme moduna alır.",
+      "dusun": "Kart ne zaman normal açılır, ne zaman kod bekler?"
     },
     {
       "id": "en_button",
       "ad": "EN (Reset) Butonu",
-      "aciklama": "Yeniden başlatma düğmesi (enable / reset button); CHIP_PU hattını sıfırlayarak işlemciyi baştan çalıştırır.",
-      "cocuklar": []
+      "aciklama": "Kartı yeniden başlatan sıfırlama düğmesidir.",
+      "cocuklar": [],
+      "katman1": "Kartı yeniden başlatan sıfırlama düğmesidir.",
+      "katman2": "Program takıldığında elektriği kesmeden baştan çalıştırmanı sağlar. İşlemciye kısa bir dur-başla komutu gönderir.",
+      "katman3": "Yeniden başlatma düğmesi (enable / reset button); CHIP_PU hattını sıfırlayarak işlemciyi baştan çalıştırır.",
+      "dusun": "Reset basınca kalıcı bellekteki kod silinir mi?"
     },
     {
       "id": "status_led",
       "ad": "Durum LED'leri (PWR / GPIO2)",
-      "aciklama": "İki küçük SMD ışık göstergesi (status LEDs); biri kartta güç olduğunu, diğeri programdaki deneme çıkışını gösterir.",
+      "aciklama": "Kartın gücünü ve kodun durumunu gösteren küçük ışık çiftidir.",
       "cocuklar": [
         {
           "id": "pwr_led",
           "ad": "Güç LED'i (PWR)",
-          "aciklama": "Kırmızı SMD ışık göstergesi (power LED); karta 3.3 V güç geldiğinde yazılım olmasa bile sürekli yanar.",
-          "cocuklar": []
+          "aciklama": "Karta güç geldiğinde sürekli yanan kırmızı ışıktır.",
+          "cocuklar": [],
+          "katman1": "Karta güç geldiğinde sürekli yanan kırmızı ışıktır.",
+          "katman2": "İçinde kod olmasa bile besleme sağlamsa yanar. İlk arıza kontrolünde sana hızlı ipucu verir.",
+          "katman3": "Kırmızı SMD ışık göstergesi (power LED); karta 3.3 V güç geldiğinde yazılım olmasa bile sürekli yanar.",
+          "dusun": "Bu ışık sönükse sorun kodda mıdır, güçte midir?"
         },
         {
           "id": "gpio2_led",
           "ad": "Kullanıcı LED'i (GPIO2)",
-          "aciklama": "Programla kontrol edilebilen mavi SMD LED; bu kartta genelde GPIO2 pinine bağlıdır ve kodun çalıştığını ek parça bağlamadan görmeyi sağlar.",
-          "cocuklar": []
+          "aciklama": "Kodla yakıp söndürebildiğin mavi deneme ışığıdır.",
+          "cocuklar": [],
+          "katman1": "Kodla yakıp söndürebildiğin mavi deneme ışığıdır.",
+          "katman2": "İlk deneme programını çalıştırdığında çıktıyı hemen görürsün. Kartın tepki verdiğini anlamanın en kolay yoludur.",
+          "katman3": "Programla kontrol edilebilen mavi SMD LED; bu kartta genelde GPIO2 pinine bağlıdır ve kodun çalıştığını ek parça bağlamadan görmeyi sağlar.",
+          "dusun": "Kendi yazdığın ilk kod bu ışığı nasıl yakar?"
         }
-      ]
+      ],
+      "katman1": "Kartın gücünü ve kodun durumunu gösteren küçük ışık çiftidir.",
+      "katman2": "Ek parça bağlamadan devrenin çalışıp çalışmadığını hemen görmeni sağlar. Biri güç, biri kullanıcı ışığıdır.",
+      "katman3": "İki küçük SMD ışık göstergesi (status LEDs); biri kartta güç olduğunu, diğeri programdaki deneme çıkışını gösterir.",
+      "dusun": "Hiç ışık yanmıyorsa ilk neye bakarsın?"
     },
     {
       "id": "passive_smd",
       "ad": "Temsili SMD Pasif Elemanlar (Sembolik)",
-      "aciklama": "Temsili / sembolik yerleşim (SMD passives); otomatik yükleme transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
-      "cocuklar": []
+      "aciklama": "Direnç, kapasitör ve koruma parçalarını temsil eden sembolik gruptur.",
+      "cocuklar": [],
+      "katman1": "Direnç, kapasitör ve koruma parçalarını temsil eden sembolik gruptur.",
+      "katman2": "Gerçek kartta bu minik parçalar voltajı yumuşatır ve akımı sınırlar. Burada yerleri sadeleştirilmiş gösterilir.",
+      "katman3": "Temsili / sembolik yerleşim (SMD passives); otomatik yükleme transistörleri, dekuplaj kapasitörleri, akım sınırlama dirençleri ve koruma diyotunu grup halinde temsil eder.",
+      "dusun": "LED önündeki küçük direnç olmasa ne olur?"
     },
     {
       "id": "pin_header_left",
       "ad": "Sol Pin Header Satırı",
-      "aciklama": "Genelde güç (VIN, GND), analog giriş ve genel amaçlı G/Ç (GPIO) hatlarını dışarı taşıyan 15 pinli bağlantı satırı; karta sensör ve modül bağlamayı sağlar.",
-      "cocuklar": []
+      "aciklama": "Dışarıya güç, sensör ve sinyal bağlantısı veren sol pin sırasıdır.",
+      "cocuklar": [],
+      "katman1": "Dışarıya güç, sensör ve sinyal bağlantısı veren sol pin sırasıdır.",
+      "katman2": "Kablolarla devre kurarken giriş ve çıkışları kolayca bağlarsın. Analog ölçüm hatlarının çoğu bu taraftadır.",
+      "katman3": "Genelde güç (VIN, GND), analog giriş ve genel amaçlı G/Ç (GPIO) hatlarını dışarı taşıyan 15 pinli bağlantı satırı; karta sensör ve modül bağlamayı sağlar.",
+      "dusun": "Bir sensörü doğrudan lehimlemek yerine neden pin kullanırız?"
     },
     {
       "id": "pin_header_right",
       "ad": "Sağ Pin Header Satırı",
-      "aciklama": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli bağlantı satırı; dış devre ve sensör bağlantısı sağlar.",
-      "cocuklar": []
+      "aciklama": "Güç ve dijital haberleşme hatlarını taşıyan sağ pin sırasıdır.",
+      "cocuklar": [],
+      "katman1": "Güç ve dijital haberleşme hatlarını taşıyan sağ pin sırasıdır.",
+      "katman2": "Ekran, sensör ve modülleri hızlıca karta bağlamanı sağlar. Ortak dönüş ve besleme uçları da buradadır.",
+      "katman3": "Genelde 3V3 ve GND güç pinleriyle birlikte SPI, I2C, UART ve PWM destekli dijital G/Ç pinlerini taşıyan 15 pinli bağlantı satırı; dış devre ve sensör bağlantısı sağlar.",
+      "dusun": "İki kartı birbirine bağlarken hangi ortak ucu unutma?"
     }
-  ]
+  ],
+  "katman1": "Kablosuz bağlantı kurabilen, sensör okuyup çıkış süren küçük geliştirme kartıdır.",
+  "katman2": "İşlemci, bellek, güç düşürücü ve bağlantı soketini tek kartta toplar. Ekstra parça aramadan fikirlerini hemen denersin.",
+  "katman3": "Wi-Fi ve Bluetooth destekli geliştirme kartı (development board); sensörleri okuyup kablosuz veri göndermek için tüm temel parçaları tek kartta toplar.",
+  "dusun": "Bilgisayarın neden bu kadar küçülüp tek karta sığdı?"
 }

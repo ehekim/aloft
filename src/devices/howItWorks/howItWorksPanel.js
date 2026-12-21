@@ -338,7 +338,7 @@ export class HowItWorksPanel {
       const intro = createEl(
         'p',
         '',
-        'Kolu sürükleyerek tank tipi sürüşü ve radyo paket kaybının etkisini deneyin.'
+        'Kolu sürükle; sürüşü ve paket kaybını dene.'
       );
       intro.style.margin = '0';
       const pad = createEl('div', 'joy-pad');
@@ -404,7 +404,7 @@ export class HowItWorksPanel {
         this._linkLost = cutChk.checked;
         this._applyCarScenario(outBox);
       });
-      cutWrap.append(cutChk, createEl('span', '', 'Bağlantıyı kes (failsafe testi)'));
+      cutWrap.append(cutChk, createEl('span', '', 'Bağlantıyı kes (güvenli duruş testi)'));
 
       const resetBtn = createEl('button', 'signal-bar-btn', 'Kolu ortala');
       resetBtn.type = 'button';
@@ -431,7 +431,7 @@ export class HowItWorksPanel {
       const intro = createEl(
         'p',
         '',
-        'Engel uzaklığını ve karar eşiğini değiştirerek yankı süresini ve kaçış davranışını izleyin.'
+        'Engel mesafesini ve eşiği kaydır; yankı süresini ve dönüşü izle.'
       );
       intro.style.margin = '0';
       const outBox = createEl('div');
@@ -499,7 +499,7 @@ export class HowItWorksPanel {
     const desc = createEl(
       'p',
       '',
-      'ESP32 kartında 5 V USB girişi regülatör üzerinden 3.3 V seviyesine düşürülür; işlemci GPIO piniyle durum LED’ini yönetebilir.'
+      'USB girişi genelde 5 V getirir; regülatör bunu 3,3 V düzeyine indirir. İşlemci pini durum ışığını yönetir.'
     );
     desc.style.margin = '0';
     const stateEl = createEl(

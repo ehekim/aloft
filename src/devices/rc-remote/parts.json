@@ -1,141 +1,233 @@
 {
   "id": "rc_remote",
   "ad": "RC Kumanda (Temsili)",
-  "aciklama": "İki analog joystick hareketini elektrik sinyaline, sonra radyo paketlerine çevirip araca gönderen basit kablosuz el kumandası.",
+  "aciklama": "El hareketini radyo sinyaline çevirip araca yollayan kumandadır.",
   "cocuklar": [
     {
       "id": "rem_top_shell",
       "ad": "Üst Kasa Kapağı",
-      "aciklama": "Elde tutulan ön plastik kabuk (temsili); joystick açıklıkları, düğme yuvaları ve LED deliğini taşır.",
-      "cocuklar": []
+      "aciklama": "Elde tuttuğun ön plastik kasa kapağıdır.",
+      "cocuklar": [],
+      "katman1": "Elde tuttuğun ön plastik kasa kapağıdır.",
+      "katman2": "Kolların, düğmelerin ve ışığın yerlerini düzenli tutar. Parmaklarına rahat bir tutuş sağlar.",
+      "katman3": "Elde tutulan ön plastik kabuk (temsili); joystick açıklıkları, düğme yuvaları ve LED deliğini taşır.",
+      "dusun": "Düğme boşlukları toz alırsa içeride ne bozulabilir?"
     },
     {
       "id": "rem_bottom_shell",
       "ad": "Alt Kasa",
-      "aciklama": "Devre kartını ve pilleri arkadan kapatan koruyucu plastik alt gövde.",
-      "cocuklar": []
+      "aciklama": "Devre kartını ve pilleri arkadan örten alt kapaktır.",
+      "cocuklar": [],
+      "katman1": "Devre kartını ve pilleri arkadan örten alt kapaktır.",
+      "katman2": "Düşme ve çizilmelere karşı iç parçaları korur. Pilleri yerinden oynamadan tutar.",
+      "katman3": "Devre kartını ve pilleri arkadan kapatan koruyucu plastik alt gövde.",
+      "dusun": "Arka kapak gevşerse piller neden anlık kopar?"
     },
     {
       "id": "rem_joy_left",
       "ad": "Sol Joystick Modülü",
-      "aciklama": "İleri/geri gaz ve hız komutunu okuyan analog kontrol kolu (temsili); içi açılınca gimbal, iki potansiyometre ve geri dönüş yayı görünür.",
+      "aciklama": "İleri ve geri hız komutunu okuyan sol kontrol koludur.",
       "cocuklar": [
         {
           "id": "rem_joy_l_gimbal",
           "ad": "Sol Gimbal Gövdesi",
-          "aciklama": "Kolun iki eksende bağımsız sallanmasını sağlayan mekanik mafsal çerçevesi.",
-          "cocuklar": []
+          "aciklama": "Kolun iki yönde serbest sallanmasını sağlayan mafsaldır.",
+          "cocuklar": [],
+          "katman1": "Kolun iki yönde serbest sallanmasını sağlayan mafsaldır.",
+          "katman2": "İleri-geri ve sağ-sol hareketini birbirine karıştırmadan eksenlere ayırır. Mekanik omurgayı oluşturur.",
+          "katman3": "Kolun iki eksende bağımsız sallanmasını sağlayan mekanik mafsal çerçevesi.",
+          "dusun": "Bu mafsal olmasa aynı anda iki eksen nasıl okunurdu?"
         },
         {
           "id": "rem_joy_l_potx",
           "ad": "Sol X Potansiyometresi",
-          "aciklama": "Sağ-sol eğimi değişken gerilime dönüştüren ayarlı direnç (potansiyometre).",
-          "cocuklar": []
+          "aciklama": "Sol kolun sağa sola eğimini gerilime çeviren ayarlı dirençtir.",
+          "cocuklar": [],
+          "katman1": "Sol kolun sağa sola eğimini gerilime çeviren ayarlı dirençtir.",
+          "katman2": "Kol kaydıkça çıkış gerilimi yumuşak biçimde değişir. İşlemci bu değişimden konumu anlar.",
+          "katman3": "Sağ-sol eğimi değişken gerilime dönüştüren ayarlı direnç (potansiyometre).",
+          "dusun": "Ayarlı direnç aşınırsa değer neden titremeye başlar?"
         },
         {
           "id": "rem_joy_l_poty",
           "ad": "Sol Y Potansiyometresi",
-          "aciklama": "İleri-geri eğimi değişken gerilime dönüştüren ayarlı direnç.",
-          "cocuklar": []
+          "aciklama": "Sol kolun ileri geri eğimini gerilime çeviren ayarlı dirençtir.",
+          "cocuklar": [],
+          "katman1": "Sol kolun ileri geri eğimini gerilime çeviren ayarlı dirençtir.",
+          "katman2": "İleri ittikçe gerilim bir yöne, geri çektikçe ters yöne değişir. Hız ayarı buradan okunur.",
+          "katman3": "İleri-geri eğimi değişken gerilime dönüştüren ayarlı direnç.",
+          "dusun": "Kol ortadayken okunan gerilim neden uçların ortasındadır?"
         },
         {
           "id": "rem_joy_l_spring",
           "ad": "Sol Merkezleme Yayı",
-          "aciklama": "Parmak bırakıldığında joystick kolunu kendiliğinden orta konuma döndüren yay.",
-          "cocuklar": []
+          "aciklama": "Parmağını bırakınca kolu ortaya çeken yaydır.",
+          "cocuklar": [],
+          "katman1": "Parmağını bırakınca kolu ortaya çeken yaydır.",
+          "katman2": "Araç istenmedik yerde hareket etmesin diye kolu nötr konuma toplar. Güvenlik hissi verir.",
+          "katman3": "Parmak bırakıldığında joystick kolunu kendiliğinden orta konuma döndüren yay.",
+          "dusun": "Bu yay kopsa parmağını bırakınca araç durur mu?"
         },
         {
           "id": "rem_joy_l_stick",
           "ad": "Sol Kontrol Kolu ve Başlık",
-          "aciklama": "Kullanıcının başparmakla yönlendirdiği mil ve kaymaz kauçuk başlık.",
-          "cocuklar": []
+          "aciklama": "Başparmağınla itip çektiğin kol ve kaymaz başlıktır.",
+          "cocuklar": [],
+          "katman1": "Başparmağınla itip çektiğin kol ve kaymaz başlıktır.",
+          "katman2": "Elinin hassas hareketini içerideki mafsala iletir. Geniş başlık kontrolü kolaylaştırır.",
+          "katman3": "Kullanıcının başparmakla yönlendirdiği mil ve kaymaz kauçuk başlık.",
+          "dusun": "Başlık daha uzun olsaydı küçük hareketler nasıl hissederdi?"
         }
-      ]
+      ],
+      "katman1": "İleri ve geri hız komutunu okuyan sol kontrol koludur.",
+      "katman2": "İçinde hareketli mafsal, iki ayarlı direnç ve merkezleme yayı bulunur. Parmağını bırakınca ortaya döner.",
+      "katman3": "İleri/geri gaz ve hız komutunu okuyan analog kontrol kolu (temsili); içi açılınca gimbal, iki potansiyometre ve geri dönüş yayı görünür.",
+      "dusun": "Kolu yarıya kadar itmekle sona itmek arasındaki fark nedir?"
     },
     {
       "id": "rem_joy_right",
       "ad": "Sağ Joystick Modülü",
-      "aciklama": "Sağa/sola dönüş komutunu okuyan analog kontrol kolu (temsili); tank tipi araçta iki motor arasındaki hız farkını belirler.",
+      "aciklama": "Sağa ve sola dönüş komutunu okuyan sağ kontrol koludur.",
       "cocuklar": [
         {
           "id": "rem_joy_r_gimbal",
           "ad": "Sağ Gimbal Gövdesi",
-          "aciklama": "Sağ kontrol kolunu iki eksende taşıyan mafsal çerçevesi.",
-          "cocuklar": []
+          "aciklama": "Sağ kolun iki eksende rahat dönmesini sağlayan mafsaldır.",
+          "cocuklar": [],
+          "katman1": "Sağ kolun iki eksende rahat dönmesini sağlayan mafsaldır.",
+          "katman2": "Dikey ve yatay hareketi temiz biçimde ayırır. Ayarlı dirençlere hareket taşır.",
+          "katman3": "Sağ kontrol kolunu iki eksende taşıyan mafsal çerçevesi.",
+          "dusun": "Mafsal sıkışırsa dönüş neden sert hissedilir?"
         },
         {
           "id": "rem_joy_r_potx",
           "ad": "Sağ X Potansiyometresi",
-          "aciklama": "Yatay kol hareketini analog gerilime dönüştüren potansiyometre.",
-          "cocuklar": []
+          "aciklama": "Sağ kolun yatay hareketini gerilime çeviren ayarlı dirençtir.",
+          "cocuklar": [],
+          "katman1": "Sağ kolun yatay hareketini gerilime çeviren ayarlı dirençtir.",
+          "katman2": "Sağa veya sola dönüş miktarı buradaki gerilimden okunur. İşlemci bunu sayıya dönüştürür.",
+          "katman3": "Yatay kol hareketini analog gerilime dönüştüren potansiyometre.",
+          "dusun": "Çizilmiş bir direnç yolu dönüş komutunu nasıl bozar?"
         },
         {
           "id": "rem_joy_r_poty",
           "ad": "Sağ Y Potansiyometresi",
-          "aciklama": "Dikey kol hareketini analog gerilime dönüştüren potansiyometre.",
-          "cocuklar": []
+          "aciklama": "Sağ kolun dikey hareketini gerilime çeviren ayarlı dirençtir.",
+          "cocuklar": [],
+          "katman1": "Sağ kolun dikey hareketini gerilime çeviren ayarlı dirençtir.",
+          "katman2": "Gerekirse ek fonksiyon ya da ince yön ayarı için kullanılır. Yalnızca gerilim üretir.",
+          "katman3": "Dikey kol hareketini analog gerilime dönüştüren potansiyometre.",
+          "dusun": "Kullanılmayan bir eksen ne işe yarayabilir?"
         },
         {
           "id": "rem_joy_r_spring",
           "ad": "Sağ Merkezleme Yayı",
-          "aciklama": "Sağ kolu serbest kalınca nötr konuma toplayan yay.",
-          "cocuklar": []
+          "aciklama": "Sağ kol bırakıldığında onu ortaya döndüren yaydır.",
+          "cocuklar": [],
+          "katman1": "Sağ kol bırakıldığında onu ortaya döndüren yaydır.",
+          "katman2": "Dönüş biter bitmez direksiyonun kendiliğinden düzelmesini sağlar. Kol ortada sabitlenir.",
+          "katman3": "Sağ kolu serbest kalınca nötr konuma toplayan yay.",
+          "dusun": "Yay yumuşarsa merkez noktası neden şaşar?"
         },
         {
           "id": "rem_joy_r_stick",
           "ad": "Sağ Kontrol Kolu ve Başlık",
-          "aciklama": "Dönüş yönünü ayarlayan mil ve kauçuk başlık.",
-          "cocuklar": []
+          "aciklama": "Dönüş komutunu verdiğin sağ kontrol mili ve başlığıdır.",
+          "cocuklar": [],
+          "katman1": "Dönüş komutunu verdiğin sağ kontrol mili ve başlığıdır.",
+          "katman2": "Parmak hareketini doğrudan ayarlı dirençlere ulaştırır. Kaymaz yüzeyi kontrolü artırır.",
+          "katman3": "Dönüş yönünü ayarlayan mil ve kauçuk başlık.",
+          "dusun": "Kaygan bir başlıkla hassas dönüş yapmak neden zorlaşır?"
         }
-      ]
+      ],
+      "katman1": "Sağa ve sola dönüş komutunu okuyan sağ kontrol koludur.",
+      "katman2": "Sol kolla birlikte aracın iki motoru arasındaki hız farkını belirler. Yapısı sol kolla aynıdır.",
+      "katman3": "Sağa/sola dönüş komutunu okuyan analog kontrol kolu (temsili); tank tipi araçta iki motor arasındaki hız farkını belirler.",
+      "dusun": "İki kolu aynı anda kullanmak sürüşü nasıl yumuşatır?"
     },
     {
       "id": "rem_pcb",
       "ad": "Ana Verici PCB",
-      "aciklama": "Joystick potansiyometrelerini, işlemciyi ve radyo verici modülünü birbirine bağlayan baskılı devre kartı.",
-      "cocuklar": []
+      "aciklama": "Kumanda içindeki kolları, işlemciyi ve vericiyi birleştiren karttır.",
+      "cocuklar": [],
+      "katman1": "Kumanda içindeki kolları, işlemciyi ve vericiyi birleştiren karttır.",
+      "katman2": "Tüm kablolar ve lehim noktaları burada derli toplu toplanır. Güç dağılımını da üstlenir.",
+      "katman3": "Joystick potansiyometrelerini, işlemciyi ve radyo verici modülünü birbirine bağlayan baskılı devre kartı.",
+      "dusun": "Kumandada ayrı büyük soğutucu neden gerekmez?"
     },
     {
       "id": "rem_mcu_ic",
       "ad": "Kumanda Mikrodenetleyicisi",
-      "aciklama": "Analog gerilimleri ADC ile sayıya çevirir ve küçük kontrol paketleri halinde vericiye iletir.",
-      "cocuklar": []
+      "aciklama": "Kol gerilimlerini sayıya çevirip veri paketi hazırlayan işlemcidir.",
+      "cocuklar": [],
+      "katman1": "Kol gerilimlerini sayıya çevirip veri paketi hazırlayan işlemcidir.",
+      "katman2": "Sayısal paket gürültüye daha dayanıklıdır. Her an güncel yön bilgisini vericiye yollar.",
+      "katman3": "Analog gerilimleri ADC ile sayıya çevirir ve küçük kontrol paketleri halinde vericiye iletir.",
+      "dusun": "Analog sinyali doğrudan havaya yollamak yerine neden sayısallaştırırız?"
     },
     {
       "id": "rem_tx_module",
       "ad": "Radyo Verici Modülü",
-      "aciklama": "Dijital komut paketlerini taşıyıcı radyo dalgasına bindirip (modüle edip) antene aktaran devre (temsili).",
-      "cocuklar": []
+      "aciklama": "Hazırlanan komutu radyo dalgasına bindiren verici devredir.",
+      "cocuklar": [],
+      "katman1": "Hazırlanan komutu radyo dalgasına bindiren verici devredir.",
+      "katman2": "Sıfır ve bir bilgilerini hızlı bir taşıyıcı dalgaya işler. Ardından antene gönderir.",
+      "katman3": "Dijital komut paketlerini taşıyıcı radyo dalgasına bindirip (modüle edip) antene aktaran devre (temsili).",
+      "dusun": "Verici hangi frekansta yayın yapacağını bilmezse ne olur?"
     },
     {
       "id": "rem_antenna",
       "ad": "Verici Anteni",
-      "aciklama": "Radyo vericisinden gelen yüksek frekanslı enerjiyi havaya yayan çubuk anten.",
-      "cocuklar": []
+      "aciklama": "Radyo sinyalini havaya yayan çubuk antendir.",
+      "cocuklar": [],
+      "katman1": "Radyo sinyalini havaya yayan çubuk antendir.",
+      "katman2": "Verici enerjisini elektromanyetik dalgaya çevirir. Aracın antenine doğru yayılır.",
+      "katman3": "Radyo vericisinden gelen yüksek frekanslı enerjiyi havaya yayan çubuk anten.",
+      "dusun": "Anteni elinle tamamen kapatırsan sinyal zayıflar mı?"
     },
     {
       "id": "rem_buttons",
       "ad": "Yardımcı Butonlar",
-      "aciklama": "İnce ayar (trim), far açma veya mod seçimi için kullanılan dokunsal butonlar.",
-      "cocuklar": []
+      "aciklama": "Far açma, ince ayar veya mod seçmeye yarayan düğmelerdir.",
+      "cocuklar": [],
+      "katman1": "Far açma, ince ayar veya mod seçmeye yarayan düğmelerdir.",
+      "katman2": "Kollardan farklı olarak yalnız açık ya da kapalı bilgi üretirler. Hızlı ek işlev sağlarlar.",
+      "katman3": "İnce ayar (trim), far açma veya mod seçimi için kullanılan dokunsal butonlar.",
+      "dusun": "Basılı düğme takılı kalırsa işlemci bunu nasıl anlar?"
     },
     {
       "id": "rem_power_switch",
       "ad": "Güç Anahtarı",
-      "aciklama": "Kumandanın pil beslemesini açıp kapatan sürgülü anahtar.",
-      "cocuklar": []
+      "aciklama": "Kumandanın pil bağlantısını açıp kapatan sürgülü anahtardır.",
+      "cocuklar": [],
+      "katman1": "Kumandanın pil bağlantısını açıp kapatan sürgülü anahtardır.",
+      "katman2": "Oynamadığın zaman pilin boşalmasını önler. Kapanınca tüm devre sessizleşir.",
+      "katman3": "Kumandanın pil beslemesini açıp kapatan sürgülü anahtar.",
+      "dusun": "Kumandayı kapalı unutursan araç güvenli durur mu?"
     },
     {
       "id": "rem_status_led",
       "ad": "Durum LED'i",
-      "aciklama": "Kumandanın açık olduğunu ve eşleşme durumunu gösteren küçük LED.",
-      "cocuklar": []
+      "aciklama": "Kumandanın açık ve eşleşmiş olduğunu gösteren küçük ışıktır.",
+      "cocuklar": [],
+      "katman1": "Kumandanın açık ve eşleşmiş olduğunu gösteren küçük ışıktır.",
+      "katman2": "Sinyal gidip gitmediğini tek bakışta anlamanı sağlar. Pil zayıfladığında sönükleşebilir.",
+      "katman3": "Kumandanın açık olduğunu ve eşleşme durumunu gösteren küçük LED.",
+      "dusun": "Işık yanıp sönüyorsa bu genelde ne anlatır?"
     },
     {
       "id": "rem_battery_pack",
       "ad": "Pil Yuvası ve Piller",
-      "aciklama": "Kumandanın düşük güçlü elektroniğini besleyen iki hücreli pil bölmesi (temsili).",
-      "cocuklar": []
+      "aciklama": "Kumandanın düşük güçlü elektroniğini besleyen pil yuvasıdır.",
+      "cocuklar": [],
+      "katman1": "Kumandanın düşük güçlü elektroniğini besleyen pil yuvasıdır.",
+      "katman2": "Motor olmadığı için piller uzun süre dayanır. Devreye sabit düşük gerilim verir.",
+      "katman3": "Kumandanın düşük güçlü elektroniğini besleyen iki hücreli pil bölmesi (temsili).",
+      "dusun": "Kumanda pili neden araba pilinden çok daha uzun gider?"
     }
-  ]
+  ],
+  "katman1": "El hareketini radyo sinyaline çevirip araca yollayan kumandadır.",
+  "katman2": "İki analog kol gerilim üretir, işlemci sayıya çevirir, verici havaya yollar. Basit ve temsili bir düzenektir.",
+  "katman3": "İki analog joystick hareketini elektrik sinyaline, sonra radyo paketlerine çevirip araca gönderen basit kablosuz el kumandası.",
+  "dusun": "Kumandada tuş yerine kol kullanmak sana ne kazandırır?"
 }

@@ -9,42 +9,42 @@
           "to": "rc_receiver_ic",
           "kind": "radio",
           "label": "Radyo sinyali yakalama",
-          "desc": "Anten havadaki kumanda sinyalini yakalayıp alıcı çipe iletir."
+          "desc": "Anten havadaki sinyali yakalayıp alıcıya taşır."
         },
         {
           "from": "rc_receiver_ic",
           "to": "rc_mcu_ic",
           "kind": "data",
           "label": "Komut çözme",
-          "desc": "Alıcıdan çıkan dijital veri mikrodenetleyiciye aktarılır."
+          "desc": "Alıcı çıkan veriyi işlemciye gönderir."
         },
         {
           "from": "rc_mcu_ic",
           "to": "rc_hbridge_ic",
           "kind": "data",
           "label": "Yön ve PWM komutu",
-          "desc": "İşlemci her iki motor için yön ve hız sinyalini H-köprü sürücüye gönderir."
+          "desc": "İşlemci yön ve hız bilgisini sürücüye yollar."
         },
         {
           "from": "rc_battery_pack",
           "to": "rc_hbridge_ic",
           "kind": "power",
           "label": "Motor gücü",
-          "desc": "Pillerden gelen daha yüksek akım anahtar üzerinden sürücüye ulaşır."
+          "desc": "Piller motor akımını anahtar üzerinden sürücüye verir."
         },
         {
           "from": "rc_hbridge_ic",
           "to": "rc_motor_l",
           "kind": "power",
           "label": "Sol motor sürüşü",
-          "desc": "H-köprü sol motora uygun yönde ve görev oranında güç verir."
+          "desc": "Sürücü sol motora seçilen yönde güç verir."
         },
         {
           "from": "rc_motor_l",
           "to": "rc_wheel_rl",
           "kind": "mechanical",
           "label": "Tork aktarımı",
-          "desc": "Dişli kutusu devri düşürüp torku artırarak arka tekerleği çevirir."
+          "desc": "Dişli kutusu hızı düşürüp çekişle tekerleği çevirir."
         }
       ]
     }

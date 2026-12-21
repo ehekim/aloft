@@ -560,6 +560,71 @@ textarea:focus-visible {
   flex-shrink: 0;
 }
 
+.parts-detail-card {
+  border-top: 1px solid rgba(30, 30, 28, 0.1);
+  padding: 10px 12px;
+  background: rgba(255, 255, 255, 0.55);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+  max-height: 44%;
+  overflow-y: auto;
+}
+
+.parts-detail-card[hidden] {
+  display: none;
+}
+
+.parts-detail-title {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--text-primary);
+}
+
+.parts-detail-k1,
+.parts-detail-k2 {
+  margin: 0;
+  font-size: 11.8px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.parts-deeper {
+  margin-top: 2px;
+  border-left: 2px solid rgba(44, 100, 130, 0.3);
+  padding-left: 8px;
+}
+
+.parts-deeper > summary {
+  cursor: pointer;
+  font-size: 11.4px;
+  font-weight: 500;
+  color: var(--accent);
+  list-style: none;
+  padding: 2px 0;
+}
+
+.parts-deeper > summary:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+  border-radius: 3px;
+}
+
+.parts-deeper > p {
+  margin: 4px 0 2px;
+  font-size: 11.3px;
+  line-height: 1.45;
+  color: var(--text-secondary);
+}
+
+.parts-detail-think {
+  margin-top: 3px;
+  font-size: 11.4px;
+  line-height: 1.4;
+  color: var(--text-primary);
+  font-style: italic;
+}
+
 .first-visit-invite {
   position: fixed;
   left: 50%;

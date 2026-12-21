@@ -2,9 +2,9 @@
   "id": "robot",
   "ad": "Engelden Kaçan Robot",
   "kisaAd": "Robot",
-  "aciklama": "Ultrasonik mesafe sensörlü, ESP32 beyinli, iki motorlu basit engelden kaçan robot (temsili).",
+  "aciklama": "Mesafe sensörlü, iki motorlu basit robot. Temsili model.",
   "rootId": "robot_kit",
-  "olcek": 1.0,
+  "olcek": 1,
   "kameraFillRatio": 0.58,
   "temsili": true
 }

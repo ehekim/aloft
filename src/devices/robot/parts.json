@@ -1,104 +1,172 @@
 {
   "id": "robot_kit",
   "ad": "Engelden Kaçan Robot (Temsili)",
-  "aciklama": "Önündeki mesafe sensörüyle engeli algılayıp ESP32 kartında karar vererek iki motoruyla yön değiştiren basit otonom robot.",
+  "aciklama": "Önündeki engeli algılayıp kendi kendine yön değiştiren küçük robottur.",
   "cocuklar": [
     {
       "id": "rob_chassis",
       "ad": "Alt Şasi Plakası",
-      "aciklama": "Motorları, arka denge tekerleğini ve pil yuvasını taşıyan ana alt gövde plakası.",
-      "cocuklar": []
+      "aciklama": "Motorları, pilleri ve arka denge tekerleğini taşıyan alt plakadır.",
+      "cocuklar": [],
+      "katman1": "Motorları, pilleri ve arka denge tekerleğini taşıyan alt plakadır.",
+      "katman2": "Ağır parçaları aşağıda tutarak robotun devrilmesini zorlaştırır. Sağlam bir temel oluşturur.",
+      "katman3": "Motorları, arka denge tekerleğini ve pil yuvasını taşıyan ana alt gövde plakası.",
+      "dusun": "Ağır piller en üstte olsaydı robot dengede durur muydu?"
     },
     {
       "id": "rob_top_deck",
       "ad": "Üst Platform",
-      "aciklama": "Kontrol kartı ve motor sürücüyü alttaki hareketli parçalardan ayıran ikinci kat platform.",
-      "cocuklar": []
+      "aciklama": "Beyin kartını ve sürücüyü alttaki hareketten ayıran üst kattır.",
+      "cocuklar": [],
+      "katman1": "Beyin kartını ve sürücüyü alttaki hareketten ayıran üst kattır.",
+      "katman2": "Kablolara ve modüllere rahat yer açar. İncelemek ve düzenlemek kolaylaşır.",
+      "katman3": "Kontrol kartı ve motor sürücüyü alttaki hareketli parçalardan ayıran ikinci kat platform.",
+      "dusun": "Üst katın olması kablolamayı nasıl rahatlatır?"
     },
     {
       "id": "rob_standoffs",
       "ad": "Pirinç Ara Dikmeler",
-      "aciklama": "Alt şasi ile üst platformu birbirine sabitleyen dört yükseltme dikmesi.",
-      "cocuklar": []
+      "aciklama": "Alt ve üst plakayı aralıklı tutan dört metal dikmedir.",
+      "cocuklar": [],
+      "katman1": "Alt ve üst plakayı aralıklı tutan dört metal dikmedir.",
+      "katman2": "İki kat arasında pil ve kablolar için boşluk bırakır. Şasiyi sağlamca birleştirir.",
+      "katman3": "Alt şasi ile üst platformu birbirine sabitleyen dört yükseltme dikmesi.",
+      "dusun": "Dikmeler farklı boyda olsaydı sensör yere paralel kalır mıydı?"
     },
     {
       "id": "rob_wheel_l",
       "ad": "Sol Tahrik Tekerleği",
-      "aciklama": "Sol redüktörlü motora bağlı kauçuk tekerlek; hız farkı robotun dönmesini sağlar.",
-      "cocuklar": []
+      "aciklama": "Sol motora bağlı kauçuk tahrik tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Sol motora bağlı kauçuk tahrik tekerleğidir.",
+      "katman2": "Sağ tekerlekten farklı hızda dönünce robot kolayca yön değiştirir. Yeri kavrayarak kaymayı azaltır.",
+      "katman3": "Sol redüktörlü motora bağlı kauçuk tekerlek; hız farkı robotun dönmesini sağlar.",
+      "dusun": "Tek tekerlekle dönüş mümkün müdür?"
     },
     {
       "id": "rob_wheel_r",
       "ad": "Sağ Tahrik Tekerleği",
-      "aciklama": "Sağ redüktörlü motora bağlı kauçuk tekerlek; geri veya ters yönde dönerek engelden kaçışa yardımcı olur.",
-      "cocuklar": []
+      "aciklama": "Sağ motora bağlı kauçuk tahrik tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Sağ motora bağlı kauçuk tahrik tekerleğidir.",
+      "katman2": "Engel çıkınca geri veya ters dönerek kaçışa katılır. Sol tekerlekle eşli çalışır.",
+      "katman3": "Sağ redüktörlü motora bağlı kauçuk tekerlek; geri veya ters yönde dönerek engelden kaçışa yardımcı olur.",
+      "dusun": "İki lastik farklı aşınırsa robot düz gider mi?"
     },
     {
       "id": "rob_caster",
       "ad": "Arka Serbest Tekerlek",
-      "aciklama": "Robotun devrilmesini önleyen ve her yöne dönebilen destek bilyesi/tekerleği.",
-      "cocuklar": []
+      "aciklama": "Robotun devrilmesini önleyen serbest dönen arka denge tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Robotun devrilmesini önleyen serbest dönen arka denge tekerleğidir.",
+      "katman2": "Kendi motoru yoktur, yalnız ağırlığı taşır. İki tahrik tekerleğiyle üçgen denge kurar.",
+      "katman3": "Robotun devrilmesini önleyen ve her yöne dönebilen destek bilyesi/tekerleği.",
+      "dusun": "Üçüncü destek olmasa robot öne veya arkaya yatar mıydı?"
     },
     {
       "id": "rob_motor_l",
       "ad": "Sol Redüktörlü Motor",
-      "aciklama": "DC motor ve plastik dişli kutusunu tek gövdede birleştiren sol tahrik birimi (temsili).",
-      "cocuklar": []
+      "aciklama": "Sol tekerleği çeviren motor ve dişli kutusu birimidir.",
+      "cocuklar": [],
+      "katman1": "Sol tekerleği çeviren motor ve dişli kutusu birimidir.",
+      "katman2": "Yavaş ama güçlü dönerek küçük robotu rahatça iter. Komutu sürücü karttan alır.",
+      "katman3": "DC motor ve plastik dişli kutusunu tek gövdede birleştiren sol tahrik birimi (temsili).",
+      "dusun": "Motor sesi var ama tekerlek dönmüyorsa ne olabilir?"
     },
     {
       "id": "rob_motor_r",
       "ad": "Sağ Redüktörlü Motor",
-      "aciklama": "DC motor ve dişli kutusundan oluşan sağ tahrik birimi (temsili).",
-      "cocuklar": []
+      "aciklama": "Sağ tekerleği çeviren motor ve dişli kutusu birimidir.",
+      "cocuklar": [],
+      "katman1": "Sağ tekerleği çeviren motor ve dişli kutusu birimidir.",
+      "katman2": "Sol birimle aynı güçte çalışarak dengeli sürüş sağlar. Gerekince ters yöne döner.",
+      "katman3": "DC motor ve dişli kutusundan oluşan sağ tahrik birimi (temsili).",
+      "dusun": "Kabloları ters takarsan robot hangi yöne gider?"
     },
     {
       "id": "rob_brain",
       "ad": "ESP32 Kontrol Kartı",
-      "aciklama": "Sensörden mesafeyi okuyup kaçış kararını veren ana mikrodenetleyici kartı. Tıklayarak tam ESP32 görünümüne inebilirsiniz.",
+      "aciklama": "Mesafeyi okuyup kaçış kararını veren ESP32 kartıdır.",
       "crossDeviceId": "esp32",
-      "cocuklar": []
+      "cocuklar": [],
+      "katman1": "Mesafeyi okuyup kaçış kararını veren ESP32 kartıdır.",
+      "katman2": "Sensör verisini sürekli eşik değerle kıyaslar. Üstüne tıklayıp tam ESP32 görünümüne geçebilirsin.",
+      "katman3": "Sensörden mesafeyi okuyup kaçış kararını veren ana mikrodenetleyici kartı. Tıklayarak tam ESP32 görünümüne inebilirsiniz.",
+      "dusun": "Sensör her an veri gönderirken karar hızı neden önemli?"
     },
     {
       "id": "rob_driver",
       "ad": "H-Köprü Motor Sürücü",
-      "aciklama": "ESP32 pinlerinin düşük akımlı sinyallerini motorların ihtiyacı olan yöne ve güce çeviren sürücü modül.",
-      "cocuklar": []
+      "aciklama": "Küçük kontrol sinyallerini motor gücüne çeviren sürücü modüldür.",
+      "cocuklar": [],
+      "katman1": "Küçük kontrol sinyallerini motor gücüne çeviren sürücü modüldür.",
+      "katman2": "İşlemci pinlerini aşırı akımdan korur. Pilden gelen enerjiyi motorlara yönlendirir.",
+      "katman3": "ESP32 pinlerinin düşük akımlı sinyallerini motorların ihtiyacı olan yöne ve güce çeviren sürücü modül.",
+      "dusun": "Motorlar yön değiştirdiğinde bu modül neden hafif ısınır?"
     },
     {
       "id": "rob_ultrasonic",
       "ad": "Ultrasonik Mesafe Sensörü",
-      "aciklama": "Ses dalgası (genelde 40 kHz) gönderip yankının dönüş süresinden önündeki engelin uzaklığını ölçen sensör (HC-SR04 benzeri, temsili).",
-      "cocuklar": []
+      "aciklama": "Ses yankısının dönüş süresinden mesafe ölçen ön sensördür.",
+      "cocuklar": [],
+      "katman1": "Ses yankısının dönüş süresinden mesafe ölçen ön sensördür.",
+      "katman2": "Kulağın duymadığı kısa bir ses yollar ve yankıyı bekler. Süre uzadıkça engel daha uzaktır.",
+      "katman3": "Ses dalgası (genelde 40 kHz) gönderip yankının dönüş süresinden önündeki engelin uzaklığını ölçen sensör (HC-SR04 benzeri, temsili).",
+      "dusun": "Çok yumuşak bir yastık sesi yansıtmazsa ölçüm ne olur?"
     },
     {
       "id": "rob_sensor_bracket",
       "ad": "Sensör Tutucu",
-      "aciklama": "Mesafe sensörünü robotun ön tarafında yere paralel ve sabit açıyla tutan köşebent parça.",
-      "cocuklar": []
+      "aciklama": "Mesafe sensörünü öne düz ve sabit tutan tutucudur.",
+      "cocuklar": [],
+      "katman1": "Mesafe sensörünü öne düz ve sabit tutan tutucudur.",
+      "katman2": "Sensör eğik durursa yerdeki yüzeyi engel sanabilir. Doğru ölçüm için sabit açı gerekir.",
+      "katman3": "Mesafe sensörünü robotun ön tarafında yere paralel ve sabit açıyla tutan köşebent parça.",
+      "dusun": "Sensör hafif aşağı baksa robot neden sürekli durur?"
     },
     {
       "id": "rob_battery_pack",
       "ad": "Pil Yuvası ve Piller",
-      "aciklama": "Hem motor sürücüyü hem de uygun regülasyonla kontrol kartını besleyen pil grubu (temsili).",
-      "cocuklar": []
+      "aciklama": "Robotun motorlarına ve kontrol kartına enerji veren pil grubudur.",
+      "cocuklar": [],
+      "katman1": "Robotun motorlarına ve kontrol kartına enerji veren pil grubudur.",
+      "katman2": "Motor kalkışları anlık yüksek akım çeker. Uygun düzenlemeyle işlemci de buradan beslenir.",
+      "katman3": "Hem motor sürücüyü hem de uygun regülasyonla kontrol kartını besleyen pil grubu (temsili).",
+      "dusun": "Motorlar çalışınca işlemci bazen neden kendini sıfırlar?"
     },
     {
       "id": "rob_power_switch",
       "ad": "Güç Anahtarı",
-      "aciklama": "Robotun tüm beslemesini elle açıp kapatmayı sağlayan sürgülü anahtar.",
-      "cocuklar": []
+      "aciklama": "Robotun tüm enerjisini elle kesen ana anahtardır.",
+      "cocuklar": [],
+      "katman1": "Robotun tüm enerjisini elle kesen ana anahtardır.",
+      "katman2": "Ayar yaparken veya kod yüklerken güvenli kapatma sağlar. Pili gereksiz yere tüketmez.",
+      "katman3": "Robotun tüm beslemesini elle açıp kapatmayı sağlayan sürgülü anahtar.",
+      "dusun": "Tekerlekleri denerken robotu neden yerden kaldırıp açarsın?"
     },
     {
       "id": "rob_status_led",
       "ad": "Durum LED'i",
-      "aciklama": "Güç verildiğini veya engel algılandığını göstermek için kullanılan küçük gösterge LED'i.",
-      "cocuklar": []
+      "aciklama": "Robotun açık olduğunu ya da engel gördüğünü gösteren ışıktır.",
+      "cocuklar": [],
+      "katman1": "Robotun açık olduğunu ya da engel gördüğünü gösteren ışıktır.",
+      "katman2": "Ekrana bakmadan ne yaptığını hemen fark edersin. Denemelerde işini çok kolaylaştırır.",
+      "katman3": "Güç verildiğini veya engel algılandığını göstermek için kullanılan küçük gösterge LED'i.",
+      "dusun": "Bir ışıkla iki farklı durumu nasıl anlatırsın?"
     },
     {
       "id": "rob_wire_harness",
       "ad": "Bağlantı Kabloları",
-      "aciklama": "Sensör, işlemci, sürücü, pil ve motorlar arasındaki güç ile sinyal hatları.",
-      "cocuklar": []
+      "aciklama": "Sensör, kart, sürücü, pil ve motorları bağlayan kablolardır.",
+      "cocuklar": [],
+      "katman1": "Sensör, kart, sürücü, pil ve motorları bağlayan kablolardır.",
+      "katman2": "Güç ve bilgi bu ince yollardan taşınır. Gevşek kablo arızanın en sık sebebidir.",
+      "katman3": "Sensör, işlemci, sürücü, pil ve motorlar arasındaki güç ile sinyal hatları.",
+      "dusun": "Dönen tekerleğe yakın kablo bırakırsan ne olur?"
     }
-  ]
+  ],
+  "katman1": "Önündeki engeli algılayıp kendi kendine yön değiştiren küçük robottur.",
+  "katman2": "Mesafe sensörü bakar, ESP32 karar verir, motor sürücü tekerlekleri çevirir. Basit bir algıla-karar ver-hareket et döngüsüdür.",
+  "katman3": "Önündeki mesafe sensörüyle engeli algılayıp ESP32 kartında karar vererek iki motoruyla yön değiştiren basit otonom robot.",
+  "dusun": "Robotun gözü kapalı olsaydı duvarı nasıl anlardı?"
 }

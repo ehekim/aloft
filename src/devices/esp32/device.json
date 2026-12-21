@@ -2,9 +2,9 @@
   "id": "esp32",
   "ad": "ESP32 DevKit",
   "kisaAd": "ESP32",
-  "aciklama": "Tipik ESP32-WROOM-32 geliştirme kartı (temsili prosedürel model).",
+  "aciklama": "Tipik ESP32 geliştirme kartı. Temsili model.",
   "rootId": "esp32_devkit",
-  "olcek": 1.0,
+  "olcek": 1,
   "kameraFillRatio": 0.6,
   "temsili": true
 }

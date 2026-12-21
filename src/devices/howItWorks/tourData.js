@@ -17,36 +17,36 @@ export const HOW_IT_WORKS_DATA = {
     steps: [
       {
         title: '1. Güç girişi',
-        body: 'USB portu bilgisayardan veya adaptörden genelde 5 V doğru akım alır.',
-        why: 'Aynı kablo hem enerji taşır hem de program yükleme hattını sağlar.',
+        body: 'USB portu bilgisayardan veya adaptörden genelde 5 V alır.',
+        why: 'Tek kablo hem enerji hem veri taşır.',
         partId: 'usb_port',
         explode: false
       },
       {
         title: '2. Gerilim düşürme',
-        body: 'Voltaj regülatörü 5 V girişi mikrodenetleyicinin kullandığı 3.3 V seviyesine düşürür.',
-        why: 'İşlemci pinleri doğrudan 5 V gerilime dayanıklı değildir; düşürme koruma sağlar.',
+        body: 'Regülatör 5 V girişi işlemcinin sevdiği 3,3 V düzeyine indirir.',
+        why: 'Çip doğrudan 5 V gerilime dayanamaz.',
         partId: 'voltage_regulator',
         explode: true
       },
       {
         title: '3. Seri veri köprüsü',
-        body: 'USB-UART çipi bilgisayardaki USB mesajlarını kartın anlayacağı seri sinyale çevirir.',
-        why: 'Bu köprü sayesinde ek programlayıcı gerekmeden kod yüklenebilir.',
+        body: 'Köprü çipi USB mesajlarını kartın seri diline çevirir.',
+        why: 'Ek cihaz gerekmeden kod yüklersin.',
         partId: 'usb_uart',
         explode: true
       },
       {
         title: '4. İşlemci ve bellek',
-        body: 'Ana modül içinde işlemci, kalıcı flash bellek, kristal ve PCB anten bir arada bulunur.',
-        why: 'Metal koruma kapağı radyo devresini dış gürültüden yalıtmaya yardımcı olur.',
+        body: 'Ana modül işlemci, bellek, kristal ve anteni tek kutuda tutar.',
+        why: 'Metal kapak dış paraziti azaltır.',
         partId: 'main_module',
         explode: true
       },
       {
-        title: '5. Çıkış ve durum göstergesi',
-        body: 'İşlemci pinleri uygun seri direnç üzerinden durum LED’ini yakıp söndürebilir.',
-        why: 'Direnç olmadan LED içinden aşırı akım geçerek hem LED’e hem pine zarar verebilir.',
+        title: '5. Durum ışığı',
+        body: 'İşlemci pini küçük bir direnç üzerinden LED ışığını sürer.',
+        why: 'Direnç olmazsa aşırı akım LED ışığını bozar.',
         partId: 'status_led',
         explode: true,
         signalPathIndex: 0
@@ -54,30 +54,30 @@ export const HOW_IT_WORKS_DATA = {
     ],
     quizzes: [
       {
-        q: 'ESP32 geliştirme kartında voltaj regülatörünün temel görevi nedir?',
+        q: 'Voltaj regülatörünün temel görevi nedir?',
         options: [
           'Radyo sinyalini güçlendirmek',
-          '5 V girişi işlemci için 3.3 V seviyesine düşürmek',
-          'Program kodunu kalıcı olarak saklamak'
+          '5 V girişi işlemci için 3,3 V düzeyine düşürmek',
+          'Program kodunu kalıcı saklamak'
         ],
         answerIdx: 1,
-        explain: 'Lineer regülatör genelde 5 V USB gerilimini düşürerek 3.3 V lojik beslemesi üretir.'
+        explain: 'Regülatör 5 V girişi 3,3 V düzeyine indirir.'
       },
       {
-        q: 'Metal koruma kapağının (shield can) ana modülde bulunmasının sebebi nedir?',
+        q: 'Ana modüldeki metal kapak ne işe yarar?',
         options: [
           'Sadece kartı ağırlaştırmak',
-          'Radyo devresini elektromanyetik parazitlerden korumak',
+          'Radyo devresini parazitten korumak',
           'Pin sayısını artırmak'
         ],
         answerIdx: 1,
-        explain: 'EMI kapağı dış gürültünün içeri girmesini ve iç gürültünün dışarı yayılmasını azaltır.'
+        explain: 'Metal kapak dış ve iç paraziti azaltır.'
       },
       {
-        q: 'Elektrik kesildiğinde yüklenen program nerede saklanır?',
-        options: ['Kristal osilatörde', 'SPI Flash bellekte', 'USB konnektöründe'],
+        q: 'Elektrik kesilince kod nerede saklanır?',
+        options: ['Kristal osilatörde', 'Flash bellekte', 'USB soketinde'],
         answerIdx: 1,
-        explain: 'Flash bellek kalıcıdır; güç kesilse de program kodunu ve ayarları korur.'
+        explain: 'Flash bellek kalıcıdır, enerji kesilse de bilgi durur.'
       }
     ],
     calcTemplateId: 'el4_lin_reg_heat'
@@ -95,36 +95,36 @@ export const HOW_IT_WORKS_DATA = {
     steps: [
       {
         title: '1. Dış gövde ve şasi',
-        body: 'Üst gövde kabuğu devreyi korur; alt şasi pilleri, motorları ve kartı taşır.',
-        why: 'Mekanik yükün kart yerine şasiye binmesi lehim ve kablo arızalarını azaltır.',
+        body: 'Üst kapak devreyi korur; alt şasi tüm ağır parçaları taşır.',
+        why: 'Yük devre kartına değil şasiye biner.',
         partId: 'rc_body_shell',
         explode: true
       },
       {
         title: '2. Radyo sinyalini yakalama',
-        body: 'Alıcı anten havadaki zayıf radyo dalgasını alıcı çipe ulaştırır.',
-        why: 'Yalnızca metal gövde dışında açıkta duran anten daha rahat sinyal yakalar.',
+        body: 'Alıcı anten havadaki zayıf sinyali alıcı çipe taşır.',
+        why: 'Açıkta duran anten sinyali daha rahat yakalar.',
         partId: 'rc_antenna',
         explode: true
       },
       {
         title: '3. Komut çözme',
-        body: 'Mikrodenetleyici alıcıdan gelen dijital veriyi sol ve sağ motor hızlarına dönüştürür.',
-        why: 'Geçersiz paketleri eleyip bağlantı koparsa motorları durdurmak güvenli davranıştır.',
+        body: 'İşlemci gelen veriyi sol ve sağ motor hızlarına çevirir.',
+        why: 'Bağlantı koparsa motorları durdurmak güvenli olur.',
         partId: 'rc_control_board',
         explode: true
       },
       {
-        title: '4. H-köprü ile güç sürme',
-        body: 'H-köprü sürücü pilden gelen akımı istenen yönde motorlara aktarır.',
-        why: 'İşlemci pinleri motorun ihtiyaç duyduğu akımı doğrudan veremez.',
+        title: '4. H-köprü ile sürme',
+        body: 'Sürücü çip pil akımını istenen yönde motorlara verir.',
+        why: 'İşlemci pinleri motoru doğrudan süremez.',
         partId: 'rc_battery_pack',
         explode: true
       },
       {
-        title: '5. Dişli kutusu ve tank dönüşü',
-        body: 'Dişli kutusu motor devrini düşürüp torku artırır; sol ve sağ hız farkı dönüş sağlar.',
-        why: 'Ayrı bir direksiyon servosu gerekmeden basit bir şasiyle yerinde dönüş yapılabilir.',
+        title: '5. Dişli kutusu ve dönüş',
+        body: 'Dişli kutusu hızı düşürüp çekişi artırır; hız farkı aracı döndürür.',
+        why: 'Ayrı direksiyon parçasına gerek kalmaz.',
         partId: 'rc_drive_left',
         explode: true,
         signalPathIndex: 0
@@ -132,34 +132,34 @@ export const HOW_IT_WORKS_DATA = {
     ],
     quizzes: [
       {
-        q: 'Tank tipi iki motorlu RC araba nasıl dönüş yapar?',
+        q: 'İki motorlu RC araba nasıl döner?',
         options: [
-          'Yalnızca arka farları yakarak',
-          'Sol ve sağ motorlara farklı hız veya yön vererek',
-          'Anten boyunu uzatarak'
+          'Yalnızca farları yakarak',
+          'Sol ve sağ motora farklı hız veya yön vererek',
+          'Anteni uzatarak'
         ],
         answerIdx: 1,
-        explain: 'Sol ve sağ tekerlekler farklı hızda veya ters yönde dönerek direksiyon işlevi görür.'
+        explain: 'İki yanın hız farkı direksiyon işlevi görür.'
       },
       {
         q: 'Motor ile tekerlek arasına neden dişli kutusu konur?',
         options: [
-          'Motor devrini düşürüp döndürme kuvvetini (torku) artırmak için',
+          'Hızı düşürüp çekiş gücünü artırmak için',
           'Pil gerilimini yükseltmek için',
-          'Radyo frekansını ayarlamak için'
+          'Frekansı ayarlamak için'
         ],
         answerIdx: 0,
-        explain: 'Küçük DC motorlar yüksek devirde ama düşük torkta döner; redüktör hareketi kullanılabilir kılar.'
+        explain: 'Küçük motor hızlı ama zayıf döner; dişli kutusu gücü dengeler.'
       },
       {
-        q: 'Mikrodenetleyici motoru doğrudan değil de neden H-köprü ile sürer?',
+        q: 'İşlemci motoru neden H-köprü ile sürer?',
         options: [
-          'H-köprü anten görevi gördüğü için',
-          'İşlemci pinleri motor akımına dayanamayacağı ve yön değiştirme gerektiği için',
+          'Anten görevi gördüğü için',
+          'Pinler motor akımını taşıyamadığı ve yön değiştiği için',
           'Pili şarj etmek için'
         ],
         answerIdx: 1,
-        explain: 'H-köprü yüksek akımı pilden taşır ve motor uçlarındaki kutupları güvenle ters çevirir.'
+        explain: 'Sürücü akımı pilden taşır ve yönü güvenle çevirir.'
       }
     ],
     calcTemplateId: 'el6_pwm_avg'
@@ -176,36 +176,36 @@ export const HOW_IT_WORKS_DATA = {
     steps: [
       {
         title: '1. Joystick mekaniği',
-        body: 'Her joystick kolu bir gimbal mafsalı, merkezleme yayı ve iki potansiyometre içerir.',
-        why: 'Yay parmak bırakıldığında kolu güvenli orta konuma geri toplar.',
+        body: 'Her kolda mafsal, merkezleme yayı ve iki ayarlı direnç bulunur.',
+        why: 'Parmağını bırakınca yay kolu ortaya toplar.',
         partId: 'rem_joy_left',
         explode: true
       },
       {
-        title: '2. Analog gerilim üretimi',
-        body: 'Kol hareket ettikçe potansiyometre orta ucundaki gerilim kademesiz değişir.',
-        why: 'Bu yöntem yalnızca açık-kapalı tuşlara göre daha yumuşak hız kontrolü sağlar.',
+        title: '2. Gerilim üretimi',
+        body: 'Kol hareket ettikçe orta uçtaki gerilim yumuşakça değişir.',
+        why: 'Düz tuşa göre çok daha hassas hız verir.',
         partId: 'rem_joy_right',
         explode: true
       },
       {
-        title: '3. ADC ile sayısallaştırma',
-        body: 'Mikrodenetleyici analog gerilimleri ADC birimiyle sayısal değerlere çevirir.',
-        why: 'Sayısal veri paketlenip hata denetimi eklenerek radyo hattında daha güvenilir taşınır.',
+        title: '3. Sayıya çevirme',
+        body: 'İşlemci gerilimi ADC ile sayıya dönüştürür.',
+        why: 'Sayısal paket gürültüye daha dayanıklıdır.',
         partId: 'rem_mcu_ic',
         explode: true
       },
       {
-        title: '4. Radyo modülasyonu',
-        body: 'Verici modül dijital paketleri yüksek frekanslı taşıyıcı dalgaya bindirir.',
-        why: 'Aynı anda çalışan başka cihazlarla karışmaması için genelde adres/kanal bilgisi eklenir.',
+        title: '4. Dalgaya bindirme',
+        body: 'Verici sayısal paketi hızlı taşıyıcı dalgaya işler.',
+        why: 'Adres bilgisi başka cihazlarla karışmayı önler.',
         partId: 'rem_tx_module',
         explode: true
       },
       {
         title: '5. Havaya yayılım',
-        body: 'Anten verici enerjisini elektromanyetik dalga olarak çevreye yayar.',
-        why: 'Düşük güçlü kumanda elektronikleri genelde küçük pil grubuyla uzun süre çalışır.',
+        body: 'Anten sinyali radyo dalgası olarak çevreye yayar.',
+        why: 'Düşük güç sayesinde pil uzun süre dayanır.',
         partId: 'rem_antenna',
         explode: true,
         signalPathIndex: 0
@@ -213,34 +213,34 @@ export const HOW_IT_WORKS_DATA = {
     ],
     quizzes: [
       {
-        q: 'Joystick içindeki potansiyometrenin görevi nedir?',
+        q: 'Joystick içindeki ayarlı direncin görevi nedir?',
         options: [
           'Radyo dalgası yaymak',
-          'Mekanik eğimi değişken analog gerilime dönüştürmek',
+          'Kol eğimini değişken gerilime çevirmek',
           'Pilleri korumak'
         ],
         answerIdx: 1,
-        explain: 'Ayarlı direnç gerilim bölücü gibi çalışarak kolun konumunu gerilimle ifade eder.'
+        explain: 'Kol hareket ettikçe çıkış gerilimi de değişir.'
       },
       {
-        q: 'Kumandadaki ADC birimi ne işe yarar?',
+        q: 'Kumandadaki ADC ne işe yarar?',
         options: [
-          'Analog gerilimi sayısal değere çevirir',
+          'Gerilimi sayıya çevirir',
           'Anten boyunu ayarlar',
           'LED rengini değiştirir'
         ],
         answerIdx: 0,
-        explain: 'Analog-dijital dönüştürücü (ADC), sürekli gerilim seviyesini işlemcinin okuyacağı sayıya çevirir.'
+        explain: 'İşlemci sürekli gerilimi bu yolla sayı olarak okur.'
       },
       {
-        q: 'Merkezleme yayının pratik faydası nedir?',
+        q: 'Merkezleme yayı neden gerekir?',
         options: [
-          'Radyo menzilini artırmak',
-          'El bırakıldığında kolu durma/orta konuma döndürmek',
-          'Kasa ısısını düşürmek'
+          'Menzili artırmak için',
+          'El bırakılınca kolu durma konumuna çekmek için',
+          'Kasa ısısını düşürmek için'
         ],
         answerIdx: 1,
-        explain: 'Yay olmadan kullanıcı bıraksa bile komut takılı kalır ve araç durmaz.'
+        explain: 'Yay olmazsa komut takılı kalır ve araç durmaz.'
       }
     ],
     calcTemplateId: 'el5_adc_lsb'
@@ -258,72 +258,72 @@ export const HOW_IT_WORKS_DATA = {
     ],
     steps: [
       {
-        title: '1. Kumandada hareket algılama',
-        body: 'Sol veya sağ joystick eğildiğinde potansiyometre gerilimi değişir.',
-        why: 'Kullanıcı niyetinin ilk adımı mekanik hareketin elektrik işaretine dönüşmesidir.',
+        title: '1. Hareketi algılama',
+        body: 'Kolu ittiğinde içerideki ayarlı direncin gerilimi değişir.',
+        why: 'İlk adım el hareketini elektrik işaretine çevirmektir.',
         partId: 'pair_remote',
         explode: false
       },
       {
         title: '2. Paketleme ve verici',
-        body: 'Kumanda işlemcisi eksen değerlerini okuyup paketler ve radyo vericisine gönderir.',
-        why: 'Kısa paketler daha sık gönderilir; gecikme düşük kalır.',
+        body: 'İşlemci değerleri kısa pakete koyup vericiye yollar.',
+        why: 'Kısa paket daha sık gider, gecikme azalır.',
         partId: 'rem_tx_module',
         explode: false
       },
       {
-        title: '3. Kablosuz radyo bağı',
-        body: 'Sinyal kumanda anteninden aracın alıcı antenine havadan ulaşır.',
-        why: 'Engeller, uzaklık ve parazit paket kaybına yol açabilir.',
+        title: '3. Kablosuz yol',
+        body: 'Sinyal kumanda anteninden aracın antenine havadan ulaşır.',
+        why: 'Engel ve mesafe paket kaybına yol açabilir.',
         partId: 'rem_antenna',
         explode: false,
         signalPathIndex: 0
       },
       {
-        title: '4. Alıcı ve güvenli duruş',
-        body: 'Araç işlemcisi paketleri çözer; bağlantı kesilirse motorları durduracak şekilde davranabilir.',
-        why: 'Failsafe mantığı kontrolsüz hareketi önlemeye yardımcı olur.',
+        title: '4. Güvenli duruş',
+        body: 'Araç işlemcisi paketi çözer; bağlantı koparsa motoru durdurur.',
+        why: 'Araç kendi kendine kaçmasın diye bu koruma gerekir.',
         partId: 'rc_mcu_ic',
         explode: false
       },
       {
-        title: '5. Güç katmanı ve hareket',
-        body: 'H-köprü sürücü pilden yüksek akımı alarak sol ve sağ tekerlekleri istenen hızda döndürür.',
-        why: 'Sinyal hattı ile güç hattı ayrı tutularak işlemci korunur.',
+        title: '5. Güç ve hareket',
+        body: 'Sürücü pilden aldığı akımla tekerlekleri istenen hızda döndürür.',
+        why: 'Güç ve sinyal yolu ayrı tutulup işlemci korunur.',
         partId: 'pair_car',
         explode: true
       }
     ],
     quizzes: [
       {
-        q: 'Kumanda ile araç arasındaki bağlantı koparsa güvenli davranış hangisidir?',
+        q: 'Bağlantı koparsa güvenli davranış hangisidir?',
         options: [
-          'Motorları tam hız ileri çalıştırmak',
-          'Güvenli duruş (failsafe) ile motorları durdurmak',
-          'Sadece farları söndürmek'
+          'Motorları tam hız çalıştırmak',
+          'Motorları güvenli duruşta kapatmak',
+          'Yalnızca farları söndürmek'
         ],
         answerIdx: 1,
-        explain: 'Failsafe mantığı bağlantı kesildiğinde motorları durdurarak kontrolsüz gidişi önler.'
+        explain: 'Bağlantı kesilince durmak kontrolsüz gidişi önler.'
       },
       {
-        q: 'Araba + Kumanda sisteminde veri akışı hangi sıradadır?',
+        q: 'Veri akışı hangi sıradadır?',
         options: [
           'Motor → Anten → Joystick',
-          'Joystick → ADC → Verici → Radyo → Alıcı → H-Köprü → Motor',
-          'Pil → LED → Potansiyometre'
+          'Joystick → İşlemci → Verici → Radyo → Alıcı → Sürücü → Motor',
+          'Pil → LED → Direnç'
         ],
         answerIdx: 1,
-        explain: 'Komut mekanikten elektriğe, elektriğin radyo dalgasına ve yeniden mekaniğe dönüşmesiyle ilerler.'
+        explain: 'El hareketi elektriğe, radyoya ve sonunda harekete çevrilir.'
       },
       {
-        q: 'Yüksek paket kaybında kullanıcı ne hisseder?',
+        q: 'Paket kaybı artarsa ne hissedersin?',
         options: [
           'Araç tepkilerinde kesiklik veya durma',
-          'Tekerlek çapının büyümesi',
+          'Tekerleklerin büyümesi',
           'Pil kapasitesinin artması'
         ],
         answerIdx: 0,
-        explain: 'Kayıp paketler güncel komutun geç ulaşmasına veya failsafe devreye girmesine yol açar.'
+        explain: 'Kayıp paket komutu geciktirir ya da aracı durdurur.'
       }
     ],
     calcTemplateId: 'el6_motor_stall_p'
@@ -339,37 +339,37 @@ export const HOW_IT_WORKS_DATA = {
     ],
     steps: [
       {
-        title: '1. Algıla: ses dalgası gönderme',
-        body: 'Ultrasonik sensör (HC-SR04 benzeri) genelde 40 kHz kısa bir ses darbesi yayar.',
-        why: 'İnsan kulağının duymadığı bu frekans kısa mesafede yüzeylerden yankılanır.',
+        title: '1. Algıla: ses yolla',
+        body: 'Ön sensör kulağın duymadığı kısa bir ses darbesi yayar.',
+        why: 'Ses yakın yüzeylerden sekip geri döner.',
         partId: 'rob_ultrasonic',
         explode: true
       },
       {
-        title: '2. Yankı süresini ölçme',
-        body: 'Ses dalgası engelden dönünce ECHO darbesinin süresi gidiş-dönüş mesafesini verir.',
-        why: 'Mesafe yaklaşık d = t · 343 / 2 formülüyle hesaplanır; 2’ye bölünmesi gidiş-dönüş içindir.',
+        title: '2. Yankıyı ölç',
+        body: 'Yankının gidiş-dönüş süresi mesafeyi bulmayı sağlar.',
+        why: 'Gidiş-dönüş ölçüldüğü için süre ikiye bölünür.',
         partId: 'rob_ultrasonic',
         explode: true
       },
       {
-        title: '3. Karar: ESP32 kontrol kartı',
-        body: 'ESP32 ölçülen mesafeyi eşik değerle karşılaştırır; engel yakınsa kaçış komutunu seçer.',
-        why: 'Tam ESP32 yapısını görmek için kartın üstüne tıklayabilirsiniz.',
+        title: '3. Karar ver',
+        body: 'ESP32 mesafeyi eşikle kıyaslar; yakınsa dönüş seçer.',
+        why: 'Karta tıklayıp tam ESP32 modeline geçebilirsin.',
         partId: 'rob_brain',
         explode: true
       },
       {
-        title: '4. Sürücü katmanı',
-        body: 'H-köprü sürücü pilden gelen akımı ESP32’nin yön/PWM komutuna göre motorlara aktarır.',
-        why: 'Mikrodenetleyici pinleri doğrudan motor sürmeye uygun değildir.',
+        title: '4. Gücü aktar',
+        body: 'Sürücü pil akımını komut yönüne göre motorlara verir.',
+        why: 'İşlemci pinleri motoru doğrudan süremez.',
         partId: 'rob_driver',
         explode: true
       },
       {
-        title: '5. Hareket ve geri besleme',
-        body: 'Tekerlekler dönüp robotun yönünü değiştirir; yeni sensör ölçümü döngüyü baştan başlatır.',
-        why: 'Bu algıla → düşün → hareket et döngüsü temel otonom sistemlerin kalbidir.',
+        title: '5. Hareket ve döngü',
+        body: 'Tekerlekler dönünce yeni ölçüm döngüyü yeniden başlatır.',
+        why: 'Algıla, karar ver, hareket et döngüsü hep çalışır.',
         partId: 'rob_wheel_l',
         explode: true,
         signalPathIndex: 0
@@ -377,34 +377,34 @@ export const HOW_IT_WORKS_DATA = {
     ],
     quizzes: [
       {
-        q: 'Ultrasonik mesafe hesabında t · 343 ifadesi neden 2’ye bölünür?',
+        q: 'Mesafe hesabında süre neden ikiye bölünür?',
         options: [
           'İki tekerlek olduğu için',
-          'Ölçülen süre sesin engele gidip geri dönme toplam süresi olduğu için',
-          'ESP32 çift çekirdekli olduğu için'
+          'Ses gidip geri döndüğü için',
+          'Çift çekirdek olduğu için'
         ],
         answerIdx: 1,
-        explain: 'Tek yönlü mesafe, gidiş-dönüş toplam mesafenin yarısıdır.'
+        explain: 'Tek yön mesafe, gidiş-dönüş yolunun yarısıdır.'
       },
       {
-        q: 'Engel eşik mesafesinin içine girince robot nasıl tepki verir?',
+        q: 'Engel yaklaşınca robot ne yapar?',
         options: [
           'Sensörü kapatıp hızlanır',
-          'Motor yönlerini değiştirip engelden uzaklaşır',
+          'Motor yönünü değiştirip döner',
           'Pili ters bağlar'
         ],
         answerIdx: 1,
-        explain: 'Basit kaçış algoritması bir tekerleği geri diğerini ileri çevirerek yerinde döner.'
+        explain: 'Bir tekerlek geri, diğeri ileri dönünce yerinde döner.'
       },
       {
-        q: 'Robotun arka denge tekerleğinin (caster) görevi nedir?',
+        q: 'Arka serbest tekerleğin görevi nedir?',
         options: [
-          'Sensör sinyali yaymak',
-          'İki tahrik tekerleği varken şasinin devrilmesini önlemek',
-          'Radyo bağlantısını kurmak'
+          'Ses yaymak',
+          'Gövdenin devrilmesini önlemek',
+          'Radyo bağlantısı kurmak'
         ],
         answerIdx: 1,
-        explain: 'Serbest bilye veya tekerlek üçüncü destek noktası oluşturarak denge sağlar.'
+        explain: 'Üçüncü destek noktası olarak denge sağlar.'
       }
     ],
     calcTemplateId: 'el5_ultrasonic_dist'

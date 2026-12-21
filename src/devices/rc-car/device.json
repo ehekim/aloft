@@ -2,9 +2,9 @@
   "id": "rc-car",
   "ad": "RC Araba",
   "kisaAd": "RC Araba",
-  "aciklama": "Tipik, iki motorlu (tank tipi dönüşlü), uzaktan kumandalı basit oyuncak araba modeli (temsili).",
+  "aciklama": "İki motorlu basit oyuncak araba. Temsili model.",
   "rootId": "rc_car",
-  "olcek": 1.0,
+  "olcek": 1,
   "kameraFillRatio": 0.58,
   "temsili": true
 }

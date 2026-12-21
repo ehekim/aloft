@@ -30,7 +30,65 @@ export function createPartsDrawer({
   /** @type {Array<{ id: string, btn: HTMLButtonElement, depth: number, hasChildren: boolean }>} */
   const items = [];
   const btnById = new Map();
+  const nodeById = new Map();
   let focusedIdx = 0;
+
+  // Katmanlı parça bilgi kartı (katman1, katman2, kapalı "Daha derin" katman3, "Düşün")
+  let detailEl = drawerEl.querySelector('.parts-detail-card');
+  if (!detailEl) {
+    detailEl = document.createElement('div');
+    detailEl.className = 'parts-detail-card';
+    detailEl.hidden = true;
+    drawerEl.appendChild(detailEl);
+  }
+
+  const renderPartDetail = (partId) => {
+    const node = partId ? nodeById.get(partId) : null;
+    if (!node) {
+      detailEl.hidden = true;
+      detailEl.replaceChildren();
+      return;
+    }
+    detailEl.replaceChildren();
+    const title = document.createElement('div');
+    title.className = 'parts-detail-title';
+    title.textContent = node.ad;
+    detailEl.appendChild(title);
+
+    const k1 = node.katman1 || node.aciklama || '';
+    if (k1) {
+      const p1 = document.createElement('p');
+      p1.className = 'parts-detail-k1';
+      p1.textContent = k1;
+      detailEl.appendChild(p1);
+    }
+
+    if (node.katman2) {
+      const p2 = document.createElement('p');
+      p2.className = 'parts-detail-k2';
+      p2.textContent = node.katman2;
+      detailEl.appendChild(p2);
+    }
+
+    if (node.katman3 && node.katman3 !== k1) {
+      const details = document.createElement('details');
+      details.className = 'parts-deeper';
+      const summary = document.createElement('summary');
+      summary.textContent = 'Daha derin';
+      const p3 = document.createElement('p');
+      p3.textContent = node.katman3;
+      details.append(summary, p3);
+      detailEl.appendChild(details);
+    }
+
+    if (node.dusun) {
+      const think = document.createElement('div');
+      think.className = 'parts-detail-think';
+      think.textContent = `Düşün: ${node.dusun}`;
+      detailEl.appendChild(think);
+    }
+    detailEl.hidden = false;
+  };
 
   const shortLabel = (node) => node.kisaAd || (node.id === 'esp32_devkit' ? 'ESP32 DevKit V1' : node.ad);
 
@@ -60,13 +118,18 @@ export function createPartsDrawer({
     }
 
     const idx = items.length;
-    btn.addEventListener('pointerenter', () => onHoverPart?.(node.id));
+    btn.addEventListener('pointerenter', () => {
+      renderPartDetail(node.id);
+      onHoverPart?.(node.id);
+    });
     btn.addEventListener('focus', () => {
       focusedIdx = idx;
+      renderPartDetail(node.id);
       onHoverPart?.(node.id);
     });
     btn.addEventListener('click', () => {
       focusedIdx = idx;
+      renderPartDetail(node.id);
       onSelectPart?.(node.id);
       if (window.innerWidth <= 800) {
         close({ restoreFocus: false });
@@ -76,6 +139,7 @@ export function createPartsDrawer({
     treeEl.appendChild(btn);
     items.push({ id: node.id, btn, depth, hasChildren });
     btnById.set(node.id, btn);
+    nodeById.set(node.id, node);
 
     if (hasChildren) {
       for (const child of node.cocuklar) {
@@ -87,10 +151,12 @@ export function createPartsDrawer({
   const setPartsData = (nextPartsData) => {
     items.length = 0;
     btnById.clear();
+    nodeById.clear();
     focusedIdx = 0;
     treeEl.innerHTML = '';
     if (nextPartsData) buildTree(nextPartsData, 0);
     if (countEl) countEl.textContent = `(${items.length})`;
+    renderPartDetail(null);
   };
 
   treeEl.innerHTML = '';
@@ -177,6 +243,7 @@ export function createPartsDrawer({
       item.btn.classList.toggle('is-selected', isSelected);
       item.btn.classList.toggle('is-level', isLevel && !isSelected);
     }
+    renderPartDetail(activeId || currentLevelId || null);
   };
 
   treeEl.addEventListener('keydown', handleTreeKeyDown);

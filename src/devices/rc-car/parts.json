@@ -1,142 +1,234 @@
 {
   "id": "rc_car",
   "ad": "RC Araba (Temsili)",
-  "aciklama": "İki bağımsız motorla yön değiştiren (tank tipi) basit bir uzaktan kumandalı araba; radyo alıcısı, sürücü devresi ve pil grubunu tek şaside toplar.",
+  "aciklama": "İki motoruyla dönen, uzaktan kumandalı basit temsili oyuncak arabadır.",
   "cocuklar": [
     {
       "id": "rc_body_shell",
       "ad": "Üst Gövde Kabuğu",
-      "aciklama": "Hafif plastik üst kapak (temsili); iç devreleri toz ve hafif darbelerden korur, arabaya dış biçimini verir.",
-      "cocuklar": []
+      "aciklama": "İç devreleri toz ve hafif çarpmadan koruyan üst plastik kapaktır.",
+      "cocuklar": [],
+      "katman1": "İç devreleri toz ve hafif çarpmadan koruyan üst plastik kapaktır.",
+      "katman2": "Araca dış biçimini verir. Elektronik parçalara dokunmadan tutmanı sağlar.",
+      "katman3": "Hafif plastik üst kapak (temsili); iç devreleri toz ve hafif darbelerden korur, arabaya dış biçimini verir.",
+      "dusun": "Bu kapak tamamen kalın metal olsa radyo sinyaline ne olur?"
     },
     {
       "id": "rc_chassis",
       "ad": "Alt Şasi",
-      "aciklama": "Taşıyıcı alt plaka ve tamponlar; motorları, pilleri, tekerlek akslarını ve kontrol kartını bir arada tutar.",
-      "cocuklar": []
+      "aciklama": "Motorları, pilleri ve kartı bir arada tutan alt gövdedir.",
+      "cocuklar": [],
+      "katman1": "Motorları, pilleri ve kartı bir arada tutan alt gövdedir.",
+      "katman2": "Sarsıntı ve darbeleri devre kartı yerine kendi üzerine alır. Böylece bağlantılar sağlam kalır.",
+      "katman3": "Taşıyıcı alt plaka ve tamponlar; motorları, pilleri, tekerlek akslarını ve kontrol kartını bir arada tutar.",
+      "dusun": "Her şey doğrudan devre kartına vidalansaydı ne olurdu?"
     },
     {
       "id": "rc_wheel_fl",
       "ad": "Ön Sol Tekerlek",
-      "aciklama": "Kauçuk lastikli ve jantlı ön tekerlek (temsili); tank tipi düzenekte genelde sol taraftaki motorun hareketini izler veya serbest döner.",
-      "cocuklar": []
+      "aciklama": "Ön sol taraftaki kauçuk lastikli denge tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Ön sol taraftaki kauçuk lastikli denge tekerleğidir.",
+      "katman2": "Aracın yere tutunmasına ve düz durmasına yardım eder. Temsili düzende sol tarafın hareketini izler.",
+      "katman3": "Kauçuk lastikli ve jantlı ön tekerlek (temsili); tank tipi düzenekte genelde sol taraftaki motorun hareketini izler veya serbest döner.",
+      "dusun": "Lastik sert plastik olsaydı dönüşte ne değişirdi?"
     },
     {
       "id": "rc_wheel_fr",
       "ad": "Ön Sağ Tekerlek",
-      "aciklama": "Kauçuk lastikli ve jantlı sağ ön tekerlek; aracın dengede durmasını ve dönüşlerde yere tutunmasını sağlar.",
-      "cocuklar": []
+      "aciklama": "Ön sağ taraftaki kauçuk lastikli denge tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Ön sağ taraftaki kauçuk lastikli denge tekerleğidir.",
+      "katman2": "Dönüşlerde aracın dengede kalmasını sağlar. Zeminden gelen küçük sarsıntıları yumuşatır.",
+      "katman3": "Kauçuk lastikli ve jantlı sağ ön tekerlek; aracın dengede durmasını ve dönüşlerde yere tutunmasını sağlar.",
+      "dusun": "Tekerleklerden biri gevşerse araç düz gider mi?"
     },
     {
       "id": "rc_wheel_rl",
       "ad": "Arka Sol Tekerlek",
-      "aciklama": "Sol tahrik tekerleği; sol dişli kutusundan aldığı torku zemine aktararak ileri, geri ve dönüş hareketine katkı verir.",
-      "cocuklar": []
+      "aciklama": "Aracın sol arka tahrik tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Aracın sol arka tahrik tekerleğidir.",
+      "katman2": "Dişli kutusundan aldığı gücü zemine aktarır. İleri, geri ve dönüş burada başlar.",
+      "katman3": "Sol tahrik tekerleği; sol dişli kutusundan aldığı torku zemine aktararak ileri, geri ve dönüş hareketine katkı verir.",
+      "dusun": "Sol tekerlek durup sağ dönse araç nereye döner?"
     },
     {
       "id": "rc_wheel_rr",
       "ad": "Arka Sağ Tekerlek",
-      "aciklama": "Sağ tahrik tekerleği; sağ dişli kutusundan aldığı torkla sol taraftan farklı hızda dönerek direksiyon işlevi görür.",
-      "cocuklar": []
+      "aciklama": "Aracın sağ arka tahrik tekerleğidir.",
+      "cocuklar": [],
+      "katman1": "Aracın sağ arka tahrik tekerleğidir.",
+      "katman2": "Sol tekerlekten farklı hızda dönünce araç yön değiştirir. Ayrı direksiyon mekanizmasına gerek kalmaz.",
+      "katman3": "Sağ tahrik tekerleği; sağ dişli kutusundan aldığı torkla sol taraftan farklı hızda dönerek direksiyon işlevi görür.",
+      "dusun": "İki tekerlek ters yöne dönerse ne olur?"
     },
     {
       "id": "rc_drive_left",
       "ad": "Sol Tahrik Grubu",
-      "aciklama": "Sol taraftaki DC motor ve dişli kutusunun birleşimi; yüksek devri daha güçlü ve kontrollü tekerlek hareketine dönüştürür.",
+      "aciklama": "Sol tekerleği çeviren motor ve dişli kutusu ikilisidir.",
       "cocuklar": [
         {
           "id": "rc_motor_l",
           "ad": "Sol DC Motor",
-          "aciklama": "Fırçalı doğru akım motoru (temsili); elektrik enerjisini dönme hareketine çevirir, akım yönü değişince ters döner.",
-          "cocuklar": []
+          "aciklama": "Elektriği dönme hareketine çeviren sol motordur.",
+          "cocuklar": [],
+          "katman1": "Elektriği dönme hareketine çeviren sol motordur.",
+          "katman2": "Akımın yönü ters dönünce motor da ters yöne döner. Hızını verdiğin ortalama güç belirler.",
+          "katman3": "Fırçalı doğru akım motoru (temsili); elektrik enerjisini dönme hareketine çevirir, akım yönü değişince ters döner.",
+          "dusun": "Akım yönü değişince neden dönüş yönü değişir?"
         },
         {
           "id": "rc_gearbox_l",
           "ad": "Sol Dişli Kutusu",
-          "aciklama": "Küçük redüktör dişli grubu (temsili); motorun hızlı dönüşünü yavaşlatıp tekerleğe daha yüksek döndürme kuvveti (tork) aktarır.",
-          "cocuklar": []
+          "aciklama": "Motor hızını düşürüp itme gücünü artıran dişli grubudur.",
+          "cocuklar": [],
+          "katman1": "Motor hızını düşürüp itme gücünü artıran dişli grubudur.",
+          "katman2": "Küçük motorun tekerleği rahatça çevirmesini sağlar. Tork artarken hız dengeli düzeye iner.",
+          "katman3": "Küçük redüktör dişli grubu (temsili); motorun hızlı dönüşünü yavaşlatıp tekerleğe daha yüksek döndürme kuvveti (tork) aktarır.",
+          "dusun": "Büyük dişli küçük dişliyi çevirince hız artar mı azalır mı?"
         }
-      ]
+      ],
+      "katman1": "Sol tekerleği çeviren motor ve dişli kutusu ikilisidir.",
+      "katman2": "Motorun hızlı ama zayıf dönüşünü yavaş ve güçlü harekete çevirir. Aracı ileri taşımak için gerekir.",
+      "katman3": "Sol taraftaki DC motor ve dişli kutusunun birleşimi; yüksek devri daha güçlü ve kontrollü tekerlek hareketine dönüştürür.",
+      "dusun": "Tekerleği doğrudan motora taksaydık araç yokuş çıkar mıydı?"
     },
     {
       "id": "rc_drive_right",
       "ad": "Sağ Tahrik Grubu",
-      "aciklama": "Sağ taraftaki DC motor ve dişli kutusu; sol grupla bağımsız hızlanarak aracın sağa veya sola dönmesini sağlar.",
+      "aciklama": "Sağ tekerleği çeviren motor ve dişli kutusu ikilisidir.",
       "cocuklar": [
         {
           "id": "rc_motor_r",
           "ad": "Sağ DC Motor",
-          "aciklama": "Sağ tekerleği süren DC motor (temsili); sağ ve sol motor hızları arasındaki fark dönüş yarıçapını belirler.",
-          "cocuklar": []
+          "aciklama": "Sağ tekerleğe hareket veren doğru akım motorudur.",
+          "cocuklar": [],
+          "katman1": "Sağ tekerleğe hareket veren doğru akım motorudur.",
+          "katman2": "Sol motorla arasındaki hız farkı dönüş açısını belirler. Gücü sürücü çipten alır.",
+          "katman3": "Sağ tekerleği süren DC motor (temsili); sağ ve sol motor hızları arasındaki fark dönüş yarıçapını belirler.",
+          "dusun": "İki motor özdeş görünse de hızları neden hafif farklı olabilir?"
         },
         {
           "id": "rc_gearbox_r",
           "ad": "Sağ Dişli Kutusu",
-          "aciklama": "Sağ redüktör dişli kutusu (temsili); motor milinden gelen hareketi arka sağ tekerleğin miline uygun hızda iletir.",
-          "cocuklar": []
+          "aciklama": "Sağ motorun dönüşünü arka sağ tekerleğe uygun hızda iletir.",
+          "cocuklar": [],
+          "katman1": "Sağ motorun dönüşünü arka sağ tekerleğe uygun hızda iletir.",
+          "katman2": "Dişli oranıyla devri düşürüp çekiş gücünü artırır. Sol kutuyla aynı işi sağda yapar.",
+          "katman3": "Sağ redüktör dişli kutusu (temsili); motor milinden gelen hareketi arka sağ tekerleğin miline uygun hızda iletir.",
+          "dusun": "Dişliler yağsız veya sıkışık olursa pil neden çabuk biter?"
         }
-      ]
+      ],
+      "katman1": "Sağ tekerleği çeviren motor ve dişli kutusu ikilisidir.",
+      "katman2": "Sol grupla bağımsız hızlanarak sağa sola dönüş sağlar. İki taraf eşitse araç düz ilerler.",
+      "katman3": "Sağ taraftaki DC motor ve dişli kutusu; sol grupla bağımsız hızlanarak aracın sağa veya sola dönmesini sağlar.",
+      "dusun": "Sağ taraf daha yavaş dönerse araç hangi yöne sapar?"
     },
     {
       "id": "rc_control_board",
       "ad": "Alıcı ve Kontrol Kartı",
-      "aciklama": "Aracın elektronik beyni; kumandadan gelen radyo sinyalini alır, komuta çevirir ve motor sürücüsü üzerinden tekerlekleri yönetir.",
+      "aciklama": "Kumanda komutunu alıp motorlara dağıtan elektronik karttır.",
       "cocuklar": [
         {
           "id": "rc_pcb",
           "ad": "Kontrol PCB",
-          "aciklama": "Baskılı devre kartı (temsili); alıcı, işlemci, regülatör ve motor sürücüsünü aynı kart üzerinde birleştirir.",
-          "cocuklar": []
+          "aciklama": "Araç içi tüm elektronik çipleri taşıyan devre kartıdır.",
+          "cocuklar": [],
+          "katman1": "Araç içi tüm elektronik çipleri taşıyan devre kartıdır.",
+          "katman2": "İnce bakır yollar sinyal ve güç hatlarını birbirine bağlar. Küçük ve derli toplu bir merkez kurar.",
+          "katman3": "Baskılı devre kartı (temsili); alıcı, işlemci, regülatör ve motor sürücüsünü aynı kart üzerinde birleştirir.",
+          "dusun": "Güç yolu ile sinyal yolu neden mümkün olduğunca ayrılır?"
         },
         {
           "id": "rc_receiver_ic",
           "ad": "Radyo Alıcı Çipi",
-          "aciklama": "Antenden gelen zayıf kablosuz sinyali yakalayıp dijital veriye çözen alıcı modül/çip (temsili).",
-          "cocuklar": []
+          "aciklama": "Antenden gelen zayıf radyo dalgasını veriye çeviren çiptir.",
+          "cocuklar": [],
+          "katman1": "Antenden gelen zayıf radyo dalgasını veriye çeviren çiptir.",
+          "katman2": "Havada yakalanan işaretleri temiz dijital komuta dönüştürür. Ardından işlemciye iletir.",
+          "katman3": "Antenden gelen zayıf kablosuz sinyali yakalayıp dijital veriye çözen alıcı modül/çip (temsili).",
+          "dusun": "Yakında başka bir kumanda varsa alıcı neden karışabilir?"
         },
         {
           "id": "rc_mcu_ic",
           "ad": "Mikrodenetleyici",
-          "aciklama": "Küçük kontrol işlemcisi; kumanda komutlarını motor hızı (PWM) ve yön sinyallerine dönüştürür, bağlantı koparsa motorları durdurabilir.",
-          "cocuklar": []
+          "aciklama": "Komutu yorumlayıp motor hız ve yönünü belirleyen küçük işlemcidir.",
+          "cocuklar": [],
+          "katman1": "Komutu yorumlayıp motor hız ve yönünü belirleyen küçük işlemcidir.",
+          "katman2": "Bağlantı koparsa motorları durduracak güvenlik kuralını da çalıştırır. Aracın karar merkezi burasıdır.",
+          "katman3": "Küçük kontrol işlemcisi; kumanda komutlarını motor hızı (PWM) ve yön sinyallerine dönüştürür, bağlantı koparsa motorları durdurabilir.",
+          "dusun": "Sinyal kesildiğinde araç tam hız giderse ne olur?"
         },
         {
           "id": "rc_hbridge_ic",
           "ad": "H-Köprü Motor Sürücü",
-          "aciklama": "İki motorun yönünü ve hızını güvenli akımla yöneten sürücü çip; işlemcinin küçük pinleri doğrudan motoru sürmeye yetmediği için kullanılır.",
-          "cocuklar": []
+          "aciklama": "Motorlara güvenli akım veren ve yönü çeviren sürücü çipidir.",
+          "cocuklar": [],
+          "katman1": "Motorlara güvenli akım veren ve yönü çeviren sürücü çipidir.",
+          "katman2": "İşlemci pinleri küçük olduğu için motoru doğrudan süremez. Bu çip pilden aldığı gücü motora yönlendirir.",
+          "katman3": "İki motorun yönünü ve hızını güvenli akımla yöneten sürücü çip; işlemcinin küçük pinleri doğrudan motoru sürmeye yetmediği için kullanılır.",
+          "dusun": "Motoru doğrudan işlemciye bağlarsan ne zarar görür?"
         }
-      ]
+      ],
+      "katman1": "Kumanda komutunu alıp motorlara dağıtan elektronik karttır.",
+      "katman2": "Alıcı, küçük işlemci ve motor sürücüyü tek yüzeyde birleştirir. Radyo sinyali burada harekete döner.",
+      "katman3": "Aracın elektronik beyni; kumandadan gelen radyo sinyalini alır, komuta çevirir ve motor sürücüsü üzerinden tekerlekleri yönetir.",
+      "dusun": "Kartı motorların hemen üstüne koyarsan hangi sorun çıkabilir?"
     },
     {
       "id": "rc_battery_pack",
       "ad": "Pil Yuvası ve Piller",
-      "aciklama": "Motorlara ve kontrol kartına enerji veren çoklu pil grubu (temsili); pil sayısı ve kimyası araca göre değişir.",
-      "cocuklar": []
+      "aciklama": "Araçtaki motorlara ve karta enerji veren pil grubudur.",
+      "cocuklar": [],
+      "katman1": "Araçtaki motorlara ve karta enerji veren pil grubudur.",
+      "katman2": "Hareketli parçalar en çok gücü buradan çeker. Pil zayıfladıkça araç yavaşlar.",
+      "katman3": "Motorlara ve kontrol kartına enerji veren çoklu pil grubu (temsili); pil sayısı ve kimyası araca göre değişir.",
+      "dusun": "Piller azalınca önce ışık mı zayıflar, motor mu?"
     },
     {
       "id": "rc_power_switch",
       "ad": "Güç Anahtarı",
-      "aciklama": "Pillerden devreye giden akımı fiziksel olarak açıp kapatan sürgülü anahtar.",
-      "cocuklar": []
+      "aciklama": "Pillerden gelen enerjiyi elle açıp kapatan anahtardır.",
+      "cocuklar": [],
+      "katman1": "Pillerden gelen enerjiyi elle açıp kapatan anahtardır.",
+      "katman2": "Aracı kullanmadığında pillerin boşalmasını önler. Devreyi fiziksel olarak keser.",
+      "katman3": "Pillerden devreye giden akımı fiziksel olarak açıp kapatan sürgülü anahtar.",
+      "dusun": "Anahtarı kapatmayı unutursan pil beklerken biter mi?"
     },
     {
       "id": "rc_antenna",
       "ad": "Alıcı Anteni",
-      "aciklama": "Kumandadan yayılan radyo dalgalarını yakalayıp alıcı çipe ileten basit çubuk/tel anten (temsili).",
-      "cocuklar": []
+      "aciklama": "Kumandanın gönderdiği radyo dalgalarını yakalayan tel antendir.",
+      "cocuklar": [],
+      "katman1": "Kumandanın gönderdiği radyo dalgalarını yakalayan tel antendir.",
+      "katman2": "Gövde dışında açık durunca sinyal daha temiz gelir. Zayıf dalgayı alıcı çipe taşır.",
+      "katman3": "Kumandadan yayılan radyo dalgalarını yakalayıp alıcı çipe ileten basit çubuk/tel anten (temsili).",
+      "dusun": "Anteni içeri kıvırıp saklarsan menzil nasıl etkilenir?"
     },
     {
       "id": "rc_wire_harness",
       "ad": "Kablo Demeti",
-      "aciklama": "Pil, anahtar, kontrol kartı ve motorlar arasındaki enerji ve yön kabloları; kalınlık genelde taşınan akıma göre seçilir.",
-      "cocuklar": []
+      "aciklama": "Pil, anahtar, kart ve motorları bağlayan kablo demetidir.",
+      "cocuklar": [],
+      "katman1": "Pil, anahtar, kart ve motorları bağlayan kablo demetidir.",
+      "katman2": "Akım taşıyan kablolar kalın, sinyal kabloları daha ince seçilir. Düzenli bağlanınca kopma riski azalır.",
+      "katman3": "Pil, anahtar, kontrol kartı ve motorlar arasındaki enerji ve yön kabloları; kalınlık genelde taşınan akıma göre seçilir.",
+      "dusun": "İnce bir kablo yüksek motor akımı taşırsa ne olur?"
     },
     {
       "id": "rc_front_lights",
       "ad": "Ön Far LED Grubu",
-      "aciklama": "Ön tamponda bulunan gösterge/far LED çifti; aracın yönünü ve açık olduğunu görsel olarak belirtir.",
-      "cocuklar": []
+      "aciklama": "Ön tampondaki küçük yön ve durum ışıklarıdır.",
+      "cocuklar": [],
+      "katman1": "Ön tampondaki küçük yön ve durum ışıklarıdır.",
+      "katman2": "Aracın açık olduğunu ve hangi yöne baktığını hemen gösterir. Enerjiyi karttan düşük akımla alır.",
+      "katman3": "Ön tamponda bulunan gösterge/far LED çifti; aracın yönünü ve açık olduğunu görsel olarak belirtir.",
+      "dusun": "Işıklar yanıyor ama araç gitmiyorsa nereye bakarsın?"
     }
-  ]
+  ],
+  "katman1": "İki motoruyla dönen, uzaktan kumandalı basit temsili oyuncak arabadır.",
+  "katman2": "Radyo alıcısı komutu çözer, sürücü gücü aktarır, piller enerjiyi sağlar. Tüm düzenek tek alt plakada durur.",
+  "katman3": "İki bağımsız motorla yön değiştiren (tank tipi) basit bir uzaktan kumandalı araba; radyo alıcısı, sürücü devresi ve pil grubunu tek şaside toplar.",
+  "dusun": "İki tekerleği farklı hızda döndürürsen araç nasıl gider?"
 }

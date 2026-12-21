@@ -9,21 +9,21 @@
           "to": "voltage_regulator",
           "kind": "power",
           "label": "USB güç girişi",
-          "desc": "USB portundan genelde 5 V doğru akım girişi gelir."
+          "desc": "USB girişi karta genelde 5 V güç verir."
         },
         {
           "from": "voltage_regulator",
           "to": "main_module",
           "kind": "power",
           "label": "3.3 V regülasyon",
-          "desc": "Voltaj regülatörü 5 V girişi çipin 3.3 V seviyesine düşürür."
+          "desc": "Regülatör 5 V gerilimi 3,3 V düzeyine düşürür."
         },
         {
           "from": "main_module",
           "to": "status_led",
           "kind": "data",
           "label": "GPIO kontrol sinyali",
-          "desc": "Ana modül içindeki işlemci uygun direnç üzerinden durum LED'ini sürer."
+          "desc": "İşlemci pini küçük direnç üzerinden LED ışığını sürer."
         }
       ]
     }
