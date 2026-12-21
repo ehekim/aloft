@@ -42,7 +42,8 @@ export const DEVICE_CATALOG = Object.freeze([
 const VALID_IDS = new Set(DEVICE_CATALOG.map((d) => d.id));
 
 const LOADERS = {
-  esp32: () => import('./esp32/index.js')
+  esp32: () => import('./esp32/index.js'),
+  'rc-car': () => import('./rc-car/index.js')
 };
 
 export function parseDeviceParam(search = '') {

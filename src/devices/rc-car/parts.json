@@ -1,0 +1,142 @@
+{
+  "id": "rc_car",
+  "ad": "RC Araba (Temsili)",
+  "aciklama": "İki bağımsız motorla yön değiştiren (tank tipi) basit bir uzaktan kumandalı araba; radyo alıcısı, sürücü devresi ve pil grubunu tek şaside toplar.",
+  "cocuklar": [
+    {
+      "id": "rc_body_shell",
+      "ad": "Üst Gövde Kabuğu",
+      "aciklama": "Hafif plastik üst kapak (temsili); iç devreleri toz ve hafif darbelerden korur, arabaya dış biçimini verir.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_chassis",
+      "ad": "Alt Şasi",
+      "aciklama": "Taşıyıcı alt plaka ve tamponlar; motorları, pilleri, tekerlek akslarını ve kontrol kartını bir arada tutar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_wheel_fl",
+      "ad": "Ön Sol Tekerlek",
+      "aciklama": "Kauçuk lastikli ve jantlı ön tekerlek (temsili); tank tipi düzenekte genelde sol taraftaki motorun hareketini izler veya serbest döner.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_wheel_fr",
+      "ad": "Ön Sağ Tekerlek",
+      "aciklama": "Kauçuk lastikli ve jantlı sağ ön tekerlek; aracın dengede durmasını ve dönüşlerde yere tutunmasını sağlar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_wheel_rl",
+      "ad": "Arka Sol Tekerlek",
+      "aciklama": "Sol tahrik tekerleği; sol dişli kutusundan aldığı torku zemine aktararak ileri, geri ve dönüş hareketine katkı verir.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_wheel_rr",
+      "ad": "Arka Sağ Tekerlek",
+      "aciklama": "Sağ tahrik tekerleği; sağ dişli kutusundan aldığı torkla sol taraftan farklı hızda dönerek direksiyon işlevi görür.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_drive_left",
+      "ad": "Sol Tahrik Grubu",
+      "aciklama": "Sol taraftaki DC motor ve dişli kutusunun birleşimi; yüksek devri daha güçlü ve kontrollü tekerlek hareketine dönüştürür.",
+      "cocuklar": [
+        {
+          "id": "rc_motor_l",
+          "ad": "Sol DC Motor",
+          "aciklama": "Fırçalı doğru akım motoru (temsili); elektrik enerjisini dönme hareketine çevirir, akım yönü değişince ters döner.",
+          "cocuklar": []
+        },
+        {
+          "id": "rc_gearbox_l",
+          "ad": "Sol Dişli Kutusu",
+          "aciklama": "Küçük redüktör dişli grubu (temsili); motorun hızlı dönüşünü yavaşlatıp tekerleğe daha yüksek döndürme kuvveti (tork) aktarır.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "rc_drive_right",
+      "ad": "Sağ Tahrik Grubu",
+      "aciklama": "Sağ taraftaki DC motor ve dişli kutusu; sol grupla bağımsız hızlanarak aracın sağa veya sola dönmesini sağlar.",
+      "cocuklar": [
+        {
+          "id": "rc_motor_r",
+          "ad": "Sağ DC Motor",
+          "aciklama": "Sağ tekerleği süren DC motor (temsili); sağ ve sol motor hızları arasındaki fark dönüş yarıçapını belirler.",
+          "cocuklar": []
+        },
+        {
+          "id": "rc_gearbox_r",
+          "ad": "Sağ Dişli Kutusu",
+          "aciklama": "Sağ redüktör dişli kutusu (temsili); motor milinden gelen hareketi arka sağ tekerleğin miline uygun hızda iletir.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "rc_control_board",
+      "ad": "Alıcı ve Kontrol Kartı",
+      "aciklama": "Aracın elektronik beyni; kumandadan gelen radyo sinyalini alır, komuta çevirir ve motor sürücüsü üzerinden tekerlekleri yönetir.",
+      "cocuklar": [
+        {
+          "id": "rc_pcb",
+          "ad": "Kontrol PCB",
+          "aciklama": "Baskılı devre kartı (temsili); alıcı, işlemci, regülatör ve motor sürücüsünü aynı kart üzerinde birleştirir.",
+          "cocuklar": []
+        },
+        {
+          "id": "rc_receiver_ic",
+          "ad": "Radyo Alıcı Çipi",
+          "aciklama": "Antenden gelen zayıf kablosuz sinyali yakalayıp dijital veriye çözen alıcı modül/çip (temsili).",
+          "cocuklar": []
+        },
+        {
+          "id": "rc_mcu_ic",
+          "ad": "Mikrodenetleyici",
+          "aciklama": "Küçük kontrol işlemcisi; kumanda komutlarını motor hızı (PWM) ve yön sinyallerine dönüştürür, bağlantı koparsa motorları durdurabilir.",
+          "cocuklar": []
+        },
+        {
+          "id": "rc_hbridge_ic",
+          "ad": "H-Köprü Motor Sürücü",
+          "aciklama": "İki motorun yönünü ve hızını güvenli akımla yöneten sürücü çip; işlemcinin küçük pinleri doğrudan motoru sürmeye yetmediği için kullanılır.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "rc_battery_pack",
+      "ad": "Pil Yuvası ve Piller",
+      "aciklama": "Motorlara ve kontrol kartına enerji veren çoklu pil grubu (temsili); pil sayısı ve kimyası araca göre değişir.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_power_switch",
+      "ad": "Güç Anahtarı",
+      "aciklama": "Pillerden devreye giden akımı fiziksel olarak açıp kapatan sürgülü anahtar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_antenna",
+      "ad": "Alıcı Anteni",
+      "aciklama": "Kumandadan yayılan radyo dalgalarını yakalayıp alıcı çipe ileten basit çubuk/tel anten (temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_wire_harness",
+      "ad": "Kablo Demeti",
+      "aciklama": "Pil, anahtar, kontrol kartı ve motorlar arasındaki enerji ve yön kabloları; kalınlık genelde taşınan akıma göre seçilir.",
+      "cocuklar": []
+    },
+    {
+      "id": "rc_front_lights",
+      "ad": "Ön Far LED Grubu",
+      "aciklama": "Ön tamponda bulunan gösterge/far LED çifti; aracın yönünü ve açık olduğunu görsel olarak belirtir.",
+      "cocuklar": []
+    }
+  ]
+}
