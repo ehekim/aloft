@@ -178,6 +178,7 @@ export class VisualStage {
     this._engine3dFailed = false;
     this._mountSeq = 0;
     this._webglOk = detectWebGL();
+    this._loadEngine3D = () => import('../visuals3d/engine3d.js').then((m) => m.Visual3DEngine);
 
     this.rootEl = document.createElement('section');
     this.rootEl.className = 'lessons-visual-stage';

@@ -39,6 +39,7 @@ export default {
           if (
             norm.includes('src/lessons/tracks/temelElektrikTrack.js') ||
             norm.includes('src/lessons/visuals/temelVisuals.js') ||
+            norm.includes('src/lessons/visuals3d/temel3d.js') ||
             norm.includes('src/lessons/widgets/temel/')
           ) {
             return 'track-temel-elektrik';
@@ -46,6 +47,7 @@ export default {
           if (
             norm.includes('src/lessons/tracks/elektronikTrack.js') ||
             norm.includes('src/lessons/visuals/elektronikVisuals.js') ||
+            norm.includes('src/lessons/visuals3d/elektronik3d.js') ||
             norm.includes('src/lessons/widgets/elektronik/') ||
             norm.includes('src/lessons/widgets/')
           ) {
