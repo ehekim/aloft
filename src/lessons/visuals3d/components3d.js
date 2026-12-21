@@ -183,9 +183,7 @@ export function createFieldArrows(count = 5, color = C3D.slate, length = 0.55) {
   };
 }
 
-let cachedGlowTex = null;
-function getGlowTexture() {
-  if (cachedGlowTex) return cachedGlowTex;
+function makeGlowTexture() {
   const c = document.createElement('canvas');
   c.width = 64;
   c.height = 64;
@@ -198,13 +196,12 @@ function getGlowTexture() {
     ctx.fillStyle = grad;
     ctx.fillRect(0, 0, 64, 64);
   }
-  cachedGlowTex = new THREE.CanvasTexture(c);
-  return cachedGlowTex;
+  return new THREE.CanvasTexture(c);
 }
 
 export function createHeatGlowSprite(color = C3D.coral, size = 1.6) {
   const mat = new THREE.SpriteMaterial({
-    map: getGlowTexture(),
+    map: makeGlowTexture(),
     color,
     transparent: true,
     opacity: 0,

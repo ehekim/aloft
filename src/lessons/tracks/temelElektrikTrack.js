@@ -6,6 +6,8 @@
 
 import { TEMEL_WIDGETS } from '../widgets/temel/index.js';
 import { TEMEL_VISUALS } from '../visuals/temelVisuals.js';
+import { TEMEL_VISUALS_3D } from '../visuals3d/temel3d.js';
+import { mergeVisualEntries } from '../visuals/registry.js';
 
 const LOADERS = {
   e1: () => import('../data/temel-e1.json'),
@@ -17,7 +19,7 @@ const LOADERS = {
 
 export const TRACK_ID = 'temel-elektrik';
 export const widgets = TEMEL_WIDGETS;
-export const visuals = TEMEL_VISUALS;
+export const visuals = mergeVisualEntries(TEMEL_VISUALS, TEMEL_VISUALS_3D);
 
 export async function loadLesson(lessonId) {
   const loader = LOADERS[lessonId];

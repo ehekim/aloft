@@ -22,11 +22,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Giriş hattı ve iki kola ayrılan düğüm",
+        "cizilen": "3B Giriş hattı ve iki kola ayrılan düğüm",
         "canlanan": "Düğümde R1 ve R2 oranına göre bölünen akım noktaları",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I_giren, I₁ ve I₂ (mA)",
-        "senkron_cumle": "Bir düğüme giren toplam akım, düğümden çıkan akımların toplamına eşittir."
+        "senkron_cumle": "Bir düğüme giren toplam akım, düğümden çıkan akımların toplamına eşittir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -45,11 +47,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kaynak ve iki dirençli kapalı çevre + gerilim çubuğu",
+        "cizilen": "3B Kaynak ve iki dirençli kapalı çevre + gerilim çubuğu",
         "canlanan": "Çevre boyunca ilerleyen yük noktaları",
         "kontrol": "Kaynak gerilimi ve Rs kaydırıcıları",
         "sayilar": "V_kaynak, V_Rs, V_yük",
-        "senkron_cumle": "Kapalı bir döngüde kaynak gerilimi tüm düşümlerin toplamıyla dengelenir."
+        "senkron_cumle": "Kapalı bir döngüde kaynak gerilimi tüm düşümlerin toplamıyla dengelenir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -69,11 +73,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Paralel iki kollu düğüm diyagramı",
+        "cizilen": "3B Paralel iki kollu düğüm diyagramı",
         "canlanan": "Düşük dirençli kolda daha hızlı akan akım",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I_toplam, I₁, I₂",
-        "senkron_cumle": "Akım her zaman daha küçük dirençli yoldan daha fazla geçer."
+        "senkron_cumle": "Akım her zaman daha küçük dirençli yoldan daha fazla geçer.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -96,11 +102,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Düğüm ve iki paralel direnç kolu",
+        "cizilen": "3B Düğüm ve iki paralel direnç kolu",
         "canlanan": "R1/R2 değişiminde hızlanan/yavaşlayan kollar",
         "kontrol": "R1 ve R2 kaydırıcıları",
         "sayilar": "I, I₁ ve I₂ (mA)",
-        "senkron_cumle": "Dirençlerden biri değişse de düğüm toplamı korunur."
+        "senkron_cumle": "Dirençlerden biri değişse de düğüm toplamı korunur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -123,11 +131,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "R1-R2 bölücü devresi ve yüksüz/yüklü çubuk kıyas",
+        "cizilen": "3B R1-R2 bölücü devresi ve yüksüz/yüklü çubuk kıyas",
         "canlanan": "Yüke sızan akım noktaları",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Yüksüz V, yüklü V, düşüm (%)",
-        "senkron_cumle": "Bölücü çıkışına küçük dirençli yük bağlamak çıkış gerilimini çökertebilir."
+        "senkron_cumle": "Bölücü çıkışına küçük dirençli yük bağlamak çıkış gerilimini çökertebilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -150,11 +160,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Gerçek pil kesiti (E ve r_iç) + dış yük",
+        "cizilen": "3B Gerçek pil kesiti (E ve r_iç) + dış yük",
         "canlanan": "Ağır yükte r_iç üzerinde artan ısı ve akım",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Uç gerilimi (V) ve iç ısı (W)",
-        "senkron_cumle": "Akım büyüdükçe iç dirençteki düşüm artar ve pil uç gerilimi azalır."
+        "senkron_cumle": "Akım büyüdükçe iç dirençteki düşüm artar ve pil uç gerilimi azalır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -185,11 +197,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Gerilim bölücü ve karşılaştırma çubukları",
+        "cizilen": "3B Gerilim bölücü ve karşılaştırma çubukları",
         "canlanan": "Yük akışı",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "Çökme yüzdesi (%)",
-        "senkron_cumle": "Bölücü yükü, alt dirençten çok daha büyük olmalıdır."
+        "senkron_cumle": "Bölücü yükü, alt dirençten çok daha büyük olmalıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -219,11 +233,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Pil iç direnci kesiti ve yük",
+        "cizilen": "3B Pil iç direnci kesiti ve yük",
         "canlanan": "İç ısınma ve yük akımı",
         "kontrol": "Yük direnci kaydırıcısı",
         "sayilar": "V_uç (V) ve P_kayıp (W)",
-        "senkron_cumle": "Gerçek kaynaklarda iç direnç kaybı hesaba katılmalıdır."
+        "senkron_cumle": "Gerçek kaynaklarda iç direnç kaybı hesaba katılmalıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -242,11 +258,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kapalı devre gerilim dağılımı",
+        "cizilen": "3B Kapalı devre gerilim dağılımı",
         "canlanan": "Döngü akışı",
         "kontrol": "Kaynak V ve Rs kaydırıcıları",
         "sayilar": "KVL denklemi değerleri",
-        "senkron_cumle": "Düğüm ve çevre kanunları her devrede birlikte geçerlidir."
+        "senkron_cumle": "Düğüm ve çevre kanunları her devrede birlikte geçerlidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

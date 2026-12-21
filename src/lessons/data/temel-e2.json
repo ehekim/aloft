@@ -26,11 +26,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Basınç deposu, vana ve Ohm devresi",
+        "cizilen": "3B Basınç deposu, vana ve Ohm devresi",
         "canlanan": "V/R oranına göre hızlanan elektronlar",
         "kontrol": "V ve R kaydırıcıları",
         "sayilar": "V, R, I ve P",
-        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım doğru orantılı artar."
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım doğru orantılı artar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
       }
     },
     {
@@ -50,11 +52,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Silindirik direnç kesiti, atom örgüsü ve ısı halesi",
+        "cizilen": "3B Silindirik direnç kesiti, atom örgüsü ve ısı halesi",
         "canlanan": "Elektronların atomlarla çarpışması ve ısınma",
         "kontrol": "Malzeme, uzunluk (L) ve kesit (A) kontrolleri",
         "sayilar": "Bağıl direnç (ρ·L/A)",
-        "senkron_cumle": "Uzun ve ince iletken daha çok çarpışma yaratarak direnci büyütür."
+        "senkron_cumle": "Uzun ve ince iletken daha çok çarpışma yaratarak direnci büyütür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -75,11 +79,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "4 bantlı direnç gövdesi ve seri/paralel hatlar",
+        "cizilen": "3B 4 bantlı direnç gövdesi ve seri/paralel hatlar",
         "canlanan": "Seri tek yol veya paralel bölünen akım",
         "kontrol": "İlk bant rengi ve seri/paralel seçicisi",
         "sayilar": "Direnç (kΩ), tolerans (%) ve eşdeğer R",
-        "senkron_cumle": "Paralel kollar toplam direnci küçültür, seri ekleme ise büyütür."
+        "senkron_cumle": "Paralel kollar toplam direnci küçültür, seri ekleme ise büyütür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -102,11 +108,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "¼ W direnç gövdesi, ısı halesi ve yükselen dalgalar",
+        "cizilen": "3B ¼ W direnç gövdesi, ısı halesi ve yükselen dalgalar",
         "canlanan": "Güç arttıkça güçlenen ısınma dalgaları",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "P (W) ve ¼ W kılıf oranı (%)",
-        "senkron_cumle": "Güç V²/R ile büyür; kılıf sınırını aşmak direnci aşırı ısıtır."
+        "senkron_cumle": "Güç V²/R ile büyür; kılıf sınırını aşmak direnci aşırı ısıtır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -129,11 +137,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "5 V kaynak, seri direnç ve LED",
+        "cizilen": "3B 5 V kaynak, seri direnç ve LED",
         "canlanan": "Dirençsiz bağlantıda aşırı akım ve yanıp sönme uyarısı",
         "kontrol": "Seri direnç anahtarı ve ohm kaydırıcısı",
         "sayilar": "LED akımı (mA)",
-        "senkron_cumle": "Seri direnç çıkarıldığında LED üzerinden aşırı akım geçer."
+        "senkron_cumle": "Seri direnç çıkarıldığında LED üzerinden aşırı akım geçer.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -162,11 +172,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç iç kesiti (soyut dönüş görseli)",
+        "cizilen": "3B Direnç iç kesiti (soyut dönüş görseli)",
         "canlanan": "Elektron sürüklenmesi ve çarpışmalar",
         "kontrol": "Malzeme, L ve A kontrolleri",
         "sayilar": "Bağıl direnç",
-        "senkron_cumle": "Karttaki küçük SMD dirençler de aynı geometrik direnç ilkesiyle çalışır."
+        "senkron_cumle": "Karttaki küçük SMD dirençler de aynı geometrik direnç ilkesiyle çalışır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -197,11 +209,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Renk kodlu direnç ve paralel/seri yol",
+        "cizilen": "3B Renk kodlu direnç ve paralel/seri yol",
         "canlanan": "İki kola bölünen akım noktaları",
         "kontrol": "Seri/paralel seçicisi",
         "sayilar": "Eşdeğer direnç",
-        "senkron_cumle": "Yeni paralel yol eklemek toplam direnci her zaman düşürür."
+        "senkron_cumle": "Yeni paralel yol eklemek toplam direnci her zaman düşürür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -231,11 +245,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç gövdesi ve ısı göstergesi",
+        "cizilen": "3B Direnç gövdesi ve ısı göstergesi",
         "canlanan": "Akım ve ısınma dalgaları",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "Harcanan güç (W)",
-        "senkron_cumle": "Direnç değerinin yanında güç dayanımı (W) da seçilmelidir."
+        "senkron_cumle": "Direnç değerinin yanında güç dayanımı (W) da seçilmelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -254,11 +270,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç malzeme ve geometri kesiti",
+        "cizilen": "3B Direnç malzeme ve geometri kesiti",
         "canlanan": "Elektron çarpışmaları",
         "kontrol": "Malzeme, L, A kontrolleri",
         "sayilar": "Bağıl direnç",
-        "senkron_cumle": "Doğru direnç seçimi değer, tolerans ve güç payını birlikte düşünmektir."
+        "senkron_cumle": "Doğru direnç seçimi değer, tolerans ve güç payını birlikte düşünmektir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

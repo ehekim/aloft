@@ -23,11 +23,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İki iletken plaka, dielektrik boşluk ve RC eğrisi",
+        "cizilen": "3B İki iletken plaka, dielektrik boşluk ve RC eğrisi",
         "canlanan": "Şarj/deşarj sırasında değişen alan çizgileri",
         "kontrol": "Şarj/deşarj anahtarı ve R kaydırıcısı",
         "sayilar": "Zaman sabiti τ (ms)",
-        "senkron_cumle": "Kapasitör enerjiyi iki plaka arasındaki elektrik alanında saklar."
+        "senkron_cumle": "Kapasitör enerjiyi iki plaka arasındaki elektrik alanında saklar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC şarj/deşarj eğrisi"
       }
     },
     {
@@ -47,11 +49,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bobin sargısı, manyetik halkalar, anahtar ve flyback diyot",
+        "cizilen": "3B Bobin sargısı, manyetik halkalar, anahtar ve flyback diyot",
         "canlanan": "Akım varken büyüyen, kesilince çöken manyetik alan",
         "kontrol": "Anahtar ve flyback diyot anahtarları",
         "sayilar": "Tepe gerilim (V)",
-        "senkron_cumle": "Bobin akımdan manyetik alan üretir; akım kesilince alan hızla çöker."
+        "senkron_cumle": "Bobin akımdan manyetik alan üretir; akım kesilince alan hızla çöker.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -71,11 +75,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Yan yana iki 5τ tepki eğrisi",
+        "cizilen": "3B Yan yana iki 5τ tepki eğrisi",
         "canlanan": "Eğri üzerinde eş zamanlı ilerleyen işaretçiler",
         "kontrol": "Zaman sabiti (τ) kaydırıcısı",
         "sayilar": "τ çarpanı",
-        "senkron_cumle": "Kapasitör gerilim, bobin ise akım değişimine karşı direnir."
+        "senkron_cumle": "Kapasitör gerilim, bobin ise akım değişimine karşı direnir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -98,11 +104,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Plakalar arası elektrik alanı ve üstel eğri",
+        "cizilen": "3B Plakalar arası elektrik alanı ve üstel eğri",
         "canlanan": "Zamanla yükselen/düşen nokta ve alan yoğunluğu",
         "kontrol": "Şarj/deşarj anahtarı ve R kaydırıcısı",
         "sayilar": "τ = R·C (ms)",
-        "senkron_cumle": "Direnç büyüdükçe kapasitörün dolma süresi (τ) uzar."
+        "senkron_cumle": "Direnç büyüdükçe kapasitörün dolma süresi (τ) uzar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC şarj/deşarj eğrisi"
       }
     },
     {
@@ -125,11 +133,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Anahtar, bobin ve paralel flyback diyodu",
+        "cizilen": "3B Anahtar, bobin ve paralel flyback diyodu",
         "canlanan": "Diyotsuz yüksek sıçrama veya diyotlu güvenli sönüm",
         "kontrol": "Anahtar ve flyback anahtarları",
         "sayilar": "Tepe gerilim (V)",
-        "senkron_cumle": "Flyback diyot çöken manyetik alanın akımına güvenli dönüş yolu verir."
+        "senkron_cumle": "Flyback diyot çöken manyetik alanın akımına güvenli dönüş yolu verir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -158,11 +168,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kapasitör plakaları ve alan (soyut dönüş)",
+        "cizilen": "3B Kapasitör plakaları ve alan (soyut dönüş)",
         "canlanan": "Şarj/deşarj eğrisi",
         "kontrol": "Şarj/deşarj ve R",
         "sayilar": "τ (ms)",
-        "senkron_cumle": "Dekuplaj kapasitörleri ani besleme çökmesini yerel yükle dengeler."
+        "senkron_cumle": "Dekuplaj kapasitörleri ani besleme çökmesini yerel yükle dengeler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC şarj/deşarj eğrisi"
       }
     },
     {
@@ -194,11 +206,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bobin ve flyback koruma devresi",
+        "cizilen": "3B Bobin ve flyback koruma devresi",
         "canlanan": "Manyetik alan ve akım sönümü",
         "kontrol": "Anahtar ve flyback anahtarları",
         "sayilar": "Tepe sıçrama (V)",
-        "senkron_cumle": "Endüktif yüklerde ters paralel diyot anahtarı yüksek sıçramadan korur."
+        "senkron_cumle": "Endüktif yüklerde ters paralel diyot anahtarı yüksek sıçramadan korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -228,11 +242,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "RC ve RL tepki eğrileri",
+        "cizilen": "3B RC ve RL tepki eğrileri",
         "canlanan": "5τ yerleşme animasyonu",
         "kontrol": "τ kaydırıcısı",
         "sayilar": "τ çarpanı",
-        "senkron_cumle": "Yaklaşık 5τ sonunda geçiş rejimi neredeyse tamamlanır."
+        "senkron_cumle": "Yaklaşık 5τ sonunda geçiş rejimi neredeyse tamamlanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -251,11 +267,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Elektrik alanı ve RC eğrisi",
+        "cizilen": "3B Elektrik alanı ve RC eğrisi",
         "canlanan": "Şarj/deşarj noktası",
         "kontrol": "Şarj/deşarj anahtarı",
         "sayilar": "τ (ms)",
-        "senkron_cumle": "Kapasitör ve bobin devreye zaman ve bellek etkisi kazandırır."
+        "senkron_cumle": "Kapasitör ve bobin devreye zaman ve bellek etkisi kazandırır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC şarj/deşarj eğrisi"
       }
     }
   ],

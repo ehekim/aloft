@@ -22,11 +22,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Dönen fazör çemberi ve sinüs grafiği",
+        "cizilen": "3B Dönen fazör çemberi ve sinüs grafiği",
         "canlanan": "Fazör dönüşüyle üretilen sinüs dalgası",
         "kontrol": "Frekans ve faz farkı kaydırıcıları",
         "sayilar": "V_tepe, V_rms, T (ms), φ (°)",
-        "senkron_cumle": "Sinüs dalgası dönen bir fazörün dikey izdüşümüdür."
+        "senkron_cumle": "Sinüs dalgası dönen bir fazörün dikey izdüşümüdür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
       }
     },
     {
@@ -47,11 +49,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "X_C ve X_L frekans eğrileri",
+        "cizilen": "3B X_C ve X_L frekans eğrileri",
         "canlanan": "Aktif frekans imleci",
         "kontrol": "Frekans kaydırıcısı",
         "sayilar": "f (Hz), X_C (Ω), X_L (Ω)",
-        "senkron_cumle": "Frekans arttıkça kapasitörün reaktansı düşer, bobininki yükselir."
+        "senkron_cumle": "Frekans arttıkça kapasitörün reaktansı düşer, bobininki yükselir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -72,11 +76,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Faz/nötr hatları, metal gövde ve PE toprak yolu",
+        "cizilen": "3B Faz/nötr hatları, metal gövde ve PE toprak yolu",
         "canlanan": "Kaçak arızasında toprağa akan koruma akımı",
         "kontrol": "Kaçak arızası ve topraklama anahtarları",
         "sayilar": "Güvenlik durumu",
-        "senkron_cumle": "Topraklama, kaçak akımı güvenle toprağa yönlendirerek kullanıcıyı korur."
+        "senkron_cumle": "Topraklama, kaçak akımı güvenle toprağa yönlendirerek kullanıcıyı korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -99,11 +105,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Fazör, sinüs ve RMS referans çizgisi",
+        "cizilen": "3B Fazör, sinüs ve RMS referans çizgisi",
         "canlanan": "Frekans ve faza göre kayan dalga",
         "kontrol": "Frekans ve faz kaydırıcıları",
         "sayilar": "V_tepe, V_rms, T, φ",
-        "senkron_cumle": "230 V şebeke RMS değerdir; tepe değeri √2 katı olan yaklaşık 325 V olur."
+        "senkron_cumle": "230 V şebeke RMS değerdir; tepe değeri √2 katı olan yaklaşık 325 V olur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
       }
     },
     {
@@ -127,11 +135,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kazanç-frekans eğrisi ve hareketli çalışma noktası",
+        "cizilen": "3B Kazanç-frekans eğrisi ve hareketli çalışma noktası",
         "canlanan": "Frekans göstergesi vurgusu",
         "kontrol": "Giriş frekansı kaydırıcısı",
         "sayilar": "f, f_c, kazanç (%) ve dB",
-        "senkron_cumle": "Kesim frekansının üzerinde kapasitör yüksek frekansları toprağa sızdırır."
+        "senkron_cumle": "Kesim frekansının üzerinde kapasitör yüksek frekansları toprağa sızdırır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC Bode kazanç eğrisi"
       }
     },
     {
@@ -151,11 +161,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Sinüs dalgası ve RMS çizgisi",
+        "cizilen": "3B Sinüs dalgası ve RMS çizgisi",
         "canlanan": "Tepeye ulaşan fazör",
         "kontrol": "Frekans ve faz kaydırıcıları",
         "sayilar": "V_tepe vs V_rms",
-        "senkron_cumle": "Yalıtım ve eleman dayanımı RMS yerine tepe gerilime göre seçilmelidir."
+        "senkron_cumle": "Yalıtım ve eleman dayanımı RMS yerine tepe gerilime göre seçilmelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
       }
     },
     {
@@ -187,11 +199,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "X_C ve X_L eğrileri",
+        "cizilen": "3B X_C ve X_L eğrileri",
         "canlanan": "Frekans tarama çizgisi",
         "kontrol": "Frekans kaydırıcısı",
         "sayilar": "X_C ve X_L (Ω)",
-        "senkron_cumle": "Yüksek frekansta kapasitör kısa devreye yaklaşır."
+        "senkron_cumle": "Yüksek frekansta kapasitör kısa devreye yaklaşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -221,11 +235,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "RC süzgeç yanıt eğrisi",
+        "cizilen": "3B RC süzgeç yanıt eğrisi",
         "canlanan": "Çalışma noktası nabzı",
         "kontrol": "Giriş frekansı kaydırıcısı",
         "sayilar": "f_c ve dB kazanç",
-        "senkron_cumle": "Kesim frekansında çıkış genliği yaklaşık yüzde yetmişe (−3 dB) iner."
+        "senkron_cumle": "Kesim frekansında çıkış genliği yaklaşık yüzde yetmişe (−3 dB) iner.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC Bode kazanç eğrisi"
       }
     },
     {
@@ -245,11 +261,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Faz, nötr ve topraklama şeması",
+        "cizilen": "3B Faz, nötr ve topraklama şeması",
         "canlanan": "Koruma akım yolu",
         "kontrol": "Kaçak ve toprak anahtarları",
         "sayilar": "Koruma durumu",
-        "senkron_cumle": "Düşük gerilimli devrelerle çalışırken şebeke hattından izolasyon esastır."
+        "senkron_cumle": "Düşük gerilimli devrelerle çalışırken şebeke hattından izolasyon esastır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

@@ -27,11 +27,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Çekirdek, yörüngeler ve iletken/yalıtkan kesiti",
+        "cizilen": "3B Çekirdek, yörüngeler ve iletken/yalıtkan kesiti",
         "canlanan": "Serbest elektronların sürüklenmesi veya bağlı titreşimi",
         "kontrol": "Malzeme seçici ve gerilim kaydırıcısı",
         "sayilar": "Uygulanan gerilim (V)",
-        "senkron_cumle": "İletkende serbest elektronlar elektrik alanıyla akar; yalıtkanda bağlı kalır."
+        "senkron_cumle": "İletkende serbest elektronlar elektrik alanıyla akar; yalıtkanda bağlı kalır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -53,11 +55,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Su deposu, daralma vanası ve eşdeğer devre",
+        "cizilen": "3B Su deposu, daralma vanası ve eşdeğer devre",
         "canlanan": "Basınç ve daralmaya göre değişen akış noktaları",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "V, R, I (mA), P (mW/W)",
-        "senkron_cumle": "Gerilim basınç gibi iter, direnç akışı daraltır ve güç V ile I çarpımıdır."
+        "senkron_cumle": "Gerilim basınç gibi iter, direnç akışı daraltır ve güç V ile I çarpımıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
       }
     },
     {
@@ -76,11 +80,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İki iletken kesiti ve dalga grafikleri",
+        "cizilen": "3B İki iletken kesiti ve dalga grafikleri",
         "canlanan": "DC tek yönlü akış ve AC periyodik yön değişimi",
         "kontrol": "Görünüm seçici ve frekans hızı",
         "sayilar": "Göreli frekans çarpanı",
-        "senkron_cumle": "DC sabit yönde ilerler; AC düzenli aralıklarla yön değiştirir."
+        "senkron_cumle": "DC sabit yönde ilerler; AC düzenli aralıklarla yön değiştirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "DC/AC çift dalga formu"
       }
     },
     {
@@ -102,11 +108,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Mega–nano arası 6 basamaklı ölçek merdiveni",
+        "cizilen": "3B Mega–nano arası 6 basamaklı ölçek merdiveni",
         "canlanan": "Seçili basamağı vurgulayan nabız işareti",
         "kontrol": "Önek seçici ve ölçü değeri kaydırıcısı",
         "sayilar": "Önekli ve temel birim karşılığı",
-        "senkron_cumle": "Her SI basamağı bir öncekinin bin katı veya binde biridir."
+        "senkron_cumle": "Her SI basamağı bir öncekinin bin katı veya binde biridir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -129,11 +137,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kaynak, yük, sigorta teli ve multimetre probları",
+        "cizilen": "3B Kaynak, yük, sigorta teli ve multimetre probları",
         "canlanan": "Doğru akış, sıfır akış veya kısa devreyle sigorta atması",
         "kontrol": "Bağlantı modu seçicisi",
         "sayilar": "Ölçüm modu ve akım durumu",
-        "senkron_cumle": "Voltmetre paralel, ampermetre seri bağlanır; paralel ampermetre kısa devre yapar."
+        "senkron_cumle": "Voltmetre paralel, ampermetre seri bağlanır; paralel ampermetre kısa devre yapar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -155,11 +165,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Sigorta teli kesiti, ısı halesi ve yük devresi",
+        "cizilen": "3B Sigorta teli kesiti, ısı halesi ve yük devresi",
         "canlanan": "Aşırı akımda telin ısınıp kopması",
         "kontrol": "Bağlantı modu seçicisi",
         "sayilar": "Akım ve sigorta durumu",
-        "senkron_cumle": "Kısa devrede akım hızla büyür; sigorta teli eriyerek devreyi açar."
+        "senkron_cumle": "Kısa devrede akım hızla büyür; sigorta teli eriyerek devreyi açar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -191,11 +203,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Multimetre ve yük bağlantı diyagramı",
+        "cizilen": "3B Multimetre ve yük bağlantı diyagramı",
         "canlanan": "Seçilen bağlantıda akım yolu",
         "kontrol": "Bağlantı modu seçicisi",
         "sayilar": "Ölçüm uyarısı",
-        "senkron_cumle": "Akım ölçmek için devre açılarak ampermetre seri yerleştirilir."
+        "senkron_cumle": "Akım ölçmek için devre açılarak ampermetre seri yerleştirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -225,11 +239,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "SI önek dönüşüm merdiveni",
+        "cizilen": "3B SI önek dönüşüm merdiveni",
         "canlanan": "Seçili önek işaretçisi",
         "kontrol": "Önek ve değer kontrolleri",
         "sayilar": "Çarpan ve temel değer",
-        "senkron_cumle": "Hesaplamadan önce tüm büyüklükleri aynı temel birime çevirin."
+        "senkron_cumle": "Hesaplamadan önce tüm büyüklükleri aynı temel birime çevirin.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -249,11 +265,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Su-elektrik benzetmesi ve devre",
+        "cizilen": "3B Su-elektrik benzetmesi ve devre",
         "canlanan": "Gerilim/direnç oranına bağlı akım hızı",
         "kontrol": "Gerilim ve direnç kaydırıcıları",
         "sayilar": "V, R, I ve P",
-        "senkron_cumle": "Güvenli ölçüm, devrenin akım ve güç sınırlarını bilmekle başlar."
+        "senkron_cumle": "Güvenli ölçüm, devrenin akım ve güç sınırlarını bilmekle başlar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
       }
     }
   ],
