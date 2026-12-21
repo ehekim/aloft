@@ -104,9 +104,16 @@ export class LessonStage3D {
     return box;
   }
 
-  setScene(kind = 'quizCalm', params = {}) {
-    const nextKind = kind || 'quizCalm';
+  setScene(kind = null, params = {}) {
+    const nextKind = kind && kind !== 'quizCalm' ? kind : null;
     this._params = { ...params };
+    if (!nextKind) {
+      this._kind = null;
+      this._animTick = null;
+      disposeGroup(this._content);
+      this.setVisible(false);
+      return;
+    }
     if (this._kind === nextKind && this._content.children.length > 0) {
       this._rebuild(nextKind);
       return;
@@ -175,7 +182,8 @@ export class LessonStage3D {
         this._buildSignalPath();
         break;
       default:
-        this._buildQuizCalm();
+        this._kind = null;
+        this.setVisible(false);
         break;
     }
   }
@@ -794,34 +802,6 @@ export class LessonStage3D {
     });
     this._animTick = (t) => {
       bars[1].scale.y = 0.92 + Math.sin(t * 1.6) * 0.08;
-    };
-  }
-
-  _buildQuizCalm() {
-    const mat1 = makeMat(PALETTE.slate, { transparent: true, opacity: 0.42, roughness: 0.4 });
-    const mat2 = makeMat(PALETTE.stone, { transparent: true, opacity: 0.58, roughness: 0.5 });
-
-    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.018, 12, 64), mat1);
-    r1.rotation.x = Math.PI / 2;
-    r1.position.y = 0.45;
-    this._content.add(r1);
-
-    const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.014, 12, 64), mat2);
-    r2.rotation.x = Math.PI / 2;
-    r2.position.y = 0.32;
-    this._content.add(r2);
-
-    const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 24, 24),
-      makeMat(PALETTE.slateSoft, { roughness: 0.35 })
-    );
-    core.position.y = 0.45;
-    this._content.add(core);
-
-    this._animTick = (t) => {
-      r1.scale.setScalar(0.96 + Math.sin(t * 1.1) * 0.04);
-      r2.scale.setScalar(1.0 + Math.cos(t * 0.8) * 0.03);
-      core.position.y = 0.45 + Math.sin(t * 1.4) * 0.05;
     };
   }
 

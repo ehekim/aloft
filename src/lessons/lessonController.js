@@ -28,6 +28,7 @@ import {
 } from './progressStore.js';
 import { LessonStage3D } from './stage3D.js';
 import { LessonSceneBridge } from './sceneBridge.js';
+import { VisualStage } from './visuals/engine.js';
 
 export { LESSONS_PROGRESS_KEY };
 
@@ -63,6 +64,7 @@ export class LessonController {
     this.onOpenDevice = onOpenDevice || null;
 
     this.stage3D = new LessonStage3D(scene);
+    this.visualStage = new VisualStage();
     this.bridge = new LessonSceneBridge({
       scene,
       rootGroup,
@@ -83,6 +85,7 @@ export class LessonController {
     this.activeLessonMeta = null;
     this.activeLessonData = null;
     this.activeWidgets = null;
+    this.activeVisuals = null;
     this.stepIdx = 0;
     this._sampleShowing = false;
     this._loadSeq = 0;
@@ -209,7 +212,7 @@ export class LessonController {
     this.termPopExampleEl.className = 'lsn-term-pop-example';
     this.termPopEl.append(popHead, this.termPopBodyEl, this.termPopExampleEl);
 
-    this.rootEl.append(topbar, this.stepperEl, this.lessonPanelEl, this.overviewEl);
+    this.rootEl.append(topbar, this.stepperEl, this.lessonPanelEl, this.visualStage.rootEl, this.overviewEl);
     document.body.append(this.rootEl, this.termPopEl);
 
     this._onDocClick = (ev) => {
@@ -241,7 +244,9 @@ export class LessonController {
       stepId: step?.id || null,
       blok: step?.blok || null,
       esp32Visible: sample.esp32Visible,
-      stage3DActive: this.stage3D.isVisible(),
+      stage3DActive: this.stage3D.isVisible() || this.visualStage.isActive(),
+      visualActive: this.visualStage.isActive(),
+      visualId: this.visualStage.getActiveId(),
       sampleActive: sample.sampleActive,
       sampledPartIds: sample.sampledPartIds
     };
@@ -252,10 +257,9 @@ export class LessonController {
     this.termPopEl.hidden = true;
     this._sampleShowing = false;
     this.bridge.hideBoard();
-    this.stage3D.setScene('quizCalm', {});
-    this.stage3D.setVisible(true);
-    const box = this.stage3D.getBoundingBox();
-    this.sceneCtx.frameBoundingBox(box, { fillRatio: 0.48, useDefaultAngle: true });
+    this.stage3D.setScene(null);
+    this.stage3D.setVisible(false);
+    this.visualStage.hide();
   }
 
   _markProgress() {
@@ -274,6 +278,7 @@ export class LessonController {
     this.activeLessonMeta = null;
     this.activeLessonData = null;
     this.activeWidgets = null;
+    this.activeVisuals = null;
 
     this.backNavBtn.hidden = true;
     this.stepperEl.hidden = true;
@@ -301,6 +306,7 @@ export class LessonController {
     this.activeLessonMeta = null;
     this.activeLessonData = null;
     this.activeWidgets = null;
+    this.activeVisuals = null;
     this.progress.lastTrackId = track.id;
     saveProgress(this.progress);
 
@@ -635,6 +641,7 @@ export class LessonController {
 
     this.activeLessonMeta = loaded.meta;
     this.activeWidgets = loaded.bundle.widgets || null;
+    this.activeVisuals = loaded.bundle.visuals || null;
     this.activeLessonData = loaded.data;
 
     let startIdx = 0;
@@ -673,6 +680,7 @@ export class LessonController {
     this.termPopEl.hidden = true;
     this.rootEl.hidden = true;
     this.stage3D.setVisible(false);
+    this.visualStage.hide();
     this.bridge.restoreFullBoard();
     this.frameCurrentLevel?.({ useDefaultAngle: true });
     this._publishLessonState();
@@ -687,15 +695,18 @@ export class LessonController {
     if (step.blok === 'kisa_ornekleme' && step.ornekleme) {
       this._sampleShowing = true;
       this.stage3D.setVisible(false);
+      this.visualStage.hide();
       this.bridge.enterSample(step.ornekleme);
     } else {
       this._sampleShowing = false;
       this.bridge.hideBoard();
-      const sCfg = step.stage3d || { kind: 'quizCalm' };
-      this.stage3D.setScene(sCfg.kind, sCfg);
-      this.stage3D.setVisible(true);
-      const box = this.stage3D.getBoundingBox();
-      this.sceneCtx.frameBoundingBox(box, { fillRatio: 0.48, useDefaultAngle: true });
+      this.stage3D.setScene(null);
+      this.stage3D.setVisible(false);
+      if (step.gorsel && this.activeVisuals?.[step.gorsel.id]) {
+        this.visualStage.mount(step.gorsel, step.gorsel_sartname, this.activeVisuals);
+      } else {
+        this.visualStage.hide();
+      }
     }
     this._publishLessonState();
   }
@@ -707,15 +718,17 @@ export class LessonController {
     if (this._sampleShowing) {
       this._sampleShowing = false;
       this.bridge.exitSample();
-      this.stage3D.setScene('quizCalm', {});
-      this.stage3D.setVisible(true);
-      this.sceneCtx.frameBoundingBox(this.stage3D.getBoundingBox(), {
-        fillRatio: 0.48,
-        useDefaultAngle: true
-      });
+      this.stage3D.setScene(null);
+      this.stage3D.setVisible(false);
+      if (step.gorsel && this.activeVisuals?.[step.gorsel.id]) {
+        this.visualStage.mount(step.gorsel, step.gorsel_sartname, this.activeVisuals);
+      } else {
+        this.visualStage.hide();
+      }
     } else {
       this._sampleShowing = true;
       this.stage3D.setVisible(false);
+      this.visualStage.hide();
       this.bridge.enterSample(step.ornekleme);
     }
     this._publishLessonState();
@@ -893,7 +906,7 @@ export class LessonController {
     } else if (isWiringStep) {
       this.modePillEl.textContent = 'Bağlantı şeması';
     } else {
-      this.modePillEl.textContent = 'Soyut 3B sahne';
+      this.modePillEl.textContent = 'Etkileşimli görsel';
     }
     this.modePillEl.classList.toggle('is-sample', isSampleStep && this._sampleShowing);
     this.modePillEl.classList.toggle('is-wiring', isWiringStep);
@@ -1054,6 +1067,7 @@ export class LessonController {
     this._cleanupWidget();
     document.removeEventListener('click', this._onDocClick);
     this.stage3D.dispose();
+    this.visualStage.dispose();
     this.bridge.dispose();
     this.rootEl.remove();
     this.termPopEl.remove();

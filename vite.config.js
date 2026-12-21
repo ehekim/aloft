@@ -37,12 +37,14 @@ export default {
           }
           if (
             norm.includes('src/lessons/tracks/temelElektrikTrack.js') ||
+            norm.includes('src/lessons/visuals/temelVisuals.js') ||
             norm.includes('src/lessons/widgets/temel/')
           ) {
             return 'track-temel-elektrik';
           }
           if (
             norm.includes('src/lessons/tracks/elektronikTrack.js') ||
+            norm.includes('src/lessons/visuals/elektronikVisuals.js') ||
             norm.includes('src/lessons/widgets/elektronik/') ||
             norm.includes('src/lessons/widgets/')
           ) {
