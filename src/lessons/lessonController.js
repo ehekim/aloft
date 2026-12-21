@@ -210,6 +210,7 @@ export class LessonController {
     popClose.type = 'button';
     popClose.className = 'lsn-term-pop-close';
     popClose.textContent = '×';
+    popClose.setAttribute('aria-label', 'Kapat');
     popClose.addEventListener('click', () => {
       this.termPopEl.hidden = true;
     });
@@ -217,7 +218,13 @@ export class LessonController {
     this.termPopBodyEl = document.createElement('div');
     this.termPopExampleEl = document.createElement('div');
     this.termPopExampleEl.className = 'lsn-term-pop-example';
-    this.termPopEl.append(popHead, this.termPopBodyEl, this.termPopExampleEl);
+    this.termPopDeeperEl = document.createElement('details');
+    this.termPopDeeperEl.className = 'lsn-deeper';
+    const popDeeperSum = document.createElement('summary');
+    popDeeperSum.textContent = 'Daha derin';
+    this.termPopDeeperBodyEl = document.createElement('p');
+    this.termPopDeeperEl.append(popDeeperSum, this.termPopDeeperBodyEl);
+    this.termPopEl.append(popHead, this.termPopBodyEl, this.termPopExampleEl, this.termPopDeeperEl);
 
     this.rootEl.append(topbar, this.stepperEl, this.lessonPanelEl, this.visualStage.rootEl, this.overviewEl);
     document.body.append(this.rootEl, this.termPopEl);
@@ -889,12 +896,19 @@ export class LessonController {
     this.termPopTitleEl.textContent = showEn ? `${termObj.terim} (${termObj.en})` : termObj.terim;
     this.termPopBodyEl.textContent = termObj.kisa;
     this.termPopExampleEl.textContent = termObj.ornek ? `Örnek: ${termObj.ornek}` : '';
+    if (termObj.derin) {
+      this.termPopDeeperEl.hidden = false;
+      this.termPopDeeperEl.open = false;
+      this.termPopDeeperBodyEl.textContent = termObj.derin;
+    } else {
+      this.termPopDeeperEl.hidden = true;
+    }
     this.termPopEl.hidden = false;
 
     const rect = anchorEl.getBoundingClientRect();
     const popW = 290;
     const left = Math.max(12, Math.min(window.innerWidth - popW - 12, rect.left));
-    const top = Math.max(12, Math.min(window.innerHeight - 160, rect.bottom + 8));
+    const top = Math.max(12, Math.min(window.innerHeight - 210, rect.bottom + 8));
     this.termPopEl.style.left = `${left}px`;
     this.termPopEl.style.top = `${top}px`;
   }
