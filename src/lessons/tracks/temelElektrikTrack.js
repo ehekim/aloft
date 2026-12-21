@@ -5,6 +5,7 @@
  */
 
 import { TEMEL_WIDGETS } from '../widgets/temel/index.js';
+import { TEMEL_VISUALS } from '../visuals/temelVisuals.js';
 
 const LOADERS = {
   e1: () => import('../data/temel-e1.json'),
@@ -16,6 +17,7 @@ const LOADERS = {
 
 export const TRACK_ID = 'temel-elektrik';
 export const widgets = TEMEL_WIDGETS;
+export const visuals = TEMEL_VISUALS;
 
 export async function loadLesson(lessonId) {
   const loader = LOADERS[lessonId];

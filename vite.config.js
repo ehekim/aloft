@@ -31,7 +31,8 @@ export default {
             norm.includes('src/lessons/widgets/temel/calcPracticeWidget.js') ||
             norm.includes('src/lessons/widgets/temel/resistorColorWidget.js') ||
             norm.includes('src/lessons/widgets/temel/rcCurveWidget.js') ||
-            norm.includes('src/lessons/widgets/temel/inductorSpikeWidget.js')
+            norm.includes('src/lessons/widgets/temel/inductorSpikeWidget.js') ||
+            norm.includes('src/lessons/widgets/waterOhmWidget.js')
           ) {
             return 'lessons-calc';
           }

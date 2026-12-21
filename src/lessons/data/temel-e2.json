@@ -12,9 +12,26 @@
       "sure_dk": 2,
       "baslik": "Ohm kanunu: gerilim, akım ve direnç",
       "metin": "Ohm kanunu üç temel büyüklük arasındaki doğrusal bağı kurar: gerilim büyüdükçe akım artar, direnç büyüdükçe akım azalır. Bu ilişkiyi su deposu ve daralan boru benzetmesiyle görmek kolaydır. Kaydırıcıları hareket ettirip aynı gerilimde direncin akımı nasıl sınırladığını izle.",
-      "stage3d": { "kind": "waterOhm" },
-      "widget": { "type": "waterOhm" },
-      "terimler": ["gerilim", "akim", "direnc"]
+      "widget": {
+        "type": "waterOhm"
+      },
+      "terimler": [
+        "gerilim",
+        "akim",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "e1_vi_power",
+        "baslik": "Ohm kanunu: gerilim, akım ve direnç",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Basınç deposu, vana ve Ohm devresi",
+        "canlanan": "V/R oranına göre hızlanan elektronlar",
+        "kontrol": "V ve R kaydırıcıları",
+        "sayilar": "V, R, I ve P",
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım doğru orantılı artar."
+      }
     },
     {
       "id": "e2-s-2",
@@ -22,8 +39,23 @@
       "sure_dk": 1,
       "baslik": "Özdirenç ve telin geometrisi",
       "metin": "Bir iletkenin direnci yalnızca malzemesine değil uzunluğuna (L) ve kesit alanına (A) da bağlıdır. Tel uzadıkça elektronlar daha çok çarpışır ve direnç artar; tel kalınlaştıkça geçiş alanı büyür ve direnç azalır. Sıcaklık arttıkça çoğu metal iletkenin direnci de yükselir.",
-      "stage3d": { "kind": "atomFlow" },
-      "terimler": ["ozdirenc", "direnc", "iletken"]
+      "terimler": [
+        "ozdirenc",
+        "direnc",
+        "iletken"
+      ],
+      "gorsel": {
+        "id": "e2_resistor_cross_section",
+        "baslik": "Direnç iç kesiti ve geometri",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Silindirik direnç kesiti, atom örgüsü ve ısı halesi",
+        "canlanan": "Elektronların atomlarla çarpışması ve ısınma",
+        "kontrol": "Malzeme, uzunluk (L) ve kesit (A) kontrolleri",
+        "sayilar": "Bağıl direnç (ρ·L/A)",
+        "senkron_cumle": "Uzun ve ince iletken daha çok çarpışma yaratarak direnci büyütür."
+      }
     },
     {
       "id": "e2-e-1",
@@ -31,9 +63,24 @@
       "sure_dk": 2,
       "baslik": "Renk kodu okuma ve seri/paralel birleştirme",
       "metin": "Silindirik eksenel dirençlerin üzerindeki ilk iki bant sayıyı, üçüncü bant çarpanı, dördüncü bant ise toleransı verir. Seri bağlanan dirençlerin değerleri doğrudan toplanır; paralel bağlandığında ise eşdeğer direnç en küçük koldan bile daha küçük çıkar. Bantları değiştirerek değeri ve 1 kΩ ile eşdeğerini dene.",
-      "stage3d": { "kind": "quizCalm" },
-      "widget": { "type": "resistorColor" },
-      "terimler": ["direnc"]
+      "widget": {
+        "type": "resistorColor"
+      },
+      "terimler": [
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "e2_resistor_color_series",
+        "baslik": "Renk kodu ve seri/paralel birleştirme",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "4 bantlı direnç gövdesi ve seri/paralel hatlar",
+        "canlanan": "Seri tek yol veya paralel bölünen akım",
+        "kontrol": "İlk bant rengi ve seri/paralel seçicisi",
+        "sayilar": "Direnç (kΩ), tolerans (%) ve eşdeğer R",
+        "senkron_cumle": "Paralel kollar toplam direnci küçültür, seri ekleme ise büyütür."
+      }
     },
     {
       "id": "e2-e-2",
@@ -41,9 +88,26 @@
       "sure_dk": 2,
       "baslik": "Dirençte güç kaybı, ısınma ve kılıf seçimi",
       "metin": "Dirençten akım geçtikçe elektriksel enerji ısıya dönüşür (P = I²·R). Bir direncin fiziksel gövde boyutu (0.25 W, 0.5 W, 1 W) güvenle dağıtabileceği maksimum ısıyı belirler. Sınırı aşan küçük bir direnç hızla kararır ve açılabilir. Tasarımda genellikle hesaplanan gücün en az iki katı kılıf seçilir.",
-      "stage3d": { "kind": "quizCalm" },
-      "widget": { "type": "powerHeat" },
-      "terimler": ["guc", "guc_kaybi", "direnc"]
+      "widget": {
+        "type": "powerHeat"
+      },
+      "terimler": [
+        "guc",
+        "guc_kaybi",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "e2_power_heat",
+        "baslik": "Dirençte güç kaybı ve ısınma",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "¼ W direnç gövdesi, ısı halesi ve yükselen dalgalar",
+        "canlanan": "Güç arttıkça güçlenen ısınma dalgaları",
+        "kontrol": "Gerilim ve direnç kaydırıcıları",
+        "sayilar": "P (W) ve ¼ W kılıf oranı (%)",
+        "senkron_cumle": "Güç V²/R ile büyür; kılıf sınırını aşmak direnci aşırı ısıtır."
+      }
     },
     {
       "id": "e2-e-3",
@@ -51,9 +115,26 @@
       "sure_dk": 1,
       "baslik": "Arıza senaryosu: dirençsiz LED",
       "metin": "LED kendi başına akımı sınırlamaz; doğrudan gerilim kaynağına bağlanırsa küçük bir gerilim fazlalığı bile yüksek akım oluşturur ve elemanı hızla bozar. Seri bağlanan uygun bir direnç hem akımı güvenli aralıkta tutar hem de parlaklığı belirler. Anahtar ve direnç değerini değiştirerek farkı gözlemle.",
-      "stage3d": { "kind": "simpleCircuit" },
-      "widget": { "type": "simpleCircuit" },
-      "terimler": ["led", "direnc", "devre"]
+      "widget": {
+        "type": "simpleCircuit"
+      },
+      "terimler": [
+        "led",
+        "direnc",
+        "devre"
+      ],
+      "gorsel": {
+        "id": "e2_led_fault",
+        "baslik": "Dirençli ve dirençsiz LED karşılaştırması",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "5 V kaynak, seri direnç ve LED",
+        "canlanan": "Dirençsiz bağlantıda aşırı akım ve yanıp sönme uyarısı",
+        "kontrol": "Seri direnç anahtarı ve ohm kaydırıcısı",
+        "sayilar": "LED akımı (mA)",
+        "senkron_cumle": "Seri direnç çıkarıldığında LED üzerinden aşırı akım geçer."
+      }
     },
     {
       "id": "e2-o-1",
@@ -62,13 +143,30 @@
       "baslik": "Örnekleme: Karttaki temsili SMD direnç bölgesi",
       "metin": "Bu gruptaki küçük yüzey montajlı parçalar temsili ve sembolik olarak gösterilir. Gerçek devre kartlarında LED akımını sınırlayan ve sinyal hatlarını düzenleyen minik SMD dirençler bu alanda yer alır. Aynı prensip büyük renk bantlı dirençle bire bir aynıdır, yalnızca gövde küçülmüştür.",
       "temsili": true,
-      "terimler": ["direnc", "led"],
+      "terimler": [
+        "direnc",
+        "led"
+      ],
       "ornekleme": {
         "mod": "single",
-        "partIds": ["passive_smd"],
+        "partIds": [
+          "passive_smd"
+        ],
         "focusId": "passive_smd",
         "explode": false,
         "temsili": true
+      },
+      "gorsel": {
+        "id": "e2_resistor_cross_section",
+        "baslik": "SMD direnç iç yapısı özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Direnç iç kesiti (soyut dönüş görseli)",
+        "canlanan": "Elektron sürüklenmesi ve çarpışmalar",
+        "kontrol": "Malzeme, L ve A kontrolleri",
+        "sayilar": "Bağıl direnç",
+        "senkron_cumle": "Karttaki küçük SMD dirençler de aynı geometrik direnç ilkesiyle çalışır."
       }
     },
     {
@@ -77,7 +175,6 @@
       "sure_dk": 1,
       "baslik": "Kontrol: Paralel direnç sezgisi",
       "metin": "İki direnci paralel bağladığımızda akımın akabileceği ikinci bir yol açılır. Buna göre toplam eşdeğer direncin büyüklüğü hakkında ne söylenebilir?",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",
         "soru": "1000 Ω ve 220 Ω dirençler paralel bağlanırsa eşdeğer direnç hangisine yakındır?",
@@ -90,7 +187,22 @@
         "dogru": 0,
         "aciklama": "Paralel kol akıma ek yol açtığı için eşdeğer direnç her zaman en küçük dirençten (220 Ω) daha düşüktür."
       },
-      "terimler": ["direnc", "akim"]
+      "terimler": [
+        "direnc",
+        "akim"
+      ],
+      "gorsel": {
+        "id": "e2_resistor_color_series",
+        "baslik": "Kontrol: paralel direnç sezgisi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Renk kodlu direnç ve paralel/seri yol",
+        "canlanan": "İki kola bölünen akım noktaları",
+        "kontrol": "Seri/paralel seçicisi",
+        "sayilar": "Eşdeğer direnç",
+        "senkron_cumle": "Yeni paralel yol eklemek toplam direnci her zaman düşürür."
+      }
     },
     {
       "id": "e2-k-2",
@@ -98,13 +210,33 @@
       "sure_dk": 4,
       "baslik": "Hesapla: Direnç, geometri ve güç",
       "metin": "Ohm kanunu, bakır tel özdirenci, paralel eşdeğer ve I²R güç hesabını dört tohumlu soruyla uygula. Sonucu mA, Ω veya mW olarak yazabilir; yeni sayılar üreterek tekrar çözebilirsin.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "calcPractice",
         "tohum": 202,
-        "sorular": ["e2_ohm_current", "e2_resistivity", "e2_series_parallel", "e2_resistor_power"]
+        "sorular": [
+          "e2_ohm_current",
+          "e2_resistivity",
+          "e2_series_parallel",
+          "e2_resistor_power"
+        ]
       },
-      "terimler": ["ozdirenc", "guc", "direnc"]
+      "terimler": [
+        "ozdirenc",
+        "guc",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "e2_power_heat",
+        "baslik": "Kontrol: güç ve ısınma hesabı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Direnç gövdesi ve ısı göstergesi",
+        "canlanan": "Akım ve ısınma dalgaları",
+        "kontrol": "Gerilim ve direnç kaydırıcıları",
+        "sayilar": "Harcanan güç (W)",
+        "senkron_cumle": "Direnç değerinin yanında güç dayanımı (W) da seçilmelidir."
+      }
     },
     {
       "id": "e2-k-3",
@@ -112,8 +244,22 @@
       "sure_dk": 1,
       "baslik": "Özet: Doğru direnç seçimi",
       "metin": "Direnç seçerken yalnızca ohm değeri değil, tolerans ve watt kılıfı da belirleyicidir. Bir sonraki derste birden fazla düğüm ve çevre içeren devreleri Kirchhoff kanunlarıyla çözeceğiz.",
-      "stage3d": { "kind": "quizCalm" },
-      "terimler": ["direnc", "guc_kaybi"]
+      "terimler": [
+        "direnc",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "e2_resistor_cross_section",
+        "baslik": "Özet: doğru direnç seçimi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "Direnç malzeme ve geometri kesiti",
+        "canlanan": "Elektron çarpışmaları",
+        "kontrol": "Malzeme, L, A kontrolleri",
+        "sayilar": "Bağıl direnç",
+        "senkron_cumle": "Doğru direnç seçimi değer, tolerans ve güç payını birlikte düşünmektir."
+      }
     }
   ],
   "iddialar": [
