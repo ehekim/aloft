@@ -19,6 +19,9 @@ import { mountAdcQuantWidget } from '../widgets/elektronik/adcQuantWidget.js';
 import { mountSensorDividerWidget } from '../widgets/elektronik/sensorDividerWidget.js';
 import { mountUltrasonicTimingWidget } from '../widgets/elektronik/ultrasonicTimingWidget.js';
 import { mountNoiseAverageWidget } from '../widgets/elektronik/noiseAverageWidget.js';
+import { mountHBridgeWidget } from '../widgets/elektronik/hBridgeWidget.js';
+import { mountPwmDutyWidget } from '../widgets/elektronik/pwmDutyWidget.js';
+import { mountServoPulseWidget } from '../widgets/elektronik/servoPulseWidget.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
@@ -26,6 +29,7 @@ const LOADERS = {
   'el-3': () => import('../data/el-3.json'),
   'el-4': () => import('../data/el-4.json'),
   'el-5': () => import('../data/el-5.json'),
+  'el-6': () => import('../data/el-6.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -47,7 +51,10 @@ export const widgets = {
   adcQuant: mountAdcQuantWidget,
   sensorDivider: mountSensorDividerWidget,
   ultrasonicTiming: mountUltrasonicTimingWidget,
-  noiseAverage: mountNoiseAverageWidget
+  noiseAverage: mountNoiseAverageWidget,
+  hBridge: mountHBridgeWidget,
+  pwmDuty: mountPwmDutyWidget,
+  servoPulse: mountServoPulseWidget
 };
 
 export async function loadLesson(lessonId) {

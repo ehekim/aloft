@@ -1,0 +1,143 @@
+{
+  "id": "el-6",
+  "kod": "M6",
+  "no": 6,
+  "baslik": "Aktüatörler ve motor sürücüler",
+  "alt_baslik": "DC motor, geri EMF, PWM hız, H-köprü, flyback, ortak toprak, servo ve step motor",
+  "sure_dk": 19,
+  "onkosul_link": { "lessonId": "el-3", "etiket": "M3 · Transistör" },
+  "daha_fazlasi": [
+    { "lessonId": "el-4", "etiket": "M4 · Güç kaynakları" },
+    { "lessonId": "e4", "etiket": "E4 · Enerji depolayanlar" }
+  ],
+  "adimlar": [
+    {
+      "id": "el6-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "DC motor: geri EMF ve yüksek kalkış akımı",
+      "metin": "Dönen bir DC motor aynı zamanda küçük bir jeneratör gibi davranır ve uygulanan gerilime ters yönde bir gerilim üretir; buna geri EMF (back EMF) denir. Normal dönüşte geri EMF net akımı sınırlar. Ancak kalkış veya mil kilitlenme (stall) anında motor dönmediği için geri EMF sıfırdır ve yalnızca sargı direnci kalır; bu yüzden kalkış akımı sürekli çalışma akımının katları olabilir.",
+      "stage3d": { "kind": "inductorCoil" },
+      "terimler": ["geri_emf", "bobin"]
+    },
+    {
+      "id": "el6-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Ayrı motor beslemesi, ortak toprak ve koruma",
+      "metin": "Motorlar yüksek anlık akım çekip besleme hattına parazit ve geri EMF sıçramaları yayar. Bu yüzden motor beslemesi asla mikrodenetleyicinin 3V3 pininden alınmaz; ayrı bir güç kaynağı kullanılır ve iki kaynağın GND hatları birbirine bağlanır (ortak toprak). Serbest dolaşım (flyback) diyotları sargı enerjisini güvenle sönümler.",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["toprak", "flyback", "guc"]
+    },
+    {
+      "id": "el6-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Servo ve step motorların temel farkı",
+      "metin": "Standart hobi RC servo motorlar konum geri beslemelidir; tipik 50 Hz (20 ms periyot) sinyalde 1.0–2.0 ms arası darbe genişliği (1.5 ms orta konum) açıya çevrilir (bazı modeller 0.5–2.5 ms kabul eder). Step (adım) motorlar ise sargılara sırayla gönderilen darbelerle sabit açılı adımlar atar; hız, yön ve akım sınırlama için özel sürücü entegresiyle kullanılır.",
+      "stage3d": { "kind": "squareWave" },
+      "terimler": ["servo", "step_motor"]
+    },
+    {
+      "id": "el6-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "PWM ile hız kontrolü ve ortalama gerilim",
+      "metin": "DC motoru kısmen yanan bir dirençle yavaşlatmak büyük ısı kaybı yaratır. Bunun yerine PWM ile besleme hızla açılıp kapatılır; açık kalma oranı (duty cycle) motorun gördüğü ortalama gerilimi ve hızı belirler. Duty oranını değiştirerek dalga şeklini incele.",
+      "stage3d": { "kind": "squareWave" },
+      "widget": { "type": "pwmDuty" },
+      "terimler": ["pwm"]
+    },
+    {
+      "id": "el6-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "H-köprüsü yön kontrolü ve kısa devre hatası",
+      "metin": "DC motoru hem ileri hem geri döndürmek için dört anahtardan oluşan H-köprüsü kullanılır. Çapraz iki anahtar kapatıldığında akım yönü ters döner. Aynı koldaki üst ve alt anahtar aynı anda açılırsa (shoot-through) besleme doğrudan toprağa kısa devre olur; gerçek sürücülerde bunu önleyen ölü zaman (dead-time) koruması bulunur.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "hBridge" },
+      "terimler": ["h_koprusu", "kisa_devre"]
+    },
+    {
+      "id": "el6-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Standart 50 Hz servo darbe genişliği",
+      "metin": "Servo motor hız değil açı kontrolü için darbe genişliğine bakar. Periyodun geri kalanındaki düşük süre konum kararını değiştirmez; asıl belirleyici yüksek süredir (1.0 ms ≈ 0°, 1.5 ms ≈ 90°, 2.0 ms ≈ 180°). Kaydırıcıyı hareket ettir.",
+      "stage3d": { "kind": "squareWave" },
+      "widget": { "type": "servoPulse" },
+      "terimler": ["servo", "pwm"]
+    },
+    {
+      "id": "el6-e-4",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Bobin koruması: flyback diyodu simülasyonu",
+      "metin": "Motor sargısı da büyük bir endüktör gibi davranır. Koruma diyotu olmadan akım aniden kesildiğinde yüksek gerilim sıçraması oluşur ve sürücü çıkışını bozabilir. Diyot takılı ve takılı değil durumlarını karşılaştır.",
+      "stage3d": { "kind": "inductorCoil" },
+      "widget": { "type": "inductorSpike" },
+      "terimler": ["flyback", "geri_emf", "diyot"]
+    },
+    {
+      "id": "el6-b-1",
+      "blok": "baglanti_semasi",
+      "sure_dk": 1,
+      "baslik": "ESP32'ye nasıl bağlanır: sürücü ve ayrı besleme",
+      "metin": "ESP32 yalnızca mantık seviyesindeki PWM ve yön (IN1/IN2) sinyallerini H-köprü sürücüsüne gönderir. Motor gücü ayrı bir kaynaktan sürücünün V_M girişine bağlanır ve iki kaynağın GND hatları tek noktada birleştirilir. Bu düzende yüksek motor akımı kart üzerinden geçmez.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "wiringDiagram",
+        "sema": "motor_driver",
+        "not": "Birden fazla servo veya DC motor kullanırken sürücü kartının sürekli/tepe akım sınıfı motor stall akımından yüksek seçilmelidir."
+      },
+      "terimler": ["h_koprusu", "toprak", "pwm"]
+    },
+    {
+      "id": "el6-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Neden ortak toprak zorunlu?",
+      "metin": "Ayrı motor beslemesi kullanan bir devrede PWM ve yön sinyallerinin sürücü tarafından doğru okunabilmesi için hangi bağlantı şarttır?",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Ayrı motor kaynağı ile mikrodenetleyici arasında GND hatları birleştirilmezse ne beklenir?",
+        "secenekler": [
+          "Ortak referans olmadığı için kontrol sinyalleri kararsız çalışır",
+          "Motor iki kat hızlı döner",
+          "PWM frekansı otomatik olarak iki katına çıkar",
+          "Flyback diyotu gerekmez"
+        ],
+        "dogru": 0,
+        "aciklama": "Gerilim her zaman iki nokta arasındaki farktır. Kontrol sinyali sürücünün referansına göre okunabilsin diye ortak GND şarttır."
+      },
+      "terimler": ["toprak", "h_koprusu"]
+    },
+    {
+      "id": "el6-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: PWM ortalama, servo duty ve kalkış gücü",
+      "metin": "PWM ortalama gerilimi, 50 Hz servo sinyalinde duty yüzdesi ve motor kilitlenme (stall) gücünü üç tohumlu soruyla tamamla.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 606,
+        "sorular": ["el6_pwm_avg", "el6_servo_duty", "el6_motor_stall_p"]
+      },
+      "terimler": ["pwm", "servo", "geri_emf"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Standart hobi RC servo motorlar tipik 50 Hz (20 ms periyot) ve yaklaşık 1.0–2.0 ms darbe genişliği (1.5 ms merkez) ile kontrol edilir; bazı modeller 0.5–2.5 ms aralığını kabul eder.",
+      "kaynak": "Genel RC servo kontrol standardı ve üretici spesifikasyonları",
+      "guven": "orta"
+    },
+    {
+      "metin": "DC motor kalkış/kilitlenme (stall) anında geri EMF sıfıra yaklaştığı için akım sürekli çalışma akımının birkaç katına çıkabilir.",
+      "kaynak": "Temel DC elektrik makineleri prensipleri",
+      "guven": "yuksek"
+    }
+  ]
+}

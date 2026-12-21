@@ -195,10 +195,22 @@
           "id": "aktuator-motor",
           "baslik": "Aktüatörler ve motor sürücüleri",
           "alt_baslik": "DC/step/servo motorlar, H-köprüsü, PWM ve geri EMF koruması",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Transistör",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-6",
+              "kod": "M6",
+              "no": 6,
+              "baslik": "Aktüatörler ve motor sürücüler",
+              "alt_baslik": "DC motor, geri EMF, PWM, H-köprü, servo, step ve sürücü bağlantısı",
+              "sure_dk": 19,
+              "onkosul": "M3 · Transistör",
+              "hasBridge": false,
+              "ozet": "DC motor hız/yön kontrolünü, H-köprüsü kısa devre korumasını, 50 Hz servo darbe genişliğini ve ayrı güç/ortak GND şemasını öğrenirsin."
+            }
+          ]
         },
         {
           "id": "mikrodenetleyici-esp32",
@@ -252,6 +264,33 @@
               "onkosul": "Ders 2 · Güç ve haberleşme",
               "hasBridge": true,
               "ozet": "Önceki üç dersteki kavramları tek zincirde birleştirirsin. Örneklemede güç ve veri yollarını izledikten sonra tüm kart yumuşakça toplanır."
+            }
+          ],
+          "ozet": "Bu modül ESP32 geliştirme kartını doğrudan 3B stüdyoda parçalara ayırarak inceler. Kart üzerindeki alt konuların ayrıntılı teorisi ve hesapları için ilgili Elektronik modüllerine geçebilirsin.",
+          "capraz_baglantilar": [
+            {
+              "lessonId": "el-1",
+              "etiket": "Pasifler → M1"
+            },
+            {
+              "lessonId": "el-2",
+              "etiket": "LED → M2"
+            },
+            {
+              "lessonId": "el-3",
+              "etiket": "Yük sürme → M3"
+            },
+            {
+              "lessonId": "el-4",
+              "etiket": "Regülatör → M4"
+            },
+            {
+              "lessonId": "el-5",
+              "etiket": "ADC → M5"
+            },
+            {
+              "lessonId": "el-6",
+              "etiket": "Motorlar → M6"
             }
           ]
         },
