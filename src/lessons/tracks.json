@@ -163,7 +163,7 @@
               "no": 4,
               "baslik": "Güç kaynakları",
               "alt_baslik": "Lineer vs buck verimi, ısı kaybı, USB gücü, pil güvenliği ve dekuplaj",
-              "sure_dk": 16,
+              "sure_dk": 20,
               "onkosul": "E3 · Devre kanunları",
               "hasBridge": true,
               "ozet": "Doğrusal regülatör ve buck dönüştürücü arasındaki ısı/verim farkını, USB gücünü ve Li-ion genel güvenlik sınırlarını incelersin."
@@ -174,10 +174,22 @@
           "id": "sensorler",
           "baslik": "Sensörler",
           "alt_baslik": "Sıcaklık, ışık, mesafe ve hareket algılayıcıları okuma ve koşullandırma",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Temel Elektrik (E1–E5)",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-5",
+              "kod": "M5",
+              "no": 5,
+              "baslik": "Sensörler",
+              "alt_baslik": "ADC kuantalama, NTC/LM35/DS18B20, LDR, ultrasonik, IMU, gürültü ve ADC1 şeması",
+              "sure_dk": 20,
+              "onkosul": "E3 · Devre kanunları",
+              "hasBridge": false,
+              "ozet": "Analog/dijital sensör okumayı, ESP32 ADC1/ADC2 farkını, ultrasonik zamanlamayı ve hareketli ortalama süzmesini etkileşimli araçlarla çalışırsın."
+            }
+          ]
         },
         {
           "id": "aktuator-motor",

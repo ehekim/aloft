@@ -15,12 +15,17 @@ import { mountInductorSpikeWidget } from '../widgets/temel/inductorSpikeWidget.j
 import { mountTransistorSwitchWidget } from '../widgets/elektronik/transistorSwitchWidget.js';
 import { mountWiringDiagramWidget } from '../widgets/elektronik/wiringDiagramWidget.js';
 import { mountLinearVsBuckWidget } from '../widgets/elektronik/linearVsBuckWidget.js';
+import { mountAdcQuantWidget } from '../widgets/elektronik/adcQuantWidget.js';
+import { mountSensorDividerWidget } from '../widgets/elektronik/sensorDividerWidget.js';
+import { mountUltrasonicTimingWidget } from '../widgets/elektronik/ultrasonicTimingWidget.js';
+import { mountNoiseAverageWidget } from '../widgets/elektronik/noiseAverageWidget.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
   'el-2': () => import('../data/el-2.json'),
   'el-3': () => import('../data/el-3.json'),
   'el-4': () => import('../data/el-4.json'),
+  'el-5': () => import('../data/el-5.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -38,7 +43,11 @@ export const widgets = {
   inductorSpike: mountInductorSpikeWidget,
   transistorSwitch: mountTransistorSwitchWidget,
   wiringDiagram: mountWiringDiagramWidget,
-  linearVsBuck: mountLinearVsBuckWidget
+  linearVsBuck: mountLinearVsBuckWidget,
+  adcQuant: mountAdcQuantWidget,
+  sensorDivider: mountSensorDividerWidget,
+  ultrasonicTiming: mountUltrasonicTimingWidget,
+  noiseAverage: mountNoiseAverageWidget
 };
 
 export async function loadLesson(lessonId) {

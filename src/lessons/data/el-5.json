@@ -1,0 +1,141 @@
+{
+  "id": "el-5",
+  "kod": "M5",
+  "no": 5,
+  "baslik": "Sensörler",
+  "alt_baslik": "Analog/dijital, ADC kuantalama, sıcaklık, ışık, mesafe, hareket, gürültü ve ESP32 ADC1",
+  "sure_dk": 20,
+  "onkosul_link": { "lessonId": "e3", "etiket": "E3 · Devre kanunları" },
+  "daha_fazlasi": [
+    { "lessonId": "e5", "etiket": "E5 · AC ve frekans" },
+    { "lessonId": "ders-1", "etiket": "ESP32 Ders 1 · Mikrodenetleyici" }
+  ],
+  "adimlar": [
+    {
+      "id": "el5-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Analog ve dijital sensör farkı",
+      "metin": "Fiziksel dünyadaki sıcaklık, ışık veya basınç sürekli değişen analog büyüklüklerdir. Analog çıkışlı bir sensör doğrudan değişen bir gerilim üretir ve mikrodenetleyicinin ADC birimiyle okunur. Dijital sensörler ise bu dönüşümü kendi içlerinde yapıp sonucu 1-Wire, I2C veya SPI gibi sayısal protokollerle iletir; bu sayede kablo gürültüsüne daha dayanıklı olurlar.",
+      "stage3d": { "kind": "acWave" },
+      "terimler": ["adc", "kuantalama"]
+    },
+    {
+      "id": "el5-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Sıcaklık ve ışık: NTC, LM35, DS18B20 ve LDR",
+      "metin": "NTC termistör ve LDR foto direnç değişen dirençlerdir; genelde sabit bir dirençle gerilim bölücü kurularak okunur. LM35 analog bir sıcaklık sensörüdür ve datasheet'e göre +10 mV/°C doğrusal çıkış verir (4–30 V besleme, tipik ±0.25 °C oda sıcaklığı doğruluğu). DS18B20 ise 1-Wire dijital termometredir; 9–12 bit arası programlanabilir (12-bitte 0.0625 °C adım, en fazla 750 ms dönüşüm, ±0.5 °C doğruluk -10..+85 °C aralığında).",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["ntc", "ldr", "gerilim_bolucu"]
+    },
+    {
+      "id": "el5-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Mesafe, hareket, manyetik ve çevre algılayıcıları",
+      "metin": "HC-SR04 ultrasonik modül 40 kHz ses darbesi gönderip yankı süresini ölçer (tipik 2–400 cm, >=10 µs TRIG, >=60 ms ölçüm aralığı). IR mesafe modülleri yansıyan kızılötesi ışığa bakar. PIR sensör sıcak cisim hareketini yakalar. IMU birimi ivmeölçer ve jiroskopla eğim ve hareketi ölçer. Hall etkisi sensörü manyetik alanı algılar; nem ve basınç sensörleri ise genelde dijital çıkışlı paketler halinde gelir.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["ultrasonik", "pir", "imu", "hall"]
+    },
+    {
+      "id": "el5-s-4",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "ESP32 ADC notları: doğrusallık ve ADC2/Wi-Fi çakışması",
+      "metin": "Espressif dokümanlarına göre ESP32 içinde iki adet 12-bit (0–4095) SAR ADC bulunur ve ham iç referans yaklaşık 1.1 V civarındadır (zayıflatma ayarları: 0, 2.5, 6 ve 11 dB). Okumalar 0 V ve üst sınıra çok yakın bölgelerde doğrusal değildir; bu nedenle eFuse kalibrasyon katsayıları kullanılır. En kritik donanım kuralı: ADC2, Wi-Fi donanımıyla paylaşılır; Wi-Fi açıkken analog sensörler için mutlaka bağımsız ADC1 pinleri (GPIO32–39) kullanılmalıdır (GPIO34–39 yalnızca giriştir).",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["adc", "kalibrasyon"]
+    },
+    {
+      "id": "el5-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "ADC kuantalama ve V/LSB çözünürlüğü",
+      "metin": "Bit sayısı arttıkça referans gerilimi daha ince basamaklara bölünür ve yuvarlama hatası küçülür. 4-bit ile 12-bit arasındaki basamak farkını ve tek bir sayısal adımın (LSB) kaç mV ettiğini kaydırıcıyla dene.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": { "type": "adcQuant" },
+      "terimler": ["adc", "kuantalama"]
+    },
+    {
+      "id": "el5-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "NTC ve LDR gerilim bölücü eğrisi",
+      "metin": "Direnç tabanlı sensörlerin çıkış eğrisi doğrusal değildir; sıcaklık veya ışık değiştikçe çıkış geriliminin nasıl büküldüğünü incele. Sabit direnç değeri ilgilenilen çalışma aralığındaki orta dirence yakın seçildiğinde hassasiyet artar.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "sensorDivider" },
+      "terimler": ["ntc", "ldr", "gerilim_bolucu"]
+    },
+    {
+      "id": "el5-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Ultrasonik TRIG/ECHO zamanlama ve mesafe",
+      "metin": "Sensör en az 10 µs TRIG darbesi aldıktan sonra yankı dönene kadar ECHO pinini yüksekte tutar. Ses dalgası gidiş-dönüş yolu kat ettiği için d = (t · v_ses) / 2 formülü kullanılır. Kaydırıcıyla yankı süresini ve ölçülen mesafeyi karşılaştır.",
+      "stage3d": { "kind": "acWave" },
+      "widget": { "type": "ultrasonicTiming" },
+      "terimler": ["ultrasonik"]
+    },
+    {
+      "id": "el5-e-4",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Gürültü, RC süzgeç ve hareketli ortalama",
+      "metin": "Gerçek sensör verileri elektriksel parazit ve ADC titreşimi nedeniyle dalgalanır. Donanımda küçük bir RC alçak geçiren süzgeç (ör. 100 nF paralel kapasitör), yazılımda ise hareketli ortalama almak okumayı sakinleştirir. Pencere boyutu N değerini değiştir.",
+      "stage3d": { "kind": "rcCharge" },
+      "widget": { "type": "noiseAverage" },
+      "terimler": ["suzgec", "kalibrasyon"]
+    },
+    {
+      "id": "el5-b-1",
+      "blok": "baglanti_semasi",
+      "sure_dk": 1,
+      "baslik": "ESP32'ye nasıl bağlanır: ADC1 sensör girişi",
+      "metin": "NTC veya LDR bölücüsünü 3V3 ile GND arasında kur ve orta ucu Wi-Fi ile çakışmayan ADC1 pinine (örnek: GPIO34) ver. Gürültüyü yumuşatmak için giriş ile GND arasına küçük bir 100 nF seramik kapasitör eklemek Espressif dokümanlarında önerilen pratik bir adımdır.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "wiringDiagram",
+        "sema": "sensor_adc",
+        "not": "GPIO34–39 pinleri yalnızca giriştir ve iç pull-up/pull-down direnci içermez."
+      },
+      "terimler": ["adc", "gerilim_bolucu", "dekuplaj"]
+    },
+    {
+      "id": "el5-k-1",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: ADC LSB, LM35, ultrasonik ve bölücü",
+      "metin": "ADC basamak genişliği, LM35 sıcaklık dönüşümü, ultrasonik mesafe hesabı ve NTC gerilim bölücüsünü dört tohumlu soruyla tamamla.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 605,
+        "sorular": ["el5_adc_lsb", "el5_lm35_temp", "el5_ultrasonic_dist", "el5_divider_sensor"]
+      },
+      "terimler": ["adc", "kuantalama", "ultrasonik"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "ESP32 12-bit SAR ADC, ~1.1 V ham iç referansa sahiptir; 0/2.5/6/11 dB zayıflatma sunar, uçlarda doğrusal değildir ve ADC2 Wi-Fi ile çakışır.",
+      "kaynak": "Espressif ESP-IDF ADC Documentation & ESP32 Series Datasheet",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "LM35 sensörü +10 mV/°C doğrusal çıkış ve 4–30 V besleme aralığına sahiptir; oda sıcaklığında tipik ±0.25 °C doğruluk verir.",
+      "kaynak": "Texas Instruments LM35 Datasheet",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "DS18B20 1-Wire dijital sensör 9–12 bit programlanabilir çözünürlük (12-bit: 0.0625 °C, maks. 750 ms) ve -10..+85 °C aralığında ±0.5 °C doğruluk sağlar.",
+      "kaynak": "Analog Devices / Maxim DS18B20 Datasheet",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "HC-SR04 ultrasonik modül tipik 40 kHz, 2–400 cm menzil, >=10 µs TRIG darbesi ve >=60 ms ölçüm aralığı ile çalışır; klon modüllerde menzil ve hassasiyet değişebilir.",
+      "kaynak": "HC-SR04 modül teknik dokümanları",
+      "guven": "orta"
+    }
+  ]
+}
