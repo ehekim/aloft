@@ -1,18 +1,16 @@
 # Aloft
 
-Three.js + Vite tabanlı, masaüstünde **fare + klavye + etkileşimli 3B dersler**, sanal gerçeklikte ise **Meta Quest 3 WebXR el takibi** destekli interaktif 3B elektronik cihaz ve öğrenme platformu.
+Aloft, elektronik devre ve cihazları 3B olarak açıp incelemeni sağlayan bir öğrenme platformudur. Masaüstünde fare ve klavyeyle, VR'da ise Meta Quest 3 el takibiyle çalışır.
 
-## Özellikler
+## Öne çıkanlar
 
-- **Stüdyo 3B sahne:** Kırık beyaz `#F2F0EB` ufuksuz zemin, radyal temas gölgesi, toz zerrecikleri, PBR malzemeler ve prosedürel PCB serigrafisi.
-- **Masaüstü gezinme ve UX (`v1.6.0`):** Tek üst çubuk (`Aloft | Keşfet / Dersler | Ses, ?, Hakkında`), klavyeyle gezilebilir 21 parçalık katlanır sol liste (dar ekranda alt çekmece), tek `Patlat`/`Topla` eylemi ve `Görünümü sıfırla`.
-- **Doğrulanmış sade tanımlar:** `parts.json` (21 parça) ve `terimler.json` (28 terim) sade Türkçe + İngilizce karşılıkla yenilendi; teknik iddialar `docs/CONTENT_REVIEW.md` içinde datasheet'lerle güncellendi.
-- **Erişilebilirlik ve önce/sonra kanıt:** Tutarlı cam panel sistemi, `:focus-visible` halkaları, `prefers-reduced-motion` desteği ve `docs/ux/` ekran görüntüleri eklendi.
-- **Hiyerarşik patlatma:** Durum makinesi (`COLLAPSED` / `EXPLODING` / `EXPLODED` / `COLLAPSING`), alt seviyelere giriş/çıkış ve ekran/açısal kararlı hover bilgi kartları.
-- **Girdi katmanı ayrımı:** Aynı arayüzü paylaşan `MouseInput` (masaüstü) ve `XRHandInput` (Meta Quest 3 WebXR el takibi ve kontrolcü).
-- **Web Audio ses sistemi:** Streaming `ambient.ogg` drone + prosedürel mekanik efektler (ducking, reverb, sahneye göre filtre nefes alışı).
-- **Adaptif kalite & yerleşik benchmark:** Histerezisli FPS koruması, `?bench=1` / `?scale=` otomatik benchmark, QR kodlu rapor paylaşımı ve IWER emülasyon testleri.
-- **Dersler sekmesi (15 dk örnekleme modu):** Aloft Gerçekliği içinde 4 bloklu (`sezgi`, `etkilesim_ariza`, `kisa_ornekleme`, `kontrol`) ders akışı; her ders ayrı lazy chunk olarak yüklenir, 11 interaktif widget ve tıklanabilir sözlük içerir.
+- **Sade 3B stüdyo:** Kırık beyaz `#F2F0EB` zemin, yumuşak temas gölgesi ve sade malzeme dili.
+- **Kolay gezinme:** Tek üst çubuk (`Aloft | Keşfet / Dersler | Ses, ?, Hakkında`), klavyeyle gezilebilen katlanır parça listesi, `Patlat` / `Topla` ve `Görünümü sıfırla`.
+- **Katmanlı sade tanımlar:** Her parçada kısa özet, sade açıklama, isteğe bağlı kapalı `Daha derin` teknik notu ve bir düşünme sorusu bulunur.
+- **İki yollu dersler:** Temel Elektrik (E1–E5), Elektronik (M1–M6) ve ESP32 serisi (Ders 0–3). Her adımda kısa fikir, `Aklında kalsın` özeti, 3B görsel ve kapalı `Daha derin` bölümü vardır.
+- **Çoklu cihaz:** ESP32, RC Araba, Kumanda, Araba + Kumanda ve Engelden Kaçan Robot; her biri rehberli tur, senaryo ve kontrol soruları içerir.
+- **Web Audio ses:** Arka plan müziği ve mekanik efektler; ses yoksa sessizce çalışır.
+- **Çevrimdışı ve Quest 3 hazır:** Dış CDN isteği yoktur; yerel sunucu ve IWER testleri dahildir.
 
 ## Kurulum ve Çalıştırma
 

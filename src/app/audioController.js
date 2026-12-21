@@ -85,14 +85,14 @@ export function createAudioController({ debugEnabled = false, showToast = () => 
         await ambientMusic.start();
       } else if (!ok && notifyOnFail && !audioWarned) {
         audioWarned = true;
-        showToast('Ses başlatılamadı; görsel mod devam ediyor.');
+        showToast('Ses açılamadı; sessiz devam ediyor.');
       }
       syncUI();
       return ok;
     } catch {
       if (notifyOnFail && !audioWarned) {
         audioWarned = true;
-        showToast('Ses başlatılamadı; görsel mod devam ediyor.');
+        showToast('Ses açılamadı; sessiz devam ediyor.');
       }
       syncUI();
       return false;

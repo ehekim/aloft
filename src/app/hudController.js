@@ -364,7 +364,7 @@ export function createHudController({ debugEnabled = false } = {}) {
     }
     const label = entry.label
       ? entry.label
-      : `Bu parça Ders ${entry.lessonNo}'te anlatılıyor (${entry.title})`;
+      : `Bu parça Ders ${entry.lessonNo} içinde geçiyor (${entry.title})`;
     partLessonLinkEl.textContent = label;
     partLessonLinkEl.dataset.lessonId = entry.lessonId;
     partLessonLinkEl.dataset.bridgeStepId = entry.bridgeStepId || '';
