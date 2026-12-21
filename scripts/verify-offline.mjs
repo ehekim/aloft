@@ -77,7 +77,7 @@ function scanDistStatic() {
     throw new Error(`dist/ içinde beklenmeyen harici URL bulundu:\n${badUrls.join('\n')}`);
   }
 
-  // Lazy ders chunk'larının ayrıldığını doğrula
+  // Lazy ders ve yol chunk'larının ayrıldığını doğrula
   const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
   const lessonChunks = [];
   for (let i = 0; i < 4; i++) {
@@ -87,8 +87,33 @@ function scanDistStatic() {
     }
     lessonChunks.push(found);
   }
+  for (let i = 1; i <= 5; i++) {
+    const found = assetFiles.find((f) => f.startsWith(`lesson-e${i}-`) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy Temel Elektrik ders chunk'ı: lesson-e${i}-*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  for (const prefix of ['track-temel-elektrik-', 'track-elektronik-']) {
+    const found = assetFiles.find((f) => f.startsWith(prefix) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy track chunk'ı: ${prefix}*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  const indexChunk = assetFiles.find((f) => f.startsWith('index-') && f.endsWith('.js'));
+  if (!indexChunk) throw new Error('index-*.js chunk bulunamadı');
+  const indexSizeKB = fs.statSync(path.join(assetsDir, indexChunk)).size / 1024;
+  if (indexSizeKB > 136) {
+    throw new Error(`Ana index chunk büyüdü: ${indexSizeKB.toFixed(2)} kB (> 136 kB)`);
+  }
 
-  return { scannedFiles: filesToScan.length, allowedHitsCount: allowedHits.length, lessonChunks };
+  return {
+    scannedFiles: filesToScan.length,
+    allowedHitsCount: allowedHits.length,
+    indexSizeKB: Number(indexSizeKB.toFixed(2)),
+    lessonChunks
+  };
 }
 
 function killTree(pid) {
@@ -311,30 +336,55 @@ async function main() {
       throw new Error('Uygulama canvas ve HUD düğmeleri yüklenmedi.');
     }
 
-    // Dersler: Aloft Gerçekliği (canlı 3B döngü açık, soyut grafik -> örnekleme -> soyut -> tam kart)
+    // Dersler: iki yollu hub -> Temel Elektrik E1 -> E2 örnekleme -> Elektronik (Yakında kilitli + ders-0)
     await cdp.send('Runtime.evaluate', {
       expression: `document.getElementById('btn-lessons')?.click()`,
       returnByValue: true
     });
-    let lessonsOpened = false;
+    let hubOpened = false;
     for (let i = 0; i < 50; i++) {
       await new Promise((r) => setTimeout(r, 100));
       const res = await cdp.send('Runtime.evaluate', {
         expression: `Boolean(
           document.querySelector('.lessons-root:not([hidden])') &&
           window.__aloftLessonState?.open === true &&
-          window.__aloftLessonState?.stepId === 'd0-s-1'
+          window.__aloftLessonState?.view === 'hub' &&
+          document.querySelectorAll('.lsn-track-card').length === 2
         )`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
-        lessonsOpened = true;
+        hubOpened = true;
         break;
       }
     }
-    if (!lessonsOpened) {
-      throw new Error('Dersler Aloft Gerçekliği modunda açılmadı veya d0-s-1 yüklenmedi.');
+    if (!hubOpened) {
+      throw new Error('Dersler iki yollu hub görünümünde açılmadı.');
     }
+
+    // Temel Elektrik -> E1 aç
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-track-card[data-track-id="temel-elektrik"]')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="e1"]')?.click()`,
+      returnByValue: true
+    });
+    let e1Opened = false;
+    for (let i = 0; i < 50; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const res = await cdp.send('Runtime.evaluate', {
+        expression: `Boolean(window.__aloftLessonState?.view === 'lesson' && window.__aloftLessonState?.stepId === 'e1-s-1')`,
+        returnByValue: true
+      });
+      if (res?.result?.value === true) {
+        e1Opened = true;
+        break;
+      }
+    }
+    if (!e1Opened) throw new Error('Temel Elektrik E1 yüklenmedi.');
 
     const loopSnap1 = (
       await cdp.send('Runtime.evaluate', {
@@ -369,8 +419,22 @@ async function main() {
       );
     }
 
-    // kisa_ornekleme adımına ilerle (d0-s-1 -> d0-e-1 -> d0-e-2 -> d0-o-usb)
-    for (let s = 0; s < 3; s++) {
+    // E2 sekmesine geç ve temsili passive_smd örnekleme adımına ilerle
+    await cdp.send('Runtime.evaluate', {
+      expression: `Array.from(document.querySelectorAll('.lsn-tab')).find(b => b.textContent.trim() === 'E2')?.click()`,
+      returnByValue: true
+    });
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'e2' && window.__aloftLessonState?.stepId === 'e2-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) break;
+    }
+    for (let s = 0; s < 5; s++) {
       await cdp.send('Runtime.evaluate', {
         expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
         returnByValue: true
@@ -388,9 +452,9 @@ async function main() {
       sampleState?.sampleActive !== true ||
       sampleState?.esp32Visible !== true ||
       sampleState?.stage3DActive !== false ||
-      !(sampleState?.sampledPartIds?.length > 0)
+      sampleState?.sampledPartIds?.[0] !== 'passive_smd'
     ) {
-      throw new Error(`Örnekleme adımında parça sahneye gelmedi: ${JSON.stringify(sampleState)}`);
+      throw new Error(`E2 örnekleme adımında passive_smd sahneye gelmedi: ${JSON.stringify(sampleState)}`);
     }
 
     // Soyut grafiğe geri dön düğmesi
@@ -412,6 +476,51 @@ async function main() {
     ) {
       throw new Error(`Örneklemeden soyut grafiğe dönülemedi: ${JSON.stringify(backAbstractState)}`);
     }
+
+    // Yola dön -> Tüm yollar -> Elektronik (Yakında modül tıklanamaz olmalı) -> ders-0 d0-s-1
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 100));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 100));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-track-card[data-track-id="elektronik"]')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    const upcomingCount = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelectorAll('.lsn-module-card.is-upcoming[aria-disabled="true"]').length`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (upcomingCount !== 11) {
+      throw new Error(`Elektronik yolunda 11 tıklanamaz Yakında kartı bekleniyordu, bulundu: ${upcomingCount}`);
+    }
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="ders-0"]')?.click()`,
+      returnByValue: true
+    });
+    let d0Opened = false;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'ders-0' && window.__aloftLessonState?.stepId === 'd0-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) {
+        d0Opened = true;
+        break;
+      }
+    }
+    if (!d0Opened) throw new Error('Elektronik yolundan ders-0 açılamadı.');
 
     // Dersleri kapat -> tam kart geri yüklenmeli
     await cdp.send('Runtime.evaluate', {

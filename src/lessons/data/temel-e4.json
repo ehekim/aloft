@@ -12,18 +12,14 @@
       "sure_dk": 2,
       "baslik": "Kapasitör: elektrik alanında enerji depolama",
       "metin": "Kapasitör, aralarında ince bir yalıtkan (dielektrik) bulunan iki iletken plakadan oluşur. Plakalar arasına gerilim uygulandığında bir plaka artı, diğer plaka eksi yükle dolar ve aradaki elektrik alanda enerji (E = ½CV²) birikir. Gerilimin aniden değişmesi sonsuz akım gerektireceği için kapasitör ani gerilim değişimlerine direnir. Bu özellik onu besleme hattındaki küçük çukurları doldurmak, gürültüyü yumuşatmak ve zamanlama gecikmeleri oluşturmak için ideal kılar.",
-      "stage3d": { "kind": "rcCharge" },
-      "terimler": ["kapasitor", "enerji", "yalitkan"]
-    },
-    {
-      "id": "e4-e-1",
-      "blok": "etkilesim_ariza",
-      "sure_dk": 2,
-      "baslik": "RC şarj/deşarj eğrisi ve ters polarite hatası",
-      "metin": "Bir direnç üzerinden şarj edilen kapasitörün gerilimi üstel olarak yükselir. R·C çarpımı zaman sabiti τ olarak adlandırılır; 1τ sonunda değişimin yaklaşık %63'ü, 5τ sonunda yaklaşık %99'u tamamlanır. Kutuplu elektrolitik kapasitörlerin ters bağlanması ise yalıtım tabakasını bozup şişmeye yol açabilir. Hata düğmesini dene.",
-      "stage3d": { "kind": "rcCharge" },
-      "widget": { "type": "rcCurve" },
-      "terimler": ["kapasitor", "zaman_sabiti", "dekuplaj"]
+      "stage3d": {
+        "kind": "rcCharge"
+      },
+      "terimler": [
+        "kapasitor",
+        "enerji",
+        "yalitkan"
+      ]
     },
     {
       "id": "e4-s-2",
@@ -31,18 +27,14 @@
       "sure_dk": 2,
       "baslik": "Bobin ve manyetizma temeli",
       "metin": "Bir telden akım geçtiğinde çevresinde halkalar halinde bir manyetik alan oluşur. Teli sarmal biçiminde (bobin) sardığımızda her sarımın alanı birbirini güçlendirir ve enerjiyi manyetik alanda (E = ½LI²) saklar. Bobin, kapasitörün tam tersi olarak ani akım değişimlerine direnir; akım arttırılmak istendiğinde buna karşı koyan bir gerilim üretir. RL devresinde akımın kararlı değere yaklaşma hızı zaman sabiti τ = L/R oranı ile bulunur.",
-      "stage3d": { "kind": "inductorCoil" },
-      "terimler": ["bobin", "enerji", "zaman_sabiti"]
-    },
-    {
-      "id": "e4-e-2",
-      "blok": "etkilesim_ariza",
-      "sure_dk": 2,
-      "baslik": "Bobin akımı aniden kesilince gerilim sıçraması",
-      "metin": "Bir röle veya motor bobininden geçen akımı bir anda kesersen manyetik alan çok hızlı çöker. V_L = L·(ΔI/Δt) bağıntısında Δt çok küçüldüğü için bobin uçlarında beslemeden katlarca yüksek ters gerilim oluşur. Bu sıçrama anahtar kontağında kıvılcım çıkarır ve sürücü elemanı bozar. Flyback diyotu enerjiyi güvenli yoldan söndürür.",
-      "stage3d": { "kind": "inductorCoil" },
-      "widget": { "type": "inductorSpike" },
-      "terimler": ["bobin", "flyback", "diyot"]
+      "stage3d": {
+        "kind": "inductorCoil"
+      },
+      "terimler": [
+        "bobin",
+        "enerji",
+        "zaman_sabiti"
+      ]
     },
     {
       "id": "e4-s-3",
@@ -50,8 +42,50 @@
       "sure_dk": 1,
       "baslik": "Kapasitör ve bobini tek cümlede ayırmak",
       "metin": "Kapasitör gerilimi ani değiştirmeye karşı koyar ve DC kararlı durumda plakalar tamamen dolduğunda akım artık akmadığı için açık devre gibi davranır. Bobin ise akımı ani değiştirmeye karşı koyar ve DC kararlı durumda yalnızca küçük bakır sargı direnci kalan kısa bir yol gibi davranır. Gerçek tasarımlarda bir kapasitörün gerilim sınırı, bir bobinin ise doyma akımı dikkate alınır; bu iki eleman zamanlama, süzme ve güç dönüştürme devrelerinin temel yapı taşıdır.",
-      "stage3d": { "kind": "quizCalm" },
-      "terimler": ["kapasitor", "bobin", "dc"]
+      "stage3d": {
+        "kind": "quizCalm"
+      },
+      "terimler": [
+        "kapasitor",
+        "bobin",
+        "dc"
+      ]
+    },
+    {
+      "id": "e4-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "RC şarj/deşarj eğrisi ve ters polarite hatası",
+      "metin": "Bir direnç üzerinden şarj edilen kapasitörün gerilimi üstel olarak yükselir. R·C çarpımı zaman sabiti τ olarak adlandırılır; 1τ sonunda değişimin yaklaşık %63'ü, 5τ sonunda yaklaşık %99'u tamamlanır. Kutuplu elektrolitik kapasitörlerin ters bağlanması ise yalıtım tabakasını bozup şişmeye yol açabilir. Hata düğmesini dene.",
+      "stage3d": {
+        "kind": "rcCharge"
+      },
+      "widget": {
+        "type": "rcCurve"
+      },
+      "terimler": [
+        "kapasitor",
+        "zaman_sabiti",
+        "dekuplaj"
+      ]
+    },
+    {
+      "id": "e4-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Bobin akımı aniden kesilince gerilim sıçraması",
+      "metin": "Bir röle veya motor bobininden geçen akımı bir anda kesersen manyetik alan çok hızlı çöker. V_L = L·(ΔI/Δt) bağıntısında Δt çok küçüldüğü için bobin uçlarında beslemeden katlarca yüksek ters gerilim oluşur. Bu sıçrama anahtar kontağında kıvılcım çıkarır ve sürücü elemanı bozar. Flyback diyotu enerjiyi güvenli yoldan söndürür.",
+      "stage3d": {
+        "kind": "inductorCoil"
+      },
+      "widget": {
+        "type": "inductorSpike"
+      },
+      "terimler": [
+        "bobin",
+        "flyback",
+        "diyot"
+      ]
     },
     {
       "id": "e4-o-1",
@@ -60,10 +94,15 @@
       "baslik": "Örnekleme: Temsili pasif ve dekuplaj kapasitör bölgesi",
       "metin": "Bu alandaki minik SMD elemanlar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında çip besleme bacaklarına çok yakın konumlandırılan dekuplaj kapasitörleri ani akım taleplerini saniyenin milyonda biri içinde karşılayarak gerilimin çökmesini önler.",
       "temsili": true,
-      "terimler": ["kapasitor", "dekuplaj"],
+      "terimler": [
+        "kapasitor",
+        "dekuplaj"
+      ],
       "ornekleme": {
         "mod": "single",
-        "partIds": ["passive_smd"],
+        "partIds": [
+          "passive_smd"
+        ],
         "focusId": "passive_smd",
         "explode": false,
         "temsili": true
@@ -75,7 +114,9 @@
       "sure_dk": 1,
       "baslik": "Kontrol: Flyback diyotunun görevi",
       "metin": "Bir bobin veya röle sargısını transistörle sürerken uçlarına ters yönde paralel bağlanan flyback diyotu hangi soruna çözüm getirir?",
-      "stage3d": { "kind": "quizCalm" },
+      "stage3d": {
+        "kind": "quizCalm"
+      },
       "widget": {
         "type": "miniQuiz",
         "soru": "Bobin akımı aniden kesildiğinde flyback diyotu devreyi nasıl korur?",
@@ -88,7 +129,11 @@
         "dogru": 0,
         "aciklama": "Anahtar açıldığında bobinde oluşan yüksek ters gerilim flyback diyotunu iletime geçirir ve manyetik enerjiyi sargı direnci üzerinde güvenle ısıya çevirir."
       },
-      "terimler": ["flyback", "bobin", "diyot"]
+      "terimler": [
+        "flyback",
+        "bobin",
+        "diyot"
+      ]
     },
     {
       "id": "e4-k-2",
@@ -96,13 +141,24 @@
       "sure_dk": 3,
       "baslik": "Hesapla: RC/RL zaman sabiti ve enerji",
       "metin": "RC ve RL zaman sabitlerini, kapasitör enerjisini ve hızlı akım kesilmesinde oluşan endüksiyon gerilimini dört tohumlu soruyla uygula. ms, mJ ve V birimlerini dikkatle dönüştür.",
-      "stage3d": { "kind": "quizCalm" },
+      "stage3d": {
+        "kind": "quizCalm"
+      },
       "widget": {
         "type": "calcPractice",
         "tohum": 404,
-        "sorular": ["e4_rc_tau", "e4_cap_energy", "e4_rl_tau", "e4_inductor_spike"]
+        "sorular": [
+          "e4_rc_tau",
+          "e4_cap_energy",
+          "e4_rl_tau",
+          "e4_inductor_spike"
+        ]
       },
-      "terimler": ["zaman_sabiti", "kapasitor", "bobin"]
+      "terimler": [
+        "zaman_sabiti",
+        "kapasitor",
+        "bobin"
+      ]
     },
     {
       "id": "e4-k-3",
@@ -110,8 +166,13 @@
       "sure_dk": 1,
       "baslik": "Özet: Depolama ve geçiş rejimi",
       "metin": "Artık devrelerin yalnızca sabit DC'de değil, açılma ve kapanma anlarında da nasıl davrandığını biliyorsun. Sonraki ve son Temel Elektrik dersi olan E5'te AC sinüs dalgalarını, RMS kavramını ve RC süzgeçleri inceleyeceğiz.",
-      "stage3d": { "kind": "quizCalm" },
-      "terimler": ["kapasitor", "bobin"]
+      "stage3d": {
+        "kind": "quizCalm"
+      },
+      "terimler": [
+        "kapasitor",
+        "bobin"
+      ]
     }
   ],
   "iddialar": [

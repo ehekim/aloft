@@ -900,6 +900,11 @@
   line-height: 1.5;
 }
 
+.lsn-calc-feedback[hidden],
+.lsn-calc-steps[hidden] {
+  display: none;
+}
+
 .lsn-calc-feedback.is-ok {
   background: rgba(47, 133, 90, 0.1);
   border: 1px solid rgba(47, 133, 90, 0.3);
