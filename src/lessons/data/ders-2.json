@@ -24,11 +24,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "5 V → 3.3 V lineer regülatör ve ısı",
+        "cizilen": "3B 5 V → 3.3 V lineer regülatör ve ısı",
         "canlanan": "Düşüme bağlı ısı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W) ve verim (%)",
-        "senkron_cumle": "Aradaki gerilim farkı regülatör gövdesinde ısıya dönüşür."
+        "senkron_cumle": "Aradaki gerilim farkı regülatör gövdesinde ısıya dönüşür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -51,11 +53,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Start, 8 veri biti ve Stop kutuları",
+        "cizilen": "3B Start, 8 veri biti ve Stop kutuları",
         "canlanan": "Çerçeve boyunca ilerleyen okuma imleci",
         "kontrol": "Karakter seçici",
         "sayilar": "ASCII ve bit süresi (µs)",
-        "senkron_cumle": "Seri hat veriyi belirli baud temposunda tek tek bitler olarak taşır."
+        "senkron_cumle": "Seri hat veriyi belirli baud temposunda tek tek bitler olarak taşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -78,11 +82,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Yüksek frekanslı taşıyıcı dalga",
+        "cizilen": "3B Yüksek frekanslı taşıyıcı dalga",
         "canlanan": "Veri zarfıyla modüle olan sinüs",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "Taşıyıcı/modüle",
-        "senkron_cumle": "Bilgi, yüksek frekanslı taşıyıcı dalganın genlik/fazına bindirilir."
+        "senkron_cumle": "Bilgi, yüksek frekanslı taşıyıcı dalganın genlik/fazına bindirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Taşıyıcı ve veri zarfı"
       }
     },
     {
@@ -117,11 +123,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Lineer ısı gösterimi (soyut dönüş)",
+        "cizilen": "3B Lineer ısı gösterimi (soyut dönüş)",
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W)",
-        "senkron_cumle": "5 V USB gerilimi regülatörle 3.3 V seviyesine iner."
+        "senkron_cumle": "5 V USB gerilimi regülatörle 3.3 V seviyesine iner.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -156,11 +164,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "UART çerçevesi (soyut dönüş)",
+        "cizilen": "3B UART çerçevesi (soyut dönüş)",
         "canlanan": "Bit taraması",
         "kontrol": "Karakter seçici",
         "sayilar": "8N1 bit",
-        "senkron_cumle": "Köprü çipi USB mesajlarını seri UART bitlerine çevirir."
+        "senkron_cumle": "Köprü çipi USB mesajlarını seri UART bitlerine çevirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -189,11 +199,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Lojik 0/1 girişleri (soyut dönüş)",
+        "cizilen": "3B Lojik 0/1 girişleri (soyut dönüş)",
         "canlanan": "Durum değişimi",
         "kontrol": "Bit anahtarları",
         "sayilar": "0 / 1",
-        "senkron_cumle": "Butonlar sıfırlama ve programlama modunu tetikler."
+        "senkron_cumle": "Butonlar sıfırlama ve programlama modunu tetikler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -219,11 +231,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Radyo dalgası (soyut dönüş)",
+        "cizilen": "3B Radyo dalgası (soyut dönüş)",
         "canlanan": "Yayılım",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "2.4 GHz temsili",
-        "senkron_cumle": "Bakır kıvrım anten radyo dalgasını havaya yayar."
+        "senkron_cumle": "Bakır kıvrım anten radyo dalgasını havaya yayar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Taşıyıcı ve veri zarfı"
       }
     },
     {
@@ -254,11 +268,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Lineer regülatör ve ısı",
+        "cizilen": "3B Lineer regülatör ve ısı",
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "P = ΔV · I",
-        "senkron_cumle": "Giriş gerilimi veya yük akımı arttıkça kayıp ısı büyür."
+        "senkron_cumle": "Giriş gerilimi veya yük akımı arttıkça kayıp ısı büyür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

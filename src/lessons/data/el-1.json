@@ -37,11 +37,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç, kapasitör ve bobin iç yapı kesitleri",
+        "cizilen": "3B Direnç, kapasitör ve bobin iç yapı kesitleri",
         "canlanan": "Akım, elektrik alan veya manyetik akı animasyonu",
         "kontrol": "Eleman seçici sekmeler",
         "sayilar": "Temel görev özeti",
-        "senkron_cumle": "Pasif elemanlar dışarıdan güç üretmez; akımı sınırlar veya enerji depolar."
+        "senkron_cumle": "Pasif elemanlar dışarıdan güç üretmez; akımı sınırlar veya enerji depolar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -60,11 +62,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Seramik/elektrolitik gövde ve besleme dalgalanması",
+        "cizilen": "3B Seramik/elektrolitik gövde ve besleme dalgalanması",
         "canlanan": "Dalgalanma genliği ve ters polarite ısınması",
         "kontrol": "Tür seçici ve ters bağlama anahtarı",
         "sayilar": "Polarite durumu",
-        "senkron_cumle": "Elektrolitik kutupludur; seramik yüksek frekans gürültü süzmekte öne çıkar."
+        "senkron_cumle": "Elektrolitik kutupludur; seramik yüksek frekans gürültü süzmekte öne çıkar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
       }
     },
     {
@@ -85,11 +89,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Sürgülü potansiyometre, ferrit ve sigorta kesiti",
+        "cizilen": "3B Sürgülü potansiyometre, ferrit ve sigorta kesiti",
         "canlanan": "Akış ve aşırı akımda sigorta erimesi",
         "kontrol": "Sürgü ve aşırı akım anahtarı",
         "sayilar": "Çıkış gerilimi (V)",
-        "senkron_cumle": "Potansiyometre ayarlı gerilim böler; sigorta aşırı akımda devreyi korur."
+        "senkron_cumle": "Potansiyometre ayarlı gerilim böler; sigorta aşırı akımda devreyi korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -111,11 +117,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç kesiti ve akım izi",
+        "cizilen": "3B Direnç kesiti ve akım izi",
         "canlanan": "Elektron noktaları",
         "kontrol": "Kesit seçici",
         "sayilar": "Eleman görevi",
-        "senkron_cumle": "Sol panelde renk bantlarını değiştirerek kesit üzerindeki etkisini kıyaslayın."
+        "senkron_cumle": "Sol panelde renk bantlarını değiştirerek kesit üzerindeki etkisini kıyaslayın.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -138,11 +146,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "1000 Ω nominal eksen ve tolerans aralığı",
+        "cizilen": "3B 1000 Ω nominal eksen ve tolerans aralığı",
         "canlanan": "Aralık içinde gezen örnek üretim noktası",
         "kontrol": "Tolerans seçici ve sürgü",
         "sayilar": "Min–maks ohm ve sürgü V",
-        "senkron_cumle": "Gerçek dirençler üretim toleransı nedeniyle nominal değer etrafında dağılır."
+        "senkron_cumle": "Gerçek dirençler üretim toleransı nedeniyle nominal değer etrafında dağılır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -164,11 +174,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kutuplu kapasitör ve ısı halesi",
+        "cizilen": "3B Kutuplu kapasitör ve ısı halesi",
         "canlanan": "Ters bağlantıda artan dalgalanma ve ısınma",
         "kontrol": "Tür ve ters bağlama anahtarı",
         "sayilar": "Hata durumu",
-        "senkron_cumle": "Elektrolitik kapasitörü ters bağlamak kaçak akım ve hasar doğurur."
+        "senkron_cumle": "Elektrolitik kapasitörü ters bağlamak kaçak akım ve hasar doğurur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
       }
     },
     {
@@ -197,11 +209,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Direnç/kapasitör/bobin iç kesiti (soyut dönüş)",
+        "cizilen": "3B Direnç/kapasitör/bobin iç kesiti (soyut dönüş)",
         "canlanan": "Enerji ve akım animasyonu",
         "kontrol": "Kesit seçici",
         "sayilar": "Temel işlev",
-        "senkron_cumle": "Karttaki küçük SMD gövdeler de aynı iç yapı ilkelerini taşır."
+        "senkron_cumle": "Karttaki küçük SMD gövdeler de aynı iç yapı ilkelerini taşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -232,11 +246,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Tolerans aralığı göstergesi",
+        "cizilen": "3B Tolerans aralığı göstergesi",
         "canlanan": "Örnek dağılım noktası",
         "kontrol": "Tolerans seçici",
         "sayilar": "Min–maks direnç",
-        "senkron_cumle": "Hassas ölçümde dar toleranslı (%1) dirençler sapmayı küçültür."
+        "senkron_cumle": "Hassas ölçümde dar toleranslı (%1) dirençler sapmayı küçültür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -266,11 +282,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Üç pasif elemanın kesiti",
+        "cizilen": "3B Üç pasif elemanın kesiti",
         "canlanan": "Akım/alan/akı gösterimi",
         "kontrol": "Eleman seçici",
         "sayilar": "Görev özeti",
-        "senkron_cumle": "Tolerans, polarite ve güç değeri doğru seçimde belirleyicidir."
+        "senkron_cumle": "Tolerans, polarite ve güç değeri doğru seçimde belirleyicidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

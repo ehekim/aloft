@@ -46,11 +46,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "N-S kutupları, manyetik çizgiler ve dönen rotor",
+        "cizilen": "3B N-S kutupları, manyetik çizgiler ve dönen rotor",
         "canlanan": "Gerilim yönü ve büyüklüğüne göre dönen rotor",
         "kontrol": "Motor gerilimi kaydırıcısı (−12..+12 V)",
         "sayilar": "Gerilim (V) ve dönüş yönü",
-        "senkron_cumle": "Kutup yönü ters çevrildiğinde manyetik tork yönü ve motor dönüşü tersine döner."
+        "senkron_cumle": "Kutup yönü ters çevrildiğinde manyetik tork yönü ve motor dönüşü tersine döner.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -70,11 +72,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "ESP32, sürücü/motor ve ortak GND hattı",
+        "cizilen": "3B ESP32, sürücü/motor ve ortak GND hattı",
         "canlanan": "Ortak referans akım yolu",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Referans durumu",
-        "senkron_cumle": "Motorlar ayrı kaynakla beslenir ancak kontrol referansı için GND ortaktır."
+        "senkron_cumle": "Motorlar ayrı kaynakla beslenir ancak kontrol referansı için GND ortaktır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -93,11 +97,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Dönen kol ve darbe genişliği göstergesi",
+        "cizilen": "3B Dönen kol ve darbe genişliği göstergesi",
         "canlanan": "Sürekli açı veya ayrık adım hareketi",
         "kontrol": "Servo/step sekmesi ve darbe kaydırıcısı",
         "sayilar": "Darbe (ms), açı (°), duty (%)",
-        "senkron_cumle": "Servo darbe genişliğiyle açıya gider; step motor sabit adımlarla ilerler."
+        "senkron_cumle": "Servo darbe genişliğiyle açıya gider; step motor sabit adımlarla ilerler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -118,11 +124,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "PWM kare dalga ve ortalama gerilim çizgisi",
+        "cizilen": "3B PWM kare dalga ve ortalama gerilim çizgisi",
         "canlanan": "Darbe üzerinde yürüyen örnekleme noktası",
         "kontrol": "Görev oranı (%) kaydırıcısı",
         "sayilar": "Duty (%) ve V_ort (V)",
-        "senkron_cumle": "Motor eylemsizliği hızlı aç-kapa darbelerini ortalama gerilim olarak hisseder."
+        "senkron_cumle": "Motor eylemsizliği hızlı aç-kapa darbelerini ortalama gerilim olarak hisseder.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "PWM kare dalga grafiği"
       }
     },
     {
@@ -144,11 +152,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "4 anahtar, motor ve akım yönleri",
+        "cizilen": "3B 4 anahtar, motor ve akım yönleri",
         "canlanan": "İleri/geri akım yolu veya kısa devre uyarısı",
         "kontrol": "İleri/geri/serbest/kısa devre seçicisi",
         "sayilar": "Anahtar durumları",
-        "senkron_cumle": "Çapraz anahtarlar yönü değiştirir; aynı taraftakilerin kapanması kısa devredir."
+        "senkron_cumle": "Çapraz anahtarlar yönü değiştirir; aynı taraftakilerin kapanması kısa devredir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -170,11 +180,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "20 ms periyotlu darbe ve servo kolu",
+        "cizilen": "3B 20 ms periyotlu darbe ve servo kolu",
         "canlanan": "Darbe süresiyle değişen açı",
         "kontrol": "Darbe süresi kaydırıcısı (1.0–2.0 ms)",
         "sayilar": "Darbe (ms) ve açı (°)",
-        "senkron_cumle": "1.0–2.0 ms darbe genişliği tipik servoyu uçlardan merkeze konumlandırır."
+        "senkron_cumle": "1.0–2.0 ms darbe genişliği tipik servoyu uçlardan merkeze konumlandırır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -197,11 +209,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Endüktif yük, anahtar ve flyback diyot",
+        "cizilen": "3B Endüktif yük, anahtar ve flyback diyot",
         "canlanan": "Kesilme anında diyot sönüm döngüsü",
         "kontrol": "İletim ve flyback anahtarları",
         "sayilar": "Tepe gerilim (V)",
-        "senkron_cumle": "Ters paralel diyot, sargı enerjisini anahtara zarar vermeden sönümler."
+        "senkron_cumle": "Ters paralel diyot, sargı enerjisini anahtara zarar vermeden sönümler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -226,11 +240,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kontrol ve güç katı ortak GND şeması",
+        "cizilen": "3B Kontrol ve güç katı ortak GND şeması",
         "canlanan": "Referans hattı",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Bağlantı durumu",
-        "senkron_cumle": "Ayrı besleme, motor parazitlerinin kontrolcüye sıçramasını azaltır."
+        "senkron_cumle": "Ayrı besleme, motor parazitlerinin kontrolcüye sıçramasını azaltır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -261,11 +277,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "ESP32 ve sürücü GND bağlantısı",
+        "cizilen": "3B ESP32 ve sürücü GND bağlantısı",
         "canlanan": "Akım dönüş yolu",
         "kontrol": "Ortak GND anahtarı",
         "sayilar": "Referans durumu",
-        "senkron_cumle": "Sinyal gerilimi ortak 0 V referansı olmadan anlamlı okunamaz."
+        "senkron_cumle": "Sinyal gerilimi ortak 0 V referansı olmadan anlamlı okunamaz.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -294,11 +312,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "PWM dalga ve ortalama seviye",
+        "cizilen": "3B PWM dalga ve ortalama seviye",
         "canlanan": "Görev oranı animasyonu",
         "kontrol": "Duty kaydırıcısı",
         "sayilar": "Duty ve V_ort",
-        "senkron_cumle": "PWM ile hız, H-köprü ile yön, flyback ile koruma sağlanır."
+        "senkron_cumle": "PWM ile hız, H-köprü ile yön, flyback ile koruma sağlanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "PWM kare dalga grafiği"
       }
     }
   ],

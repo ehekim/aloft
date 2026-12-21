@@ -22,11 +22,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "USB → Regülatör/UART → ESP32 → LED zinciri",
+        "cizilen": "3B USB → Regülatör/UART → ESP32 → LED zinciri",
         "canlanan": "Seçili yolda akan darbe noktaları",
         "kontrol": "Güç/Veri/GPIO seçici",
         "sayilar": "Aktif yol",
-        "senkron_cumle": "Bir kart güç, veri ve kontrol yollarının uyum içinde çalışmasıyla canlanır."
+        "senkron_cumle": "Bir kart güç, veri ve kontrol yollarının uyum içinde çalışmasıyla canlanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -50,11 +52,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Güç, veri ve GPIO blok zinciri",
+        "cizilen": "3B Güç, veri ve GPIO blok zinciri",
         "canlanan": "Aktif yol akışı",
         "kontrol": "Güç/Veri/GPIO seçici",
         "sayilar": "Yol adı",
-        "senkron_cumle": "Arıza bulurken önce güç, sonra veri, en son çıkış yolunu kontrol edin."
+        "senkron_cumle": "Arıza bulurken önce güç, sonra veri, en son çıkış yolunu kontrol edin.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -92,11 +96,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Blok zinciri (soyut dönüş)",
+        "cizilen": "3B Blok zinciri (soyut dönüş)",
         "canlanan": "Güç akışı",
         "kontrol": "Yol seçici",
         "sayilar": "5 V → 3.3 V",
-        "senkron_cumle": "USB gücü tüm modülü besler."
+        "senkron_cumle": "USB gücü tüm modülü besler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -133,11 +139,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "UART çerçevesi (soyut dönüş)",
+        "cizilen": "3B UART çerçevesi (soyut dönüş)",
         "canlanan": "Bit taraması",
         "kontrol": "Karakter seçici",
         "sayilar": "8N1",
-        "senkron_cumle": "Kod UART köprüsüyle Flash belleğe yazılır."
+        "senkron_cumle": "Kod UART köprüsüyle Flash belleğe yazılır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -163,11 +171,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Sistem zinciri (soyut dönüş)",
+        "cizilen": "3B Sistem zinciri (soyut dönüş)",
         "canlanan": "Darbe akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Üç yol",
-        "senkron_cumle": "Tüm alt birimler birlikte eksiksiz sistemi oluşturur."
+        "senkron_cumle": "Tüm alt birimler birlikte eksiksiz sistemi oluşturur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -199,11 +209,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "4 bloklu ESP32 sistem zinciri",
+        "cizilen": "3B 4 bloklu ESP32 sistem zinciri",
         "canlanan": "Sıralı yol akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Sıra doğrulaması",
-        "senkron_cumle": "Enerji → veri → işlem → çıkış sırası her gömülü sistemin temelidir."
+        "senkron_cumle": "Enerji → veri → işlem → çıkış sırası her gömülü sistemin temelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

@@ -25,11 +25,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İletken kesiti ve elektron noktaları",
+        "cizilen": "3B İletken kesiti ve elektron noktaları",
         "canlanan": "Gerilimle hızlanan akış",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V ve I (mA)",
-        "senkron_cumle": "Elektrik akımı serbest elektronların gerilim farkıyla sürüklenmesidir."
+        "senkron_cumle": "Elektrik akımı serbest elektronların gerilim farkıyla sürüklenmesidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -52,11 +54,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İletken kesiti ve Ohm göstergesi",
+        "cizilen": "3B İletken kesiti ve Ohm göstergesi",
         "canlanan": "Değişen sürüklenme hızı",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V / 330 Ω ≈ mA",
-        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım da artar."
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım da artar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -80,11 +84,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "LED devresi ve seri direnç",
+        "cizilen": "3B LED devresi ve seri direnç",
         "canlanan": "Foton yayılımı",
         "kontrol": "LED rengi ve akım",
         "sayilar": "R (Ω) ve P (mW)",
-        "senkron_cumle": "Seri direnç LED içinden geçen akımı güvenli aralıkta tutar."
+        "senkron_cumle": "Seri direnç LED içinden geçen akımı güvenli aralıkta tutar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -111,11 +117,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "5 V giriş bloğu (soyut dönüş)",
+        "cizilen": "3B 5 V giriş bloğu (soyut dönüş)",
         "canlanan": "Enerji akışı",
         "kontrol": "Vin ve akım",
         "sayilar": "5 V → 3.3 V",
-        "senkron_cumle": "USB portu karta 5 V güç taşır."
+        "senkron_cumle": "USB portu karta 5 V güç taşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -141,11 +149,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "LED foton gösterimi (soyut dönüş)",
+        "cizilen": "3B LED foton gösterimi (soyut dönüş)",
         "canlanan": "Fotonlar",
         "kontrol": "Akım kaydırıcısı",
         "sayilar": "Vf ve R",
-        "senkron_cumle": "Güç LED’i kartın beslendiğini gösterir."
+        "senkron_cumle": "Güç LED’i kartın beslendiğini gösterir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -171,11 +181,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bit ve GPIO LED’leri (soyut dönüş)",
+        "cizilen": "3B Bit ve GPIO LED’leri (soyut dönüş)",
         "canlanan": "LED parlaklık nabzı",
         "kontrol": "Bit anahtarları",
         "sayilar": "0 / 1 durumu",
-        "senkron_cumle": "Yazılım biti 1 olduğunda ilgili GPIO pini çıkışı sürer."
+        "senkron_cumle": "Yazılım biti 1 olduğunda ilgili GPIO pini çıkışı sürer.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -204,11 +216,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Pasif kesitler (soyut dönüş)",
+        "cizilen": "3B Pasif kesitler (soyut dönüş)",
         "canlanan": "Akım/alan",
         "kontrol": "Kesit seçici",
         "sayilar": "İşlev",
-        "senkron_cumle": "SMD pasifler kartın kararlı çalışmasını destekler."
+        "senkron_cumle": "SMD pasifler kartın kararlı çalışmasını destekler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -235,11 +249,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Uçtan uca blok yolu (soyut dönüş)",
+        "cizilen": "3B Uçtan uca blok yolu (soyut dönüş)",
         "canlanan": "Aktif sinyal akışı",
         "kontrol": "Yol seçici",
         "sayilar": "Güç/veri/GPIO",
-        "senkron_cumle": "Pin başlıkları güç ve sinyalleri dış devrelere açar."
+        "senkron_cumle": "Pin başlıkları güç ve sinyalleri dış devrelere açar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -272,11 +288,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Seri dirençli LED devresi",
+        "cizilen": "3B Seri dirençli LED devresi",
         "canlanan": "Akım ve fotonlar",
         "kontrol": "Akım kaydırıcısı",
         "sayilar": "R (Ω)",
-        "senkron_cumle": "Seri direnç LED’i aşırı akımdan korur."
+        "senkron_cumle": "Seri direnç LED’i aşırı akımdan korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

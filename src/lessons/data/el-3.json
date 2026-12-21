@@ -42,11 +42,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "GPIO, transistör sürücü ve motor/röle yükü",
+        "cizilen": "3B GPIO, transistör sürücü ve motor/röle yükü",
         "canlanan": "Sürücüsüz bağlantıda pin ısınma uyarısı",
         "kontrol": "Sürücü anahtarı ve yük akımı",
         "sayilar": "GPIO akımı (mA)",
-        "senkron_cumle": "ESP32 GPIO en fazla 40 mA sınıfındadır; yüksek akımlı yükler sürücü ister."
+        "senkron_cumle": "ESP32 GPIO en fazla 40 mA sınıfındadır; yüksek akımlı yükler sürücü ister.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -65,11 +67,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Küçük taban yolu ve büyük kollektör yük yolu",
+        "cizilen": "3B Küçük taban yolu ve büyük kollektör yük yolu",
         "canlanan": "İki farklı ölçekte akan akım noktaları",
         "kontrol": "GPIO anahtarı ve yük akımı",
         "sayilar": "I_base (mA) ve Rb (Ω)",
-        "senkron_cumle": "Küçük bir taban akımı, transistörü doyuma iterek büyük yükü açıp kapatır."
+        "senkron_cumle": "Küçük bir taban akımı, transistörü doyuma iterek büyük yükü açıp kapatır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -88,11 +92,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Gate, oksit tabakası, Source, Drain ve iletim kanalı",
+        "cizilen": "3B Gate, oksit tabakası, Source, Drain ve iletim kanalı",
         "canlanan": "V_GS yükseldikçe açılan kanal ve akan noktalar",
         "kontrol": "V_GS kaydırıcısı",
         "sayilar": "V_GS ve iletim yüzdesi (%)",
-        "senkron_cumle": "Logic-level MOSFET düşük kapı gerilimiyle (ör. 3.3 V) kanalı açabilir."
+        "senkron_cumle": "Logic-level MOSFET düşük kapı gerilimiyle (ör. 3.3 V) kanalı açabilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -116,11 +122,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "BJT devresi ve yük akışı",
+        "cizilen": "3B BJT devresi ve yük akışı",
         "canlanan": "Açık/kapalı geçiş akımları",
         "kontrol": "GPIO anahtarı ve yük akımı",
         "sayilar": "I_base ve Rb",
-        "senkron_cumle": "Taban direnci pin akımını güvenli seviyede tutarken doyma sağlar."
+        "senkron_cumle": "Taban direnci pin akımını güvenli seviyede tutarken doyma sağlar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -143,11 +151,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bobin, anahtar ve ters paralel flyback diyodu",
+        "cizilen": "3B Bobin, anahtar ve ters paralel flyback diyodu",
         "canlanan": "Diyot yokken sıçrama, varken güvenli döngü",
         "kontrol": "Transistör ve flyback anahtarları",
         "sayilar": "Tepe gerilim (V)",
-        "senkron_cumle": "Bobinli yüklerde ters paralel flyback diyodu transistörü korur."
+        "senkron_cumle": "Bobinli yüklerde ters paralel flyback diyodu transistörü korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -173,11 +183,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Sürücü, endüktif yük ve koruma diyodu",
+        "cizilen": "3B Sürücü, endüktif yük ve koruma diyodu",
         "canlanan": "Koruma akım döngüsü",
         "kontrol": "İletim ve diyot anahtarları",
         "sayilar": "Sıçrama gerilimi (V)",
-        "senkron_cumle": "Bağlantı şemasında yük kaynağı ile ESP32 GND ortak tutulur."
+        "senkron_cumle": "Bağlantı şemasında yük kaynağı ile ESP32 GND ortak tutulur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -208,11 +220,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "MOSFET kesiti",
+        "cizilen": "3B MOSFET kesiti",
         "canlanan": "Kapı gerilimine bağlı kanal",
         "kontrol": "V_GS kaydırıcısı",
         "sayilar": "V_GS (V)",
-        "senkron_cumle": "3.3 V ile sürmek için düşük eşikli logic-level MOSFET seçilmelidir."
+        "senkron_cumle": "3.3 V ile sürmek için düşük eşikli logic-level MOSFET seçilmelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -242,11 +256,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "BJT anahtarlama devresi",
+        "cizilen": "3B BJT anahtarlama devresi",
         "canlanan": "Akım oranı animasyonu",
         "kontrol": "Yük akımı kaydırıcısı",
         "sayilar": "I_base ve Rb",
-        "senkron_cumle": "Sürücü seçimi yük akımı ve ısı kaybı dengesine dayanır."
+        "senkron_cumle": "Sürücü seçimi yük akımı ve ısı kaybı dengesine dayanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

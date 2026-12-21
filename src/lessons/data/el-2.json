@@ -42,11 +42,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "P ve N bölgeleri, boşluklar ve elektronlar",
+        "cizilen": "3B P ve N bölgeleri, boşluklar ve elektronlar",
         "canlanan": "İleri kutuplamada geçiş, ters kutuplamada genişleyen bariyer",
         "kontrol": "İleri / ters kutuplama anahtarı",
         "sayilar": "Eklem durumu (~0.6–0.7 V)",
-        "senkron_cumle": "Diyot ileri kutuplamada iletir, ters kutuplamada yolu kapatır."
+        "senkron_cumle": "Diyot ileri kutuplamada iletir, ters kutuplamada yolu kapatır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -66,11 +68,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kaynak, seri direnç, LED ve yayılan fotonlar",
+        "cizilen": "3B Kaynak, seri direnç, LED ve yayılan fotonlar",
         "canlanan": "Akımla orantılı yayılan foton noktaları",
         "kontrol": "LED rengi (Vf) ve hedef akım kaydırıcısı",
         "sayilar": "R (Ω), P (mW), Vf (V)",
-        "senkron_cumle": "Farklı LED renkleri farklı ileri gerilime sahiptir; seri direnç şarttır."
+        "senkron_cumle": "Farklı LED renkleri farklı ileri gerilime sahiptir; seri direnç şarttır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -90,11 +94,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İleri ve ters Zener bölgesini gösteren I-V eğrisi",
+        "cizilen": "3B İleri ve ters Zener bölgesini gösteren I-V eğrisi",
         "canlanan": "Çalışma noktası vurgusu",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V ve bağıl akım (mA)",
-        "senkron_cumle": "Zener diyot belirli ters gerilimde kontrollü iletime geçerek gerilimi sınırlar."
+        "senkron_cumle": "Zener diyot belirli ters gerilimde kontrollü iletime geçerek gerilimi sınırlar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Diyot I-V eğrisi"
       }
     },
     {
@@ -117,11 +123,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Diyot karakteristik eğrisi",
+        "cizilen": "3B Diyot karakteristik eğrisi",
         "canlanan": "Nabız veren çalışma noktası",
         "kontrol": "Gerilim kaydırıcısı",
         "sayilar": "V (V) ve I (mA)",
-        "senkron_cumle": "Eşik geriliminden sonra akım çok dik yükseldiği için seri direnç gerekir."
+        "senkron_cumle": "Eşik geriliminden sonra akım çok dik yükseldiği için seri direnç gerekir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Diyot I-V eğrisi"
       }
     },
     {
@@ -144,11 +152,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "LED devresi ve foton yayılımı",
+        "cizilen": "3B LED devresi ve foton yayılımı",
         "canlanan": "Akım artışı ve foton hızlanması",
         "kontrol": "Renk ve akım kaydırıcısı",
         "sayilar": "Gerekli R ve güç",
-        "senkron_cumle": "Uygun seri direnç olmadan LED aşırı akım çekerek zarar görür."
+        "senkron_cumle": "Uygun seri direnç olmadan LED aşırı akım çekerek zarar görür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -171,11 +181,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Seri dirençli LED devresi",
+        "cizilen": "3B Seri dirençli LED devresi",
         "canlanan": "Taşıyıcı noktalar",
         "kontrol": "Vf ve hedef akım",
         "sayilar": "P_direnç (mW)",
-        "senkron_cumle": "Direnç üzerindeki güç V_direnç · I hesabı ile kılıf sınırının altında kalmalıdır."
+        "senkron_cumle": "Direnç üzerindeki güç V_direnç · I hesabı ile kılıf sınırının altında kalmalıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -207,11 +219,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "LED foton yayılımı (soyut dönüş)",
+        "cizilen": "3B LED foton yayılımı (soyut dönüş)",
         "canlanan": "Foton ve akım akışı",
         "kontrol": "Renk ve akım",
         "sayilar": "Vf ve R",
-        "senkron_cumle": "Karttaki güç ve durum LED’leri akım sınırlayıcı dirençle sürülür."
+        "senkron_cumle": "Karttaki güç ve durum LED’leri akım sınırlayıcı dirençle sürülür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -242,11 +256,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "PN eklemi kesiti",
+        "cizilen": "3B PN eklemi kesiti",
         "canlanan": "Genişleyen tükenme bölgesi",
         "kontrol": "İleri/ters anahtarı",
         "sayilar": "Eklem durumu",
-        "senkron_cumle": "Ters bağlandığında bariyer genişlediği için akım geçemez."
+        "senkron_cumle": "Ters bağlandığında bariyer genişlediği için akım geçemez.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -276,11 +292,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "LED devresi ve seri direnç",
+        "cizilen": "3B LED devresi ve seri direnç",
         "canlanan": "Foton yayılımı",
         "kontrol": "Renk ve akım",
         "sayilar": "R = (Vs − Vf) / I",
-        "senkron_cumle": "Önce hedef akımı seç, sonra seri direnci ve gücünü hesapla."
+        "senkron_cumle": "Önce hedef akımı seç, sonra seri direnci ve gücünü hesapla.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

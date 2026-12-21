@@ -26,11 +26,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Flash → Fetch → Decode → Execute → GPIO blokları",
+        "cizilen": "3B Flash → Fetch → Decode → Execute → GPIO blokları",
         "canlanan": "Sırayla yanan komut döngüsü aşamaları",
         "kontrol": "Saat hızı kaydırıcısı",
         "sayilar": "Aktif aşama",
-        "senkron_cumle": "İşlemci her saat vuruşunda komutu bellekten alır, çözer ve uygular."
+        "senkron_cumle": "İşlemci her saat vuruşunda komutu bellekten alır, çözer ve uygular.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -52,11 +54,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kare dalga saat grafiği",
+        "cizilen": "3B Kare dalga saat grafiği",
         "canlanan": "Dalga üzerinde ilerleyen işaretçi",
         "kontrol": "Tempo kaydırıcısı",
         "sayilar": "Frekans çarpanı",
-        "senkron_cumle": "Düzenli saat darbeleri işlemcinin tüm birimlerini eşzamanlı çalıştırır."
+        "senkron_cumle": "Düzenli saat darbeleri işlemcinin tüm birimlerini eşzamanlı çalıştırır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Kare saat dalgası"
       }
     },
     {
@@ -78,11 +82,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "4 bitlik register ve bağlı GPIO LED’leri",
+        "cizilen": "3B 4 bitlik register ve bağlı GPIO LED’leri",
         "canlanan": "Aktif bitlere göre yanan LED’ler",
         "kontrol": "4 bit anahtarı",
         "sayilar": "Bit dizisi ve aktif sayı",
-        "senkron_cumle": "Bellekteki 1 değeri pin çıkışını açarak dış dünyaya ışık veya sinyal verir."
+        "senkron_cumle": "Bellekteki 1 değeri pin çıkışını açarak dış dünyaya ışık veya sinyal verir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -112,11 +118,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İşlemci döngüsü (soyut dönüş)",
+        "cizilen": "3B İşlemci döngüsü (soyut dönüş)",
         "canlanan": "Aşama geçişleri",
         "kontrol": "Saat hızı",
         "sayilar": "Aşama",
-        "senkron_cumle": "ESP-WROOM-32 işlemci, bellek, kristal ve anteni birleştirir."
+        "senkron_cumle": "ESP-WROOM-32 işlemci, bellek, kristal ve anteni birleştirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -145,11 +153,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Modüle taşıyıcı dalga (soyut dönüş)",
+        "cizilen": "3B Modüle taşıyıcı dalga (soyut dönüş)",
         "canlanan": "Radyo dalgası",
         "kontrol": "Modülasyon anahtarı",
         "sayilar": "Sinyal durumu",
-        "senkron_cumle": "Metal kapak radyo devresini parazitten yalıtır."
+        "senkron_cumle": "Metal kapak radyo devresini parazitten yalıtır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Taşıyıcı ve veri zarfı"
       }
     },
     {
@@ -175,11 +185,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "CPU blokları (soyut dönüş)",
+        "cizilen": "3B CPU blokları (soyut dönüş)",
         "canlanan": "Komut döngüsü",
         "kontrol": "Saat hızı",
         "sayilar": "Aşama",
-        "senkron_cumle": "SoC kodu yürütür ve çevreyi yönetir."
+        "senkron_cumle": "SoC kodu yürütür ve çevreyi yönetir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -205,11 +217,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Flash ve CPU döngüsü (soyut dönüş)",
+        "cizilen": "3B Flash ve CPU döngüsü (soyut dönüş)",
         "canlanan": "Fetch vurgusu",
         "kontrol": "Saat hızı",
         "sayilar": "Kalıcı bellek",
-        "senkron_cumle": "Program kodu güç kesilse de Flash bellekte saklanır."
+        "senkron_cumle": "Program kodu güç kesilse de Flash bellekte saklanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -235,11 +249,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kare dalga referansı (soyut dönüş)",
+        "cizilen": "3B Kare dalga referansı (soyut dönüş)",
         "canlanan": "Saat darbesi",
         "kontrol": "Tempo",
         "sayilar": "Darbe sayısı",
-        "senkron_cumle": "Kristal hassas referans saat sinyali üretir."
+        "senkron_cumle": "Kristal hassas referans saat sinyali üretir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Kare saat dalgası"
       }
     },
     {
@@ -270,11 +286,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Flash ve CPU blokları",
+        "cizilen": "3B Flash ve CPU blokları",
         "canlanan": "Komut döngüsü",
         "kontrol": "Saat hızı",
         "sayilar": "Flash = kalıcı",
-        "senkron_cumle": "Program kalıcı Flash bellekte tutulur."
+        "senkron_cumle": "Program kalıcı Flash bellekte tutulur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

@@ -42,11 +42,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Giriş/çıkış sütunları, regülatör ve ısı halesi",
+        "cizilen": "3B Giriş/çıkış sütunları, regülatör ve ısı halesi",
         "canlanan": "Düşüm arttıkça büyüyen ısı",
         "kontrol": "Vin ve yük akımı kaydırıcıları",
         "sayilar": "Isı (W), verim (%), düşüm (V)",
-        "senkron_cumle": "Doğrusal regülatör aradaki gerilim farkını doğrudan ısıya çevirir."
+        "senkron_cumle": "Doğrusal regülatör aradaki gerilim farkını doğrudan ısıya çevirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -66,11 +68,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Anahtar, diyot, bobin ve çıkış kapasitörü",
+        "cizilen": "3B Anahtar, diyot, bobin ve çıkış kapasitörü",
         "canlanan": "Görev oranıyla değişen enerji paketleri",
         "kontrol": "Görev oranı (D) kaydırıcısı",
         "sayilar": "D (%) ve Vout (V)",
-        "senkron_cumle": "Buck dönüştürücü enerjiyi ısı olarak yakmak yerine paketler halinde aktarır."
+        "senkron_cumle": "Buck dönüştürücü enerjiyi ısı olarak yakmak yerine paketler halinde aktarır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -90,11 +94,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Kapasitör ve besleme dalgalanması",
+        "cizilen": "3B Kapasitör ve besleme dalgalanması",
         "canlanan": "Seramik/elektrolitik süzme farkı",
         "kontrol": "Tür ve ters polarite anahtarı",
         "sayilar": "Besleme durumu",
-        "senkron_cumle": "Yerel dekuplaj kapasitörleri ani yük değişiminde gürültüyü azaltır."
+        "senkron_cumle": "Yerel dekuplaj kapasitörleri ani yük değişiminde gürültüyü azaltır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
       }
     },
     {
@@ -115,11 +121,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Güvenli hücre gerilim bandı ve ibre",
+        "cizilen": "3B Güvenli hücre gerilim bandı ve ibre",
         "canlanan": "Sınır dışına çıkınca BMS uyarısı",
         "kontrol": "Hücre gerilimi kaydırıcısı",
         "sayilar": "Hücre V (temsili)",
-        "senkron_cumle": "Tek hücreli Li-ion pillerde koruma devresi ve özel şarj entegresi şarttır."
+        "senkron_cumle": "Tek hücreli Li-ion pillerde koruma devresi ve özel şarj entegresi şarttır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -142,11 +150,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Yan yana verim çubukları",
+        "cizilen": "3B Yan yana verim çubukları",
         "canlanan": "Farklı giriş gerilimlerinde değişen ısı ve verim",
         "kontrol": "Vin ve akım kaydırıcıları",
         "sayilar": "Isı (W) ve verim (%)",
-        "senkron_cumle": "Yüksek gerilim farkında buck dönüştürücü belirgin biçimde daha az ısınır."
+        "senkron_cumle": "Yüksek gerilim farkında buck dönüştürücü belirgin biçimde daha az ısınır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -168,11 +178,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Regülatör ve ısı halesi",
+        "cizilen": "3B Regülatör ve ısı halesi",
         "canlanan": "Akım ve ısınma nabzı",
         "kontrol": "Vin ve yük akımı kaydırıcıları",
         "sayilar": "P = (Vin − Vout) · I",
-        "senkron_cumle": "Aynı akımda giriş gerilimi arttıkça regülatör ısısı doğrusal artar."
+        "senkron_cumle": "Aynı akımda giriş gerilimi arttıkça regülatör ısısı doğrusal artar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -195,11 +207,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Çip besleme dalgalanma grafiği",
+        "cizilen": "3B Çip besleme dalgalanma grafiği",
         "canlanan": "Süzme animasyonu",
         "kontrol": "Kapasitör türü",
         "sayilar": "Polarite durumu",
-        "senkron_cumle": "Doğru kutuplama ve kısa yol yerleşimi dekuplaj başarısını belirler."
+        "senkron_cumle": "Doğru kutuplama ve kısa yol yerleşimi dekuplaj başarısını belirler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
       }
     },
     {
@@ -231,11 +245,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Lineer regülatör (soyut dönüş)",
+        "cizilen": "3B Lineer regülatör (soyut dönüş)",
         "canlanan": "Isı halesi",
         "kontrol": "Vin ve akım",
         "sayilar": "Isı (W)",
-        "senkron_cumle": "Karttaki USB 5 V hattı regülatörle 3.3 V seviyesine indirilir."
+        "senkron_cumle": "Karttaki USB 5 V hattı regülatörle 3.3 V seviyesine indirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -267,11 +283,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Lineer ve buck verim çubukları",
+        "cizilen": "3B Lineer ve buck verim çubukları",
         "canlanan": "Verim kıyası",
         "kontrol": "Vin ve akım kaydırıcıları",
         "sayilar": "Verim (%)",
-        "senkron_cumle": "Giriş-çıkış farkı büyükse anahtarlamalı buck tercih edilir."
+        "senkron_cumle": "Giriş-çıkış farkı büyükse anahtarlamalı buck tercih edilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -301,11 +319,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Buck enerji paket şeması",
+        "cizilen": "3B Buck enerji paket şeması",
         "canlanan": "Paket akışı",
         "kontrol": "Görev oranı (D)",
         "sayilar": "Vout ≈ D · Vin",
-        "senkron_cumle": "Güç katında verim, ısınma ve güvenlik sınırı birlikte yönetilir."
+        "senkron_cumle": "Güç katında verim, ısınma ve güvenlik sınırı birlikte yönetilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],

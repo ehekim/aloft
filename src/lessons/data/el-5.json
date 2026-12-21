@@ -42,11 +42,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "6 bloklu fiziksel büyüklük → sayı zinciri",
+        "cizilen": "3B 6 bloklu fiziksel büyüklük → sayı zinciri",
         "canlanan": "Bloklar arasında ilerleyen sinyal vurgusu",
         "kontrol": "Fiziksel büyüklük kaydırıcısı",
         "sayilar": "V ve 12-bit ADC kodu",
-        "senkron_cumle": "Her sensör fiziksel bir etkiyi işlenebilir elektrik veya sayısal veriye dönüştürür."
+        "senkron_cumle": "Her sensör fiziksel bir etkiyi işlenebilir elektrik veya sayısal veriye dönüştürür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -66,11 +68,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Seçili sensör kartı ve çıkış/bit göstergesi",
+        "cizilen": "3B Seçili sensör kartı ve çıkış/bit göstergesi",
         "canlanan": "Analog seviye veya dijital bit çerçevesi",
         "kontrol": "4 sensör sekmesi ve giriş kaydırıcısı",
         "sayilar": "R (Ω), V/mV ve ADC kodu",
-        "senkron_cumle": "NTC ve LDR direnç değiştirir; LM35 mV üretir; DS18B20 dijital paket yollar."
+        "senkron_cumle": "NTC ve LDR direnç değiştirir; LM35 mV üretir; DS18B20 dijital paket yollar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -91,11 +95,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Hareket/alan/yay-kütle sensör şeması",
+        "cizilen": "3B Hareket/alan/yay-kütle sensör şeması",
         "canlanan": "Hareket, yakınlık veya eğime göre kayan kütle",
         "kontrol": "3 sensör sekmesi ve eğim/yakınlık kaydırıcısı",
         "sayilar": "Eğim / yakınlık (%)",
-        "senkron_cumle": "Her fiziksel büyüklük farklı bir dönüştürücü etkisiyle algılanır."
+        "senkron_cumle": "Her fiziksel büyüklük farklı bir dönüştürücü etkisiyle algılanır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -114,11 +120,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "ADC1 (GPIO32–39) ve ADC2 durum kutuları",
+        "cizilen": "3B ADC1 (GPIO32–39) ve ADC2 durum kutuları",
         "canlanan": "Wi-Fi açıkken çakışma vurgusu",
         "kontrol": "Wi-Fi açık/kapalı anahtarı",
         "sayilar": "ADC kullanılabilirlik",
-        "senkron_cumle": "Wi-Fi kullanılırken analog okumalar için ADC1 pinleri seçilmelidir."
+        "senkron_cumle": "Wi-Fi kullanılırken analog okumalar için ADC1 pinleri seçilmelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -140,11 +148,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İdeal doğru ve basamaklı kuantalama eğrisi",
+        "cizilen": "3B İdeal doğru ve basamaklı kuantalama eğrisi",
         "canlanan": "Basamaklarda sıçrayan örnekleme noktası",
         "kontrol": "Bit çözünürlüğü seçicisi (2–12 bit)",
         "sayilar": "1 LSB (mV) ve kod",
-        "senkron_cumle": "Bit sayısı arttıkça basamaklar incelir ve kuantalama hatası küçülür."
+        "senkron_cumle": "Bit sayısı arttıkça basamaklar incelir ve kuantalama hatası küçülür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -167,11 +177,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bölücü çıkış çubuğu ve sensör kartı",
+        "cizilen": "3B Bölücü çıkış çubuğu ve sensör kartı",
         "canlanan": "Sıcaklık/ışık değişimiyle canlı çıkış",
         "kontrol": "NTC/LDR sekmesi ve giriş kaydırıcısı",
         "sayilar": "R (Ω), V_out (V), ADC",
-        "senkron_cumle": "Gerilim bölücü, direnç değişimini ADC’nin okuyacağı gerilime çevirir."
+        "senkron_cumle": "Gerilim bölücü, direnç değişimini ADC’nin okuyacağı gerilime çevirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -192,11 +204,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "40 kHz sensör, hareketli engel ve ses darbeleri",
+        "cizilen": "3B 40 kHz sensör, hareketli engel ve ses darbeleri",
         "canlanan": "Giden darbe ve dönen yankı animasyonu",
         "kontrol": "Engel uzaklığı kaydırıcısı",
         "sayilar": "Mesafe (cm) ve ECHO (µs)",
-        "senkron_cumle": "Ses engelden dönene kadar geçen süre ikiye bölünerek tek yön uzaklık bulunur."
+        "senkron_cumle": "Ses engelden dönene kadar geçen süre ikiye bölünerek tek yön uzaklık bulunur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -218,11 +232,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Ham gürültülü sinyal ve yeşil ortalama eğrisi",
+        "cizilen": "3B Ham gürültülü sinyal ve yeşil ortalama eğrisi",
         "canlanan": "Canlı akan süzülmüş dalga",
         "kontrol": "Ortalama penceresi (N) kaydırıcısı",
         "sayilar": "Pencere boyutu N",
-        "senkron_cumle": "Daha büyük pencere gürültüyü bastırır ancak ani değişimlere tepkiyi yavaşlatır."
+        "senkron_cumle": "Daha büyük pencere gürültüyü bastırır ancak ani değişimlere tepkiyi yavaşlatır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -247,11 +263,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "Bölücü dirençler, toprak ve GPIO34 girişi",
+        "cizilen": "3B Bölücü dirençler, toprak ve GPIO34 girişi",
         "canlanan": "ADC1 pinine giden sinyal noktaları",
         "kontrol": "Sinyal akışı anahtarı",
         "sayilar": "Sınır ≤ 3.3 V",
-        "senkron_cumle": "Bölücü çıkışı hiçbir koşulda 3.3 V üstüne çıkmamalıdır."
+        "senkron_cumle": "Bölücü çıkışı hiçbir koşulda 3.3 V üstüne çıkmamalıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -281,11 +299,13 @@
         "temsili": true
       },
       "gorsel_sartname": {
-        "cizilen": "İdeal ve ofsetli ölçüm doğruları",
+        "cizilen": "3B İdeal ve ofsetli ölçüm doğruları",
         "canlanan": "Ölçüm eğrisi üzerinde ilerleyen nokta",
         "kontrol": "Ofset kaydırıcısı",
         "sayilar": "Ofset hatası",
-        "senkron_cumle": "Ham ölçüm, bilinen referanslara göre yazılımda ofset düzeltmesiyle iyileştirilir."
+        "senkron_cumle": "Ham ölçüm, bilinen referanslara göre yazılımda ofset düzeltmesiyle iyileştirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     }
   ],
