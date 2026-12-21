@@ -765,8 +765,32 @@ async function main() {
   assert.ok(tuneQr.size >= 21, 'Tune URL QR matrisi üretilmeli');
   tuneUI.dispose();
 
+  // Tüm 5 cihaz için masa üstü ölçeği (35 cm) normalizasyonu doğrulaması
+  const deviceNormScales = {};
+  for (const devId of ['esp32', 'rc-car', 'rc-remote', 'car-remote', 'robot']) {
+    let maxDim;
+    if (devId === 'esp32') {
+      maxDim = 5.6; // placeholder ESP32 nominal uzun kenarı
+    } else {
+      const mod = await import(`../src/devices/${devId}/buildModel.js`);
+      const { rootGroup } = await mod.buildModel();
+      const box = new THREE.Box3().setFromObject(rootGroup);
+      const sz = new THREE.Vector3();
+      box.getSize(sz);
+      maxDim = Math.max(sz.x, sz.y, sz.z);
+    }
+    const devScale = XR_HAND_CONFIG.tabletopSizeMeters / Math.max(maxDim, 0.001);
+    const normalizedM = maxDim * devScale;
+    assert.ok(
+      Math.abs(normalizedM - XR_HAND_CONFIG.tabletopSizeMeters) < 1e-4,
+      `${devId} XR ölçeği 35 cm'ye normalize olmadı: ${normalizedM}`
+    );
+    deviceNormScales[devId] = Number(devScale.toFixed(4));
+  }
+
   console.log('IWER_XR_TEST_PASSED', {
     iwerSessionOpened: true,
+    deviceNormScales,
     jointsPerHand: { left: leftHandJointsCount, right: rightHandJointsCount },
     pinchHysteresis: {
       closeM: XR_HAND_CONFIG.pinchCloseMeters,

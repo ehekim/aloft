@@ -72,6 +72,19 @@ async function init() {
 
   hud.setSplashProgress(20);
 
+  // Cihaz paketini ve 3B modeli createScene'den ÖNCE yükle ki canvas DOM'a
+  // girdiğinde tüm HUD dinleyicileri aynı tick içinde senkron bağlanmış olsun.
+  const initialDeviceId = parseDeviceParam(window.location.search);
+  let activeDevicePkg = await loadDevicePackage(initialDeviceId);
+  let partsData = activeDevicePkg.partsData;
+  let activePartLessonMap = activeDevicePkg.partLessonMap || {};
+  registerDeviceSoundMaterials(activeDevicePkg.soundMaterials || {});
+  let builtModel = await activeDevicePkg.buildModel(partsData);
+  let rootGroup = builtModel.rootGroup;
+  let partNodes = builtModel.partNodes;
+  let animHooks = builtModel.animHooks || null;
+  hud.setSplashProgress(50);
+
   let sceneCtx;
   try {
     sceneCtx = createScene(container, {
@@ -85,7 +98,6 @@ async function init() {
   }
 
   const audio = createAudioController({ debugEnabled, showToast: hud.showToast });
-  hud.setSplashProgress(50);
 
   const handleWheelSound = (event) => {
     const speed = Math.min(1, Math.abs(event.deltaY) / APP_CONFIG.wheelSpeedNormPx);
@@ -93,15 +105,6 @@ async function init() {
   };
   sceneCtx.renderer.domElement.addEventListener('wheel', handleWheelSound, { passive: true });
 
-  const initialDeviceId = parseDeviceParam(window.location.search);
-  let activeDevicePkg = await loadDevicePackage(initialDeviceId);
-  let partsData = activeDevicePkg.partsData;
-  let activePartLessonMap = activeDevicePkg.partLessonMap || {};
-  registerDeviceSoundMaterials(activeDevicePkg.soundMaterials || {});
-  let builtModel = await activeDevicePkg.buildModel(partsData);
-  let rootGroup = builtModel.rootGroup;
-  let partNodes = builtModel.partNodes;
-  let animHooks = builtModel.animHooks || null;
   sceneCtx.scene.add(rootGroup);
   hud.setSplashProgress(85);
 

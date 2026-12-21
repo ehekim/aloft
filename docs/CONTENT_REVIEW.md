@@ -88,3 +88,25 @@ Bu rapor `src/lessons/data/ders-0.json` – `ders-3.json` içindeki tüm sayısa
   5. Pratik buck dönüştürücü verim aralığı (%80–95) (M4)
   6. HC-SR04 modül menzil/hassasiyet (klon varyasyonları) (M5)
   7. Standart hobi RC servo darbe genişliği (1.0–2.0 ms, bazı modeller 0.5–2.5 ms) (M6)
+
+---
+
+## 7. `v1.9.0` Cihaz Sistemi ve "Nasıl Çalışır?" İddia İncelemesi
+
+Yeni eklenen `rc-car`, `rc-remote`, `car-remote` ve `robot` modelleri belirli bir ticari ürünü değil, eğitim amaçlı **tipik, basit, temsili** prosedürel yapıları temsil eder. Metinlerde uydurma RF menzili, pil kapasitesi veya akım değeri verilmez; değişken özellikler **"genelde / temsili"** diliyle aktarılır.
+
+| Cihaz / Modül | İddia | Kaynak | Güven |
+| --- | --- | --- | --- |
+| RC Araba (`rc-car`) | Tank tipi iki motorlu düzenekte yön değişimi sol ve sağ motor hız/yön farkıyla sağlanır; dişli kutusu devri düşürüp torku artırır. | Temel diferansiyel sürüş ve redüktör mekaniği | `yuksek` |
+| RC Araba (`rc-car`) | H-köprü sürücü, düşük akımlı işlemci pinlerini yüksek akımlı motorlardan ayırır ve kutup yönünü çevirir. | Temel H-köprü motor sürücü prensibi | `yuksek` |
+| RC Araba (`rc-car`) | Gövde, pil sayısı/kimyası, alıcı ve anten boyutları temsili prosedürel ölçülerdedir. | `src/devices/rc-car/buildModel.js` | `yuksek` |
+| RC Kumanda (`rc-remote`) | Analog joystick iki eksende potansiyometre gerilimi üretir; merkezleme yayı kolu nötr konuma döndürür. | Standart çift eksenli analog joystick yapısı | `yuksek` |
+| Araba + Kumanda (`car-remote`) | Veri akışı joystick → ADC → verici → radyo dalgası → alıcı → işlemci → H-köprü → motor sırasını izler; bağlantı kaybında failsafe güvenli duruş uygular. | Genel kablosuz RC kontrol mimarisi | `yuksek` |
+| Engelden Kaçan Robot (`robot`) | Ultrasonik sensör (HC-SR04 benzeri) genelde ~40 kHz darbe ve >=10 µs TRIG süresiyle çalışır; mesafe yaklaşık `d = t · 343 / 2` ile hesaplanır (oda sıcaklığı civarı). | HC-SR04 modül teknik dokümanları ve ses hızı (~343 m/s) | `orta` |
+| Engelden Kaçan Robot (`robot`) | Robot üstündeki mini ESP32 kartı temsili ölçektedir; tıklandığında tam `esp32` görünümüne iner. | `src/devices/robot/parts.json` (`crossDeviceId`) | `yuksek` |
+| Nasıl Çalışır (`how-it-works`) | Radyo paket kaybı senaryosu ve diferansiyel sürüş karıştırıcısı kavramsal sezgi modelidir (`scenarioMath.js`); gerçek RF menzil/gecikme verisi değildir. | `src/devices/howItWorks/scenarioMath.js` | `yuksek` |
+
+### `v1.9.0` Özet
+- **`dogrulanamadi`:** **0** açık kayıt.
+- **`orta` (yeni eklenen):** Ultrasonik modül (HC-SR04 benzeri) klon/sıcaklık varyasyonları (1 kayıt).
+- Tüm `v1.9.0` cihazlarında `temsili: true` bayrağı ve `"genelde / temsili"` üslubu korunmuştur.

@@ -190,7 +190,7 @@ export class HowItWorksPanel {
       ctx.frameCurrentLevel?.();
     }
     if (step.partId && ctx.partNodes?.has(step.partId)) {
-      ctx.sceneCtx?.setHoveredPart?.(step.partId);
+      ctx.sceneCtx?.setHoveredPart?.(ctx.partNodes?.get(step.partId) || null);
     } else {
       ctx.sceneCtx?.setHoveredPart?.(null);
     }
@@ -515,7 +515,10 @@ export class HowItWorksPanel {
     toggleBtn.type = 'button';
     toggleBtn.addEventListener('click', () => {
       this._espLedOn = !this._espLedOn;
-      this._ctx().sceneCtx?.setHoveredPart?.(this._espLedOn ? 'status_led' : 'voltage_regulator');
+      const c = this._ctx();
+      c.sceneCtx?.setHoveredPart?.(
+        c.partNodes?.get(this._espLedOn ? 'status_led' : 'voltage_regulator') || null
+      );
       this._render();
     });
     const pathBtn = createEl('button', 'signal-bar-btn', 'Sinyal yolunu oynat');

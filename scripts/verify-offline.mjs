@@ -310,7 +310,8 @@ async function main() {
           failedRequests.push({ url, status });
         }
       } else if (msg.method === 'Runtime.exceptionThrown') {
-        exceptions.push(msg.params?.exceptionDetails?.text || 'exception');
+        const d = msg.params?.exceptionDetails;
+        exceptions.push(d?.exception?.description || d?.text || 'exception');
       } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
         const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
         consoleErrors.push(text);
@@ -331,7 +332,7 @@ async function main() {
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 250));
       const res = await cdp.send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-explode'))`,
+        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-explode') && window.__aloftDeviceState?.deviceId)`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
@@ -366,7 +367,9 @@ async function main() {
       }
     }
     if (!hubOpened) {
-      throw new Error('Dersler iki yollu hub görünümünde açılmadı.');
+      throw new Error(
+        `Dersler iki yollu hub görünümünde açılmadı. exceptions=${JSON.stringify(exceptions)} consoleErrors=${JSON.stringify(consoleErrors)} failedRequests=${JSON.stringify(failedRequests)}`
+      );
     }
 
     // Temel Elektrik -> E1 aç
@@ -634,6 +637,88 @@ async function main() {
       throw new Error(`Dersler kapanınca tam kart geri yüklenmedi: ${JSON.stringify(closedState)}`);
     }
 
+    // Cihaz değiştirme (uygulama içi seçici ile canlı switchDevice + dispose) + Nasıl Çalışır paneli çevrimdışı doğrulaması
+    const verifiedDevices = [];
+    for (const devId of ['rc-car', 'robot', 'car-remote']) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          document.getElementById('btn-device-picker')?.click();
+          document.querySelector('.device-card-btn[data-device-id="${devId}"]')?.click();
+        })()`,
+        returnByValue: true
+      });
+      let loaded = false;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 120));
+        const ok = (
+          await cdp.send('Runtime.evaluate', {
+            expression: `window.__aloftDeviceState?.deviceId === ${JSON.stringify(devId)}`,
+            returnByValue: true
+          })
+        )?.result?.value;
+        if (ok) {
+          loaded = true;
+          break;
+        }
+      }
+      if (!loaded) throw new Error(`Çevrimdışı cihaz yüklenemedi: ${devId}`);
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.getElementById('btn-how-it-works')?.click()`,
+        returnByValue: true
+      });
+      let panelOpen = false;
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        const ok = (
+          await cdp.send('Runtime.evaluate', {
+            expression: `Boolean(document.querySelector('.how-panel:not([hidden])'))`,
+            returnByValue: true
+          })
+        )?.result?.value;
+        if (ok) {
+          panelOpen = true;
+          break;
+        }
+      }
+      if (!panelOpen) {
+        throw new Error(
+          `Nasıl Çalışır paneli açılamadı: ${devId} exceptions=${JSON.stringify(exceptions)}`
+        );
+      }
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('.how-head button')?.click()`,
+        returnByValue: true
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      const panelClosed = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `Boolean(!document.querySelector('.how-panel:not([hidden])'))`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (!panelClosed) throw new Error(`Nasıl Çalışır paneli kapanmadı: ${devId}`);
+      verifiedDevices.push(devId);
+    }
+
+    // Temiz kapanış için ESP32'ye geri dön
+    await cdp.send('Runtime.evaluate', {
+      expression: `(() => {
+        document.getElementById('btn-device-picker')?.click();
+        document.querySelector('.device-card-btn[data-device-id="esp32"]')?.click();
+      })()`,
+      returnByValue: true
+    });
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftDeviceState?.deviceId === 'esp32'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) break;
+    }
+
     if (externalRequests.length > 0) {
       throw new Error(`Dış ağ isteği tespit edildi: ${externalRequests.join(', ')}`);
     }
@@ -649,6 +734,7 @@ async function main() {
 
     console.log('OFFLINE_CHROME_VERIFIED', {
       appUrl,
+      verifiedDevices,
       externalRequests: externalRequests.length,
       failedRequests: failedRequests.length,
       runtimeExceptions: exceptions.length,
