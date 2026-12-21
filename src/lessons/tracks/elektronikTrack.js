@@ -14,11 +14,13 @@ import { mountDiodeIvWidget } from '../widgets/elektronik/diodeIvWidget.js';
 import { mountInductorSpikeWidget } from '../widgets/temel/inductorSpikeWidget.js';
 import { mountTransistorSwitchWidget } from '../widgets/elektronik/transistorSwitchWidget.js';
 import { mountWiringDiagramWidget } from '../widgets/elektronik/wiringDiagramWidget.js';
+import { mountLinearVsBuckWidget } from '../widgets/elektronik/linearVsBuckWidget.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
   'el-2': () => import('../data/el-2.json'),
   'el-3': () => import('../data/el-3.json'),
+  'el-4': () => import('../data/el-4.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -35,7 +37,8 @@ export const widgets = {
   diodeIv: mountDiodeIvWidget,
   inductorSpike: mountInductorSpikeWidget,
   transistorSwitch: mountTransistorSwitchWidget,
-  wiringDiagram: mountWiringDiagramWidget
+  wiringDiagram: mountWiringDiagramWidget,
+  linearVsBuck: mountLinearVsBuckWidget
 };
 
 export async function loadLesson(lessonId) {

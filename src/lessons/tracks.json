@@ -153,10 +153,22 @@
           "id": "guc-kaynaklari",
           "baslik": "Güç kaynakları",
           "alt_baslik": "Doğrusal ve anahtarlamalı regülasyon, filtreleme ve termal tasarım",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Diyot ve LED",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-4",
+              "kod": "M4",
+              "no": 4,
+              "baslik": "Güç kaynakları",
+              "alt_baslik": "Lineer vs buck verimi, ısı kaybı, USB gücü, pil güvenliği ve dekuplaj",
+              "sure_dk": 16,
+              "onkosul": "E3 · Devre kanunları",
+              "hasBridge": true,
+              "ozet": "Doğrusal regülatör ve buck dönüştürücü arasındaki ısı/verim farkını, USB gücünü ve Li-ion genel güvenlik sınırlarını incelersin."
+            }
+          ]
         },
         {
           "id": "sensorler",

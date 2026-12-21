@@ -16,7 +16,7 @@
       "blok": "sezgi",
       "sure_dk": 2,
       "baslik": "Neden GPIO doğrudan motor veya röle sürmez?",
-      "metin": "Espressif ESP32 Series Datasheet verilerine göre tekil bir GPIO çıkışı test koşullarında yüksek seviyede en fazla 40 mA (bazı güç alanlarında 20 mA) verebilir ve alçak seviyede 28 mA çekebilir. Ancak güvenilir uzun ömürlü tasarımda sürekli akım tipik olarak 12 mA altında tutulur. Bir röle bobini veya DC motor ise yüzlerce miliamper çeker; ayrıca kesilme anında yüksek ters gerilim üreterek çipi kalıcı olarak bozar.",
+      "metin": "Espressif ESP32 Series Datasheet verilerine göre tekil bir GPIO çıkışı test koşullarında yüksek seviyede en fazla 40 mA (bazı güç alanlarında 20 mA) verebilir ve alçak seviyede 28 mA çekebilir. Ancak güvenilir uzun ömürlü tasarımda sürekli akım tipik olarak 12 mA altında tutulur; ayrıca tüm pinlerin eşzamanlı toplam akımı da çip termal sınırı içindedir. Bir röle bobini veya DC motor ise yüzlerce miliamper çeker; ayrıca kesilme anında yüksek ters gerilim üreterek çipi kalıcı olarak bozar. Bu yüzden mikrodenetleyici pini güç vermek için değil, yalnızca kontrol sinyali göndermek için kullanılır.",
       "stage3d": { "kind": "dividerNodes" },
       "terimler": ["gpio", "geri_emf"]
     },
@@ -25,7 +25,7 @@
       "blok": "sezgi",
       "sure_dk": 2,
       "baslik": "BJT transistör anahtar olarak nasıl çalışır?",
-      "metin": "NPN bir BJT transistörde taban (base) ile emitör arasına küçük bir kontrol akımı uygulandığında kollektör ile emitör arasındaki ana yol iletime geçer. Anahtar olarak kullanırken transistörü tam doyma (saturation) bölgesine itmek için taban akımı yük akımının yaklaşık 1/10 ile 1/20 kadarı seçilir. Taban-emitör eklemi bir diyot gibi davrandığından V_BE ≈ 0.7 V düşümü hesaba katılarak seri taban direnci eklenir.",
+      "metin": "NPN bir BJT transistörde taban (base) ile emitör arasına küçük bir kontrol akımı uygulandığında kollektör ile emitör arasındaki ana yol iletime geçer. Anahtar olarak kullanırken transistörü tam doyma (saturation) bölgesine itmek için taban akımı yük akımının yaklaşık 1/10 ile 1/20 kadarı seçilir. Taban-emitör eklemi bir diyot gibi davrandığından V_BE ≈ 0.7 V düşümü hesaba katılarak seri taban direnci eklenir. Emitör ucu doğrudan GND hattına bağlı olan bu düzenek alçak taraf (low-side) anahtarlama olarak adlandırılır ve pratikte en kolay kurulan yapıdır.",
       "stage3d": { "kind": "quizCalm" },
       "terimler": ["bjt", "direnc"]
     },
@@ -98,12 +98,12 @@
       "blok": "kontrol",
       "sure_dk": 3,
       "baslik": "Hesapla: Taban direnci, MOSFET kaybı ve yük akımı",
-      "metin": "NPN BJT taban direnci, MOSFET R_DS(on) iletim ısısı ve yük akımı hesaplarını üç tohumlu soruyla tamamla.",
+      "metin": "NPN BJT taban direnci, MOSFET R_DS(on) iletim ısısı, yük akımı ve bobin gerilim sıçraması hesaplarını dört tohumlu soruyla tamamla. Her soruda birim dönüşümünü kontrol et ve adım adım çözüme bak.",
       "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "calcPractice",
         "tohum": 603,
-        "sorular": ["el3_bjt_base_r", "el3_mosfet_power", "el3_load_current"]
+        "sorular": ["el3_bjt_base_r", "el3_mosfet_power", "el3_load_current", "e4_inductor_spike"]
       },
       "terimler": ["bjt", "mosfet", "guc"]
     }

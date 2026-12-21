@@ -1,0 +1,130 @@
+{
+  "id": "el-4",
+  "kod": "M4",
+  "no": 4,
+  "baslik": "Güç kaynakları",
+  "alt_baslik": "Doğrusal regülatör ısısı, buck sezgisi, USB gücü, pil/Li-ion güvenliği ve dekuplaj",
+  "sure_dk": 16,
+  "onkosul_link": { "lessonId": "e3", "etiket": "E3 · Devre kanunları" },
+  "daha_fazlasi": [
+    { "lessonId": "ders-2", "etiket": "ESP32 Ders 2 · Güç ve haberleşme" },
+    { "lessonId": "el-1", "etiket": "M1 · Pasif elemanlar" }
+  ],
+  "adimlar": [
+    {
+      "id": "el4-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Doğrusal regülatör ve ısı kaybı",
+      "metin": "Doğrusal bir voltaj regülatörü giriş ile çıkış arasındaki gerilim farkını ayarlanabilir bir direnç gibi üstünde tutarak çıkışı sabitler. Giriş akımı ile çıkış akımı neredeyse eşit olduğundan aradaki fark doğrudan ısıya dönüşür: P = (V_in − V_out) · I. Verim ise yaklaşık V_out / V_in oranıdır; örneğin 12 V girişi 3.3 V çıkışa indirirken enerjinin büyük kısmı ısı olarak harcanır.",
+      "stage3d": { "kind": "dividerNodes" },
+      "terimler": ["regulator", "guc_kaybi"]
+    },
+    {
+      "id": "el4-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Anahtarlamalı (buck) dönüştürücü sezgisi",
+      "metin": "Buck dönüştürücü gerilimi ısı olarak yakmak yerine hızlı açılıp kapanan bir anahtar, bobin ve kapasitörle enerjiyi küçük paketler halinde aktarır. Çıkış gücü sabit kalırken yüksek giriş geriliminden daha düşük akım çekilir; pratik verim tasarıma bağlı olarak genelde %80–95 civarındadır. Avantajı düşük ısıdır; karşılığında ise anahtarlama gürültüsü üretir ve uygun bobin/kapasitör yerleşimi gerektirir.",
+      "stage3d": { "kind": "inductorCoil" },
+      "terimler": ["buck", "bobin", "kapasitor"]
+    },
+    {
+      "id": "el4-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "USB gücü, besleme gürültüsü ve dekuplaj",
+      "metin": "Standart USB 2.0 portu nominal 5 V sağlar ve anlaşmalı olarak en fazla 500 mA akım sunar. Ancak uzun veya ince kablolarda direnç düşümü yüzünden kart girişindeki gerilim yük altında 5 V altına inebilir. Dijital çipler anahtarlama anında ani akım darbeleri çeker; besleme hattına yerleştirilen 100 nF seramik ve daha büyük elektrolitik dekuplaj kapasitörleri bu dalgalanmaları bastırarak kararlılık sağlar.",
+      "stage3d": { "kind": "rcCharge" },
+      "terimler": ["dekuplaj", "kapasitor", "gerilim"]
+    },
+    {
+      "id": "el4-s-4",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Pil ve batarya temeli: Li-ion güvenlik sınırları",
+      "metin": "Tek hücreli lityum-iyon (Li-ion) piller genelde 3.6–3.7 V nominal, tam doluyken ~4.2 V gerilim üretir. Aşırı şarj, aşırı deşarj, kısa devre, aşırı ısınma veya fiziksel delinme hücrede termal kaçak ve yangın riski doğurur. Bu nedenle Li-ion hücreler asla koruma devresiz veya rastgele adaptörle şarj edilmemelidir; yalnızca uygun özel şarj entegresi ve korumalı paketlerle kullanılır.",
+      "uyari": "Genel pil güvenlik uyarısı: Li-ion hücrelerle çalışırken yalnızca hazır korumalı modül ve özel şarj kontrolcü kullan. Şişmiş, hasarlı veya ısınan pili asla kullanma. Bu ders şarj devresi kurma talimatı vermez.",
+      "stage3d": { "kind": "quizCalm" },
+      "terimler": ["enerji", "kisa_devre", "sigorta"]
+    },
+    {
+      "id": "el4-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Karşılaştırma: lineer regülatör vs buck verimi",
+      "metin": "Giriş gerilimini ve yük akımını kaydırarak aynı 3.3 V çıkış için doğrusal regülatör ve tipik %88 verimli buck dönüştürücünün ısı kaybını ve giriş akımını karşılaştır. 5 V'tan 3.3 V'a düşük akımda lineer yeterli olabilirken, 12 V'tan yüksek akımda fark hızla açılır.",
+      "stage3d": { "kind": "dividerNodes" },
+      "widget": { "type": "linearVsBuck" },
+      "terimler": ["regulator", "buck", "guc_kaybi"]
+    },
+    {
+      "id": "el4-o-1",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Kartta bul: voltaj regülatörü ve USB portu",
+      "metin": "Geliştirme kartında güç genelde USB portu üzerinden 5 V olarak girer ve doğrusal voltaj regülatörüyle çipin çalıştığı 3.3 V seviyesine düşürülür. Farklı klon kartlarda regülatör veya USB soketi varyantları değişebildiğinden modelde temsili yerleşim gösterilir.",
+      "temsili": false,
+      "terimler": ["regulator", "gerilim"],
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": ["usb_port", "usb_shell", "usb_tongue", "voltage_regulator"],
+        "focusId": "voltage_regulator",
+        "explode": false,
+        "temsili": false
+      }
+    },
+    {
+      "id": "el4-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Yüksek giriş geriliminde seçim",
+      "metin": "Bir projede 12 V adaptörle 3.3 V üzerinden 600 mA çeken bir Wi-Fi modülü ve sensör grubunu beslemek istiyorsun. En uygun yaklaşım hangisidir?",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "12 V'tan 3.3 V / 600 mA üretirken aşırı ısınmayı önlemek için hangi güç devresi tercih edilir?",
+        "secenekler": [
+          "Yüksek verimli bir buck (anahtarlamalı) dönüştürücü",
+          "Soğutucusuz küçük bir doğrusal regülatör",
+          "Tek başına seri bağlı bir LED",
+          "Koruma devresi olmayan doğrudan bir bağlantı"
+        ],
+        "dogru": 0,
+        "aciklama": "Doğrusal regülatörde (12 − 3.3) × 0.6 ≈ 5.2 W ısı oluşur; bu kadar ısı küçük kartta tehlikelidir. Buck dönüştürücü ısıyı dramatik biçimde azaltır."
+      },
+      "terimler": ["buck", "regulator", "guc_kaybi"]
+    },
+    {
+      "id": "el4-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: Lineer ısı, verim ve buck giriş akımı",
+      "metin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir.",
+      "stage3d": { "kind": "quizCalm" },
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 604,
+        "sorular": ["el4_lin_reg_heat", "el4_lin_reg_eff", "el4_buck_input_i", "e1_power_vi"]
+      },
+      "terimler": ["regulator", "buck", "guc"]
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Standart USB 2.0 nominal beslemesi 5 V olup anlaşmalı en yüksek akım 500 mA seviyesindedir.",
+      "kaynak": "USB 2.0 Specification (USB-IF)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Pratik buck dönüştürücüler tasarıma bağlı olarak genelde %80–95 verim aralığında çalışır.",
+      "kaynak": "Genel anahtarlamalı regülatör üretici uygulama notları (TI)",
+      "guven": "orta"
+    },
+    {
+      "metin": "Tek hücreli Li-ion pillerde nominal ~3.6–3.7 V ve tam doluda ~4.2 V değerleri yaygındır; koruma devresi ve özel şarj entegresi güvenlik için şarttır.",
+      "kaynak": "Genel Li-ion hücre güvenliği standartları",
+      "guven": "yuksek"
+    }
+  ]
+}
