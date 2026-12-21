@@ -10,9 +10,11 @@ import { mountCalcPracticeWidget } from '../widgets/temel/calcPracticeWidget.js'
 import { mountResistorColorWidget } from '../widgets/temel/resistorColorWidget.js';
 import { mountRcCurveWidget } from '../widgets/temel/rcCurveWidget.js';
 import { mountPassiveToleranceWidget } from '../widgets/elektronik/passiveToleranceWidget.js';
+import { mountDiodeIvWidget } from '../widgets/elektronik/diodeIvWidget.js';
 
 const LOADERS = {
   'el-1': () => import('../data/el-1.json'),
+  'el-2': () => import('../data/el-2.json'),
   'ders-0': () => import('../data/ders-0.json'),
   'ders-1': () => import('../data/ders-1.json'),
   'ders-2': () => import('../data/ders-2.json'),
@@ -25,7 +27,8 @@ export const widgets = {
   calcPractice: mountCalcPracticeWidget,
   resistorColor: mountResistorColorWidget,
   rcCurve: mountRcCurveWidget,
-  passiveTolerance: mountPassiveToleranceWidget
+  passiveTolerance: mountPassiveToleranceWidget,
+  diodeIv: mountDiodeIvWidget
 };
 
 export async function loadLesson(lessonId) {

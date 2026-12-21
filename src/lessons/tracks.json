@@ -111,10 +111,22 @@
           "id": "diyot-led",
           "baslik": "Diyot ve LED",
           "alt_baslik": "Doğrultma, ileri gerilim düşümü, Zener, koruma ve LED sürme",
-          "durum": "yakinda",
-          "grup": "siradaki",
+          "durum": "aktif",
+          "grup": "aktif",
           "onkosul": "Pasif elemanlar",
-          "dersler": []
+          "dersler": [
+            {
+              "id": "el-2",
+              "kod": "M2",
+              "no": 2,
+              "baslik": "Diyot ve LED",
+              "alt_baslik": "I-V eğrisi, V_f, LED direnç hesabı, ters polarite, Zener ve koruma diyodu",
+              "sure_dk": 18,
+              "onkosul": "M1 · Pasif elemanlar",
+              "hasBridge": true,
+              "ozet": "Tek yönlü iletimi, I-V eğrisini, LED akım sınırlama hesabını ve Zener/koruma diyotlarını inceler; durum LED'lerini kartta görürsün."
+            }
+          ]
         },
         {
           "id": "transistor",
