@@ -53,12 +53,14 @@ export class LessonController {
     sceneCtx,
     frameCurrentLevel,
     onRequestResize,
-    onClose
+    onClose,
+    onOpenDevice
   }) {
     this.sceneCtx = sceneCtx;
     this.frameCurrentLevel = frameCurrentLevel;
     this.onRequestResize = onRequestResize;
     this.onClose = onClose;
+    this.onOpenDevice = onOpenDevice || null;
 
     this.stage3D = new LessonStage3D(scene);
     this.bridge = new LessonSceneBridge({
@@ -936,6 +938,32 @@ export class LessonController {
       btn.addEventListener('click', () => this._selectLesson(lesson.onkosul_link.lessonId));
       preRow.append(lbl, btn);
       this.contentEl.appendChild(preRow);
+    }
+
+    if (
+      this.onOpenDevice &&
+      Array.isArray(lesson.cihazda_gor) &&
+      lesson.cihazda_gor.length > 0 &&
+      (this.stepIdx === 0 || this.stepIdx === steps.length - 1)
+    ) {
+      const devRow = document.createElement('div');
+      devRow.className = 'lsn-crosslinks';
+      const lbl = document.createElement('span');
+      lbl.className = 'lsn-crosslinks-label';
+      lbl.textContent = 'Gerçek bir cihazda gör:';
+      devRow.appendChild(lbl);
+      for (const item of lesson.cihazda_gor) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'lsn-chip-btn';
+        btn.textContent = item.etiket;
+        btn.addEventListener('click', () => {
+          this.close();
+          this.onOpenDevice(item.deviceId);
+        });
+        devRow.appendChild(btn);
+      }
+      this.contentEl.appendChild(devRow);
     }
 
     if (step.uyari) {

@@ -382,8 +382,6 @@ async function init() {
 
     if (pushReturn) {
       deviceReturnStack.push({ deviceId: prevId, label: prevLabel, partLabel });
-    } else if (!partLabel && deviceReturnStack.length > 0 && nextDeviceId !== 'esp32') {
-      deviceReturnStack.length = 0;
     }
 
     // Eski cihazın tüm GPU kaynaklarını temizle
@@ -630,6 +628,10 @@ async function init() {
         if (!sceneCtx.renderer.xr.isPresenting) {
           hud.setHudHidden(false);
         }
+      },
+      onOpenDevice: (deviceId) => {
+        deviceReturnStack.length = 0;
+        switchDevice(deviceId, { pushReturn: false });
       }
     });
     return lessonController;

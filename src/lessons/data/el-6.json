@@ -10,6 +10,10 @@
     { "lessonId": "el-4", "etiket": "M4 · Güç kaynakları" },
     { "lessonId": "e4", "etiket": "E4 · Enerji depolayanlar" }
   ],
+  "cihazda_gor": [
+    { "deviceId": "rc-car", "etiket": "RC Araba · Çift motor ve H-köprü" },
+    { "deviceId": "robot", "etiket": "Robot · Redüktörlü motorlar" }
+  ],
   "adimlar": [
     {
       "id": "el6-s-1",

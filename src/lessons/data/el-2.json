@@ -10,6 +10,9 @@
     { "lessonId": "el-3", "etiket": "M3 · Transistör" },
     { "lessonId": "ders-0", "etiket": "ESP32 Ders 0 · Güç ve ışık" }
   ],
+  "cihazda_gor": [
+    { "deviceId": "rc-car", "etiket": "RC Araba · Ön far LED’leri" }
+  ],
   "adimlar": [
     {
       "id": "el2-s-1",

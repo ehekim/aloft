@@ -10,6 +10,9 @@
     { "lessonId": "e5", "etiket": "E5 · AC ve frekans" },
     { "lessonId": "ders-1", "etiket": "ESP32 Ders 1 · Mikrodenetleyici" }
   ],
+  "cihazda_gor": [
+    { "deviceId": "robot", "etiket": "Robot · Ultrasonik mesafe sensörü" }
+  ],
   "adimlar": [
     {
       "id": "el5-s-1",

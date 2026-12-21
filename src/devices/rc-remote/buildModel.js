@@ -61,15 +61,21 @@ export async function buildModel() {
   face.position.y = 0.28;
   const trim = createRoundedBox(0.95, 0.08, 0.65, 0.12, mats.shellAccent);
   trim.position.set(0, 0.42, -0.48);
-  top.add(face, trim);
+  const bezelGeo = new THREE.TorusGeometry(0.32, 0.04, 8, 20);
+  bezelGeo.rotateX(Math.PI / 2);
+  const bezelL = new THREE.Mesh(bezelGeo, mats.shellDark);
+  bezelL.position.set(-0.92, 0.42, 0.08);
+  const bezelR = new THREE.Mesh(bezelGeo, mats.shellDark);
+  bezelR.position.set(0.92, 0.42, 0.08);
+  top.add(face, trim, bezelL, bezelR);
 
   const bottom = register('rem_bottom_shell');
   const back = createRoundedBox(3.32, 0.44, 1.88, 0.34, mats.shellDark);
   back.position.y = -0.22;
-  const gripL = createRoundedBox(0.56, 0.52, 0.92, 0.22, mats.rubber);
-  gripL.position.set(-1.38, -0.28, 0.62);
-  const gripR = createRoundedBox(0.56, 0.52, 0.92, 0.22, mats.rubber);
-  gripR.position.set(1.38, -0.28, 0.62);
+  const gripL = createRoundedBox(0.54, 0.48, 0.88, 0.22, mats.rubber);
+  gripL.position.set(-1.46, -0.28, 0.66);
+  const gripR = createRoundedBox(0.54, 0.48, 0.88, 0.22, mats.rubber);
+  gripR.position.set(1.46, -0.28, 0.66);
   bottom.add(back, gripL, gripR);
 
   // Ana verici PCB
@@ -79,11 +85,11 @@ export async function buildModel() {
 
   // Joystick'ler (Seviye 2)
   const joyL = register('rem_joy_left');
-  joyL.position.set(-0.92, 0.18, 0.08);
+  joyL.position.set(-0.92, 0.04, 0.08);
   const stickL = populateJoystick(joyL, 'rem_joy_l', mats, register);
 
   const joyR = register('rem_joy_right');
-  joyR.position.set(0.92, 0.18, 0.08);
+  joyR.position.set(0.92, 0.04, 0.08);
   const stickR = populateJoystick(joyR, 'rem_joy_r', mats, register);
 
   // İşlemci ve verici modülü

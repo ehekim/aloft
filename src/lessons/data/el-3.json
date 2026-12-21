@@ -10,6 +10,9 @@
     { "lessonId": "e4", "etiket": "E4 · Enerji depolayanlar" },
     { "lessonId": "el-6", "etiket": "M6 · Aktüatörler ve motor sürücüler" }
   ],
+  "cihazda_gor": [
+    { "deviceId": "rc-car", "etiket": "RC Araba · Anahtar ve H-köprü" }
+  ],
   "adimlar": [
     {
       "id": "el3-s-1",

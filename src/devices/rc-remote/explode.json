@@ -1,5 +1,5 @@
 {
-  "rem_top_shell": { "dir": [0, 1, 0], "distance": 1.35, "collapseOrder": 8 },
+  "rem_top_shell": { "dir": [0, 1, 0], "distance": 1.85, "collapseOrder": 8 },
   "rem_bottom_shell": { "dir": [0, -1, 0], "distance": 1.05, "collapseOrder": 0 },
   "rem_joy_left": { "dir": [-0.72, 0.68, 0.12], "distance": 0.92, "collapseOrder": 5 },
   "rem_joy_right": { "dir": [0.72, 0.68, 0.12], "distance": 0.92, "collapseOrder": 5 },

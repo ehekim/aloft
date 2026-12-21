@@ -10,6 +10,9 @@
     { "lessonId": "ders-2", "etiket": "ESP32 Ders 2 · Güç ve haberleşme" },
     { "lessonId": "el-1", "etiket": "M1 · Pasif elemanlar" }
   ],
+  "cihazda_gor": [
+    { "deviceId": "rc-car", "etiket": "RC Araba · Pil yuvası ve besleme" }
+  ],
   "adimlar": [
     {
       "id": "el4-s-1",

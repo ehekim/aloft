@@ -152,10 +152,12 @@ export async function buildModel() {
   sw.rotation.y = Math.PI / 2;
   sw.add(createSlideSwitch(mats));
 
-  // Alıcı anteni
+  // Alıcı anteni (taban bilezikli)
   const ant = register('rc_antenna');
-  ant.position.set(-0.56, 0.24, -0.18);
-  ant.add(createAntennaWire(1.25, mats));
+  ant.position.set(-0.68, 0.24, -0.58);
+  const antBoot = createCylinderPart(0.08, 0.1, 0.14, 10, mats.rubber);
+  antBoot.position.y = 0.07;
+  ant.add(antBoot, createAntennaWire(1.25, mats));
 
   // Kablo demeti
   const wires = register('rc_wire_harness');
@@ -190,15 +192,17 @@ export async function buildModel() {
     )
   );
 
-  // Ön far LED çifti
+  // Ön far LED çifti (hafif yuva bilezikli)
   const lights = register('rc_front_lights');
-  const ledL = createLedPart(mats.ledAmber, mats);
-  ledL.rotation.x = Math.PI / 2;
-  ledL.position.set(-0.62, -0.12, 1.98);
-  const ledR = createLedPart(mats.ledAmber, mats);
-  ledR.rotation.x = Math.PI / 2;
-  ledR.position.set(0.62, -0.12, 1.98);
-  lights.add(ledL, ledR);
+  for (const sx of [-0.62, 0.62]) {
+    const bezel = createCylinderPart(0.115, 0.125, 0.08, 12, mats.rim);
+    bezel.rotation.x = Math.PI / 2;
+    bezel.position.set(sx, -0.12, 1.98);
+    const led = createLedPart(mats.ledAmber, mats);
+    led.rotation.x = Math.PI / 2;
+    led.position.set(sx, -0.12, 2.0);
+    lights.add(bezel, led);
+  }
 
   let wheelSpeedL = 0;
   let wheelSpeedR = 0;

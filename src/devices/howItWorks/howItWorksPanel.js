@@ -104,7 +104,7 @@ export class HowItWorksPanel {
       camPos: cam ? cam.position.clone() : null,
       target: ctrl ? ctrl.target.clone() : null,
       levelId: exp?.getCurrentLevelId?.() || null,
-      state: exp?.getState?.() || 'COLLAPSED'
+      state: exp?.getCurrentState?.() || 'COLLAPSED'
     };
   }
 
