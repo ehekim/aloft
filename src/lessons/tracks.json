@@ -1,0 +1,246 @@
+{
+  "versiyon": "3.0.0",
+  "yollar": [
+    {
+      "id": "temel-elektrik",
+      "baslik": "Temel Elektrik",
+      "kisa_baslik": "Temel Elektrik",
+      "alt_baslik": "Büyüklükler, Ohm kanunu, devre kanunları, enerji depolayanlar ve AC",
+      "ozet": "Önlisans düzeyinin üzerinde sağlam bir temel kur: gerilim, akım, güvenlik, direnç, KCL/KVL, kapasitör, bobin ve AC frekans yanıtını etkileşimli grafikler ve tohumlu hesaplama sorularıyla çalış.",
+      "onerilen_sira": 1,
+      "durum": "aktif",
+      "moduller": [
+        {
+          "id": "temel-elektrik-cekirdek",
+          "baslik": "Çekirdek Temel Elektrik (E1–E5)",
+          "alt_baslik": "Önerilen sıra: E1 → E2 → E3 → E4 → E5",
+          "durum": "aktif",
+          "grup": "aktif",
+          "onkosul": null,
+          "dersler": [
+            {
+              "id": "e1",
+              "kod": "E1",
+              "no": 1,
+              "baslik": "Büyüklükler ve güvenlik",
+              "alt_baslik": "Yük, akım, gerilim, güç, enerji, SI önekleri, DC/AC ve multimetre güvenliği",
+              "sure_dk": 15,
+              "onkosul": null,
+              "hasBridge": false,
+              "ozet": "Elektriksel büyüklükleri, SI dönüşümlerini, iletken/yalıtkan ayrımını, multimetrenin doğru bağlanmasını ve temel güvenlik kurallarını kavrarsın."
+            },
+            {
+              "id": "e2",
+              "kod": "E2",
+              "no": 2,
+              "baslik": "Direnç ve Ohm kanunu",
+              "alt_baslik": "V=IR, özdirenç, seri/paralel, renk kodu, güç ve ısınma",
+              "sure_dk": 15,
+              "onkosul": "E1 · Büyüklükler ve güvenlik",
+              "hasBridge": true,
+              "ozet": "Direnci geometri ve malzeme üzerinden kurar, seri-paralel eşdeğeri, renk kodunu ve direnç güç/ısınma sınırlarını incelersin."
+            },
+            {
+              "id": "e3",
+              "kod": "E3",
+              "no": 3,
+              "baslik": "Devre kanunları",
+              "alt_baslik": "KCL, KVL, gerilim/akım bölücü, düğüm analizi, yük etkisi ve pil iç direnci",
+              "sure_dk": 15,
+              "onkosul": "E2 · Direnç ve Ohm kanunu",
+              "hasBridge": false,
+              "ozet": "Kirchhoff kanunlarıyla düğüm ve çevre denklemlerini çözer, bölücüye yük bağlandığında ve pil yüklendiğinde gerilimin neden düştüğünü görürsün."
+            },
+            {
+              "id": "e4",
+              "kod": "E4",
+              "no": 4,
+              "baslik": "Enerji depolayanlar",
+              "alt_baslik": "Kapasitör, bobin, RC/RL zaman sabiti, enerji, manyetizma ve gerilim sıçraması",
+              "sure_dk": 15,
+              "onkosul": "E3 · Devre kanunları",
+              "hasBridge": true,
+              "ozet": "Kapasitör ve bobinin şarj-deşarj davranışını, zaman sabitini ve bobin akımı aniden kesilince oluşan gerilim sıçramasını incelersin."
+            },
+            {
+              "id": "e5",
+              "kod": "E5",
+              "no": 5,
+              "baslik": "AC ve frekans",
+              "alt_baslik": "Sinüs, RMS, faz, reaktans, empedans, RC süzgeç ve şebeke güvenliği",
+              "sure_dk": 16,
+              "onkosul": "E4 · Enerji depolayanlar",
+              "hasBridge": false,
+              "ozet": "Sinüs dalgası, RMS/tepe ilişkisini, faz ve reaktans sezgisini, RC alçak geçiren süzgeci ve şebeke gerilimi güvenlik sınırlarını öğrenirsin."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "id": "elektronik",
+      "baslik": "Elektronik",
+      "kisa_baslik": "Elektronik",
+      "alt_baslik": "Pasif elemanlardan mikrodenetleyiciye uygulamalı elektronik modülleri",
+      "ozet": "Temel Elektrik üzerine kurulan elektronik yolunda şu an Mikrodenetleyici (ESP32) serisi aktiftir. Diğer çekirdek ve ileri modüller sonraki turlarda eklenecektir.",
+      "onerilen_sira": 2,
+      "durum": "aktif",
+      "moduller": [
+        {
+          "id": "pasif-elemanlar",
+          "baslik": "Pasif elemanlar",
+          "alt_baslik": "Gerçek direnç, kapasitör ve bobin paketleri, tolerans ve kullanım alanları",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Temel Elektrik (E1–E5)",
+          "dersler": []
+        },
+        {
+          "id": "diyot-led",
+          "baslik": "Diyot ve LED",
+          "alt_baslik": "Doğrultma, ileri gerilim düşümü, Zener, koruma ve LED sürme",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Pasif elemanlar",
+          "dersler": []
+        },
+        {
+          "id": "transistor",
+          "baslik": "Transistör",
+          "alt_baslik": "BJT ve MOSFET anahtarlama, akım kazancı, doyma ve sürüş temelleri",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Diyot ve LED",
+          "dersler": []
+        },
+        {
+          "id": "guc-kaynaklari",
+          "baslik": "Güç kaynakları",
+          "alt_baslik": "Doğrusal ve anahtarlamalı regülasyon, filtreleme ve termal tasarım",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Diyot ve LED",
+          "dersler": []
+        },
+        {
+          "id": "sensorler",
+          "baslik": "Sensörler",
+          "alt_baslik": "Sıcaklık, ışık, mesafe ve hareket algılayıcıları okuma ve koşullandırma",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Temel Elektrik (E1–E5)",
+          "dersler": []
+        },
+        {
+          "id": "aktuator-motor",
+          "baslik": "Aktüatörler ve motor sürücüleri",
+          "alt_baslik": "DC/step/servo motorlar, H-köprüsü, PWM ve geri EMF koruması",
+          "durum": "yakinda",
+          "grup": "siradaki",
+          "onkosul": "Transistör",
+          "dersler": []
+        },
+        {
+          "id": "mikrodenetleyici-esp32",
+          "baslik": "Mikrodenetleyici (ESP32)",
+          "alt_baslik": "Mevcut 3B kart inceleme serisi (Ders 0–3)",
+          "durum": "aktif",
+          "grup": "aktif",
+          "onkosul": "Temel Elektrik (E1–E5) önerilir",
+          "dersler": [
+            {
+              "id": "ders-0",
+              "kod": "Ders 0",
+              "no": 0,
+              "baslik": "Elektriğin temeli",
+              "alt_baslik": "Yük hareketi, Ohm kanunu, basit devre ve karttaki güç-ışık örnekleri",
+              "sure_dk": 15,
+              "onkosul": null,
+              "hasBridge": true,
+              "eslestirmeNotu": "E1 · Büyüklükler ve güvenlik dersinin kart odaklı özeti",
+              "ozet": "Aloft stüdyosunda 3B grafiklerle elektron akışını, gerilim ve direnç ilişkisini, ardından kapalı devre mantığını kavrarsın. Kısa örnekleme adımında yalnızca ilgili parçalar sahneye gelir."
+            },
+            {
+              "id": "ders-1",
+              "kod": "Ders 1",
+              "no": 1,
+              "baslik": "Bilgisayar küçüldü",
+              "alt_baslik": "Mutfak benzetmesi, saat sinyali, bellek bitleri ve ana modül örnekleri",
+              "sure_dk": 15,
+              "onkosul": "Ders 0 · Elektriğin temeli",
+              "hasBridge": true,
+              "ozet": "Bir bilgisayarın temel birimlerinin tek çipe nasıl sığdığını soyut 3B sahnede izlersin. Örnekleme adımında ana modül, kalkan, işlemci, flash bellek ve kristal tek tek gösterilir."
+            },
+            {
+              "id": "ders-2",
+              "kod": "Ders 2",
+              "no": 2,
+              "baslik": "Güç ve haberleşme",
+              "alt_baslik": "Gerilim düşürme, seri zamanlama, kablosuz dalga ve bağlantı örnekleri",
+              "sure_dk": 15,
+              "onkosul": "Ders 1 · Bilgisayar küçüldü",
+              "hasBridge": true,
+              "ozet": "Doğrusal regülasyonda ısı kaybını, seri haberleşmede zamanlamayı ve taşıyıcı dalgayı etkileşimli olarak incelersin. Örneklemede regülatör, köprü çipi, butonlar ve anten kısa süreliğine sahneye gelir."
+            },
+            {
+              "id": "ders-3",
+              "kod": "Ders 3",
+              "no": 3,
+              "baslik": "Hepsini topla",
+              "alt_baslik": "Kodun ışığı yakma yolculuğu, üç sinyal yolu ve tam kartın toplanması",
+              "sure_dk": 15,
+              "onkosul": "Ders 2 · Güç ve haberleşme",
+              "hasBridge": true,
+              "ozet": "Önceki üç dersteki kavramları tek zincirde birleştirirsin. Örneklemede güç ve veri yollarını izledikten sonra tüm kart yumuşakça toplanır."
+            }
+          ]
+        },
+        {
+          "id": "role-izolasyon",
+          "baslik": "Röle ve izolasyon",
+          "alt_baslik": "Elektromekanik röle, optokuplör ve galvanik yalıtım mantığı",
+          "durum": "yakinda",
+          "grup": "ileride",
+          "onkosul": "Transistör",
+          "dersler": []
+        },
+        {
+          "id": "op-amp",
+          "baslik": "Op-amp",
+          "alt_baslik": "Eviren/evirmeyen yükselteçler, karşılaştırıcı ve tampon devreleri",
+          "durum": "yakinda",
+          "grup": "ileride",
+          "onkosul": "Temel Elektrik (E1–E5)",
+          "dersler": []
+        },
+        {
+          "id": "dijital-mantik",
+          "baslik": "Dijital mantık",
+          "alt_baslik": "Mantık kapıları, doğruluk tabloları, flip-flop ve sayıcı temelleri",
+          "durum": "yakinda",
+          "grup": "ileride",
+          "onkosul": "Transistör",
+          "dersler": []
+        },
+        {
+          "id": "haberlesme",
+          "baslik": "Haberleşme",
+          "alt_baslik": "UART, I2C, SPI ve kablosuz bağlantı protokollerine pratik bakış",
+          "durum": "yakinda",
+          "grup": "ileride",
+          "onkosul": "Mikrodenetleyici (ESP32)",
+          "dersler": []
+        },
+        {
+          "id": "olcu-aletleri",
+          "baslik": "Ölçü aletleri",
+          "alt_baslik": "Multimetre, osiloskop ve mantık analizörü ile hata ayıklama",
+          "durum": "yakinda",
+          "grup": "ileride",
+          "onkosul": "Temel Elektrik (E1–E5)",
+          "dersler": []
+        }
+      ]
+    }
+  ]
+}

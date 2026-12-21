@@ -15,6 +15,21 @@ export default {
           const norm = id.replace(/\\/g, '/');
           const lessonMatch = norm.match(/src\/lessons\/data\/ders-(\d)\.json$/);
           if (lessonMatch) return `lesson-${lessonMatch[1]}`;
+          const temelMatch = norm.match(/src\/lessons\/data\/temel-e(\d)\.json$/);
+          if (temelMatch) return `lesson-e${temelMatch[1]}`;
+          if (
+            norm.includes('src/lessons/tracks/temelElektrikTrack.js') ||
+            norm.includes('src/lessons/widgets/temel/') ||
+            norm.includes('src/lessons/calc/')
+          ) {
+            return 'track-temel-elektrik';
+          }
+          if (
+            norm.includes('src/lessons/tracks/elektronikTrack.js') ||
+            norm.includes('src/lessons/widgets/')
+          ) {
+            return 'track-elektronik';
+          }
           if (norm.includes('src/lessons/')) return 'lessons';
           if (id.includes('node_modules/qrcode-generator')) return 'qr';
           if (id.includes('node_modules/three/examples/jsm')) return 'three-addons';

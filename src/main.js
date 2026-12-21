@@ -477,10 +477,7 @@ async function init() {
 
   const ensureLessonController = async () => {
     if (lessonController) return lessonController;
-    const [{ LessonController }, widgetsMod] = await Promise.all([
-      import('./lessons/lessonController.js'),
-      import('./lessons/widgets/index.js').catch(() => ({ LESSON_WIDGETS: null }))
-    ]);
+    const { LessonController } = await import('./lessons/lessonController.js');
     lessonController = new LessonController({
       scene: sceneCtx.scene,
       rootGroup,
@@ -494,8 +491,7 @@ async function init() {
         if (!sceneCtx.renderer.xr.isPresenting) {
           hud.setHudHidden(false);
         }
-      },
-      widgetRegistry: widgetsMod?.LESSON_WIDGETS || null
+      }
     });
     return lessonController;
   };
