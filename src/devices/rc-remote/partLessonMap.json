@@ -1,0 +1,8 @@
+{
+  "rem_joy_left": { "lessonId": "el-5", "lessonNo": 5, "title": "Sensörler ve sinyal koşullandırma", "label": "İlgili ders: Sensörler ve sinyal koşullandırma" },
+  "rem_joy_l_potx": { "lessonId": "el-5", "lessonNo": 5, "title": "Sensörler ve sinyal koşullandırma", "label": "İlgili ders: Sensörler ve sinyal koşullandırma" },
+  "rem_joy_l_poty": { "lessonId": "el-5", "lessonNo": 5, "title": "Sensörler ve sinyal koşullandırma", "label": "İlgili ders: Sensörler ve sinyal koşullandırma" },
+  "rem_joy_right": { "lessonId": "el-5", "lessonNo": 5, "title": "Sensörler ve sinyal koşullandırma", "label": "İlgili ders: Sensörler ve sinyal koşullandırma" },
+  "rem_status_led": { "lessonId": "el-2", "lessonNo": 2, "title": "Diyot ve LED", "label": "İlgili ders: Diyot ve LED" },
+  "rem_battery_pack": { "lessonId": "el-4", "lessonNo": 4, "title": "Güç kaynakları", "label": "İlgili ders: Güç kaynakları" }
+}

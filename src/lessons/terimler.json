@@ -194,5 +194,327 @@
     "en": "bootloader mode",
     "kisa": "Çipin yeni yazılımı dışarıdan kabul ettiği özel açılış durumu; program yüklemeyi sağlar.",
     "ornek": "Açılışta belirli bir pin sıfıra çekildiğinde bu moda girilir."
+  },
+  {
+    "id": "yuk",
+    "terim": "elektrik yükü",
+    "en": "electric charge",
+    "kisa": "Maddenin elektriksel çekme ve itme özelliğini belirleyen temel nicelik (birimi coulomb, C).",
+    "ornek": "Bir amperlik akım saniyede bir coulomb yükün geçmesi demektir."
+  },
+  {
+    "id": "guc",
+    "terim": "elektriksel güç",
+    "en": "electric power",
+    "kisa": "Birim zamanda tüketilen veya aktarılan enerji hızı (birimi watt, W); P = V·I ile bulunur.",
+    "ornek": "5 V kaynaktan 200 mA çeken bir devre 1 W güç harcar."
+  },
+  {
+    "id": "enerji",
+    "terim": "elektriksel enerji",
+    "en": "electric energy",
+    "kisa": "Gücün belirli bir süre boyunca harcanan veya depolanan toplamıdır (birimi joule, J veya Wh).",
+    "ornek": "10 W gücündeki bir lamba 3 saatte 30 Wh enerji tüketir."
+  },
+  {
+    "id": "dc",
+    "terim": "doğru akım (DC)",
+    "en": "direct current",
+    "kisa": "Yönü zamanla değişmeyen tek yönlü elektrik akımı; pil ve çoğu elektronik kart beslemesi DC'dir.",
+    "ornek": "Kalem pil ve telefon şarj adaptörünün çıkışı doğru akım sağlar."
+  },
+  {
+    "id": "ac",
+    "terim": "alternatif akım (AC)",
+    "en": "alternating current",
+    "kisa": "Yönü ve büyüklüğü belirli periyotlarla düzenli ters dönen akım; şebeke taşımacılığında kullanılır.",
+    "ornek": "Türkiye'deki priz şebekesi 50 Hz frekanslı alternatif akımdır."
+  },
+  {
+    "id": "kisa_devre",
+    "terim": "kısa devre",
+    "en": "short circuit",
+    "kisa": "Kaynak uçlarının çok düşük dirençli bir yolla birbirine bağlanması; aşırı akım ve ısınma üretir.",
+    "ornek": "Çıplak iki kablonun yükü atlayarak birbirine değmesi kısa devre yaratır."
+  },
+  {
+    "id": "sigorta",
+    "terim": "sigorta",
+    "en": "fuse",
+    "kisa": "Akım belirlenen güvenli sınırı aştığında devreyi açarak kabloları ve cihazı koruyan emniyet elemanı.",
+    "ornek": "Kısa devre olduğunda sigorta teli eriyerek enerjiyi keser."
+  },
+  {
+    "id": "multimetre",
+    "terim": "multimetre",
+    "en": "multimeter",
+    "kisa": "Gerilim, akım ve direnç gibi temel büyüklükleri ölçmeye yarayan çok amaçlı ölçü aleti.",
+    "ornek": "Gerilim ölçerken paralel, akım ölçerken devreye seri bağlanır."
+  },
+  {
+    "id": "ozdirenc",
+    "terim": "özdirenç",
+    "en": "resistivity",
+    "kisa": "Bir malzemenin akıma karşı kendi doğal zorluk katsayısı (sembolü ρ); telin direncini belirler.",
+    "ornek": "Bakırın özdirenci nikel-kroma göre çok daha düşüktür."
+  },
+  {
+    "id": "kcl",
+    "terim": "KCL (akım kanunu)",
+    "en": "Kirchhoff's Current Law",
+    "kisa": "Bir düğüm noktasına giren akımların toplamının o düğümden çıkan akımların toplamına eşit olması kuralı.",
+    "ornek": "Düğüme 200 mA girip bir koldan 80 mA çıkıyorsa diğer koldan 120 mA çıkar."
+  },
+  {
+    "id": "kvl",
+    "terim": "KVL (gerilim kanunu)",
+    "en": "Kirchhoff's Voltage Law",
+    "kisa": "Kapalı bir devre çevresi boyunca kaynak gerilimleri ile elemanlardaki düşümlerin toplamının sıfır olması kuralı.",
+    "ornek": "5 V kaynaktan beslenen seride LED 2 V alıyorsa dirence 3 V kalır."
+  },
+  {
+    "id": "gerilim_bolucu",
+    "terim": "gerilim bölücü",
+    "en": "voltage divider",
+    "kisa": "Seri bağlı iki dirençle giriş geriliminin belirli bir oranını çıkışa veren basit devre yapısı.",
+    "ornek": "İki eşit direnç giriş gerilimini yüksüzken tam yarıya böler."
+  },
+  {
+    "id": "ic_direnc",
+    "terim": "iç direnç",
+    "en": "internal resistance",
+    "kisa": "Gerçek pil veya güç kaynağının kendi içindeki direnç; akım çekildikçe kutup geriliminin düşmesine yol açar.",
+    "ornek": "Yıpranmış pilde iç direnç büyüdüğü için yük altında gerilim hızla çöker."
+  },
+  {
+    "id": "kapasitor",
+    "terim": "kapasitör (kondansatör)",
+    "en": "capacitor",
+    "kisa": "Enerjiyi elektrik alanında depolayan ve ani gerilim değişimlerine direnen iki plakalı eleman (birimi farad, F).",
+    "ornek": "Besleme hattındaki dalgalanmaları yumuşatmak ve zamanlama kurmak için kullanılır."
+  },
+  {
+    "id": "bobin",
+    "terim": "bobin (indüktör)",
+    "en": "inductor",
+    "kisa": "Enerjiyi manyetik alanda depolayan ve ani akım değişimlerine direnen sarımlı eleman (birimi henry, H).",
+    "ornek": "Röle sargısı ve anahtarlamalı güç kaynaklarında temel rol oynar."
+  },
+  {
+    "id": "zaman_sabiti",
+    "terim": "zaman sabiti (τ)",
+    "en": "time constant",
+    "kisa": "RC devresinde R·C, RL devresinde L/R ile bulunan karakteristik süre; 1τ sonunda değişimin yaklaşık %63'ü tamamlanır.",
+    "ornek": "1 kΩ ve 100 µF için zaman sabiti 100 ms sürer."
+  },
+  {
+    "id": "flyback",
+    "terim": "flyback (geri dönüş) diyotu",
+    "en": "flyback diode",
+    "kisa": "Bobin akımı aniden kesildiğinde oluşan ters gerilim sıçramasını güvenli yoldan sönümleyen koruma diyotu.",
+    "ornek": "Röle ve motor bobinlerinin uçlarına ters bağlanarak sürücü devreyi korur."
+  },
+  {
+    "id": "rms",
+    "terim": "RMS (etkin değer)",
+    "en": "root mean square",
+    "kisa": "Alternatif akımda aynı ısıtma etkisini veren eşdeğer doğru akım değeri; saf sinüste tepe değerin 1/√2 katıdır.",
+    "ornek": "230 V şebeke etkin değerinin tepe gerilimi yaklaşık 325 V olur."
+  },
+  {
+    "id": "faz",
+    "terim": "faz farkı",
+    "en": "phase shift",
+    "kisa": "Aynı frekanslı iki dalganın zaman içinde birbirine göre derece cinsinden kayması.",
+    "ornek": "Kapasitörde akım gerilime göre yaklaşık 90 derece önde ilerler."
+  },
+  {
+    "id": "reaktans",
+    "terim": "reaktans",
+    "en": "reactance",
+    "kisa": "Kapasitör (X_C) veya bobinin (X_L) alternatif akıma frekansa bağlı olarak gösterdiği zorluk (birimi ohm).",
+    "ornek": "Frekans arttıkça kapasitörün reaktansı küçülür, bobininki büyür."
+  },
+  {
+    "id": "empedans",
+    "terim": "empedans",
+    "en": "impedance",
+    "kisa": "AC devrelerde direnç ve reaktansın faz dikkate alınarak birleştirilmiş toplam zorluğu (sembolü Z, birimi ohm).",
+    "ornek": "Hoparlör veya süzgeç girişinde AC yükünü tanımlamak için kullanılır."
+  },
+  {
+    "id": "suzgec",
+    "terim": "alçak geçiren süzgeç",
+    "en": "low-pass filter",
+    "kisa": "Düşük frekanslı sinyalleri geçirip yüksek frekanslı bileşenleri zayıflatan devre.",
+    "ornek": "Seri direnç ve paralel kapasitörle kurulan RC devresi gürültüyü yumuşatır."
+  },
+  {
+    "id": "topraklama",
+    "terim": "koruma topraklaması",
+    "en": "protective earthing",
+    "kisa": "Şebeke cihazlarının metal gövdesinde oluşabilecek kaçak akımı güvenle toprağa yönlendiren koruma hattı.",
+    "ornek": "Yalıtım hatasında gövde geriliminin tehlikeli seviyeye çıkmasını önler."
+  },
+  {
+    "id": "tolerans",
+    "terim": "tolerans",
+    "en": "tolerance",
+    "kisa": "Bir elemanın gerçek değerinin etiket değerinden yüzde olarak ne kadar sapabileceğini gösteren aralık.",
+    "ornek": "1 kΩ ±%5 bir direnç gerçekte 950 Ω ile 1050 Ω arasında ölçülebilir."
+  },
+  {
+    "id": "potansiyometre",
+    "terim": "potansiyometre",
+    "en": "potentiometer",
+    "kisa": "Üç bacaklı, hareketli kontakla direnç oranını ayarlayan değişken direnç elemanı.",
+    "ornek": "Ses düğmesi veya basit bir ayarlanabilir gerilim bölücü olarak kullanılır."
+  },
+  {
+    "id": "ferrit",
+    "terim": "ferrit boncuk",
+    "en": "ferrite bead",
+    "kisa": "Yüksek frekanslı paraziti ısıya dönüştürerek bastıran manyetik çekirdekli pasif eleman.",
+    "ornek": "Besleme girişi ve USB hatlarında elektromanyetik gürültüyü azaltır."
+  },
+  {
+    "id": "ileri_gerilim",
+    "terim": "ileri gerilim (Vf)",
+    "en": "forward voltage",
+    "kisa": "Bir diyot veya LED iletime geçtiğinde uçlarında oluşan yaklaşık gerilim düşümü.",
+    "ornek": "Kırmızı LED'lerde genelde ~1.8–2.2 V, mavi veya beyazlarda ~2.8–3.4 V arasındadır."
+  },
+  {
+    "id": "zener",
+    "terim": "Zener diyot",
+    "en": "Zener diode",
+    "kisa": "Ters yönde belirli bir kırılma geriliminde (Vz) sabit kalarak gerilim sınırlama veya referans sağlayan diyot.",
+    "ornek": "5.1 V Zener diyot basit bir aşırı gerilim sınırlama devresinde kullanılır."
+  },
+  {
+    "id": "bjt",
+    "terim": "BJT transistör",
+    "en": "bipolar junction transistor",
+    "kisa": "Küçük taban (base) akımıyla daha büyük kollektör-emitör akımını kontrol eden üç bacaklı yarı iletken.",
+    "ornek": "NPN bir BJT uygun taban direnciyle küçük yükleri anahtarlar."
+  },
+  {
+    "id": "mosfet",
+    "terim": "MOSFET",
+    "en": "metal-oxide-semiconductor field-effect transistor",
+    "kisa": "Kapı (gate) gerilimiyle akımı kontrol eden, neredeyse hiç sürekli kapı akımı çekmeyen anahtarlama elemanı.",
+    "ornek": "Düşük RDS(on) değerleri sayesinde motor ve şerit LED sürmede tercih edilir."
+  },
+  {
+    "id": "logic_level",
+    "terim": "logic-level eşik",
+    "en": "logic-level gate threshold",
+    "kisa": "Bir MOSFET'in 3.3 V veya 5 V mikrodenetleyici çıkışıyla tam iletime geçebildiğini belirten düşük kapı gerilimi özelliği.",
+    "ornek": "Standart 10 V sürmeli MOSFET, 3.3 V pinle tam açılmayıp aşırı ısınabilir."
+  },
+  {
+    "id": "buck",
+    "terim": "buck dönüştürücü",
+    "en": "buck (step-down) converter",
+    "kisa": "Yüksek DC gerilimi bobin, anahtar ve diyotla hızlı anahtarlayarak düşük DC gerilime yüksek verimle indiren güç devresi.",
+    "ornek": "12 V beslemeyi 3.3 V veya 5 V'a indirirken doğrusal regülatöre göre çok az ısınır."
+  },
+  {
+    "id": "adc",
+    "terim": "ADC",
+    "en": "analog-to-digital converter",
+    "kisa": "Sürekli analog gerilimi mikrodenetleyicinin işleyebileceği ayrık sayısal değerlere dönüştüren birim.",
+    "ornek": "12-bit bir ADC giriş gerilimini 0 ile 4095 arasında bir tamsayıya çevirir."
+  },
+  {
+    "id": "kuantalama",
+    "terim": "kuantalama",
+    "en": "quantization",
+    "kisa": "Analog gerilim aralığının sonlu sayıda eşit basamağa (LSB) yuvarlanarak sayısal koda dönüştürülmesi.",
+    "ornek": "Bit sayısı arttıkça basamak genişliği (V/LSB) küçülür ve ölçüm incelir."
+  },
+  {
+    "id": "ntc",
+    "terim": "NTC termistör",
+    "en": "negative temperature coefficient thermistor",
+    "kisa": "Sıcaklık arttıkça direnci azalan sıcaklığa duyarlı direnç elemanı.",
+    "ornek": "Sabit bir dirençle gerilim bölücü kurularak ortam sıcaklığı tahmin edilir."
+  },
+  {
+    "id": "ldr",
+    "terim": "LDR (foto direnç)",
+    "en": "light-dependent resistor",
+    "kisa": "Üzerine düşen ışık şiddeti arttıkça direnci düşen optik algılayıcı.",
+    "ornek": "Gece lambalarında ortamın karanlık olup olmadığını anlamaya yarar."
+  },
+  {
+    "id": "ultrasonik",
+    "terim": "ultrasonik sensör",
+    "en": "ultrasonic distance sensor",
+    "kisa": "Yüksek frekanslı ses darbesinin engelden yansıyıp dönme süresini ölçerek mesafe hesaplayan algılayıcı.",
+    "ornek": "HC-SR04 modülü 40 kHz ses dalgası kullanır."
+  },
+  {
+    "id": "pir",
+    "terim": "PIR sensör",
+    "en": "passive infrared sensor",
+    "kisa": "Ortamda hareket eden sıcak cisimlerin yaydığı kızılötesi değişimini algılayan hareket sensörü.",
+    "ornek": "Otomatik koridor lambalarında insan hareketini fark etmek için kullanılır."
+  },
+  {
+    "id": "imu",
+    "terim": "IMU (ivmeölçer/jiroskop)",
+    "en": "inertial measurement unit",
+    "kisa": "Doğrusal ivme ve açısal hızı ölçerek eğim ve hareket yönünü belirleyen algılayıcı birimi.",
+    "ornek": "Telefon ekranının yönünü veya robotun dengesini izlemek için kullanılır."
+  },
+  {
+    "id": "hall",
+    "terim": "Hall etkisi sensörü",
+    "en": "Hall effect sensor",
+    "kisa": "Manyetik alan varlığını veya şiddetini gerilim çıkışına çeviren temassız algılayıcı.",
+    "ornek": "Motor devir sayacı ve kapak kapalı algılamasında tercih edilir."
+  },
+  {
+    "id": "kalibrasyon",
+    "terim": "kalibrasyon",
+    "en": "calibration",
+    "kisa": "Sensör veya ADC okumasını bilinen bir referansla karşılaştırıp sapmayı düzeltme işlemi.",
+    "ornek": "Çipteki fabrika referans katsayıları ham ADC okumalarını mV'a çevirirken doğruluğu artırır."
+  },
+  {
+    "id": "geri_emf",
+    "terim": "geri EMF",
+    "en": "back electromotive force",
+    "kisa": "Dönen bir DC motorun jeneratör gibi davranarak uygulanan gerilime ters yönde ürettiği gerilim.",
+    "ornek": "Motor kalkış anında dönmediği için geri EMF sıfırdır ve kalkış akımı yüksek olur."
+  },
+  {
+    "id": "pwm",
+    "terim": "PWM",
+    "en": "pulse-width modulation",
+    "kisa": "Sabit frekanslı kare dalganın açık kalma oranını (duty cycle) değiştirerek ortalama gücü kontrol etme yöntemi.",
+    "ornek": "%50 duty oranında ortalama gerilim beslemenin yarısı kadardır."
+  },
+  {
+    "id": "h_koprusu",
+    "terim": "H-köprüsü",
+    "en": "H-bridge",
+    "kisa": "Dört anahtarlama elemanıyla DC motor akımının yönünü ters çevirip ileri, geri ve fren kontrolü sağlayan devre.",
+    "ornek": "Aynı koldaki üst ve alt anahtar aynı anda açılırsa kısa devre (shoot-through) oluşur."
+  },
+  {
+    "id": "servo",
+    "terim": "servo motor",
+    "en": "hobby RC servo",
+    "kisa": "İçinde konum geri beslemesi bulunan ve tipik 50 Hz (1–2 ms darbe genişliği) ile açı kontrolü yapılan motor.",
+    "ornek": "1.5 ms darbe çoğu standart servoyu orta konuma (~90°) taşır."
+  },
+  {
+    "id": "step_motor",
+    "terim": "step (adım) motor",
+    "en": "stepper motor",
+    "kisa": "Sargılara sırayla verilen darbelerle belirli sabit açılı adımlar atan hassas konumlandırma motoru.",
+    "ornek": "3B yazıcı ve CNC eksenlerinde açık çevrim hassas hareket için kullanılır."
   }
 ]

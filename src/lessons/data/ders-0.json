@@ -11,9 +11,28 @@
       "sure_dk": 2,
       "baslik": "Elektrik aslında ne hareketidir",
       "metin": "Elektriği anlamak için karmaşık formüllerle başlamaya gerek yok. Her madde atomlardan oluşur ve çevresinde elektron adı verilen eksi yüklü minik parçacıklar bulunur. Bakır gibi bir iletken maddede dış elektronlar atomlarına gevşek tutunur; bir uçtan itildiğinde düzenli bir akış oluştururlar. Plastik veya cam gibi bir yalıtkan maddede ise elektronlar sıkıca bağlıdır ve yerlerinden pek kıpırdamazlar. Bu yüzden kabloların içi metalden, dışı ise akımın istenmeyen yere kaçmasını önlemek için plastikten yapılır.",
-      "stage3d": { "kind": "atomFlow" },
-      "widget": { "type": "atomFlow" },
-      "terimler": ["elektron", "iletken", "yalitkan"]
+      "widget": {
+        "type": "atomFlow"
+      },
+      "terimler": [
+        "elektron",
+        "iletken",
+        "yalitkan"
+      ],
+      "gorsel": {
+        "id": "d0_atom_flow",
+        "baslik": "İletkende elektron akışı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B İletken kesiti ve elektron noktaları",
+        "canlanan": "Gerilimle hızlanan akış",
+        "kontrol": "Gerilim kaydırıcısı",
+        "sayilar": "V ve I (mA)",
+        "senkron_cumle": "Elektrik akımı serbest elektronların gerilim farkıyla sürüklenmesidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
     },
     {
       "id": "d0-e-1",
@@ -21,9 +40,28 @@
       "sure_dk": 3,
       "baslik": "Su borusu benzetmesi ve Ohm kanunu",
       "metin": "Elektron akışını bir su tesisatına benzetmek işimizi kolaylaştırır. Yüksekteki deponun oluşturduğu basınç farkı devredeki gerilim gibidir ve birimi volttur. Borunun daralması geçişi zorlaştıran direnç gibidir, birimi ohmdur. Saniyede geçen su miktarı akım karşılığıdır ve küçük devrelerde miliamper kullanırız. Basıncı artırıp boruyu daralttığında debinin nasıl davrandığını dene. Boruyu aşırı genişletirsen akım gereğinden fazla büyüyüp devreyi zorlar.",
-      "stage3d": { "kind": "waterOhm" },
-      "widget": { "type": "waterOhm" },
-      "terimler": ["gerilim", "akim", "direnc"]
+      "widget": {
+        "type": "waterOhm"
+      },
+      "terimler": [
+        "gerilim",
+        "akim",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "d0_atom_flow",
+        "baslik": "Ohm kanunu: akım ve gerilim",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B İletken kesiti ve Ohm göstergesi",
+        "canlanan": "Değişen sürüklenme hızı",
+        "kontrol": "Gerilim kaydırıcısı",
+        "sayilar": "V / 330 Ω ≈ mA",
+        "senkron_cumle": "Direnç sabitken gerilim arttıkça akım da artar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
     },
     {
       "id": "d0-e-2",
@@ -31,9 +69,29 @@
       "sure_dk": 3,
       "baslik": "Kapalı devre ve dirençsiz LED arızası",
       "metin": "Elektriğin işe yaraması için kaynaktan çıkıp bir elemandan geçerek aynı kaynağa dönmesi gerekir; buna kapalı devre denir. Arada açık bir anahtar varsa akım ilerleyemez. Bir LED tek başına kaynağa bağlanırsa akımı kendi başına sınırlayamaz ve kısa sürede bozulabilir. Araya uygun bir direnç ekleyerek akımı güvenli aralıkta tutarız. Ortak dönüş hattına ise toprak denir. Anahtarı ve direnç değerini değiştirerek parlaklık tepkisini gözlemle.",
-      "stage3d": { "kind": "simpleCircuit" },
-      "widget": { "type": "simpleCircuit" },
-      "terimler": ["devre", "led", "toprak", "direnc"]
+      "widget": {
+        "type": "simpleCircuit"
+      },
+      "terimler": [
+        "devre",
+        "led",
+        "toprak",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Dirençli LED ve akım sınırlama",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B LED devresi ve seri direnç",
+        "canlanan": "Foton yayılımı",
+        "kontrol": "LED rengi ve akım",
+        "sayilar": "R (Ω) ve P (mW)",
+        "senkron_cumle": "Seri direnç LED içinden geçen akımı güvenli aralıkta tutar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
     },
     {
       "id": "d0-o-usb",
@@ -44,10 +102,28 @@
       "temsili": false,
       "ornekleme": {
         "mod": "single",
-        "partIds": ["usb_port", "usb_shell", "usb_tongue"],
+        "partIds": [
+          "usb_port",
+          "usb_shell",
+          "usb_tongue"
+        ],
         "focusId": "usb_port",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "USB güç girişi özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B 5 V giriş bloğu (soyut dönüş)",
+        "canlanan": "Enerji akışı",
+        "kontrol": "Vin ve akım",
+        "sayilar": "5 V → 3.3 V",
+        "senkron_cumle": "USB portu karta 5 V güç taşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -59,10 +135,27 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["status_led", "pwr_led"],
+        "partIds": [
+          "status_led",
+          "pwr_led"
+        ],
         "focusId": "pwr_led",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Güç LED özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B LED foton gösterimi (soyut dönüş)",
+        "canlanan": "Fotonlar",
+        "kontrol": "Akım kaydırıcısı",
+        "sayilar": "Vf ve R",
+        "senkron_cumle": "Güç LED’i kartın beslendiğini gösterir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -74,10 +167,27 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["status_led", "gpio2_led"],
+        "partIds": [
+          "status_led",
+          "gpio2_led"
+        ],
         "focusId": "gpio2_led",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d1_memory_gpio",
+        "baslik": "GPIO2 LED özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Bit ve GPIO LED’leri (soyut dönüş)",
+        "canlanan": "LED parlaklık nabzı",
+        "kontrol": "Bit anahtarları",
+        "sayilar": "0 / 1 durumu",
+        "senkron_cumle": "Yazılım biti 1 olduğunda ilgili GPIO pini çıkışı sürer.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -87,13 +197,32 @@
       "baslik": "Örnekleme: Temsili pasif elemanlar",
       "metin": "Bu gruptaki minik parçalar temsili ve sembolik olarak yerleştirilmiştir. Gerçek geliştirme kartlarında LED önündeki akım sınırlama dirençleri, ani akım ihtiyacını karşılayan dekuplaj kapasitörleri ve koruma diyotu bu bölgede yer alır. Bunlar olmasa LED aşırı akımdan bozulabilir ve besleme dalgalanmaları kararsızlık yaratabilirdi.",
       "temsili": true,
-      "terimler": ["dekuplaj", "diyot"],
+      "terimler": [
+        "dekuplaj",
+        "diyot"
+      ],
       "ornekleme": {
         "mod": "single",
-        "partIds": ["passive_smd"],
+        "partIds": [
+          "passive_smd"
+        ],
         "focusId": "passive_smd",
         "explode": false,
         "temsili": true
+      },
+      "gorsel": {
+        "id": "el1_passive_cutaways",
+        "baslik": "Temsili pasif elemanlar",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Pasif kesitler (soyut dönüş)",
+        "canlanan": "Akım/alan",
+        "kontrol": "Kesit seçici",
+        "sayilar": "İşlev",
+        "senkron_cumle": "SMD pasifler kartın kararlı çalışmasını destekler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -105,10 +234,28 @@
       "temsili": false,
       "ornekleme": {
         "mod": "mini",
-        "partIds": ["pcb_board", "pin_header_left", "pin_header_right"],
+        "partIds": [
+          "pcb_board",
+          "pin_header_left",
+          "pin_header_right"
+        ],
         "focusId": "pin_header_left",
         "explode": false,
         "temsili": false
+      },
+      "gorsel": {
+        "id": "d3_system_chain",
+        "baslik": "Pin başlıkları özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Uçtan uca blok yolu (soyut dönüş)",
+        "canlanan": "Aktif sinyal akışı",
+        "kontrol": "Yol seçici",
+        "sayilar": "Güç/veri/GPIO",
+        "senkron_cumle": "Pin başlıkları güç ve sinyalleri dış devrelere açar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
       }
     },
     {
@@ -117,7 +264,6 @@
       "sure_dk": 2,
       "baslik": "Kontrol: Akımı ne sınırlar",
       "metin": "Gerilim sabitken devredeki direnç büyüdüğünde akımın hangi yönde değiştiğini kısaca yoklayalım. Bu tek soru ilk dersin temel mantığını pekiştirmek için yeterli. Bir seçenek işaretlediğinde hemen altında kısa gerekçesi görünür.",
-      "stage3d": { "kind": "quizCalm" },
       "widget": {
         "type": "miniQuiz",
         "soru": "5 V gerilimle çalışan basit bir LED devresinde direnç değerini 330 ohmdan 1000 ohma çıkarırsak ne olur",
@@ -130,7 +276,26 @@
         "dogru": 0,
         "aciklama": "Ohm kanununa göre gerilim sabitken direnç büyüdükçe akım küçülür. Daha az akım geçtiği için LED daha sönük parlar."
       },
-      "terimler": ["gerilim", "direnc", "akim", "led"]
+      "terimler": [
+        "gerilim",
+        "direnc",
+        "akim",
+        "led"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Kontrol: akımı sınırlayan eleman",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Seri dirençli LED devresi",
+        "canlanan": "Akım ve fotonlar",
+        "kontrol": "Akım kaydırıcısı",
+        "sayilar": "R (Ω)",
+        "senkron_cumle": "Seri direnç LED’i aşırı akımdan korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
     }
   ],
   "iddialar": [

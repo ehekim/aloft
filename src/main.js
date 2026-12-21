@@ -9,13 +9,13 @@
 
 import * as THREE from 'three';
 import './style.css';
-import partsData from './data/parts.json';
-import { createScene, loadESP32Model } from './scene.js';
+import { createScene } from './scene.js';
 import { ExplodeController } from './explode.js';
 import { LabelManager } from './labels.js';
 import { MouseInput } from './input/MouseInput.js';
 import { HoverStabilizer, HoverDebugOverlay } from './hover/hoverStabilizer.js';
 import { emitSound } from './audio/events.js';
+import { registerDeviceSoundMaterials } from './audio/soundConfig.js';
 import {
   APP_CONFIG,
   HOVER_CONFIG,
@@ -29,7 +29,12 @@ import {
 import { createHudController } from './app/hudController.js';
 import { createPartsDrawer } from './app/partsDrawer.js';
 import { createAudioController } from './app/audioController.js';
-import { PART_LESSON_MAP } from './config/partLessonMap.js';
+import {
+  DEVICE_CATALOG,
+  parseDeviceParam,
+  loadDevicePackage
+} from './devices/deviceRegistry.js';
+import { disposeObject3D, countSceneStats } from './devices/shared/primitives.js';
 
 function isWebGLAvailable() {
   try {
@@ -67,6 +72,19 @@ async function init() {
 
   hud.setSplashProgress(20);
 
+  // Cihaz paketini ve 3B modeli createScene'den ÖNCE yükle ki canvas DOM'a
+  // girdiğinde tüm HUD dinleyicileri aynı tick içinde senkron bağlanmış olsun.
+  const initialDeviceId = parseDeviceParam(window.location.search);
+  let activeDevicePkg = await loadDevicePackage(initialDeviceId);
+  let partsData = activeDevicePkg.partsData;
+  let activePartLessonMap = activeDevicePkg.partLessonMap || {};
+  registerDeviceSoundMaterials(activeDevicePkg.soundMaterials || {});
+  let builtModel = await activeDevicePkg.buildModel(partsData);
+  let rootGroup = builtModel.rootGroup;
+  let partNodes = builtModel.partNodes;
+  let animHooks = builtModel.animHooks || null;
+  hud.setSplashProgress(50);
+
   let sceneCtx;
   try {
     sceneCtx = createScene(container, {
@@ -80,7 +98,6 @@ async function init() {
   }
 
   const audio = createAudioController({ debugEnabled, showToast: hud.showToast });
-  hud.setSplashProgress(50);
 
   const handleWheelSound = (event) => {
     const speed = Math.min(1, Math.abs(event.deltaY) / APP_CONFIG.wheelSpeedNormPx);
@@ -88,7 +105,6 @@ async function init() {
   };
   sceneCtx.renderer.domElement.addEventListener('wheel', handleWheelSound, { passive: true });
 
-  const { rootGroup, partNodes } = await loadESP32Model(partsData);
   sceneCtx.scene.add(rootGroup);
   hud.setSplashProgress(85);
 
@@ -100,6 +116,8 @@ async function init() {
   const {
     btnTabExplore,
     btnLessons,
+    btnHowItWorks,
+    btnSignalPath,
     btnPartsToggle,
     btnPartsClose,
     partsDrawerEl,
@@ -160,6 +178,40 @@ async function init() {
   let focusedPartId = null;
   let treeHoveredId = null;
   let partsDrawer = null;
+  let signalPathPlayer = null;
+  let howItWorksPanel = null;
+  /** @type {Array<{ deviceId: string, label: string, partLabel?: string }>} */
+  const deviceReturnStack = [];
+
+  let lessonController = null;
+  const publishDeviceState = () => {
+    const stats = countSceneStats(rootGroup);
+    window.__aloftDeviceState = {
+      deviceId: activeDevicePkg.id,
+      rootId: partsData.id,
+      partCount: explodeController?.getAllPartIds().size || 0,
+      triangles: stats.triangles,
+      meshes: stats.meshes,
+      geometries: sceneCtx.renderer.info?.memory?.geometries || 0,
+      returnDepth: deviceReturnStack.length
+    };
+    if (!lessonController?.isOpen) {
+      const deviceLabel =
+        activeDevicePkg.device?.kisaAd || activeDevicePkg.device?.ad || '';
+      document.title = deviceLabel ? `Aloft · ${deviceLabel}` : 'Aloft';
+    }
+  };
+
+  const getBreadcrumbPrefix = () => {
+    const out = [];
+    for (const item of deviceReturnStack) {
+      out.push({ label: item.label, returnable: true, deviceId: item.deviceId });
+      if (item.partLabel) {
+        out.push({ label: item.partLabel, returnable: false });
+      }
+    }
+    return out;
+  };
 
   const refreshHUD = () => {
     hud.updateExplodeHUD(
@@ -171,6 +223,12 @@ async function init() {
       },
       {
         focusedPartId,
+        devicePrefix: getBreadcrumbPrefix(),
+        rootShortName: activeDevicePkg.device?.kisaAd || null,
+        onJumpDevice: () => {
+          const prev = deviceReturnStack.pop();
+          if (prev) switchDevice(prev.deviceId, { pushReturn: false });
+        },
         onClearFocus: () => {
           focusedPartId = null;
           lastHoveredId = null;
@@ -185,6 +243,10 @@ async function init() {
       focusedPartId || treeHoveredId || lastHoveredId,
       explodeController.getCurrentLevelId()
     );
+    if (btnSignalPath) {
+      const hasPaths = (activeDevicePkg.signalPaths?.paths || []).length > 0;
+      btnSignalPath.hidden = !hasPaths;
+    }
   };
 
   const frameCurrentLevel = ({ immediate = false, useDefaultAngle = false } = {}) => {
@@ -193,7 +255,7 @@ async function init() {
     const isExpanded = explodeController.isLevelExpanded(currentId);
     const box = explodeController.getTargetBoundingBox(currentId, isExpanded);
     sceneCtx.frameBoundingBox(box, {
-      fillRatio: APP_CONFIG.frameFillRatio,
+      fillRatio: activeDevicePkg.device?.kameraFillRatio || APP_CONFIG.frameFillRatio,
       immediate,
       useDefaultAngle
     });
@@ -211,22 +273,26 @@ async function init() {
     activePartIdSet = new Set(explodeController.getActivePartIds());
   };
 
-  explodeController = new ExplodeController(partsData, partNodes, {
-    onStateChange: (state) => {
-      refreshHUD();
-      audio.setSceneState(state);
-    },
-    onLevelChange: () => {
-      lastHoveredId = null;
-      hoverStabilizer.reset();
-      hoverDebugOverlay?.clear();
-      explodeController.setHoverCalm(null, []);
-      refreshActivePartIds();
-      labels.hide({ immediate: true });
-      sceneCtx.setHoveredPart(null);
-      refreshHUD();
-    }
-  });
+  const createExplodeForActiveDevice = () =>
+    new ExplodeController(partsData, partNodes, {
+      explodePresets: activeDevicePkg.explodePresets || null,
+      onStateChange: (state) => {
+        refreshHUD();
+        audio.setSceneState(state);
+      },
+      onLevelChange: () => {
+        lastHoveredId = null;
+        hoverStabilizer.reset();
+        hoverDebugOverlay?.clear();
+        explodeController.setHoverCalm(null, []);
+        refreshActivePartIds();
+        labels.hide({ immediate: true });
+        sceneCtx.setHoveredPart(null);
+        refreshHUD();
+      }
+    });
+
+  explodeController = createExplodeForActiveDevice();
   refreshActivePartIds();
 
   frameCurrentLevel({ immediate: true, useDefaultAngle: true });
@@ -235,7 +301,7 @@ async function init() {
   // Raycast çözümleme
   const raycaster = new THREE.Raycaster();
   const pointerVec = new THREE.Vector2();
-  const allPartIds = explodeController.getAllPartIds();
+  let allPartIds = explodeController.getAllPartIds();
 
   function resolveRaycastHit(pointer, mode = 'hover') {
     rootGroup.updateMatrixWorld(true);
@@ -290,8 +356,82 @@ async function init() {
     if (explodeController.exitSubLevel()) {
       emitSound('back');
       frameCurrentLevel();
+      return;
+    }
+    if (deviceReturnStack.length > 0) {
+      const prev = deviceReturnStack.pop();
+      emitSound('back');
+      switchDevice(prev.deviceId, { pushReturn: false });
     }
   };
+
+  let switchSeq = 0;
+  const switchDevice = async (nextDeviceId, { pushReturn = false, partLabel = null } = {}) => {
+    const mySeq = ++switchSeq;
+    const prevId = activeDevicePkg.id;
+    const prevLabel = activeDevicePkg.device?.kisaAd || prevId;
+    if (nextDeviceId === prevId && !pushReturn) return;
+
+    howItWorksPanel?.close();
+    signalPathPlayer?.stop();
+    labels.hide({ immediate: true });
+    sceneCtx.setHoveredPart(null);
+    hoverStabilizer.reset();
+    hoverDebugOverlay?.clear();
+    hud.updatePartLessonLink(null);
+
+    let nextPkg;
+    try {
+      nextPkg = await loadDevicePackage(nextDeviceId);
+    } catch {
+      hud.showToast('Cihaz modeli yüklenemedi.');
+      return;
+    }
+    if (mySeq !== switchSeq) return;
+
+    if (pushReturn) {
+      deviceReturnStack.push({ deviceId: prevId, label: prevLabel, partLabel });
+    }
+
+    // Eski cihazın tüm GPU kaynaklarını temizle
+    sceneCtx.scene.remove(rootGroup);
+    disposeObject3D(rootGroup);
+
+    activeDevicePkg = nextPkg;
+    partsData = nextPkg.partsData;
+    activePartLessonMap = nextPkg.partLessonMap || {};
+    registerDeviceSoundMaterials(nextPkg.soundMaterials || {});
+    builtModel = await nextPkg.buildModel(partsData);
+    rootGroup = builtModel.rootGroup;
+    partNodes = builtModel.partNodes;
+    animHooks = builtModel.animHooks || null;
+    sceneCtx.scene.add(rootGroup);
+
+    parentById.clear();
+    buildParentMap(partsData);
+    focusedPartId = null;
+    lastHoveredId = null;
+    treeHoveredId = null;
+    explodeController = createExplodeForActiveDevice();
+    allPartIds = explodeController.getAllPartIds();
+    refreshActivePartIds();
+    partsDrawer?.setPartsData(partsData);
+    lessonController?.setSceneTarget?.({ rootGroup, partNodes, explodeController });
+
+    hud.renderDevicePicker(DEVICE_CATALOG, activeDevicePkg.id, (id) => {
+      deviceReturnStack.length = 0;
+      switchDevice(id, { pushReturn: false });
+    });
+    frameCurrentLevel({ immediate: true, useDefaultAngle: true });
+    refreshHUD();
+    publishDeviceState();
+  };
+
+  hud.renderDevicePicker(DEVICE_CATALOG, activeDevicePkg.id, (id) => {
+    deviceReturnStack.length = 0;
+    switchDevice(id, { pushReturn: false });
+  });
+  publishDeviceState();
 
   const handleExplodeToggle = () => {
     hud.dismissInvite();
@@ -368,7 +508,7 @@ async function init() {
       sceneCtx.setHoveredPart(obj);
       labels.show(info, obj, false);
       sceneCtx.focusOnObject(obj);
-      hud.updatePartLessonLink(PART_LESSON_MAP[partId] || null);
+      hud.updatePartLessonLink(activePartLessonMap[partId] || null);
     }
     emitSound('select', { id: partId });
     refreshHUD();
@@ -414,6 +554,12 @@ async function init() {
         }
         return;
       }
+      const hitInfo = hitId ? explodeController.getPartData(hitId) : null;
+      if (hitInfo?.crossDeviceId && inputMode !== 'xr') {
+        emitSound('select', { id: hitId });
+        switchDevice(hitInfo.crossDeviceId, { pushReturn: true, partLabel: hitInfo.ad });
+        return;
+      }
       const action = explodeController.handleSelect(hitId);
       if (action === 'entered') {
         emitSound('select', { id: hitId });
@@ -453,7 +599,6 @@ async function init() {
   let vrBenchUI = null;
   let vrTuneUI = null;
   let vrButton = null;
-  let lessonController = null;
   let frameCount = 0;
 
   const applyXRTargetFrameRate = async (session, targetHz) => {
@@ -477,10 +622,7 @@ async function init() {
 
   const ensureLessonController = async () => {
     if (lessonController) return lessonController;
-    const [{ LessonController }, widgetsMod] = await Promise.all([
-      import('./lessons/lessonController.js'),
-      import('./lessons/widgets/index.js').catch(() => ({ LESSON_WIDGETS: null }))
-    ]);
+    const { LessonController } = await import('./lessons/lessonController.js');
     lessonController = new LessonController({
       scene: sceneCtx.scene,
       rootGroup,
@@ -495,7 +637,10 @@ async function init() {
           hud.setHudHidden(false);
         }
       },
-      widgetRegistry: widgetsMod?.LESSON_WIDGETS || null
+      onOpenDevice: (deviceId) => {
+        deviceReturnStack.length = 0;
+        switchDevice(deviceId, { pushReturn: false });
+      }
     });
     return lessonController;
   };
@@ -523,7 +668,56 @@ async function init() {
     hud.setActiveTab('explore');
   };
 
+  const handleSignalPathClick = async () => {
+    if (inputMode === 'xr' || lessonController?.isOpen) return;
+    const paths = activeDevicePkg.signalPaths?.paths || [];
+    if (paths.length === 0) return;
+    if (!signalPathPlayer) {
+      const { SignalPathPlayer } = await import('./devices/signalPathPlayer.js');
+      signalPathPlayer = new SignalPathPlayer({ scene: sceneCtx.scene });
+    }
+    if (signalPathPlayer.isActive()) {
+      signalPathPlayer.stop();
+    } else {
+      signalPathPlayer.start(paths[0], partNodes);
+    }
+  };
+
+  const handleHowItWorksClick = async () => {
+    if (inputMode === 'xr' || lessonController?.isOpen) return;
+    hud.dismissInvite();
+    audio.closePopovers();
+    hud.closeAllPopovers();
+    if (!howItWorksPanel) {
+      const { HowItWorksPanel } = await import('./devices/howItWorks/howItWorksPanel.js');
+      howItWorksPanel = new HowItWorksPanel({
+        getContext: () => ({
+          devicePkg: activeDevicePkg,
+          explodeController,
+          partNodes,
+          sceneCtx,
+          animHooks,
+          frameCurrentLevel,
+          startSignalPath: async (pathObj) => {
+            if (!signalPathPlayer) {
+              const { SignalPathPlayer } = await import('./devices/signalPathPlayer.js');
+              signalPathPlayer = new SignalPathPlayer({ scene: sceneCtx.scene });
+            }
+            signalPathPlayer.start(pathObj, partNodes);
+          },
+          stopSignalPath: () => signalPathPlayer?.stop()
+        })
+      });
+    }
+    howItWorksPanel.toggle();
+  };
+
+  btnSignalPath?.addEventListener('click', handleSignalPathClick);
+  btnHowItWorks?.addEventListener('click', handleHowItWorksClick);
+
   const handleLessonsBtnClick = () => {
+    howItWorksPanel?.close();
+    signalPathPlayer?.stop();
     openLessons({});
   };
 
@@ -933,7 +1127,7 @@ async function init() {
           explodeController.getCurrentLevelId()
         );
         if (!activeInput?.isXR && !lessonController?.isOpen) {
-          hud.updatePartLessonLink(PART_LESSON_MAP[hoveredId] || null);
+          hud.updatePartLessonLink(activePartLessonMap[hoveredId] || null);
         } else {
           hud.updatePartLessonLink(null);
         }
@@ -955,6 +1149,9 @@ async function init() {
       }
     }
 
+    signalPathPlayer?.update(dt, partNodes);
+    howItWorksPanel?.update(dt);
+    animHooks?.update?.(dt);
     lessonController?.update(dt);
     sceneCtx.update(dt);
     const expMetrics = explodeController.getExpansionMetrics();
@@ -1039,8 +1236,12 @@ async function init() {
     btnResetView?.removeEventListener('click', handleResetView);
     btnTabExplore?.removeEventListener('click', handleExploreTabClick);
     btnLessons?.removeEventListener('click', handleLessonsBtnClick);
+    btnSignalPath?.removeEventListener('click', handleSignalPathClick);
+    btnHowItWorks?.removeEventListener('click', handleHowItWorksClick);
     partLessonLinkEl?.removeEventListener('click', handlePartLessonLinkClick);
     resizeObserver.disconnect();
+    signalPathPlayer?.dispose();
+    howItWorksPanel?.dispose();
     partsDrawer?.dispose();
     lessonController?.dispose();
     perfBenchmark?.dispose();

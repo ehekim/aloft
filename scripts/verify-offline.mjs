@@ -77,7 +77,7 @@ function scanDistStatic() {
     throw new Error(`dist/ içinde beklenmeyen harici URL bulundu:\n${badUrls.join('\n')}`);
   }
 
-  // Lazy ders chunk'larının ayrıldığını doğrula
+  // Lazy ders ve yol chunk'larının ayrıldığını doğrula
   const assetFiles = fs.existsSync(assetsDir) ? fs.readdirSync(assetsDir) : [];
   const lessonChunks = [];
   for (let i = 0; i < 4; i++) {
@@ -87,8 +87,40 @@ function scanDistStatic() {
     }
     lessonChunks.push(found);
   }
+  for (let i = 1; i <= 5; i++) {
+    const found = assetFiles.find((f) => f.startsWith(`lesson-e${i}-`) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy Temel Elektrik ders chunk'ı: lesson-e${i}-*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  for (let i = 1; i <= 6; i++) {
+    const found = assetFiles.find((f) => f.startsWith(`lesson-el-${i}-`) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy Elektronik ders chunk'ı: lesson-el-${i}-*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  for (const prefix of ['lessons-calc-', 'track-temel-elektrik-', 'track-elektronik-']) {
+    const found = assetFiles.find((f) => f.startsWith(prefix) && f.endsWith('.js'));
+    if (!found) {
+      throw new Error(`Eksik lazy track chunk'ı: ${prefix}*.js`);
+    }
+    lessonChunks.push(found);
+  }
+  const indexChunk = assetFiles.find((f) => f.startsWith('index-') && f.endsWith('.js'));
+  if (!indexChunk) throw new Error('index-*.js chunk bulunamadı');
+  const indexSizeKB = fs.statSync(path.join(assetsDir, indexChunk)).size / 1024;
+  if (indexSizeKB > 136) {
+    throw new Error(`Ana index chunk büyüdü: ${indexSizeKB.toFixed(2)} kB (> 136 kB)`);
+  }
 
-  return { scannedFiles: filesToScan.length, allowedHitsCount: allowedHits.length, lessonChunks };
+  return {
+    scannedFiles: filesToScan.length,
+    allowedHitsCount: allowedHits.length,
+    indexSizeKB: Number(indexSizeKB.toFixed(2)),
+    lessonChunks
+  };
 }
 
 function killTree(pid) {
@@ -278,7 +310,8 @@ async function main() {
           failedRequests.push({ url, status });
         }
       } else if (msg.method === 'Runtime.exceptionThrown') {
-        exceptions.push(msg.params?.exceptionDetails?.text || 'exception');
+        const d = msg.params?.exceptionDetails;
+        exceptions.push(d?.exception?.description || d?.text || 'exception');
       } else if (msg.method === 'Runtime.consoleAPICalled' && msg.params?.type === 'error') {
         const text = (msg.params.args || []).map((a) => a.value ?? a.description ?? '').join(' ');
         consoleErrors.push(text);
@@ -299,7 +332,7 @@ async function main() {
     for (let i = 0; i < 40; i++) {
       await new Promise((r) => setTimeout(r, 250));
       const res = await cdp.send('Runtime.evaluate', {
-        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-explode'))`,
+        expression: `Boolean(document.querySelector('#app canvas') && document.getElementById('btn-explode') && window.__aloftDeviceState?.deviceId)`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
@@ -311,30 +344,57 @@ async function main() {
       throw new Error('Uygulama canvas ve HUD düğmeleri yüklenmedi.');
     }
 
-    // Dersler: Aloft Gerçekliği (canlı 3B döngü açık, soyut grafik -> örnekleme -> soyut -> tam kart)
+    // Dersler: iki yollu hub -> Temel Elektrik E1 -> E2 örnekleme -> Elektronik (Yakında kilitli + ders-0)
     await cdp.send('Runtime.evaluate', {
       expression: `document.getElementById('btn-lessons')?.click()`,
       returnByValue: true
     });
-    let lessonsOpened = false;
+    let hubOpened = false;
     for (let i = 0; i < 50; i++) {
       await new Promise((r) => setTimeout(r, 100));
       const res = await cdp.send('Runtime.evaluate', {
         expression: `Boolean(
           document.querySelector('.lessons-root:not([hidden])') &&
           window.__aloftLessonState?.open === true &&
-          window.__aloftLessonState?.stepId === 'd0-s-1'
+          window.__aloftLessonState?.view === 'hub' &&
+          document.querySelectorAll('.lsn-track-card').length === 2
         )`,
         returnByValue: true
       });
       if (res?.result?.value === true) {
-        lessonsOpened = true;
+        hubOpened = true;
         break;
       }
     }
-    if (!lessonsOpened) {
-      throw new Error('Dersler Aloft Gerçekliği modunda açılmadı veya d0-s-1 yüklenmedi.');
+    if (!hubOpened) {
+      throw new Error(
+        `Dersler iki yollu hub görünümünde açılmadı. exceptions=${JSON.stringify(exceptions)} consoleErrors=${JSON.stringify(consoleErrors)} failedRequests=${JSON.stringify(failedRequests)}`
+      );
     }
+
+    // Temel Elektrik -> E1 aç
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-track-card[data-track-id="temel-elektrik"]')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="e1"]')?.click()`,
+      returnByValue: true
+    });
+    let e1Opened = false;
+    for (let i = 0; i < 50; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const res = await cdp.send('Runtime.evaluate', {
+        expression: `Boolean(window.__aloftLessonState?.view === 'lesson' && window.__aloftLessonState?.stepId === 'e1-s-1')`,
+        returnByValue: true
+      });
+      if (res?.result?.value === true) {
+        e1Opened = true;
+        break;
+      }
+    }
+    if (!e1Opened) throw new Error('Temel Elektrik E1 yüklenmedi.');
 
     const loopSnap1 = (
       await cdp.send('Runtime.evaluate', {
@@ -369,8 +429,22 @@ async function main() {
       );
     }
 
-    // kisa_ornekleme adımına ilerle (d0-s-1 -> d0-e-1 -> d0-e-2 -> d0-o-usb)
-    for (let s = 0; s < 3; s++) {
+    // E2 sekmesine geç ve temsili passive_smd örnekleme adımına ilerle
+    await cdp.send('Runtime.evaluate', {
+      expression: `Array.from(document.querySelectorAll('.lsn-tab')).find(b => b.textContent.trim() === 'E2')?.click()`,
+      returnByValue: true
+    });
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'e2' && window.__aloftLessonState?.stepId === 'e2-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) break;
+    }
+    for (let s = 0; s < 5; s++) {
       await cdp.send('Runtime.evaluate', {
         expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
         returnByValue: true
@@ -388,9 +462,9 @@ async function main() {
       sampleState?.sampleActive !== true ||
       sampleState?.esp32Visible !== true ||
       sampleState?.stage3DActive !== false ||
-      !(sampleState?.sampledPartIds?.length > 0)
+      sampleState?.sampledPartIds?.[0] !== 'passive_smd'
     ) {
-      throw new Error(`Örnekleme adımında parça sahneye gelmedi: ${JSON.stringify(sampleState)}`);
+      throw new Error(`E2 örnekleme adımında passive_smd sahneye gelmedi: ${JSON.stringify(sampleState)}`);
     }
 
     // Soyut grafiğe geri dön düğmesi
@@ -413,6 +487,140 @@ async function main() {
       throw new Error(`Örneklemeden soyut grafiğe dönülemedi: ${JSON.stringify(backAbstractState)}`);
     }
 
+    // Yola dön -> Tüm yollar -> Elektronik (Yakında modül tıklanamaz olmalı) -> ders-0 d0-s-1
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 100));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 100));
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-track-card[data-track-id="elektronik"]')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    const upcomingCount = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelectorAll('.lsn-module-card.is-upcoming[aria-disabled="true"]').length`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (upcomingCount !== 5) {
+      throw new Error(`Elektronik yolunda 5 tıklanamaz Yakında kartı bekleniyordu, bulundu: ${upcomingCount}`);
+    }
+
+    // Elektronik -> Sensörler (el-5) -> ADC1 bağlantı şeması (ESP32 3B kapalı) -> hesap sorusu -> Tamamlandı
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="el-5"]')?.click()`,
+      returnByValue: true
+    });
+    let el5Opened = false;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'el-5' && window.__aloftLessonState?.stepId === 'el5-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) {
+        el5Opened = true;
+        break;
+      }
+    }
+    if (!el5Opened) throw new Error('Elektronik yolundan Sensörler (el-5) açılamadı.');
+
+    // Bağlantı şeması adımına (index 8: el5-b-1) ve kontrol adımına (index 9: el5-k-1) ilerle
+    for (let s = 0; s < 8; s++) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
+        returnByValue: true
+      });
+      await new Promise((r) => setTimeout(r, 60));
+    }
+    const wiringState = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `window.__aloftLessonState`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (wiringState?.blok !== 'baglanti_semasi' || wiringState?.esp32Visible !== false) {
+      throw new Error(`Sensörler bağlantı şeması adımında ESP32 kapalı olmalı: ${JSON.stringify(wiringState)}`);
+    }
+
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lessons-footer .lsn-btn-primary')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+
+    // el-5 hesaplama sorusunu (el5-k-1, Soru 1: el5_adc_lsb) gerçek girişle doğrula
+    const calcResult = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          const txt = document.querySelector('.lsn-widget .lsn-prose')?.textContent || '';
+          const vRef = txt.includes('5 V') ? 5 : 3.3;
+          const bits = txt.includes('10-bit') ? 10 : 12;
+          const lsbMv = (vRef / Math.pow(2, bits)) * 1000;
+          const inp = document.querySelector('.lsn-calc-input');
+          const btn = document.querySelector('.lsn-calc-input-row .lsn-btn-primary');
+          if (!inp || !btn) return { ok: false, reason: 'missing_dom' };
+          inp.value = lsbMv.toFixed(3) + ' mV';
+          btn.click();
+          const fb = document.querySelector('.lsn-calc-feedback');
+          return {
+            ok: Boolean(fb && fb.classList.contains('is-ok')),
+            entered: inp.value,
+            feedback: fb?.textContent || ''
+          };
+        })()`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (!calcResult?.ok) {
+      throw new Error(`Sensörler hesap sorusu doğrulanamadı: ${JSON.stringify(calcResult)}`);
+    }
+
+    // Yola dön -> Sensörler kartında "Tamamlandı" rozeti görünmeli
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-btn-nav')?.click()`,
+      returnByValue: true
+    });
+    await new Promise((r) => setTimeout(r, 140));
+    const el5DoneBadge = (
+      await cdp.send('Runtime.evaluate', {
+        expression: `Boolean(document.querySelector('.lsn-lesson-card[data-lesson-id="el-5"] .lsn-pill.is-done'))`,
+        returnByValue: true
+      })
+    )?.result?.value;
+    if (!el5DoneBadge) {
+      throw new Error('Sensörler (el-5) tamamlandı rozeti görünmedi.');
+    }
+
+    await cdp.send('Runtime.evaluate', {
+      expression: `document.querySelector('.lsn-lesson-card[data-lesson-id="ders-0"]')?.click()`,
+      returnByValue: true
+    });
+    let d0Opened = false;
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 80));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftLessonState?.lessonId === 'ders-0' && window.__aloftLessonState?.stepId === 'd0-s-1'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) {
+        d0Opened = true;
+        break;
+      }
+    }
+    if (!d0Opened) throw new Error('Elektronik yolundan ders-0 açılamadı.');
+
     // Dersleri kapat -> tam kart geri yüklenmeli
     await cdp.send('Runtime.evaluate', {
       expression: `Array.from(document.querySelectorAll('.lessons-topbar-actions .lsn-btn')).find(b => b.textContent.includes('Sahneye'))?.click()`,
@@ -427,6 +635,88 @@ async function main() {
     )?.result?.value;
     if (closedState?.open !== false || closedState?.esp32Visible !== true) {
       throw new Error(`Dersler kapanınca tam kart geri yüklenmedi: ${JSON.stringify(closedState)}`);
+    }
+
+    // Cihaz değiştirme (uygulama içi seçici ile canlı switchDevice + dispose) + Nasıl Çalışır paneli çevrimdışı doğrulaması
+    const verifiedDevices = [];
+    for (const devId of ['rc-car', 'robot', 'car-remote']) {
+      await cdp.send('Runtime.evaluate', {
+        expression: `(() => {
+          document.getElementById('btn-device-picker')?.click();
+          document.querySelector('.device-card-btn[data-device-id="${devId}"]')?.click();
+        })()`,
+        returnByValue: true
+      });
+      let loaded = false;
+      for (let i = 0; i < 60; i++) {
+        await new Promise((r) => setTimeout(r, 120));
+        const ok = (
+          await cdp.send('Runtime.evaluate', {
+            expression: `window.__aloftDeviceState?.deviceId === ${JSON.stringify(devId)}`,
+            returnByValue: true
+          })
+        )?.result?.value;
+        if (ok) {
+          loaded = true;
+          break;
+        }
+      }
+      if (!loaded) throw new Error(`Çevrimdışı cihaz yüklenemedi: ${devId}`);
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.getElementById('btn-how-it-works')?.click()`,
+        returnByValue: true
+      });
+      let panelOpen = false;
+      for (let i = 0; i < 30; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        const ok = (
+          await cdp.send('Runtime.evaluate', {
+            expression: `Boolean(document.querySelector('.how-panel:not([hidden])'))`,
+            returnByValue: true
+          })
+        )?.result?.value;
+        if (ok) {
+          panelOpen = true;
+          break;
+        }
+      }
+      if (!panelOpen) {
+        throw new Error(
+          `Nasıl Çalışır paneli açılamadı: ${devId} exceptions=${JSON.stringify(exceptions)}`
+        );
+      }
+      await cdp.send('Runtime.evaluate', {
+        expression: `document.querySelector('.how-head button')?.click()`,
+        returnByValue: true
+      });
+      await new Promise((r) => setTimeout(r, 150));
+      const panelClosed = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `Boolean(!document.querySelector('.how-panel:not([hidden])'))`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (!panelClosed) throw new Error(`Nasıl Çalışır paneli kapanmadı: ${devId}`);
+      verifiedDevices.push(devId);
+    }
+
+    // Temiz kapanış için ESP32'ye geri dön
+    await cdp.send('Runtime.evaluate', {
+      expression: `(() => {
+        document.getElementById('btn-device-picker')?.click();
+        document.querySelector('.device-card-btn[data-device-id="esp32"]')?.click();
+      })()`,
+      returnByValue: true
+    });
+    for (let i = 0; i < 40; i++) {
+      await new Promise((r) => setTimeout(r, 100));
+      const ok = (
+        await cdp.send('Runtime.evaluate', {
+          expression: `window.__aloftDeviceState?.deviceId === 'esp32'`,
+          returnByValue: true
+        })
+      )?.result?.value;
+      if (ok) break;
     }
 
     if (externalRequests.length > 0) {
@@ -444,6 +734,7 @@ async function main() {
 
     console.log('OFFLINE_CHROME_VERIFIED', {
       appUrl,
+      verifiedDevices,
       externalRequests: externalRequests.length,
       failedRequests: failedRequests.length,
       runtimeExceptions: exceptions.length,

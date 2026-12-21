@@ -1,0 +1,349 @@
+{
+  "id": "el-4",
+  "kod": "M4",
+  "no": 4,
+  "baslik": "Güç kaynakları",
+  "alt_baslik": "Doğrusal regülatör ısısı, buck sezgisi, USB gücü, pil/Li-ion güvenliği ve dekuplaj",
+  "sure_dk": 20,
+  "onkosul_link": {
+    "lessonId": "e3",
+    "etiket": "E3 · Devre kanunları"
+  },
+  "daha_fazlasi": [
+    {
+      "lessonId": "ders-2",
+      "etiket": "ESP32 Ders 2 · Güç ve haberleşme"
+    },
+    {
+      "lessonId": "el-1",
+      "etiket": "M1 · Pasif elemanlar"
+    }
+  ],
+  "cihazda_gor": [
+    {
+      "deviceId": "rc-car",
+      "etiket": "RC Araba · Pil yuvası ve besleme"
+    }
+  ],
+  "adimlar": [
+    {
+      "id": "el4-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Doğrusal regülatör ve ısı kaybı",
+      "metin": "Doğrusal bir voltaj regülatörü giriş ile çıkış arasındaki gerilim farkını ayarlanabilir bir direnç gibi üstünde tutarak çıkışı sabitler. Giriş akımı ile çıkış akımı neredeyse eşit olduğundan aradaki fark doğrudan ısıya dönüşür: P = (V_in − V_out) · I. Verim ise yaklaşık V_out / V_in oranıdır; örneğin 12 V girişi 3.3 V çıkışa indirirken enerjinin büyük kısmı ısı olarak harcanır.",
+      "terimler": [
+        "regulator",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Lineer regülatör ve ısı kaybı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Giriş/çıkış sütunları, regülatör ve ısı halesi",
+        "canlanan": "Düşüm arttıkça büyüyen ısı",
+        "kontrol": "Vin ve yük akımı kaydırıcıları",
+        "sayilar": "Isı (W), verim (%), düşüm (V)",
+        "senkron_cumle": "Doğrusal regülatör aradaki gerilim farkını doğrudan ısıya çevirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Anahtarlamalı (buck) dönüştürücü sezgisi",
+      "metin": "Buck dönüştürücü gerilimi ısı olarak yakmak yerine hızlı açılıp kapanan bir anahtar, bobin ve kapasitörle enerjiyi küçük paketler halinde aktarır. Çıkış gücü sabit kalırken yüksek giriş geriliminden daha düşük akım çekilir; pratik verim tasarıma bağlı olarak genelde %80–95 civarındadır. Avantajı düşük ısıdır; karşılığında ise anahtarlama gürültüsü üretir ve uygun bobin/kapasitör yerleşimi gerektirir.",
+      "terimler": [
+        "buck",
+        "bobin",
+        "kapasitor"
+      ],
+      "gorsel": {
+        "id": "el4_buck_switching",
+        "baslik": "Anahtarlamalı buck dönüştürücü",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Anahtar, diyot, bobin ve çıkış kapasitörü",
+        "canlanan": "Görev oranıyla değişen enerji paketleri",
+        "kontrol": "Görev oranı (D) kaydırıcısı",
+        "sayilar": "D (%) ve Vout (V)",
+        "senkron_cumle": "Buck dönüştürücü enerjiyi ısı olarak yakmak yerine paketler halinde aktarır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "USB gücü, besleme gürültüsü ve dekuplaj",
+      "metin": "Standart USB 2.0 portu nominal 5 V sağlar ve anlaşmalı olarak en fazla 500 mA akım sunar. Ancak uzun veya ince kablolarda direnç düşümü yüzünden kart girişindeki gerilim yük altında 5 V altına inebilir. Dijital çipler anahtarlama anında ani akım darbeleri çeker; besleme hattına yerleştirilen 100 nF seramik ve daha büyük elektrolitik dekuplaj kapasitörleri bu dalgalanmaları bastırarak kararlılık sağlar.",
+      "terimler": [
+        "dekuplaj",
+        "kapasitor",
+        "gerilim"
+      ],
+      "gorsel": {
+        "id": "el1_cap_decoupling",
+        "baslik": "USB gücü ve dekuplaj",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Kapasitör ve besleme dalgalanması",
+        "canlanan": "Seramik/elektrolitik süzme farkı",
+        "kontrol": "Tür ve ters polarite anahtarı",
+        "sayilar": "Besleme durumu",
+        "senkron_cumle": "Yerel dekuplaj kapasitörleri ani yük değişiminde gürültüyü azaltır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
+      }
+    },
+    {
+      "id": "el4-s-4",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Pil ve batarya temeli: Li-ion güvenlik sınırları",
+      "metin": "Tek hücreli lityum-iyon (Li-ion) piller genelde 3.6–3.7 V nominal, tam doluyken ~4.2 V gerilim üretir. Aşırı şarj, aşırı deşarj, kısa devre, aşırı ısınma veya fiziksel delinme hücrede termal kaçak ve yangın riski doğurur. Bu nedenle Li-ion hücreler asla koruma devresiz veya rastgele adaptörle şarj edilmemelidir; yalnızca uygun özel şarj entegresi ve korumalı paketlerle kullanılır.",
+      "uyari": "Genel pil güvenlik uyarısı: Li-ion hücrelerle çalışırken yalnızca hazır korumalı modül ve özel şarj kontrolcü kullan. Şişmiş, hasarlı veya ısınan pili asla kullanma. Bu ders şarj devresi kurma talimatı vermez.",
+      "terimler": [
+        "enerji",
+        "kisa_devre",
+        "sigorta"
+      ],
+      "gorsel": {
+        "id": "el4_usb_battery_safety",
+        "baslik": "Li-ion güvenlik bandı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Güvenli hücre gerilim bandı ve ibre",
+        "canlanan": "Sınır dışına çıkınca BMS uyarısı",
+        "kontrol": "Hücre gerilimi kaydırıcısı",
+        "sayilar": "Hücre V (temsili)",
+        "senkron_cumle": "Tek hücreli Li-ion pillerde koruma devresi ve özel şarj entegresi şarttır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "Karşılaştırma: lineer regülatör vs buck verimi",
+      "metin": "Giriş gerilimini ve yük akımını kaydırarak aynı 3.3 V çıkış için doğrusal regülatör ve tipik %88 verimli buck dönüştürücünün ısı kaybını ve giriş akımını karşılaştır. 5 V'tan 3.3 V'a düşük akımda lineer yeterli olabilirken, 12 V'tan yüksek akımda fark hızla açılır.",
+      "widget": {
+        "type": "linearVsBuck"
+      },
+      "terimler": [
+        "regulator",
+        "buck",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_vs_buck",
+        "baslik": "Lineer vs buck verim kıyası",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Yan yana verim çubukları",
+        "canlanan": "Farklı giriş gerilimlerinde değişen ısı ve verim",
+        "kontrol": "Vin ve akım kaydırıcıları",
+        "sayilar": "Isı (W) ve verim (%)",
+        "senkron_cumle": "Yüksek gerilim farkında buck dönüştürücü belirgin biçimde daha az ısınır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Etkileşim: Doğrusal regülatör ısı hesabı",
+      "metin": "Doğrusal regülatörlerde giriş gerilimi ile çıkış gerilimi arasındaki fark doğrudan ısıya dönüşür. Kaydırıcıları değiştirerek aynı 3.3 V çıkışta ısı kaybının ve verimin nasıl hızlı değiştiğini gör; yüksek akımda kılıf sıcaklığının sınırları aşabileceğine dikkat et.",
+      "widget": {
+        "type": "voltageRegulator"
+      },
+      "terimler": [
+        "regulator",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Etkileşim: lineer ısı hesabı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Regülatör ve ısı halesi",
+        "canlanan": "Akım ve ısınma nabzı",
+        "kontrol": "Vin ve yük akımı kaydırıcıları",
+        "sayilar": "P = (Vin − Vout) · I",
+        "senkron_cumle": "Aynı akımda giriş gerilimi arttıkça regülatör ısısı doğrusal artar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Besleme gürültüsü ve dekuplaj zaman sabiti",
+      "metin": "Anahtarlamalı yükler besleme hattında ani dalgalanmalar yaratır. Çip girişine yerleştirilen dekuplaj kapasitörü bu kısa çökmeleri üstel şarj/deşarj davranışıyla yumuşatır; ancak kutuplu elektrolitik kapasitörün ters bağlanması gövdede ciddi hasar oluşturur.",
+      "widget": {
+        "type": "rcCurve"
+      },
+      "terimler": [
+        "dekuplaj",
+        "kapasitor",
+        "zaman_sabiti"
+      ],
+      "gorsel": {
+        "id": "el1_cap_decoupling",
+        "baslik": "Besleme gürültüsü ve dekuplaj",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Çip besleme dalgalanma grafiği",
+        "canlanan": "Süzme animasyonu",
+        "kontrol": "Kapasitör türü",
+        "sayilar": "Polarite durumu",
+        "senkron_cumle": "Doğru kutuplama ve kısa yol yerleşimi dekuplaj başarısını belirler.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
+      }
+    },
+    {
+      "id": "el4-o-1",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Kartta bul: voltaj regülatörü ve USB portu",
+      "metin": "Geliştirme kartında güç genelde USB portu üzerinden 5 V olarak girer ve doğrusal voltaj regülatörüyle çipin çalıştığı 3.3 V seviyesine düşürülür. Farklı klon kartlarda regülatör veya USB soketi varyantları değişebildiğinden modelde temsili yerleşim gösterilir.",
+      "temsili": false,
+      "terimler": [
+        "regulator",
+        "gerilim"
+      ],
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": [
+          "usb_port",
+          "usb_shell",
+          "usb_tongue",
+          "voltage_regulator"
+        ],
+        "focusId": "voltage_regulator",
+        "explode": false,
+        "temsili": false
+      },
+      "gorsel": {
+        "id": "el4_linear_heat",
+        "baslik": "Regülatör ve USB özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Lineer regülatör (soyut dönüş)",
+        "canlanan": "Isı halesi",
+        "kontrol": "Vin ve akım",
+        "sayilar": "Isı (W)",
+        "senkron_cumle": "Karttaki USB 5 V hattı regülatörle 3.3 V seviyesine indirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Yüksek giriş geriliminde seçim",
+      "metin": "Bir projede 12 V adaptörle 3.3 V üzerinden 600 mA çeken bir Wi-Fi modülü ve sensör grubunu beslemek istiyorsun. En uygun yaklaşım hangisidir?",
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "12 V'tan 3.3 V / 600 mA üretirken aşırı ısınmayı önlemek için hangi güç devresi tercih edilir?",
+        "secenekler": [
+          "Yüksek verimli bir buck (anahtarlamalı) dönüştürücü",
+          "Soğutucusuz küçük bir doğrusal regülatör",
+          "Tek başına seri bağlı bir LED",
+          "Koruma devresi olmayan doğrudan bir bağlantı"
+        ],
+        "dogru": 0,
+        "aciklama": "Doğrusal regülatörde (12 − 3.3) × 0.6 ≈ 5.2 W ısı oluşur; bu kadar ısı küçük kartta tehlikelidir. Buck dönüştürücü ısıyı dramatik biçimde azaltır."
+      },
+      "terimler": [
+        "buck",
+        "regulator",
+        "guc_kaybi"
+      ],
+      "gorsel": {
+        "id": "el4_linear_vs_buck",
+        "baslik": "Kontrol: yüksek girişte seçim",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Lineer ve buck verim çubukları",
+        "canlanan": "Verim kıyası",
+        "kontrol": "Vin ve akım kaydırıcıları",
+        "sayilar": "Verim (%)",
+        "senkron_cumle": "Giriş-çıkış farkı büyükse anahtarlamalı buck tercih edilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el4-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: Lineer ısı, verim ve buck giriş akımı",
+      "metin": "Doğrusal regülatörde ısı kaybı, ideal verim yüzdesi ve %85 verimli buck dönüştürücünün giriş akımını dört soruda pekiştir. Her soruda yeni sayılar üretip tekrar deneyebilirsin.",
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 604,
+        "sorular": [
+          "el4_lin_reg_heat",
+          "el4_lin_reg_eff",
+          "el4_buck_input_i",
+          "e1_power_vi"
+        ]
+      },
+      "terimler": [
+        "regulator",
+        "buck",
+        "guc"
+      ],
+      "gorsel": {
+        "id": "el4_buck_switching",
+        "baslik": "Özet: güç bütçesi ve ısı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Buck enerji paket şeması",
+        "canlanan": "Paket akışı",
+        "kontrol": "Görev oranı (D)",
+        "sayilar": "Vout ≈ D · Vin",
+        "senkron_cumle": "Güç katında verim, ısınma ve güvenlik sınırı birlikte yönetilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Standart USB 2.0 nominal beslemesi 5 V olup anlaşmalı en yüksek akım 500 mA seviyesindedir.",
+      "kaynak": "USB 2.0 Specification (USB-IF)",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Pratik buck dönüştürücüler tasarıma bağlı olarak genelde %80–95 verim aralığında çalışır.",
+      "kaynak": "Genel anahtarlamalı regülatör üretici uygulama notları (TI)",
+      "guven": "orta"
+    },
+    {
+      "metin": "Tek hücreli Li-ion pillerde nominal ~3.6–3.7 V ve tam doluda ~4.2 V değerleri yaygındır; koruma devresi ve özel şarj entegresi güvenlik için şarttır.",
+      "kaynak": "Genel Li-ion hücre güvenliği standartları",
+      "guven": "yuksek"
+    }
+  ]
+}

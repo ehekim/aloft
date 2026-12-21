@@ -1,0 +1,286 @@
+{
+  "id": "e5",
+  "kod": "E5",
+  "no": 5,
+  "baslik": "AC ve frekans",
+  "alt_baslik": "Sinüs, RMS, faz, reaktans, empedans, RC süzgeç ve şebeke güvenliği",
+  "sure_dk": 16,
+  "adimlar": [
+    {
+      "id": "e5-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Sinüs dalgası, periyot ve frekans",
+      "metin": "Alternatif akımın en temel ve doğada en temiz karşılaşılan biçimi sinüs dalgasıdır. Dalga sıfırdan başlar, artı tepeye çıkar, sıfırdan geçip eksi tepeye iner ve tekrar başlangıç noktasına döner. Bir tam ileri-geri çevrimin tamamlanma süresine periyot (T), bir saniyedeki çevrim sayısına ise frekans (f, birimi hertz) denir ve aralarında T = 1/f ilişkisi vardır. Türkiye'deki şebeke frekansı 50 Hz olduğu için bir tam çevrim 20 ms sürer; ses ve radyo sinyalleri ise çok daha yüksek frekanslardadır.",
+      "terimler": [
+        "ac",
+        "frekans"
+      ],
+      "gorsel": {
+        "id": "e5_sine_phasor",
+        "baslik": "Sinüs dalgası, dönen fazör ve RMS",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Dönen fazör çemberi ve sinüs grafiği",
+        "canlanan": "Fazör dönüşüyle üretilen sinüs dalgası",
+        "kontrol": "Frekans ve faz farkı kaydırıcıları",
+        "sayilar": "V_tepe, V_rms, T (ms), φ (°)",
+        "senkron_cumle": "Sinüs dalgası dönen bir fazörün dikey izdüşümüdür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
+      }
+    },
+    {
+      "id": "e5-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Reaktans ve empedans sezgisi",
+      "metin": "AC devrelerde yalnızca omik direnç değil, kapasitör ve bobinin frekansa bağlı olarak gösterdiği zorluk da devreyi belirler; buna reaktans (X_C ve X_L) denir ve birimi yine ohmdur. Kapasitör yüksek frekansta plakalarını daha sık doldurup boşalttığı için akımı kolay geçirir (X_C = 1/(2πfC) küçülür). Bobin ise hızlı değişen akıma daha güçlü karşı koyar (X_L = 2πfL büyür). Direnç ile reaktans doğrudan toplanmaz; faz farkı dikkate alınarak vektörel birleştirilir ve toplam etkiye empedans (Z) denir.",
+      "terimler": [
+        "reaktans",
+        "empedans",
+        "kapasitor",
+        "bobin"
+      ],
+      "gorsel": {
+        "id": "e5_reactance_impedance",
+        "baslik": "Reaktans ve frekans davranışı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B X_C ve X_L frekans eğrileri",
+        "canlanan": "Aktif frekans imleci",
+        "kontrol": "Frekans kaydırıcısı",
+        "sayilar": "f (Hz), X_C (Ω), X_L (Ω)",
+        "senkron_cumle": "Frekans arttıkça kapasitörün reaktansı düşer, bobininki yükselir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e5-s-3",
+      "blok": "sezgi",
+      "sure_dk": 1,
+      "baslik": "Şebeke gerilimi, topraklama ve güvenlik sınırı",
+      "metin": "Ev ve laboratuvar prizlerindeki şebeke gerilimi yüksek enerji taşıyabilir ve hatalı temas halinde ciddi yaralanma ya da hayati tehlike oluşturur. Koruma topraklaması, cihazların dış metal gövdesinde yalıtım hatası yaşandığında kaçak akımı düşük dirençli bir yoldan toprağa yönlendirerek koruma şalterinin enerjiyi hızla kesmesine yardımcı olur. Kaçak akım rölesi de giren ve dönen akım arasındaki küçük bir dengesizliği algılayarak devreyi açar. Uzmanlık gerektirmeyen şebeke müdahalelerinden kesinlikle uzak durulmalıdır.",
+      "uyari": "Şebeke gerilimi uyarısı: Şebeke gerilimiyle (230 V AC) uzman olmayan çalışmaz. Bu ders yalnızca kavramsal bilgi verir; priz, pano veya şebeke hattında uygulama talimatı değildir.",
+      "terimler": [
+        "topraklama",
+        "ac",
+        "sigorta"
+      ],
+      "gorsel": {
+        "id": "e5_mains_grounding",
+        "baslik": "Şebeke faz, nötr ve topraklama",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Faz/nötr hatları, metal gövde ve PE toprak yolu",
+        "canlanan": "Kaçak arızasında toprağa akan koruma akımı",
+        "kontrol": "Kaçak arızası ve topraklama anahtarları",
+        "sayilar": "Güvenlik durumu",
+        "senkron_cumle": "Topraklama, kaçak akımı güvenle toprağa yönlendirerek kullanıcıyı korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e5-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Tepe değeri, RMS ve faz farkı",
+      "metin": "Sinüs sürekli değiştiği için aynı ısıtma etkisini veren eşdeğer DC değeri RMS (etkin) değer olarak ifade edilir; saf sinüste tepe değer V_p = V_RMS·√2 kadardır. Örneğin 230 V şebeke etkin değerinin tepe gerilimi yaklaşık 325 V olur. Faz farkı ise aynı frekanslı akım ve gerilim dalgaları arasındaki zaman kaymasıdır.",
+      "widget": {
+        "type": "acSine"
+      },
+      "terimler": [
+        "rms",
+        "faz",
+        "frekans"
+      ],
+      "gorsel": {
+        "id": "e5_sine_phasor",
+        "baslik": "Tepe değeri, RMS ve faz farkı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Fazör, sinüs ve RMS referans çizgisi",
+        "canlanan": "Frekans ve faza göre kayan dalga",
+        "kontrol": "Frekans ve faz kaydırıcıları",
+        "sayilar": "V_tepe, V_rms, T, φ",
+        "senkron_cumle": "230 V şebeke RMS değerdir; tepe değeri √2 katı olan yaklaşık 325 V olur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
+      }
+    },
+    {
+      "id": "e5-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "RC alçak geçiren süzgeç ve frekans yanıtı",
+      "metin": "Seri bir direnç ve çıkışa paralel bir kapasitörle basit bir alçak geçiren süzgeç kurulur. Düşük frekansta kapasitörün reaktansı büyük olduğu için sinyal çıkışa ulaşır; yüksek frekansta ise kapasitör sinyali toprağa aktararak zayıflatır. Kesim frekansı f_c noktasında kazanç yaklaşık -3 dB düzeyine iner. Kaydırıcıyla dene.",
+      "widget": {
+        "type": "rcFilter"
+      },
+      "terimler": [
+        "suzgec",
+        "reaktans",
+        "empedans",
+        "frekans"
+      ],
+      "gorsel": {
+        "id": "e5_rc_lowpass",
+        "baslik": "RC alçak geçiren süzgeç",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Kazanç-frekans eğrisi ve hareketli çalışma noktası",
+        "canlanan": "Frekans göstergesi vurgusu",
+        "kontrol": "Giriş frekansı kaydırıcısı",
+        "sayilar": "f, f_c, kazanç (%) ve dB",
+        "senkron_cumle": "Kesim frekansının üzerinde kapasitör yüksek frekansları toprağa sızdırır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC Bode kazanç eğrisi"
+      }
+    },
+    {
+      "id": "e5-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Hata senaryosu: yüksek tepe gerilimini unutmak",
+      "metin": "Diyelim ki elinde 12 V RMS etiketli bir AC kaynağı var ve bu sinyali doğrultup bir kapasitörle süzerek DC gerilim elde etmek istiyorsun. Eleman seçerken yalnızca 12 V etiket değerine bakmak yaygın bir hatadır; saf sinüste tepe değer yaklaşık 17 V olduğundan (12 × 1.414) 16 V gerilim sınıfındaki bir kapasitör hızla zorlanır ve ömrünü kısaltır. Doğrultma ve dalgalanma durumlarında her zaman tepe değerinin üzerinde yeterli bir güvenlik payı bırakılır. Örneğin 12 V RMS doğrultma devresinde en az 25 V sınıfında kapasitör seçmek çok daha güvenli olur. Benzer biçimde 230 V RMS şebeke dalgası yaklaşık 325 V tepeye ulaşır; yalıtım ve eleman seçimleri bu tepe değere göre yapılır.",
+      "terimler": [
+        "rms",
+        "kapasitor",
+        "ac"
+      ],
+      "gorsel": {
+        "id": "e5_sine_phasor",
+        "baslik": "Hata: yüksek tepe gerilimi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Sinüs dalgası ve RMS çizgisi",
+        "canlanan": "Tepeye ulaşan fazör",
+        "kontrol": "Frekans ve faz kaydırıcıları",
+        "sayilar": "V_tepe vs V_rms",
+        "senkron_cumle": "Yalıtım ve eleman dayanımı RMS yerine tepe gerilime göre seçilmelidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Sinüs dalgası ve V_rms"
+      }
+    },
+    {
+      "id": "e5-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Yüksek frekansta kapasitör",
+      "metin": "Frekans yükseldikçe bir kapasitörün AC sinyale gösterdiği reaktansın ve alçak geçiren süzgeç çıkışının nasıl etkilendiğini kısaca yokla. Seçeneği işaretlediğinde açıklamayı hemen altta görebilirsin.",
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "RC alçak geçiren süzgeçte giriş sinyalinin frekansı kesim frekansının çok üzerine çıkarsa çıkışta ne görülür?",
+        "secenekler": [
+          "Çıkış sinyali belirgin biçimde zayıflar",
+          "Çıkış sinyali iki kat büyür",
+          "Çıkış DC gerilime sabitlenir ve artar",
+          "Kapasitörün reaktansı sonsuza gider"
+        ],
+        "dogru": 0,
+        "aciklama": "Yüksek frekansta X_C küçüldüğü için kapasitör yüksek frekanslı bileşeni toprağa aktarır ve çıkış genliği düşer."
+      },
+      "terimler": [
+        "suzgec",
+        "reaktans",
+        "frekans"
+      ],
+      "gorsel": {
+        "id": "e5_reactance_impedance",
+        "baslik": "Kontrol: yüksek frekansta kapasitör",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B X_C ve X_L eğrileri",
+        "canlanan": "Frekans tarama çizgisi",
+        "kontrol": "Frekans kaydırıcısı",
+        "sayilar": "X_C ve X_L (Ω)",
+        "senkron_cumle": "Yüksek frekansta kapasitör kısa devreye yaklaşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e5-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: Periyot, RMS, reaktans ve süzgeç",
+      "metin": "Periyot-frekans dönüşümü, RMS-tepe hesabı, kapasitif reaktans ve RC kesim frekansını dört tohumlu soruyla tamamla. Girdiğin değerler küçük tolerans içinde kabul edilir.",
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 505,
+        "sorular": [
+          "e5_freq_period",
+          "e5_rms_peak",
+          "e5_reactance",
+          "e5_rc_cutoff"
+        ]
+      },
+      "terimler": [
+        "rms",
+        "reaktans",
+        "suzgec"
+      ],
+      "gorsel": {
+        "id": "e5_rc_lowpass",
+        "baslik": "Kontrol: kesim frekansı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B RC süzgeç yanıt eğrisi",
+        "canlanan": "Çalışma noktası nabzı",
+        "kontrol": "Giriş frekansı kaydırıcısı",
+        "sayilar": "f_c ve dB kazanç",
+        "senkron_cumle": "Kesim frekansında çıkış genliği yaklaşık yüzde yetmişe (−3 dB) iner.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "RC Bode kazanç eğrisi"
+      }
+    },
+    {
+      "id": "e5-k-3",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Özet: Temel Elektrik tamamlandı",
+      "metin": "E1'den E5'e büyüklük, güvenlik, direnç, devre kanunları, enerji depolama ve AC frekans yanıtını birlikte tamamladın. Artık Elektronik yolundaki aktif modüllere çok daha sağlam bir temelle geçebilirsin.",
+      "terimler": [
+        "ac",
+        "empedans",
+        "topraklama"
+      ],
+      "gorsel": {
+        "id": "e5_mains_grounding",
+        "baslik": "Özet: güvenli şebeke ve topraklama",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Faz, nötr ve topraklama şeması",
+        "canlanan": "Koruma akım yolu",
+        "kontrol": "Kaçak ve toprak anahtarları",
+        "sayilar": "Koruma durumu",
+        "senkron_cumle": "Düşük gerilimli devrelerle çalışırken şebeke hattından izolasyon esastır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Türkiye ve Avrupa şebeke standartlarında nominal gerilim 230 V RMS ve frekans 50 Hz olarak kullanılır.",
+      "kaynak": "EN 50160 / IEC 60038 standart değerleri",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Saf sinüs dalgasında tepe değeri etkin (RMS) değerin √2 (yaklaşık 1.414) katıdır.",
+      "kaynak": "Standart AC devre teorisi",
+      "guven": "yuksek"
+    }
+  ]
+}

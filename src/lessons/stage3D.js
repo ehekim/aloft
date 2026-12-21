@@ -104,9 +104,16 @@ export class LessonStage3D {
     return box;
   }
 
-  setScene(kind = 'quizCalm', params = {}) {
-    const nextKind = kind || 'quizCalm';
+  setScene(kind = null, params = {}) {
+    const nextKind = kind && kind !== 'quizCalm' ? kind : null;
     this._params = { ...params };
+    if (!nextKind) {
+      this._kind = null;
+      this._animTick = null;
+      disposeGroup(this._content);
+      this.setVisible(false);
+      return;
+    }
     if (this._kind === nextKind && this._content.children.length > 0) {
       this._rebuild(nextKind);
       return;
@@ -134,6 +141,18 @@ export class LessonStage3D {
     switch (kind) {
       case 'atomFlow':
         this._buildAtomFlow();
+        break;
+      case 'acWave':
+        this._buildAcWave();
+        break;
+      case 'rcCharge':
+        this._buildRcCharge();
+        break;
+      case 'inductorCoil':
+        this._buildInductorCoil();
+        break;
+      case 'dividerNodes':
+        this._buildDividerNodes();
         break;
       case 'waterOhm':
         this._buildWaterOhm();
@@ -163,7 +182,8 @@ export class LessonStage3D {
         this._buildSignalPath();
         break;
       default:
-        this._buildQuizCalm();
+        this._kind = null;
+        this.setVisible(false);
         break;
     }
   }
@@ -696,31 +716,92 @@ export class LessonStage3D {
     };
   }
 
-  _buildQuizCalm() {
-    const mat1 = makeMat(PALETTE.slate, { transparent: true, opacity: 0.42, roughness: 0.4 });
-    const mat2 = makeMat(PALETTE.stone, { transparent: true, opacity: 0.58, roughness: 0.5 });
-
-    const r1 = new THREE.Mesh(new THREE.TorusGeometry(0.85, 0.018, 12, 64), mat1);
-    r1.rotation.x = Math.PI / 2;
-    r1.position.y = 0.45;
-    this._content.add(r1);
-
-    const r2 = new THREE.Mesh(new THREE.TorusGeometry(1.22, 0.014, 12, 64), mat2);
-    r2.rotation.x = Math.PI / 2;
-    r2.position.y = 0.32;
-    this._content.add(r2);
-
-    const core = new THREE.Mesh(
-      new THREE.SphereGeometry(0.16, 24, 24),
-      makeMat(PALETTE.slateSoft, { roughness: 0.35 })
+  _buildAcWave() {
+    const pts = [];
+    for (let i = 0; i <= 40; i++) {
+      const u = i / 40;
+      pts.push(new THREE.Vector3(-1.8 + u * 3.6, 0.5 + Math.sin(u * Math.PI * 4) * 0.45, 0));
+    }
+    const curve = new THREE.CatmullRomCurve3(pts);
+    const wave = new THREE.Mesh(
+      new THREE.TubeGeometry(curve, 64, 0.045, 10, false),
+      makeMat(PALETTE.slate, { roughness: 0.35 })
     );
-    core.position.y = 0.45;
-    this._content.add(core);
-
+    const axis = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.012, 0.012, 3.8, 10),
+      makeMat(PALETTE.stone, { roughness: 0.6 })
+    );
+    axis.rotation.z = Math.PI / 2;
+    axis.position.y = 0.5;
+    const marker = new THREE.Mesh(
+      new THREE.SphereGeometry(0.09, 16, 16),
+      makeMat(PALETTE.amber, { emissive: PALETTE.amber, emissiveIntensity: 0.35 })
+    );
+    this._content.add(axis, wave, marker);
     this._animTick = (t) => {
-      r1.scale.setScalar(0.96 + Math.sin(t * 1.1) * 0.04);
-      r2.scale.setScalar(1.0 + Math.cos(t * 0.8) * 0.03);
-      core.position.y = 0.45 + Math.sin(t * 1.4) * 0.05;
+      const u = (t * 0.25) % 1;
+      marker.position.copy(curve.getPointAt(u));
+    };
+  }
+
+  _buildRcCharge() {
+    const plateGeo = new THREE.BoxGeometry(0.12, 1.15, 0.95);
+    const leftP = new THREE.Mesh(plateGeo, makeMat(PALETTE.slate, { roughness: 0.38 }));
+    const rightP = new THREE.Mesh(plateGeo, makeMat(PALETTE.metal, { metalness: 0.45, roughness: 0.3 }));
+    leftP.position.set(-0.55, 0.6, 0);
+    rightP.position.set(0.55, 0.6, 0);
+    const fill = new THREE.Mesh(
+      new THREE.BoxGeometry(0.75, 0.95, 0.72),
+      makeMat(PALETTE.slateSoft, { transparent: true, opacity: 0.55 })
+    );
+    fill.position.set(0, 0.6, 0);
+    this._content.add(leftP, rightP, fill);
+    this._animTick = (t) => {
+      const p = 0.25 + 0.75 * (1 - Math.exp(-((t * 0.6) % 4)));
+      fill.scale.y = p;
+      fill.position.y = 0.12 + p * 0.48;
+    };
+  }
+
+  _buildInductorCoil() {
+    const rings = [];
+    for (let i = 0; i < 6; i++) {
+      const ring = new THREE.Mesh(
+        new THREE.TorusGeometry(0.45, 0.055, 12, 32),
+        makeMat(PALETTE.amber, { roughness: 0.35, metalness: 0.25 })
+      );
+      ring.rotation.y = Math.PI / 2;
+      ring.position.set(-0.9 + i * 0.36, 0.55, 0);
+      this._content.add(ring);
+      rings.push(ring);
+    }
+    const flux = new THREE.Mesh(
+      new THREE.TorusGeometry(0.72, 0.018, 10, 48),
+      makeMat(PALETTE.slate, { transparent: true, opacity: 0.45 })
+    );
+    flux.rotation.x = Math.PI / 2;
+    flux.position.set(0, 0.55, 0);
+    this._content.add(flux);
+    this._animTick = (t) => {
+      const s = 0.92 + Math.sin(t * 2.0) * 0.12;
+      flux.scale.setScalar(s);
+    };
+  }
+
+  _buildDividerNodes() {
+    const heights = [1.05, 0.62, 0.34];
+    const bars = [];
+    heights.forEach((h, idx) => {
+      const b = new THREE.Mesh(
+        new THREE.BoxGeometry(0.5, h, 0.5),
+        makeMat(idx === 1 ? PALETTE.slate : PALETTE.paper, { roughness: 0.42 })
+      );
+      b.position.set(-1.1 + idx * 1.1, h / 2, 0);
+      this._content.add(b);
+      bars.push(b);
+    });
+    this._animTick = (t) => {
+      bars[1].scale.y = 0.92 + Math.sin(t * 1.6) * 0.08;
     };
   }
 

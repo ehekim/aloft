@@ -51,6 +51,21 @@ export class LessonSceneBridge {
     this._onExternalHighlight = fn;
   }
 
+  /**
+   * Aktif cihaz değiştiğinde köprü hedefini günceller (visibility snapshot sıfırlanır).
+   */
+  setSceneTarget({ rootGroup, partNodes, explodeController }) {
+    this._clearEntryTween();
+    this.clearPath();
+    this.highlight(null);
+    this._visibilitySnapshot = null;
+    this._sampleActive = false;
+    this._sampledPartIds = [];
+    this.rootGroup = rootGroup || null;
+    this.partNodes = partNodes || new Map();
+    this.explodeController = explodeController || this.explodeController;
+  }
+
   _snapshotBoardVisibility() {
     if (!this.rootGroup || this._visibilitySnapshot) return;
     const snap = new Map();

@@ -71,11 +71,16 @@ export class ExplodeController {
    * @param {((state: string, levelId: string) => void) | null} [callbacks.onStateChange]
    * @param {((levelStack: string[]) => void) | null} [callbacks.onLevelChange]
    */
-  constructor(partsData, partNodes, { onStateChange = null, onLevelChange = null } = {}) {
+  constructor(
+    partsData,
+    partNodes,
+    { onStateChange = null, onLevelChange = null, explodePresets = null } = {}
+  ) {
     this.partsData = partsData;
     this.partNodes = partNodes;
     this.onStateChange = onStateChange;
     this.onLevelChange = onLevelChange;
+    this.explodePresets = explodePresets || EXPLODE_PRESETS;
 
     /** @type {Map<string, object>} */
     this.partsById = new Map();
@@ -140,7 +145,7 @@ export class ExplodeController {
     children.forEach((child, index) => {
       const object3D = this.partNodes.get(child.id);
       if (object3D) {
-        const preset = EXPLODE_PRESETS[child.id];
+        const preset = this.explodePresets[child.id];
         let dir;
         let distance;
         let collapseOrder;

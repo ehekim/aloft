@@ -1,0 +1,317 @@
+{
+  "id": "el-2",
+  "kod": "M2",
+  "no": 2,
+  "baslik": "Diyot ve LED",
+  "alt_baslik": "Tek yönlü iletim, ileri gerilim, LED direnç hesabı, ters polarite, Zener ve koruma diyodu",
+  "sure_dk": 18,
+  "onkosul_link": {
+    "lessonId": "el-1",
+    "etiket": "M1 · Pasif elemanlar"
+  },
+  "daha_fazlasi": [
+    {
+      "lessonId": "el-3",
+      "etiket": "M3 · Transistör"
+    },
+    {
+      "lessonId": "ders-0",
+      "etiket": "ESP32 Ders 0 · Güç ve ışık"
+    }
+  ],
+  "cihazda_gor": [
+    {
+      "deviceId": "rc-car",
+      "etiket": "RC Araba · Ön far LED’leri"
+    }
+  ],
+  "adimlar": [
+    {
+      "id": "el2-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Diyot: elektriğin tek yönlü vanası",
+      "metin": "Diyot, anot ucundan katot ucuna doğru olan akıma izin veren, ters yönde ise yolu kapatan yarı iletken elemandır. Silisyum bir diyot iletime geçtiğinde uçlarında tipik olarak yaklaşık 0.6–0.7 V ileri gerilim (V_f) düşer. Schottky diyotlarda bu düşüm daha küçüktür ve hızlı anahtarlamada kaybı azaltır. Ters bağlantıda ise çok küçük bir sızıntı akımı dışında iletim olmaz.",
+      "terimler": [
+        "diyot",
+        "ileri_gerilim"
+      ],
+      "gorsel": {
+        "id": "el2_pn_junction",
+        "baslik": "PN eklemi ve tek yönlü iletim",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B P ve N bölgeleri, boşluklar ve elektronlar",
+        "canlanan": "İleri kutuplamada geçiş, ters kutuplamada genişleyen bariyer",
+        "kontrol": "İleri / ters kutuplama anahtarı",
+        "sayilar": "Eklem durumu (~0.6–0.7 V)",
+        "senkron_cumle": "Diyot ileri kutuplamada iletir, ters kutuplamada yolu kapatır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "LED nedir ve renk neden ileri gerilimi değiştirir?",
+      "metin": "LED (ışık yayan diyot) doğru yönde akım geçtiğinde enerjiyi ısı yerine ışık fotonu olarak yayar. Kırmızı ve sarı LED'lerin ileri gerilimi tipik olarak 1.8–2.2 V civarındayken yeşil 2.0–3.2 V, mavi ve beyaz LED'ler ise genelde 2.8–3.4 V aralığındadır. Tam V_f değeri her zaman ilgili LED'in datasheet dosyasından kontrol edilir. İleri gerilim eşiğinin üzerinde akım çok dik arttığı için seri direnç şarttır.",
+      "terimler": [
+        "led",
+        "ileri_gerilim",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "LED foton yayılımı ve renk",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Kaynak, seri direnç, LED ve yayılan fotonlar",
+        "canlanan": "Akımla orantılı yayılan foton noktaları",
+        "kontrol": "LED rengi (Vf) ve hedef akım kaydırıcısı",
+        "sayilar": "R (Ω), P (mW), Vf (V)",
+        "senkron_cumle": "Farklı LED renkleri farklı ileri gerilime sahiptir; seri direnç şarttır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Zener diyot ve koruma diyodu",
+      "metin": "Standart diyotlardan farklı olarak Zener diyot ters yönde kontrollü biçimde iletime geçecek şekilde üretilir. Belirli bir Zener geriliminde (örnek: 3.3 V veya 5.1 V) uç gerilimini sabit tutarak basit referans veya aşırı gerilim sınırlama işlevi görür. Seri bağlı koruma diyodu ise adaptör veya pil ters bağlandığında devrenin kalanını korur; bobin uçlarında kullanılan geri dönüş diyodu da anahtarlama sıçramasını sönümler.",
+      "terimler": [
+        "zener",
+        "diyot",
+        "flyback"
+      ],
+      "gorsel": {
+        "id": "el2_diode_iv_zener",
+        "baslik": "Zener diyot ve I-V eğrisi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B İleri ve ters Zener bölgesini gösteren I-V eğrisi",
+        "canlanan": "Çalışma noktası vurgusu",
+        "kontrol": "Gerilim kaydırıcısı",
+        "sayilar": "V ve bağıl akım (mA)",
+        "senkron_cumle": "Zener diyot belirli ters gerilimde kontrollü iletime geçerek gerilimi sınırlar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Diyot I-V eğrisi"
+      }
+    },
+    {
+      "id": "el2-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 3,
+      "baslik": "I-V eğrisi ve LED akım sınırlama direnci",
+      "metin": "Diyotun gerilim-akım eğrisi doğrusal değildir: ileri eşik gerilimine (V_f) ulaşınca akım hızla yükselir; ters yönde ise Zener bölgesine kadar akım akmaz. Aşağıdaki araçta kaynak gerilimini, LED ileri gerilimini ve hedef akımı değiştirerek R = (V_s − V_f) / I hesabını canlı izle; ayrıca ters bağlama hatasını dene.",
+      "widget": {
+        "type": "diodeIv"
+      },
+      "terimler": [
+        "ileri_gerilim",
+        "zener",
+        "led"
+      ],
+      "gorsel": {
+        "id": "el2_diode_iv_zener",
+        "baslik": "I-V eğrisi ve eşik noktası",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Diyot karakteristik eğrisi",
+        "canlanan": "Nabız veren çalışma noktası",
+        "kontrol": "Gerilim kaydırıcısı",
+        "sayilar": "V (V) ve I (mA)",
+        "senkron_cumle": "Eşik geriliminden sonra akım çok dik yükseldiği için seri direnç gerekir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Diyot I-V eğrisi"
+      }
+    },
+    {
+      "id": "el2-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Hata senaryosu: dirençsiz LED bağlantısı",
+      "metin": "Yeni başlayanların en sık yaşadığı hata, LED'i doğrudan 5 V veya pil ucuna bağlamaktır. Akım sınırlayan direnç olmadığında LED üzerinden aniden aşırı akım geçer, eklem ısınır ve parça kalıcı olarak bozulabilir. Aşağıdaki devrede anahtarı kapatıp direnci düşürerek veya kaldırarak sonucu gözlemle.",
+      "widget": {
+        "type": "simpleCircuit"
+      },
+      "terimler": [
+        "led",
+        "direnc",
+        "devre"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Hata: dirençsiz LED akımı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B LED devresi ve foton yayılımı",
+        "canlanan": "Akım artışı ve foton hızlanması",
+        "kontrol": "Renk ve akım kaydırıcısı",
+        "sayilar": "Gerekli R ve güç",
+        "senkron_cumle": "Uygun seri direnç olmadan LED aşırı akım çekerek zarar görür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Seri direnç toleransı ve ısınma payı",
+      "metin": "LED akım sınırlama direnci seçerken hesaplanan değere en yakın standart E12 veya E24 değerine (genelde bir üst kademeye) yuvarlanır. Örneğin 5 V kaynakta 2 V kırmızı LED için 15 mA hedefinde tam 200 Ω çıkar; piyasada yaygın 220 Ω seçildiğinde akım ~13.6 mA olur ve LED uzun ömürlü çalışır. Ayrıca dirençte harcanan gücü (P = I²·R) hesaplayıp en az iki kat güvenlik payı bırakmak gerekir.",
+      "widget": {
+        "type": "resistorColor"
+      },
+      "terimler": [
+        "direnc",
+        "guc",
+        "tolerans"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Seri direnç gücü ve ısı payı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Seri dirençli LED devresi",
+        "canlanan": "Taşıyıcı noktalar",
+        "kontrol": "Vf ve hedef akım",
+        "sayilar": "P_direnç (mW)",
+        "senkron_cumle": "Direnç üzerindeki güç V_direnç · I hesabı ile kılıf sınırının altında kalmalıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-o-1",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Kartta bul: durum LED'leri",
+      "metin": "Geliştirme kartındaki durum göstergeleri iki ayrı LED'den oluşur: kırmızı güç LED'i besleme geldiğinde sürekli yanar; mavi GPIO2 LED'i ise programla kontrol edilir. İkisi de seri akım sınırlama direnciyle korunur; yaygın DOIT şemalarında direnç değeri genelde 1 kΩ civarındadır ve klon kartlarda değişebilir.",
+      "temsili": false,
+      "terimler": [
+        "led",
+        "direnc",
+        "gpio"
+      ],
+      "ornekleme": {
+        "mod": "mini",
+        "partIds": [
+          "status_led",
+          "pwr_led",
+          "gpio2_led"
+        ],
+        "focusId": "gpio2_led",
+        "explode": false,
+        "temsili": false
+      },
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Durum LED’leri özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B LED foton yayılımı (soyut dönüş)",
+        "canlanan": "Foton ve akım akışı",
+        "kontrol": "Renk ve akım",
+        "sayilar": "Vf ve R",
+        "senkron_cumle": "Karttaki güç ve durum LED’leri akım sınırlayıcı dirençle sürülür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Neden ters bağlı LED yanmaz?",
+      "metin": "Bir devrede LED yerine her şey doğru görünüyor ancak ışık hiç yanmıyorsa ilk kontrol edilecek noktalardan biri bacak yönüdür (anot uzun bacak, katot düz kenar).",
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "5 V beslemeli devrede LED doğru dirençle bağlandı ancak hiç yanmıyor. Ters bağlanmışsa ne beklenir?",
+        "secenekler": [
+          "Ters yönde akım geçişi engellendiği için LED yanmaz",
+          "LED iki kat daha parlak yanar",
+          "Direnç değeri kendiliğinden sıfıra iner",
+          "Kaynak gerilimi otomatik olarak ters döner"
+        ],
+        "dogru": 0,
+        "aciklama": "LED tek yönlü iletim yapan bir diyottur. Katot artıya, anot eksiye gelirse akım geçmez ve ışık oluşmaz."
+      },
+      "terimler": [
+        "led",
+        "diyot"
+      ],
+      "gorsel": {
+        "id": "el2_pn_junction",
+        "baslik": "Kontrol: ters bağlı LED",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B PN eklemi kesiti",
+        "canlanan": "Genişleyen tükenme bölgesi",
+        "kontrol": "İleri/ters anahtarı",
+        "sayilar": "Eklem durumu",
+        "senkron_cumle": "Ters bağlandığında bariyer genişlediği için akım geçemez.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el2-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: LED direnci, LED gücü, Zener ve güç kaybı",
+      "metin": "LED seri direnci R = (V_s − V_f) / I, LED güç kaybı, Zener seri direnci ve direnç ısınması hesaplarını dört tohumlu soruyla tamamla. Her soruda yeni sayılar üreterek tekrar deneyebilirsin.",
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 602,
+        "sorular": [
+          "el2_led_resistor",
+          "el2_led_power",
+          "el2_zener_series",
+          "e2_resistor_power"
+        ]
+      },
+      "terimler": [
+        "ileri_gerilim",
+        "zener",
+        "guc"
+      ],
+      "gorsel": {
+        "id": "el2_led_photons",
+        "baslik": "Özet: LED direnç hesabı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B LED devresi ve seri direnç",
+        "canlanan": "Foton yayılımı",
+        "kontrol": "Renk ve akım",
+        "sayilar": "R = (Vs − Vf) / I",
+        "senkron_cumle": "Önce hedef akımı seç, sonra seri direnci ve gücünü hesapla.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Tipik LED ileri gerilimleri renge göre değişir (kırmızı ~1.8–2.2 V, yeşil ~2.0–3.2 V, mavi/beyaz ~2.8–3.4 V); kesin değer ilgili datasheet'ten alınmalıdır.",
+      "kaynak": "Genel LED üretici datasheet aralıkları",
+      "guven": "orta"
+    },
+    {
+      "metin": "Yaygın DOIT ESP32 DevKit V1 şemasında LED seri dirençleri genelde 1 kΩ civarındadır; klon revizyonlarında değişebilir.",
+      "kaynak": "DOIT ESP32 DevKit V1 şeması",
+      "guven": "orta"
+    }
+  ]
+}

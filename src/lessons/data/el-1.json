@@ -1,0 +1,307 @@
+{
+  "id": "el-1",
+  "kod": "M1",
+  "no": 1,
+  "baslik": "Pasif elemanlar",
+  "alt_baslik": "Gerçek direnç ve kapasitör türleri, tolerans, dekuplaj, bobin, ferrit, potansiyometre ve sigorta",
+  "sure_dk": 16,
+  "onkosul_link": {
+    "lessonId": "e2",
+    "etiket": "E2 · Direnç ve Ohm kanunu"
+  },
+  "daha_fazlasi": [
+    {
+      "lessonId": "e4",
+      "etiket": "E4 · Enerji depolayanlar"
+    },
+    {
+      "lessonId": "el-2",
+      "etiket": "M2 · Diyot ve LED"
+    }
+  ],
+  "adimlar": [
+    {
+      "id": "el1-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Gerçek dünyada pasif eleman seçmek",
+      "metin": "Kağıt üzerindeki şemada her direnç yalnızca ohm değerinden ibaret görünür. Gerçekte ise üretim yöntemi, tolerans yüzdesi, sıcaklık kararlılığı ve güç kılıfı devrenin güvenilirliğini belirler. Karbon film dirençler ekonomik ve genel amaçlıdır; metal film dirençler daha hassas (±%1) ve düşük gürültülüdür; tel sarım dirençler ise yüksek güç dağıtımı gereken yerlerde tercih edilir. Yüzey montaj (SMD) gövdelerde 0402, 0603, 0805 ve 1206 gibi kodlar hem fiziksel boyutu hem de tipik watt dayanımını işaret eder; gövde büyüdükçe dağıtabileceği ısı artar.",
+      "terimler": [
+        "direnc",
+        "tolerans",
+        "guc"
+      ],
+      "gorsel": {
+        "id": "el1_passive_cutaways",
+        "baslik": "Direnç, kapasitör ve bobin iç kesitleri",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Direnç, kapasitör ve bobin iç yapı kesitleri",
+        "canlanan": "Akım, elektrik alan veya manyetik akı animasyonu",
+        "kontrol": "Eleman seçici sekmeler",
+        "sayilar": "Temel görev özeti",
+        "senkron_cumle": "Pasif elemanlar dışarıdan güç üretmez; akımı sınırlar veya enerji depolar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Kapasitör türleri: seramik, elektrolitik ve dekuplaj",
+      "metin": "Küçük değerlerde (pF–µF) seramik kapasitörler kutupsuzdur, düşük kayıplıdır ve çip bacaklarının hemen yanında yüksek frekanslı dalgalanmaları sönümlemek için dekuplaj amaçlı kullanılır. Daha büyük değerlerde (10 µF–mF) elektrolitik kapasitörler yer alır; bunlar kutupludur ve şeritle işaretli eksi bacağının doğru yönde bağlanması gerekir. Çoğu devrede hızlı tepkili seramik ile büyük enerji depolayan elektrolitik bir arada kullanılarak hem ani darbeler hem düşük frekanslı çökmeler yumuşatılır.",
+      "terimler": [
+        "kapasitor",
+        "dekuplaj"
+      ],
+      "gorsel": {
+        "id": "el1_cap_decoupling",
+        "baslik": "Kapasitör türleri ve dekuplaj",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Seramik/elektrolitik gövde ve besleme dalgalanması",
+        "canlanan": "Dalgalanma genliği ve ters polarite ısınması",
+        "kontrol": "Tür seçici ve ters bağlama anahtarı",
+        "sayilar": "Polarite durumu",
+        "senkron_cumle": "Elektrolitik kutupludur; seramik yüksek frekans gürültü süzmekte öne çıkar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
+      }
+    },
+    {
+      "id": "el1-s-3",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Bobin, ferrit boncuk, potansiyometre ve sigorta",
+      "metin": "Bobinler güç dönüştürücülerde enerji depolar ve düşük frekanslı süzme yapar; seçimde endüktans yanında doyma akımı ve DC sargı direnci de önemlidir. Ferrit boncuk ise USB veya besleme hatlarındaki yüksek frekanslı paraziti ısıya çevirip bastıran küçük bir bileşendir. Potansiyometre dönen ya da kayan bir kontakla ayarlanabilir gerilim bölücü oluşturur; yüksek akım taşımak için değil sinyal ayarı için tasarlanır. Sigorta ise aşırı akım anında açılarak hattı ve kartı yangından koruyan tek kullanımlık veya kendini yenileyen (PTC) emniyet elemanıdır.",
+      "terimler": [
+        "bobin",
+        "ferrit",
+        "potansiyometre",
+        "sigorta"
+      ],
+      "gorsel": {
+        "id": "el1_ferrite_pot_fuse",
+        "baslik": "Ferrit boncuk, potansiyometre ve sigorta",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Sürgülü potansiyometre, ferrit ve sigorta kesiti",
+        "canlanan": "Akış ve aşırı akımda sigorta erimesi",
+        "kontrol": "Sürgü ve aşırı akım anahtarı",
+        "sayilar": "Çıkış gerilimi (V)",
+        "senkron_cumle": "Potansiyometre ayarlı gerilim böler; sigorta aşırı akımda devreyi korur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Direnç renk kodu ve eşdeğer hesabı",
+      "metin": "Eksenel dirençlerde renk bantları nominal değeri ve sapma aralığını hızla okumanı sağlar. Aşağıda bantları değiştirerek gerçek değeri, alt/üst tolerans sınırını ve 1 kΩ dirençle seri/paralel birleşimini incele.",
+      "widget": {
+        "type": "resistorColor"
+      },
+      "terimler": [
+        "direnc",
+        "tolerans"
+      ],
+      "gorsel": {
+        "id": "el1_passive_cutaways",
+        "baslik": "Renk kodu ve iç direnç yapısı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Direnç kesiti ve akım izi",
+        "canlanan": "Elektron noktaları",
+        "kontrol": "Kesit seçici",
+        "sayilar": "Eleman görevi",
+        "senkron_cumle": "Sol panelde renk bantlarını değiştirerek kesit üzerindeki etkisini kıyaslayın.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Tolerans bandı ve potansiyometre davranışı",
+      "metin": "Aynı 10 kΩ etikete sahip karbon film (%5) ile metal film (%1) direncin gerçek değer penceresi oldukça farklıdır. Sensör bölücülerde ve referans hatlarında %1 metal film seçmek ölçüm hatasını ciddi ölçüde daraltır. Kaydırıcıyla potansiyometrenin çıkış oranını da dene.",
+      "widget": {
+        "type": "passiveTolerance"
+      },
+      "terimler": [
+        "tolerans",
+        "potansiyometre",
+        "gerilim_bolucu"
+      ],
+      "gorsel": {
+        "id": "el1_resistor_tolerance_band",
+        "baslik": "Direnç tolerans bandı ve sapma",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B 1000 Ω nominal eksen ve tolerans aralığı",
+        "canlanan": "Aralık içinde gezen örnek üretim noktası",
+        "kontrol": "Tolerans seçici ve sürgü",
+        "sayilar": "Min–maks ohm ve sürgü V",
+        "senkron_cumle": "Gerçek dirençler üretim toleransı nedeniyle nominal değer etrafında dağılır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Hata senaryosu: elektrolitik kapasitör ters polarite",
+      "metin": "Kutuplu elektrolitik kapasitörü devreye ters bağlamak en sık yapılan montaj hatalarından biridir. İçerideki ince oksit yalıtım tabakası ters gerilimde bozulur, sızıntı akımı büyür, gövde hızla ısınır ve şişerek patlayabilir. Aşağıda normal şarj/deşarj eğrisi ile ters polarite hatasını karşılaştır.",
+      "widget": {
+        "type": "rcCurve"
+      },
+      "terimler": [
+        "kapasitor",
+        "zaman_sabiti"
+      ],
+      "gorsel": {
+        "id": "el1_cap_decoupling",
+        "baslik": "Hata: elektrolitik ters polarite",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Kutuplu kapasitör ve ısı halesi",
+        "canlanan": "Ters bağlantıda artan dalgalanma ve ısınma",
+        "kontrol": "Tür ve ters bağlama anahtarı",
+        "sayilar": "Hata durumu",
+        "senkron_cumle": "Elektrolitik kapasitörü ters bağlamak kaçak akım ve hasar doğurur.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Besleme dalgalanması grafiği"
+      }
+    },
+    {
+      "id": "el1-o-1",
+      "blok": "kisa_ornekleme",
+      "sure_dk": 1,
+      "baslik": "Kartta bul: temsili pasif SMD grubu",
+      "metin": "Sahnedeki küçük pasif SMD grubu eğitim amaçlı temsili ve semboliktir. Gerçek geliştirme kartlarında çip yakınında çok sayıda minik seramik dekuplaj kapasitörü ve akım sınırlama direnci bulunur; çalışma ilkeleri büyük gövdeli eşdeğerleriyle aynıdır.",
+      "temsili": true,
+      "terimler": [
+        "dekuplaj",
+        "direnc"
+      ],
+      "ornekleme": {
+        "mod": "single",
+        "partIds": [
+          "passive_smd"
+        ],
+        "focusId": "passive_smd",
+        "explode": false,
+        "temsili": true
+      },
+      "gorsel": {
+        "id": "el1_passive_cutaways",
+        "baslik": "SMD pasif elemanlar özeti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Direnç/kapasitör/bobin iç kesiti (soyut dönüş)",
+        "canlanan": "Enerji ve akım animasyonu",
+        "kontrol": "Kesit seçici",
+        "sayilar": "Temel işlev",
+        "senkron_cumle": "Karttaki küçük SMD gövdeler de aynı iç yapı ilkelerini taşır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Yüksek hassasiyetli bölücüde seçim",
+      "metin": "Sıcaklık veya gerilim ölçümü yapan bir gerilim bölücüde iki dirençten oluşan oranın kararlı kalması gerekir. Hangi direnç türünü seçmek daha uygundur?",
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Hassas bir ölçüm bölücüsü için en uygun direnç türü hangisidir?",
+        "secenekler": [
+          "±%1 toleranslı metal film direnç",
+          "±%10 toleranslı genel karbon direnç",
+          "Yalnızca yüksek güçlü tel sarım direnç",
+          "Direnç yerine sigorta kullanmak"
+        ],
+        "dogru": 0,
+        "aciklama": "Metal film dirençler dar tolerans (±%1), düşük gürültü ve daha iyi sıcaklık kararlılığı sunduğu için ölçüm devrelerinde tercih edilir."
+      },
+      "terimler": [
+        "tolerans",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "el1_resistor_tolerance_band",
+        "baslik": "Kontrol: hassas bölücü toleransı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Tolerans aralığı göstergesi",
+        "canlanan": "Örnek dağılım noktası",
+        "kontrol": "Tolerans seçici",
+        "sayilar": "Min–maks direnç",
+        "senkron_cumle": "Hassas ölçümde dar toleranslı (%1) dirençler sapmayı küçültür.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "el1-k-2",
+      "blok": "kontrol",
+      "sure_dk": 2,
+      "baslik": "Hesapla: Tolerans, güç ve zaman sabiti",
+      "metin": "Üst tolerans sınırı, direnç üzerinde harcanan güç, paralel eşdeğer ve RC zaman sabiti hesaplarını dört tohumlu soruyla uygula. SI öneklerini doğru yazdığından emin ol.",
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 601,
+        "sorular": [
+          "el1_tolerance_range",
+          "e2_resistor_power",
+          "e2_series_parallel",
+          "e4_rc_tau"
+        ]
+      },
+      "terimler": [
+        "tolerans",
+        "guc",
+        "zaman_sabiti"
+      ],
+      "gorsel": {
+        "id": "el1_passive_cutaways",
+        "baslik": "Özet: pasif eleman seçimi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Üç pasif elemanın kesiti",
+        "canlanan": "Akım/alan/akı gösterimi",
+        "kontrol": "Eleman seçici",
+        "sayilar": "Görev özeti",
+        "senkron_cumle": "Tolerans, polarite ve güç değeri doğru seçimde belirleyicidir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Karbon film dirençler genelde ±%5, metal film dirençler ise yaygın olarak ±%1 tolerans sınıfında üretilir.",
+      "kaynak": "Genel pasif komponent üretici katalogları (Vishay / Yageo)",
+      "guven": "orta"
+    },
+    {
+      "metin": "Ekrandaki passive_smd grubu temsili ve semboliktir; gerçek karttaki pasif eleman sayısı ve yerleşimi bire bir değildir.",
+      "kaynak": "docs/MODEL_AUDIT.md",
+      "guven": "yuksek"
+    }
+  ]
+}

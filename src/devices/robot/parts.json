@@ -1,0 +1,104 @@
+{
+  "id": "robot_kit",
+  "ad": "Engelden Kaçan Robot (Temsili)",
+  "aciklama": "Önündeki mesafe sensörüyle engeli algılayıp ESP32 kartında karar vererek iki motoruyla yön değiştiren basit otonom robot.",
+  "cocuklar": [
+    {
+      "id": "rob_chassis",
+      "ad": "Alt Şasi Plakası",
+      "aciklama": "Motorları, arka denge tekerleğini ve pil yuvasını taşıyan ana alt gövde plakası.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_top_deck",
+      "ad": "Üst Platform",
+      "aciklama": "Kontrol kartı ve motor sürücüyü alttaki hareketli parçalardan ayıran ikinci kat platform.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_standoffs",
+      "ad": "Pirinç Ara Dikmeler",
+      "aciklama": "Alt şasi ile üst platformu birbirine sabitleyen dört yükseltme dikmesi.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_wheel_l",
+      "ad": "Sol Tahrik Tekerleği",
+      "aciklama": "Sol redüktörlü motora bağlı kauçuk tekerlek; hız farkı robotun dönmesini sağlar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_wheel_r",
+      "ad": "Sağ Tahrik Tekerleği",
+      "aciklama": "Sağ redüktörlü motora bağlı kauçuk tekerlek; geri veya ters yönde dönerek engelden kaçışa yardımcı olur.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_caster",
+      "ad": "Arka Serbest Tekerlek",
+      "aciklama": "Robotun devrilmesini önleyen ve her yöne dönebilen destek bilyesi/tekerleği.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_motor_l",
+      "ad": "Sol Redüktörlü Motor",
+      "aciklama": "DC motor ve plastik dişli kutusunu tek gövdede birleştiren sol tahrik birimi (temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_motor_r",
+      "ad": "Sağ Redüktörlü Motor",
+      "aciklama": "DC motor ve dişli kutusundan oluşan sağ tahrik birimi (temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_brain",
+      "ad": "ESP32 Kontrol Kartı",
+      "aciklama": "Sensörden mesafeyi okuyup kaçış kararını veren ana mikrodenetleyici kartı. Tıklayarak tam ESP32 görünümüne inebilirsiniz.",
+      "crossDeviceId": "esp32",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_driver",
+      "ad": "H-Köprü Motor Sürücü",
+      "aciklama": "ESP32 pinlerinin düşük akımlı sinyallerini motorların ihtiyacı olan yöne ve güce çeviren sürücü modül.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_ultrasonic",
+      "ad": "Ultrasonik Mesafe Sensörü",
+      "aciklama": "Ses dalgası (genelde 40 kHz) gönderip yankının dönüş süresinden önündeki engelin uzaklığını ölçen sensör (HC-SR04 benzeri, temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_sensor_bracket",
+      "ad": "Sensör Tutucu",
+      "aciklama": "Mesafe sensörünü robotun ön tarafında yere paralel ve sabit açıyla tutan köşebent parça.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_battery_pack",
+      "ad": "Pil Yuvası ve Piller",
+      "aciklama": "Hem motor sürücüyü hem de uygun regülasyonla kontrol kartını besleyen pil grubu (temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_power_switch",
+      "ad": "Güç Anahtarı",
+      "aciklama": "Robotun tüm beslemesini elle açıp kapatmayı sağlayan sürgülü anahtar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_status_led",
+      "ad": "Durum LED'i",
+      "aciklama": "Güç verildiğini veya engel algılandığını göstermek için kullanılan küçük gösterge LED'i.",
+      "cocuklar": []
+    },
+    {
+      "id": "rob_wire_harness",
+      "ad": "Bağlantı Kabloları",
+      "aciklama": "Sensör, işlemci, sürücü, pil ve motorlar arasındaki güç ile sinyal hatları.",
+      "cocuklar": []
+    }
+  ]
+}

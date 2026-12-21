@@ -1,0 +1,290 @@
+{
+  "id": "e1",
+  "kod": "E1",
+  "no": 1,
+  "baslik": "Büyüklükler ve güvenlik",
+  "alt_baslik": "Yük, akım, gerilim, güç, enerji, SI önekleri, DC/AC ve multimetre güvenliği",
+  "sure_dk": 15,
+  "adimlar": [
+    {
+      "id": "e1-s-1",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Elektrik yükü, iletken ve yalıtkan",
+      "metin": "Elektrik, atomların çevresindeki eksi yüklü elektronların düzenli hareketiyle anlaşılır. Bir bakır tel gibi iletken maddede dış elektronlar atomlara gevşek tutunur ve küçük bir itmeyle sırayla ilerler. Plastik veya cam gibi yalıtkan maddede ise yükler sıkıca bağlıdır. Kabloların içinin metalden, dışının plastikten yapılmasının temel nedeni akımı güvenli yolda tutmaktır.",
+      "widget": {
+        "type": "atomFlow"
+      },
+      "terimler": [
+        "elektron",
+        "yuk",
+        "iletken",
+        "yalitkan"
+      ],
+      "gorsel": {
+        "id": "e1_atom_conductor",
+        "baslik": "Atom çekirdeği, değerlik elektronları ve malzeme kesiti",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Çekirdek, yörüngeler ve iletken/yalıtkan kesiti",
+        "canlanan": "Serbest elektronların sürüklenmesi veya bağlı titreşimi",
+        "kontrol": "Malzeme seçici ve gerilim kaydırıcısı",
+        "sayilar": "Uygulanan gerilim (V)",
+        "senkron_cumle": "İletkende serbest elektronlar elektrik alanıyla akar; yalıtkanda bağlı kalır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-s-2",
+      "blok": "sezgi",
+      "sure_dk": 2,
+      "baslik": "Akım, gerilim, güç ve enerji",
+      "metin": "Su tesisatı benzetmesi bu dört temel büyüklüğü birbirinden ayırır. Depo basıncı gerilimdir (volt, V); yükleri iten farkı gösterir. Borudan saniyede geçen su miktarı akımdır (amper, A); birim zamanda geçen elektrik yükü (coulomb, C) oranıdır. Güç (watt, W) bu ikisinin çarpımıdır ve iş yapma hızını anlatır. Enerji (joule veya Wh) gücün süre boyunca biriken toplamıdır.",
+      "terimler": [
+        "gerilim",
+        "akim",
+        "yuk",
+        "guc",
+        "enerji"
+      ],
+      "gorsel": {
+        "id": "e1_vi_power",
+        "baslik": "Gerilim, akım, direnç ve güç benzetmesi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Su deposu, daralma vanası ve eşdeğer devre",
+        "canlanan": "Basınç ve daralmaya göre değişen akış noktaları",
+        "kontrol": "Gerilim ve direnç kaydırıcıları",
+        "sayilar": "V, R, I (mA), P (mW/W)",
+        "senkron_cumle": "Gerilim basınç gibi iter, direnç akışı daraltır ve güç V ile I çarpımıdır.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
+      }
+    },
+    {
+      "id": "e1-s-3",
+      "blok": "sezgi",
+      "sure_dk": 1,
+      "baslik": "Doğru akım (DC) ve alternatif akım (AC)",
+      "metin": "Doğru akım (DC) tek yönde ve genelde sabit büyüklükte akar; kalem pil, akü ve bilgisayar adaptörlerinin çıkışı DC besleme verir. Alternatif akım (AC) ise yönünü ve büyüklüğünü düzenli olarak ters çevirir. Uzun mesafe enerji iletiminde gerilimi trafoyla kolayca yükseltip düşürmeye elverişli olduğu için priz şebekesi AC olarak kurulur.",
+      "terimler": [
+        "dc",
+        "ac"
+      ],
+      "gorsel": {
+        "id": "e1_dc_ac",
+        "baslik": "Doğru akım (DC) ve alternatif akım (AC)",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B İki iletken kesiti ve dalga grafikleri",
+        "canlanan": "DC tek yönlü akış ve AC periyodik yön değişimi",
+        "kontrol": "Görünüm seçici ve frekans hızı",
+        "sayilar": "Göreli frekans çarpanı",
+        "senkron_cumle": "DC sabit yönde ilerler; AC düzenli aralıklarla yön değiştirir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "DC/AC çift dalga formu"
+      }
+    },
+    {
+      "id": "e1-e-1",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "SI önekleri ve ölçek dönüşümleri",
+      "metin": "Elektronik devrelerde bazen çok küçük akımlardan (mA), bazen çok büyük dirençlerden (kΩ, MΩ) söz ederiz. Küçük m (milli, 10⁻³) ile büyük M (mega, 10⁶) arasındaki fark dokuz basamaktır; bu yüzden harf boyutuna dikkat etmek gerekir. Dönüştürücüde farklı önekler deneyerek çarpanın nasıl değiştiğini gözlemle.",
+      "widget": {
+        "type": "siPrefix"
+      },
+      "terimler": [
+        "akim",
+        "direnc"
+      ],
+      "gorsel": {
+        "id": "e1_si_scale",
+        "baslik": "SI önek merdiveni ve ölçek dönüşümü",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Mega–nano arası 6 basamaklı ölçek merdiveni",
+        "canlanan": "Seçili basamağı vurgulayan nabız işareti",
+        "kontrol": "Önek seçici ve ölçü değeri kaydırıcısı",
+        "sayilar": "Önekli ve temel birim karşılığı",
+        "senkron_cumle": "Her SI basamağı bir öncekinin bin katı veya binde biridir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-e-2",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 2,
+      "baslik": "Multimetreyi doğru bağlamak ve hata senaryosu",
+      "metin": "Ölçü aletinin iç direnci bağlantı şeklini zorunlu kılar. Voltmetre çok yüksek iç dirence sahiptir ve ölçülecek iki nokta arasına paralel bağlanır. Ampermetre ise çok düşük iç dirence sahiptir ve devrenin içine seri girer. Ampermetreyi kaynağa paralel bağlamak neredeyse kısa devre oluşturur ve ölçü aletinin sigortasını attırır. Aşağıda her dört durumu dene.",
+      "widget": {
+        "type": "multimeterFault"
+      },
+      "terimler": [
+        "multimetre",
+        "kisa_devre",
+        "sigorta"
+      ],
+      "gorsel": {
+        "id": "e1_multimeter_fuse",
+        "baslik": "Multimetre doğru ve yanlış bağlantısı",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Kaynak, yük, sigorta teli ve multimetre probları",
+        "canlanan": "Doğru akış, sıfır akış veya kısa devreyle sigorta atması",
+        "kontrol": "Bağlantı modu seçicisi",
+        "sayilar": "Ölçüm modu ve akım durumu",
+        "senkron_cumle": "Voltmetre paralel, ampermetre seri bağlanır; paralel ampermetre kısa devre yapar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-e-3",
+      "blok": "etkilesim_ariza",
+      "sure_dk": 1,
+      "baslik": "Kısa devre, sigorta ve vücuttan geçen akım",
+      "metin": "İki iletkenin yükü atlayarak çok düşük dirençle temas etmesine kısa devre denir; ani yüksek akım kabloyu ısıtır ve yangın riski doğurur. Devreye seri eklenen sigorta aşırı akımda teli eriterek enerjiyi keser. İnsan vücudundan geçen küçük akımlar bile kas kasılması ve kalp ritmi bozulması riski taşır; ıslak cilt direnci ciddi biçimde düşürür.",
+      "uyari": "Genel güvenlik uyarısı: Ölçüm ve devre düzenleme yapmadan önce enerjiyi kes. Nemli ortamda, yalıtımsız uçlarla ve yüksek gerilim kaynaklarıyla çalışma.",
+      "terimler": [
+        "kisa_devre",
+        "sigorta",
+        "direnc",
+        "akim"
+      ],
+      "gorsel": {
+        "id": "e1_multimeter_fuse",
+        "baslik": "Kısa devre ve sigorta koruması",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Sigorta teli kesiti, ısı halesi ve yük devresi",
+        "canlanan": "Aşırı akımda telin ısınıp kopması",
+        "kontrol": "Bağlantı modu seçicisi",
+        "sayilar": "Akım ve sigorta durumu",
+        "senkron_cumle": "Kısa devrede akım hızla büyür; sigorta teli eriyerek devreyi açar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-k-1",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Kontrol: Hızlı bağlantı sorusu",
+      "metin": "Bir devredeki lambanın üzerinden geçen akımı ölçmek isteyen bir öğrenci multimetreyi hangi biçimde bağlamalıdır? Seçeneği işaretlediğinde açıklamayı hemen görebilirsin.",
+      "widget": {
+        "type": "miniQuiz",
+        "soru": "Bir lambanın akımını güvenli ölçmek için ampermetre nasıl bağlanır?",
+        "secenekler": [
+          "Lamba kolu açılarak araya seri bağlanır",
+          "Lamba uçlarına doğrudan paralel bağlanır",
+          "Kaynağın artı ve eksi uçlarına paralel bağlanır",
+          "Direnç kademesinde enerji açıkken paralel bağlanır"
+        ],
+        "dogru": 0,
+        "aciklama": "Ampermetre düşük iç dirençli olduğu için devre yolu açılarak seri bağlanmalıdır; paralel bağlanırsa kısa devre oluşturur."
+      },
+      "terimler": [
+        "multimetre",
+        "akim",
+        "kisa_devre"
+      ],
+      "gorsel": {
+        "id": "e1_multimeter_fuse",
+        "baslik": "Kontrol: güvenli bağlantı senaryosu",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Multimetre ve yük bağlantı diyagramı",
+        "canlanan": "Seçilen bağlantıda akım yolu",
+        "kontrol": "Bağlantı modu seçicisi",
+        "sayilar": "Ölçüm uyarısı",
+        "senkron_cumle": "Akım ölçmek için devre açılarak ampermetre seri yerleştirilir.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-k-2",
+      "blok": "kontrol",
+      "sure_dk": 3,
+      "baslik": "Hesapla: Büyüklükler ve SI alıştırması",
+      "metin": "Aşağıdaki dört soruda yük-akım, güç, enerji ve SI önek dönüşümlerini pekiştir. Cevapları virgül veya nokta ile ve SI önekli yazabilirsin (örnek: 15 mA, 4.7 kΩ). Yanlış girersen ipucu ve adım adım çözüm açılır.",
+      "widget": {
+        "type": "calcPractice",
+        "tohum": 101,
+        "sorular": [
+          "e1_charge_current",
+          "e1_power_vi",
+          "e1_energy_wh",
+          "e1_si_convert"
+        ]
+      },
+      "terimler": [
+        "yuk",
+        "guc",
+        "enerji"
+      ],
+      "gorsel": {
+        "id": "e1_si_scale",
+        "baslik": "Kontrol: SI ölçek doğrulaması",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B SI önek dönüşüm merdiveni",
+        "canlanan": "Seçili önek işaretçisi",
+        "kontrol": "Önek ve değer kontrolleri",
+        "sayilar": "Çarpan ve temel değer",
+        "senkron_cumle": "Hesaplamadan önce tüm büyüklükleri aynı temel birime çevirin.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "Yok (salt-okunur canlı özet solda)"
+      }
+    },
+    {
+      "id": "e1-k-3",
+      "blok": "kontrol",
+      "sure_dk": 1,
+      "baslik": "Özet: Güvenli ölçüm alışkanlığı",
+      "metin": "Bu derste elektriksel büyüklükleri, DC/AC ayrımını, SI öneklerini ve multimetre ile çalışırken neden seri-paralel kuralının kritik olduğunu gördün. Bir sonraki ders olan E2'de direnç değerinin fiziksel kökenini, renk kodlarını ve ısınma sınırlarını inceleyeceğiz.",
+      "terimler": [
+        "dc",
+        "ac",
+        "sigorta"
+      ],
+      "gorsel": {
+        "id": "e1_vi_power",
+        "baslik": "Özet: gerilim, akım ve güvenlik dengesi",
+        "temsili": true
+      },
+      "gorsel_sartname": {
+        "cizilen": "3B Su-elektrik benzetmesi ve devre",
+        "canlanan": "Gerilim/direnç oranına bağlı akım hızı",
+        "kontrol": "Gerilim ve direnç kaydırıcıları",
+        "sayilar": "V, R, I ve P",
+        "senkron_cumle": "Güvenli ölçüm, devrenin akım ve güç sınırlarını bilmekle başlar.",
+        "sahne_tipi": "3b",
+        "hud_grafik": "I = V/R ve P = V·I çubuk grafiği"
+      }
+    }
+  ],
+  "iddialar": [
+    {
+      "metin": "Elektrik akımı birimi amper, saniyede geçen yük (coulomb/saniye) olarak tanımlanır.",
+      "kaynak": "SI Uluslararası Birimler Sistemi",
+      "guven": "yuksek"
+    },
+    {
+      "metin": "Genel olarak tipik dijital voltmetre giriş direnci 10 MΩ civarındadır.",
+      "kaynak": "Standart el tipi multimetre teknik özellikleri",
+      "guven": "orta"
+    }
+  ]
+}

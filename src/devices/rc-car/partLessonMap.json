@@ -1,0 +1,8 @@
+{
+  "rc_motor_l": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rc_motor_r": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rc_hbridge_ic": { "lessonId": "el-6", "lessonNo": 6, "title": "Aktüatörler ve motor sürücüler", "label": "İlgili ders: Aktüatörler ve motor sürücüler" },
+  "rc_battery_pack": { "lessonId": "el-4", "lessonNo": 4, "title": "Güç kaynakları", "label": "İlgili ders: Güç kaynakları" },
+  "rc_front_lights": { "lessonId": "el-2", "lessonNo": 2, "title": "Diyot ve LED", "label": "İlgili ders: Diyot ve LED" },
+  "rc_power_switch": { "lessonId": "el-3", "lessonNo": 3, "title": "Transistör ve anahtarlama", "label": "İlgili ders: Transistör ve anahtarlama" }
+}

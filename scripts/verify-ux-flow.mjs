@@ -275,11 +275,18 @@ async function runFlowAndShots(cdp, appUrl, width, height, runFullFlow = false) 
 
     // Dersler -> .hud gizli -> Keşfet'e dön
     await evalJs(cdp, `document.getElementById('btn-lessons')?.click()`);
-    await waitMs(1200);
-    const hudHiddenInLessons = await evalJs(
-      cdp,
-      `getComputedStyle(document.querySelector('.hud')).display === 'none'`
-    );
+    let hudHiddenInLessons = false;
+    for (let i = 0; i < 40; i++) {
+      await waitMs(150);
+      const ok = await evalJs(
+        cdp,
+        `getComputedStyle(document.querySelector('.hud')).display === 'none'`
+      );
+      if (ok) {
+        hudHiddenInLessons = true;
+        break;
+      }
+    }
     assert.equal(hudHiddenInLessons, true, 'Dersler açıkken ana .hud gizli olmalı');
     await saveShot(cdp, `after-${width}-lessons.png`);
 

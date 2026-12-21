@@ -1,0 +1,66 @@
+{
+  "paths": [
+    {
+      "id": "pair-full-radio",
+      "ad": "Joystickten tekerleğe tam radyo yolu",
+      "steps": [
+        {
+          "from": "rem_joy_left",
+          "to": "rem_mcu_ic",
+          "kind": "data",
+          "label": "1. Analog okuma (ADC)",
+          "desc": "Joystick potansiyometre gerilimi kumandadaki işlemci tarafından okunur."
+        },
+        {
+          "from": "rem_mcu_ic",
+          "to": "rem_tx_module",
+          "kind": "data",
+          "label": "2. Paket hazırlama",
+          "desc": "İşlemci hız ve yön verilerini küçük bir kontrol paketine dönüştürür."
+        },
+        {
+          "from": "rem_tx_module",
+          "to": "rem_antenna",
+          "kind": "data",
+          "label": "3. Antene besleme",
+          "desc": "Verici modül sinyali radyo frekansına bindirip verici antene gönderir."
+        },
+        {
+          "from": "rem_antenna",
+          "to": "rc_antenna",
+          "kind": "radio",
+          "label": "4. Radyo dalgası",
+          "desc": "Komut paketi kablosuz olarak havadan aracın alıcı antenine ulaşır."
+        },
+        {
+          "from": "rc_antenna",
+          "to": "rc_receiver_ic",
+          "kind": "data",
+          "label": "5. Alıcı çözme",
+          "desc": "Alıcı çip zayıf radyo sinyalini yeniden dijital veriye çevirir."
+        },
+        {
+          "from": "rc_receiver_ic",
+          "to": "rc_mcu_ic",
+          "kind": "data",
+          "label": "6. Komut yorumlama",
+          "desc": "Araç işlemcisi paketin geçerli olup olmadığını kontrol edip motor hızlarına çevirir."
+        },
+        {
+          "from": "rc_mcu_ic",
+          "to": "rc_hbridge_ic",
+          "kind": "data",
+          "label": "7. H-köprü sinyali",
+          "desc": "Yön ve PWM hız sinyalleri H-köprü motor sürücüsüne iletilir."
+        },
+        {
+          "from": "rc_hbridge_ic",
+          "to": "rc_motor_l",
+          "kind": "power",
+          "label": "8. Motor sürüşü",
+          "desc": "Sürücü pilden aldığı akımı motorlara yönlendirerek tekerlekleri çevirir."
+        }
+      ]
+    }
+  ]
+}

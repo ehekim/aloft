@@ -1,0 +1,141 @@
+{
+  "id": "rc_remote",
+  "ad": "RC Kumanda (Temsili)",
+  "aciklama": "İki analog joystick hareketini elektrik sinyaline, sonra radyo paketlerine çevirip araca gönderen basit kablosuz el kumandası.",
+  "cocuklar": [
+    {
+      "id": "rem_top_shell",
+      "ad": "Üst Kasa Kapağı",
+      "aciklama": "Elde tutulan ön plastik kabuk (temsili); joystick açıklıkları, düğme yuvaları ve LED deliğini taşır.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_bottom_shell",
+      "ad": "Alt Kasa",
+      "aciklama": "Devre kartını ve pilleri arkadan kapatan koruyucu plastik alt gövde.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_joy_left",
+      "ad": "Sol Joystick Modülü",
+      "aciklama": "İleri/geri gaz ve hız komutunu okuyan analog kontrol kolu (temsili); içi açılınca gimbal, iki potansiyometre ve geri dönüş yayı görünür.",
+      "cocuklar": [
+        {
+          "id": "rem_joy_l_gimbal",
+          "ad": "Sol Gimbal Gövdesi",
+          "aciklama": "Kolun iki eksende bağımsız sallanmasını sağlayan mekanik mafsal çerçevesi.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_l_potx",
+          "ad": "Sol X Potansiyometresi",
+          "aciklama": "Sağ-sol eğimi değişken gerilime dönüştüren ayarlı direnç (potansiyometre).",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_l_poty",
+          "ad": "Sol Y Potansiyometresi",
+          "aciklama": "İleri-geri eğimi değişken gerilime dönüştüren ayarlı direnç.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_l_spring",
+          "ad": "Sol Merkezleme Yayı",
+          "aciklama": "Parmak bırakıldığında joystick kolunu kendiliğinden orta konuma döndüren yay.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_l_stick",
+          "ad": "Sol Kontrol Kolu ve Başlık",
+          "aciklama": "Kullanıcının başparmakla yönlendirdiği mil ve kaymaz kauçuk başlık.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "rem_joy_right",
+      "ad": "Sağ Joystick Modülü",
+      "aciklama": "Sağa/sola dönüş komutunu okuyan analog kontrol kolu (temsili); tank tipi araçta iki motor arasındaki hız farkını belirler.",
+      "cocuklar": [
+        {
+          "id": "rem_joy_r_gimbal",
+          "ad": "Sağ Gimbal Gövdesi",
+          "aciklama": "Sağ kontrol kolunu iki eksende taşıyan mafsal çerçevesi.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_r_potx",
+          "ad": "Sağ X Potansiyometresi",
+          "aciklama": "Yatay kol hareketini analog gerilime dönüştüren potansiyometre.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_r_poty",
+          "ad": "Sağ Y Potansiyometresi",
+          "aciklama": "Dikey kol hareketini analog gerilime dönüştüren potansiyometre.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_r_spring",
+          "ad": "Sağ Merkezleme Yayı",
+          "aciklama": "Sağ kolu serbest kalınca nötr konuma toplayan yay.",
+          "cocuklar": []
+        },
+        {
+          "id": "rem_joy_r_stick",
+          "ad": "Sağ Kontrol Kolu ve Başlık",
+          "aciklama": "Dönüş yönünü ayarlayan mil ve kauçuk başlık.",
+          "cocuklar": []
+        }
+      ]
+    },
+    {
+      "id": "rem_pcb",
+      "ad": "Ana Verici PCB",
+      "aciklama": "Joystick potansiyometrelerini, işlemciyi ve radyo verici modülünü birbirine bağlayan baskılı devre kartı.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_mcu_ic",
+      "ad": "Kumanda Mikrodenetleyicisi",
+      "aciklama": "Analog gerilimleri ADC ile sayıya çevirir ve küçük kontrol paketleri halinde vericiye iletir.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_tx_module",
+      "ad": "Radyo Verici Modülü",
+      "aciklama": "Dijital komut paketlerini taşıyıcı radyo dalgasına bindirip (modüle edip) antene aktaran devre (temsili).",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_antenna",
+      "ad": "Verici Anteni",
+      "aciklama": "Radyo vericisinden gelen yüksek frekanslı enerjiyi havaya yayan çubuk anten.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_buttons",
+      "ad": "Yardımcı Butonlar",
+      "aciklama": "İnce ayar (trim), far açma veya mod seçimi için kullanılan dokunsal butonlar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_power_switch",
+      "ad": "Güç Anahtarı",
+      "aciklama": "Kumandanın pil beslemesini açıp kapatan sürgülü anahtar.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_status_led",
+      "ad": "Durum LED'i",
+      "aciklama": "Kumandanın açık olduğunu ve eşleşme durumunu gösteren küçük LED.",
+      "cocuklar": []
+    },
+    {
+      "id": "rem_battery_pack",
+      "ad": "Pil Yuvası ve Piller",
+      "aciklama": "Kumandanın düşük güçlü elektroniğini besleyen iki hücreli pil bölmesi (temsili).",
+      "cocuklar": []
+    }
+  ]
+}
